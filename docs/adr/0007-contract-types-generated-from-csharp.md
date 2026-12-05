@@ -15,10 +15,36 @@ The diagram model, canvas edits and messages exist on both sides (C# records in 
 
 ## Decision
 
-Option 1. The C# records are the single definition. The generator is chosen in spike T-0004 (candidates: a small Roslyn- or reflection-based generator in the repo, or an existing tool such as TypeGen / NJsonSchema). Generated files are committed and marked as generated; CI fails if regeneration changes them.
+Option 1. The C# records are the single definition.
+
+**Generator (spike T-0004):** our own small reflection-based generator, `tools/Csd.ContractGen`, run with `npm run generate:contract`. It writes `packages/contract/src/generated.ts`:
+
+- records become interfaces
+- enums become camelCase string-literal unions
+- `[JsonPolymorphic]` hierarchies become discriminated unions
+- nullable properties become optional properties
+- XML docs become JSDoc
+
+We rejected NJsonSchema and TypeGen because they do not produce discriminated unions or omitted optionals without custom templates.
+
+Generated files are committed and marked as generated. A test in `Csd.Core.Tests` regenerates the file in memory and fails on any difference, so `dotnet test` (and CI) catches drift.
+
+Serializer options are fixed in `ContractJson.Options`:
+
+- web defaults (camelCase)
+- null omitted on write
+- camelCase string enums, integers not allowed
+- out-of-order discriminators allowed
+- nullable annotations and required constructor parameters respected
+- unmapped members disallowed
 
 ## Consequences
 
 - One place to change the contract.
-- The C# records must be shaped for clean TypeScript (camelCase JSON, string enums, discriminated unions via a `kind`/`type` property).
+- The C# records must be shaped for clean TypeScript:
+  - sealed positional records
+  - optional values as trailing `T? X = null` parameters (checked by the generator)
+  - unions as an abstract record with `[JsonPolymorphic]` / `[JsonDerivedType]` and the TypeScript name as the C# name (e.g. `MoveBoxEdit`)
+  - string-literal unions as enums
+- The generator only maps the shapes the contract uses. New shapes (dictionaries, generics) need a generator change, and the generator fails loudly until then.
 - Shared fixtures (diagram-contract 10) still test the JSON on both sides.

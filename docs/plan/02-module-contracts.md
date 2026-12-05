@@ -24,7 +24,7 @@ Define the component contract as C# records and generate the TypeScript types fr
 
 **Key interfaces (names, detailed at phase start):** `ProtocolVersion`, `FormatVersion`, `DiagramModel`, `Box`, `Edge`, `Note`, `CanvasEdit` (+ one record per kind), `TextEdit`, `Diagnostic`, `TextMetrics`, `RenderParams` / `RenderResult`, `EditParams` / `EditResult`, `ContractJson` (serializer options).
 
-**Rough scope:** About 40 small records, the serializer options, the generator (per spike T-0004), round-trip tests.
+**Rough scope:** About 40 small records following the record conventions from spike T-0004 (trailing `= null` optionals, `[JsonPolymorphic]` unions named as in TypeScript, enums for string-literal unions). Also: `ContractJson.Options`; the reflection generator `tools/Csd.ContractGen` with `npm run generate:contract`; the drift test; round-trip tests. Adding `tools/Csd.ContractGen` to the architecture tests (Contracts only).
 
 **Acceptance criteria (high level)**
 

@@ -27,6 +27,7 @@ Directory.Build.props         shared .NET settings (net10.0, nullable, warnings 
 Directory.Packages.props      central NuGet versions
 src/Csd.Core/                 engine library: all modules as namespaces (below)
 src/Csd.Engine/               engine process: JSON-RPC server over Csd.Core.Service
+tools/Csd.ContractGen/        generates packages/contract from Csd.Core.Contracts (ADR 0007)
 tests/Csd.Core.Tests/         unit and golden tests per module
 tests/Csd.ArchitectureTests/  module dependency rules (NetArchTest)
 tests/fixtures/               shared fixtures (diagram-contract 10)
@@ -66,6 +67,7 @@ Each module may use only the modules listed. Enforced by `tests/Csd.Architecture
 | Export | Contracts |
 | Service | all modules |
 | `Csd.Engine` (project) | Service, Contracts |
+| `Csd.ContractGen` (tool) | Contracts |
 
 Further rules:
 

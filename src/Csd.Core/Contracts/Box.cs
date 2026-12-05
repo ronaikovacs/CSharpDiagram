@@ -1,0 +1,26 @@
+namespace Csd.Core.Contracts;
+
+/// <summary>A type drawn as a box (diagram-contract 4.1).</summary>
+/// <param name="Id">Type id (diagram-contract 3.2).</param>
+/// <param name="Kind">The kind of type.</param>
+/// <param name="Header">The header text and style.</param>
+/// <param name="Bounds">Position and size; always set, also for auto-placed boxes.</param>
+/// <param name="Positioned">True if the file has <c>Position(…)</c> for this type.</param>
+/// <param name="Sized">True if the file has <c>Size(…)</c>.</param>
+/// <param name="Collapsed">True if the box shows only its header.</param>
+/// <param name="Compartments">In drawing order; empty compartments are omitted.</param>
+/// <param name="Source">The declaration, for "Go to Code".</param>
+/// <param name="Fill">Normalized CSS colour from <c>Color(…)</c>.</param>
+/// <param name="Doc">Doc comment summary as plain text, for tooltips.</param>
+public sealed record Box(
+    string Id,
+    TypeKind Kind,
+    BoxHeader Header,
+    Rect Bounds,
+    bool Positioned,
+    bool Sized,
+    bool Collapsed,
+    IReadOnlyList<Compartment> Compartments,
+    Range Source,
+    string? Fill = null,
+    string? Doc = null);

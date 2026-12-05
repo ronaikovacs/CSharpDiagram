@@ -3,6 +3,155 @@
 // Regenerate with: npm run generate:contract
 // </auto-generated>
 
+/** Where an edge meets a box (diagram-contract 4.2). */
+export interface Anchor {
+  /** The side of the box. */
+  side: Side;
+  /** 0..1 along the side. */
+  position: number;
+  /** True if set with `From` / `To`. */
+  fixed: boolean;
+}
+
+/** A type drawn as a box (diagram-contract 4.1). */
+export interface Box {
+  /** Type id (diagram-contract 3.2). */
+  id: string;
+  /** The kind of type. */
+  kind: TypeKind;
+  /** The header text and style. */
+  header: BoxHeader;
+  /** Position and size; always set, also for auto-placed boxes. */
+  bounds: Rect;
+  /** True if the file has `Position(…)` for this type. */
+  positioned: boolean;
+  /** True if the file has `Size(…)`. */
+  sized: boolean;
+  /** True if the box shows only its header. */
+  collapsed: boolean;
+  /** In drawing order; empty compartments are omitted. */
+  compartments: Compartment[];
+  /** The declaration, for "Go to Code". */
+  source: Range;
+  /** Normalized CSS colour from `Color(…)`. */
+  fill?: string;
+  /** Doc comment summary as plain text, for tooltips. */
+  doc?: string;
+}
+
+/** The header of a box (diagram-contract 4.1). */
+export interface BoxHeader {
+  /** As displayed, e.g. "Repository<T>" or "Order.OrderState". */
+  name: string;
+  /** True for abstract types. */
+  italic: boolean;
+  /** True for static types. */
+  underline: boolean;
+  /** "interface", "record", … without « ». */
+  stereotype?: string;
+}
+
+/** A fixed canvas size from `Canvas(…)` (diagram-contract 4). */
+export interface CanvasSize {
+  /** Width in diagram units. */
+  width: number;
+  /** Height in diagram units. */
+  height: number;
+}
+
+/** A compartment of a box (diagram-contract 4.1). */
+export interface Compartment {
+  /** What the compartment lists. */
+  kind: CompartmentKind;
+  /** Y offset of the separator line, relative to the box's top. */
+  top: number;
+  /** The member lines. */
+  lines: MemberLine[];
+}
+
+/** What a compartment lists (diagram-contract 4.1). */
+export type CompartmentKind = "attributes" | "operations" | "literals";
+
+/** A problem in the document text (diagram-contract 6.3). */
+export interface Diagnostic {
+  /** Where the problem is. */
+  range: Range;
+  /** How severe it is. */
+  severity: DiagnosticSeverity;
+  /** "CSD0001", …; Roslyn syntax errors keep their own code, e.g. "CS1002". */
+  code: string;
+  /** The message shown to the user. */
+  message: string;
+}
+
+/** Severity of a diagnostic (diagram-contract 6.3). */
+export type DiagnosticSeverity = "error" | "warning" | "info";
+
+/** Everything the canvas draws for one document (diagram-contract 4). */
+export interface DiagramModel {
+  /** Extent of everything drawn. */
+  bounds: Rect;
+  /** One box per visible type. */
+  boxes: Box[];
+  /** Relationships between boxes. */
+  edges: Edge[];
+  /** Notes from `Note(…)` attributes. */
+  notes: Note[];
+  /** Hidden types and members, for a "show hidden elements" menu. */
+  hidden: HiddenElement[];
+  /** Diagram title from `Title(…)`. */
+  title?: string;
+  /** Fixed canvas size from `Canvas(…)`; otherwise the canvas grows to fit. */
+  canvas?: CanvasSize;
+}
+
+/** A relationship drawn as an orthogonal polyline (diagram-contract 4.2). */
+export interface Edge {
+  /** Edge id (diagram-contract 3.2). */
+  id: string;
+  /** The kind of relationship. */
+  kind: EdgeKind;
+  /** Box id of the From end. */
+  source: string;
+  /** Box id of the To end. */
+  target: string;
+  /** Absolute polyline; first point on the source box, last on the target box. */
+  points: Point[];
+  /** How many leading points come from From + Draw(…): the anchor plus one per Draw number; 0 = fully automatic. */
+  routed: number;
+  /** The anchor at the source box. */
+  from: Anchor;
+  /** The anchor at the target box. */
+  to: Anchor;
+  /** Role names and multiplicities. */
+  labels: EdgeLabel[];
+  /** Member id, for member edges. */
+  member?: string;
+  /** The Draw(…) path as written, if present; it starts at `from`. */
+  route?: number[];
+  /** The qualifier box of a qualified association. */
+  qualifier?: Qualifier;
+}
+
+/** The kind of an edge; it decides markers and line style (diagram-contract 4.2). */
+export type EdgeKind = "generalization" | "realization" | "association" | "aggregation" | "composition" | "dependency" | "nesting";
+
+/** A text label at an edge end (diagram-contract 4.2). */
+export interface EdgeLabel {
+  /** What the label shows. */
+  role: LabelRole;
+  /** The label text. */
+  text: string;
+  /** Absolute position of the text baseline start. */
+  position: Point;
+  /** How the text is aligned at `position`. */
+  anchor: TextAnchor;
+  /** True for a static member. */
+  underline: boolean;
+  /** Role name only: true if `Label(…)` sets its position. */
+  moved: boolean;
+}
+
 /** Versions of the .csd file format (docs/csd-syntax.md) this build reads and writes. */
 export const FormatVersion = {
   /** The version written into new files. */
@@ -10,6 +159,49 @@ export const FormatVersion = {
   /** All versions this build can read. */
   supported: ["0.1"],
 } as const;
+
+/** A hidden type or member, for a "show hidden elements" menu (diagram-contract 4.3). */
+export interface HiddenElement {
+  /** Type or member id. */
+  id: string;
+  /** Display name, e.g. "Order.Snapshot". */
+  name: string;
+}
+
+/** What an edge label shows (diagram-contract 4.2). */
+export type LabelRole = "roleName" | "multiplicity" | "ownerMultiplicity";
+
+/** One member in a compartment, fully formatted by the engine (diagram-contract 4.1). */
+export interface MemberLine {
+  /** Member id (diagram-contract 3.2). */
+  id: string;
+  /** The formatted text, e.g. "+ AddLine(product : Product, qty : int)". */
+  text: string;
+  /** True for abstract members. */
+  italic: boolean;
+  /** True for static members. */
+  underline: boolean;
+  /** Y offset of the text baseline, relative to the box's top. */
+  baseline: number;
+  /** The declaration, for "Go to Code". */
+  source: Range;
+  /** Doc comment summary as plain text, for tooltips. */
+  doc?: string;
+}
+
+/** A note (diagram-contract 4.3). */
+export interface Note {
+  /** Note id (diagram-contract 3.2). */
+  id: string;
+  /** The note text; may contain line breaks. */
+  text: string;
+  /** Absolute bounds. */
+  bounds: Rect;
+  /** "file", a box id or a member id. */
+  owner: string;
+  /** Dashed line from the note to its owner; absent for file notes. */
+  connector?: Point[];
+}
 
 /** A point in diagram units; origin top-left (diagram-contract 3.1). */
 export interface Point {
@@ -33,6 +225,14 @@ export const ProtocolVersion = {
   current: "0.1",
 } as const;
 
+/** The qualifier box of a qualified association (diagram-contract 4.2, csd-syntax 5.1). */
+export interface Qualifier {
+  /** The qualifier text. */
+  text: string;
+  /** Absolute bounds of the qualifier box. */
+  bounds: Rect;
+}
+
 /** A text range as in LSP; the end is exclusive (diagram-contract 3.1). */
 export interface Range {
   /** First position of the range. */
@@ -53,8 +253,21 @@ export interface Rect {
   height: number;
 }
 
+/** Result of `diagram/render` (diagram-contract 6.2). */
+export interface RenderResult {
+  /** Echoed from the request. */
+  documentVersion: number;
+  /** Syntax errors, warnings and info messages (diagram-contract 6.3). */
+  diagnostics: Diagnostic[];
+  /** The diagram; absent if the text cannot be read at all. */
+  model?: DiagramModel;
+}
+
 /** A side of a box, for edge anchors (diagram-contract 3.1, csd-syntax 4.6). */
 export type Side = "top" | "right" | "bottom" | "left";
+
+/** Horizontal text alignment at a point, as SVG `text-anchor` (diagram-contract 4.2). */
+export type TextAnchor = "start" | "middle" | "end";
 
 /** A change to the document text, as in LSP (diagram-contract 3.1). */
 export interface TextEdit {
@@ -63,3 +276,6 @@ export interface TextEdit {
   /** The replacement text; empty for a deletion. */
   newText: string;
 }
+
+/** The kind of type a box shows (diagram-contract 4.1). */
+export type TypeKind = "class" | "interface" | "struct" | "record" | "recordStruct" | "enum" | "delegate";

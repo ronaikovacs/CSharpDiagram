@@ -1,0 +1,15 @@
+{
+  "name": "t0005-drop-spike",
+  "displayName": "T-0005 drop spike",
+  "version": "0.0.1",
+  "publisher": "csd-spike",
+  "engines": { "vscode": "^1.100.0" },
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "customEditors": [
+      { "viewType": "t5.diagram", "displayName": "T5 Drop Diagram", "selector": [{ "filenamePattern": "*.t5drop" }], "priority": "default" }
+    ],
+    "languages": [{ "id": "t5drop", "extensions": [".t5drop"] }]
+  }
+}

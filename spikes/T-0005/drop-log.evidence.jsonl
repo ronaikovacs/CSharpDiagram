@@ -1,0 +1,7 @@
+{"time":"2026-12-05T21:06:54.543Z","event":"activate","vscode":"1.149.0","platform":"win32"}
+{"time":"2026-12-05T21:07:22.741Z","event":"resolve","doc":"c:\\Base\\_random\\VS\\CSharpDiagram\\spikes\\T-0005\\workspace\\test.t5drop"}
+{"time":"2026-12-05T21:16:06.757Z","event":"resolve","doc":"c:\\Base\\_random\\VS\\CSharpDiagram\\spikes\\T-0005\\workspace\\test.t5drop"}
+{"time":"2026-12-05T21:18:24.307Z","event":"webview","doc":"test.t5drop","type":"dragenter","types":["Files"],"shift":false,"ctrl":false,"alt":false,"meta":false}
+{"time":"2026-12-05T21:18:32.803Z","event":"webview","doc":"test.t5drop","type":"dragenter","types":["Files"],"shift":false,"ctrl":false,"alt":false,"meta":false}
+{"time":"2026-12-05T21:18:32.960Z","event":"webview","doc":"test.t5drop","type":"dragenter","types":["Files"],"shift":true,"ctrl":false,"alt":false,"meta":false}
+{"time":"2026-12-05T21:18:33.978Z","event":"webview","doc":"test.t5drop","type":"drop","x":394,"y":726,"shift":true,"ctrl":false,"alt":false,"meta":false,"types":["Files"],"data":{"Files":""},"files":[{"name":"AbstractFactory.cs","size":4390,"type":"text/plain"}],"overCount":113,"enterCount":3}

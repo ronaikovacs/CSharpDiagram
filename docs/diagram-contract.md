@@ -369,7 +369,7 @@ Messages are objects with a `type` property, sent with `postMessage`.
 | `model` | `{ documentVersion: number; model?: DiagramModel; diagnostics: Diagnostic[] }` | New render result. Without `model`, the canvas keeps the last model, greyed out, and shows the errors. |
 | `editRejected` | `{ reason: "stale" \| "invalid"; message?: string }` | The last edit was not applied. The canvas drops its provisional state. |
 | `select` | `{ ids: string[] }` | Select elements, e.g. after *Reveal in Diagram* from the code view. |
-| `theme` | `{ kind: "light" \| "dark" \| "highContrast" }` | Editor theme changed. |
+| `theme` | `{ kind: "light" \| "dark" \| "highContrast" }` | Editor theme changed. The contract carries no colours: the canvas styles itself with the host's theme (in VS Code its CSS variables). |
 
 ### 7.2 Canvas → Host
 
@@ -409,7 +409,7 @@ interface TextMetrics {
 
 - **Protocol version** (this document, `"0.1"`) and **format version** (`.csd`, csd-syntax.md) are independent.
 - `initialize` fails with `unsupportedProtocol` if the major versions differ. While the major version is 0, the minor version must match too.
-- New optional properties may be added within a minor version. Consumers ignore unknown properties and unknown `type` / `kind` values.
+- New optional properties may be added within a minor version. The host and the canvas ignore unknown properties and unknown `type` / `kind` values. The engine is strict: it rejects unknown properties and unknown `kind` values (`invalidEdit` for edits, JSON-RPC invalid params otherwise), because it always ships together with the host and a mismatch is a bug.
 
 ### 9.2 JSON-RPC errors
 

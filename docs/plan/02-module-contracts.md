@@ -1,6 +1,6 @@
 # Phase 02 — Module: Contracts
 
-> Code: `Csd.Core.Contracts` + `packages/contract` · Status: **outline** (detailed at the start of the phase with the module-phase skill).
+> Code: `Csd.Core.Contracts` + `packages/contract` · Status: **in progress** (contract detailed 2026-12-05).
 
 ## Goal
 
@@ -35,11 +35,67 @@ Define the component contract as C# records and generate the TypeScript types fr
 
 ## Contract
 
-*To be written at the start of the phase: public types, their responsibilities, and examples.*
+Written 2026-12-05 at the start of the phase. The types below are the public contract of namespace `Csd.Core.Contracts`; `@csd/contract` exports the same names, generated. The JSON shapes are those of [diagram-contract.md](../diagram-contract.md). The module holds data only: no logic besides constants and default values.
+
+### Record conventions (ADR 0007, spike T-0004)
+
+- Sealed positional records. Optional values are trailing `T? X = null` parameters; they are omitted from JSON when null. Lists are `IReadOnlyList<T>` (never null; empty lists are written as `[]`).
+- Unions: an abstract record with `[JsonPolymorphic(TypeDiscriminatorPropertyName = "kind" | "type")]` and one `[JsonDerivedType]` per case. The C# name is the TypeScript name.
+- String-literal unions become enums, serialized as camelCase strings. `"file" | string` stays `string`.
+- Numbers: `int` for text positions, versions, counts and `Draw` lengths; `double` for geometry and metrics.
+- XML doc comments on every public type and parameter; the generator copies them to JSDoc.
+- Type names follow the spec, including `Range` and `Position` (user decision, 2026-12-05). C# files outside `Csd.Core.Contracts` that use them add `using Range = Csd.Core.Contracts.Range;` because `System.Range` is always imported; the canvas imports them with an alias where the DOM `Range` is in scope.
+
+### Types by spec section
+
+| Spec | C# types | Notes |
+|---|---|---|
+| 3.1 | `Point`, `Rect`, `Side` (enum), `Position`, `Range`, `TextEdit` | |
+| 4 | `DiagramModel`, `CanvasSize` (`canvas`) | |
+| 4.1 | `Box`, `BoxHeader` (`header`), `TypeKind` (enum), `Compartment`, `CompartmentKind` (enum), `MemberLine` | |
+| 4.2 | `Edge`, `EdgeKind` (enum), `Anchor`, `EdgeLabel`, `LabelRole` (enum), `TextAnchor` (enum: `start`, `middle`, `end`), `Qualifier` (`qualifier`) | `route` is `IReadOnlyList<int>?` |
+| 4.3 | `Note`, `HiddenElement` | `owner` is `string` |
+| 5.1 | `CanvasEdit` (abstract, discriminator `kind`) with 18 cases: `MoveBoxEdit`, `ResizeBoxEdit`, `ResetSizeEdit`, `SetCollapsedEdit`, `SetColorEdit`, `RerouteEdgeEdit`, `ResetRouteEdit`, `SetAnchorEdit`, `ResetAnchorEdit`, `MoveLabelEdit`, `SetEdgeKindEdit`, `AddNoteEdit`, `MoveNoteEdit`, `SetNoteTextEdit`, `DeleteNoteEdit`, `HideEdit`, `ShowEdit`, `BatchEdit`; enums `AnchorEnd` (`from`, `to`) and `MemberEdgeKind` (`association`, `aggregation`, `composition`, `none`) | `SetColorEdit.Color` is optional (absent removes the colour) |
+| 6.2 | `InitializeParams`, `InitializeResult`, `RenderParams`, `RenderResult`, `EditParams`, `EditSettings` (`settings`), `TypeLevelEdgeForm` (enum), `EditResult`, `ExportParams`, `ExportFormat` (enum, `svg` only), `ExportResult` | `ExportParams` / `ExportResult` are defined here; phase 10 adds the method |
+| 6.3 | `Diagnostic`, `DiagnosticSeverity` (enum) | |
+| 7.1 | `HostMessage` (abstract, discriminator `type`): `ModelMessage`, `EditRejectedMessage`, `SelectMessage`, `ThemeMessage`; enums `RejectReason`, `ThemeKind` (`light`, `dark`, `highContrast`) | |
+| 7.2 | `CanvasMessage` (abstract, discriminator `type`): `ReadyMessage`, `MetricsChangedMessage`, `EditMessage`, `OpenAsCodeMessage`, `ExportMessage` | |
+| 8 | `TextMetrics` with `TextMetrics.Default` | Defaults: font `Consolas, 'Cascadia Mono', monospace`, size 11, `charWidth` 6.05, line height 16, padding 8 |
+| 9.1 | `ProtocolVersion.Current`, `FormatVersion.Current` / `Supported` (exist) | |
+| 9.2 | `ErrorCodes` (static class): `UnsupportedProtocol` −32001, `UnreadableText` −32002, `InvalidEdit` −32003, `RequestCancelled` −32800 | |
+| — | `ContractJson.Options` | The serializer options of ADR 0007 |
+
+Not in this phase: the conversion requests (phase 09 adds them).
+
+### Generated TypeScript
+
+- `tools/Csd.ContractGen` (console app, uses only `Csd.Core.Contracts`) writes `packages/contract/src/generated.ts`; `npm run generate:contract` runs it. `index.ts` re-exports it and contains nothing else.
+- Mapping as in ADR 0007. In addition, static classes with public constants become `export const ProtocolVersion = { current: "0.1" } as const;` (also `FormatVersion`, `ErrorCodes`), so the host has the error codes and versions too. `FormatVersion.Supported` becomes `supported: ["0.1"]`.
+- Unions are exported both as the union type (`CanvasEdit`) and as one interface per case (`MoveBoxEdit`).
+
+### Errors and unknown data
+
+- Reading JSON with `ContractJson.Options` throws `JsonException` for an unknown `kind` / `type`, an unknown property, a missing required property, `null` for a non-nullable property, or an integer enum value. Phase 06 maps this to `invalidEdit` (for edits) or JSON-RPC invalid params.
+- Diagram-contract 9.1 is changed accordingly (user decision, 2026-12-05): the engine is strict; host and canvas ignore unknown properties and unknown `type` / `kind` values.
+
+### Theme colours
+
+Not part of the contract (user decision, 2026-12-05). The canvas styles itself with VS Code's CSS variables (`--vscode-editor-foreground`, …) and the `theme` message tells it the theme kind. SVG export (phase 10) picks its own colours. Diagram-contract 7.1 says so.
+
+### Patterns
+
+None. Unions use System.Text.Json polymorphism; the generator is a plain function over reflection data.
 
 ## Tasks
 
-*Created at the start of the phase in [../tasks/](../tasks/README.md) and listed here.*
+| Task | Title | Depends on |
+|---|---|---|
+| [T-0011](../tasks/T-0011-contract-generator.md) | Serializer options, common types and the TypeScript generator | — |
+| [T-0012](../tasks/T-0012-diagram-model-records.md) | Diagram model records and the fixture round trip | T-0011 |
+| [T-0013](../tasks/T-0013-canvas-edit-records.md) | Canvas edit union | T-0011 |
+| [T-0014](../tasks/T-0014-protocol-and-message-records.md) | JSON-RPC, message, metrics and error types | T-0012, T-0013 |
+
+T-0012 and T-0013 touch separate files but both regenerate `generated.ts`, so they run one after the other.
 
 ## Agents and handoffs
 

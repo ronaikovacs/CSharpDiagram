@@ -31,7 +31,16 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0010](T-0010-verify-scaffold.md) | chore | Verify the scaffold on a clean clone | done | high | — |
 | [T-0009](T-0009-planning-review.md) | review | Planning review and sign-off | done | high | T-0002 … T-0008, T-0010 |
 
-## Phase 02 – 10 — Modules
+## Phase 02 — Module: Contracts
+
+| Task | Type | Title | Status | Priority | Depends on |
+|---|---|---|---|---|---|
+| [T-0011](T-0011-contract-generator.md) | task | Serializer options, common types and the TypeScript generator | doing | high | — |
+| [T-0012](T-0012-diagram-model-records.md) | task | Diagram model records and the fixture round trip | todo | high | T-0011 |
+| [T-0013](T-0013-canvas-edit-records.md) | task | Canvas edit union | todo | high | T-0011 |
+| [T-0014](T-0014-protocol-and-message-records.md) | task | JSON-RPC, message, metrics and error types | todo | high | T-0012, T-0013 |
+
+## Phase 03 – 10 — Modules
 
 Tasks are created at the start of each module phase (see [../plan/00-overview.md](../plan/00-overview.md)).
 

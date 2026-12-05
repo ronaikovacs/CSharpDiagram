@@ -1,0 +1,52 @@
+using System.Text.RegularExpressions;
+using Csd.Core.Contracts;
+
+namespace Csd.Core.Tests.Contracts;
+
+/// <summary>Every type of diagram-contract 3–9 exists in C# and in the generated TypeScript (phase 02 acceptance).</summary>
+public partial class SpecCoverageTests
+{
+    /// <summary>The contract types by spec section, as named in docs/plan/02-module-contracts.md.</summary>
+    private static readonly string[] Expected =
+    [
+        // 3.1
+        "Point", "Rect", "Side", "Position", "Range", "TextEdit",
+        // 4
+        "DiagramModel", "CanvasSize", "Box", "BoxHeader", "TypeKind", "Compartment", "CompartmentKind", "MemberLine",
+        "Edge", "EdgeKind", "Anchor", "EdgeLabel", "LabelRole", "TextAnchor", "Qualifier", "Note", "HiddenElement",
+        // 5.1
+        "CanvasEdit", "MoveBoxEdit", "ResizeBoxEdit", "ResetSizeEdit", "SetCollapsedEdit", "SetColorEdit", "RerouteEdgeEdit",
+        "ResetRouteEdit", "SetAnchorEdit", "ResetAnchorEdit", "MoveLabelEdit", "SetEdgeKindEdit", "AddNoteEdit", "MoveNoteEdit",
+        "SetNoteTextEdit", "DeleteNoteEdit", "HideEdit", "ShowEdit", "BatchEdit", "AnchorEnd", "MemberEdgeKind",
+        // 6.2, 6.3
+        "InitializeParams", "InitializeResult", "RenderParams", "RenderResult", "EditParams", "EditSettings", "TypeLevelEdgeForm",
+        "EditResult", "ExportParams", "ExportFormat", "ExportResult", "Diagnostic", "DiagnosticSeverity",
+        // 7
+        "HostMessage", "ModelMessage", "EditRejectedMessage", "SelectMessage", "ThemeMessage", "RejectReason", "ThemeKind",
+        "CanvasMessage", "ReadyMessage", "MetricsChangedMessage", "EditMessage", "OpenAsCodeMessage", "ExportMessage",
+        // 8, 9
+        "TextMetrics", "ProtocolVersion", "FormatVersion", "ErrorCodes",
+    ];
+
+    [GeneratedRegex(@"^export (?:interface|type|const) (\w+)", RegexOptions.Multiline)]
+    private static partial Regex ExportPattern();
+
+    [Fact]
+    public void EveryContractTypeExistsInCSharp()
+    {
+        var actual = typeof(ProtocolVersion).Assembly.GetExportedTypes()
+            .Where(t => t.Namespace == typeof(ProtocolVersion).Namespace)
+            .Select(t => t.Name);
+
+        Assert.Equal(Expected.Order(StringComparer.Ordinal), actual.Except(["ContractJson"]).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void EveryContractTypeIsExportedFromTypeScript()
+    {
+        var generated = File.ReadAllText(Path.Combine(Fixtures.RepositoryRoot, "packages", "contract", "src", "generated.ts"));
+        var exported = ExportPattern().Matches(generated).Select(m => m.Groups[1].Value);
+
+        Assert.Equal(Expected.Order(StringComparer.Ordinal), exported.Order(StringComparer.Ordinal));
+    }
+}

@@ -3,7 +3,7 @@ id: T-0011
 type: task
 phase: 02-module-contracts
 module: Contracts
-status: review
+status: done
 priority: high
 depends-on: []
 ---
@@ -43,7 +43,7 @@ Build the foundation of the Contracts module so that later tasks only add record
 
 ## Result
 
-Done on 2026-12-05 (status `review` until merged).
+Done on 2026-12-05; approved by the user.
 
 - `src/Csd.Core/Contracts`: `ContractJson`, `Point`, `Rect`, `Side`, `Position`, `Range`, `TextEdit` (one file each).
 - `tools/Csd.ContractGen`: `TypeScriptGenerator` (internal, tested via `InternalsVisibleTo`) and `Program`; in `Csd.slnx` under `/tools/`.

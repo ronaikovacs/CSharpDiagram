@@ -3,7 +3,7 @@ id: T-0009
 type: review
 phase: 01-planning
 module: none
-status: todo
+status: doing
 priority: high
 depends-on: [T-0002, T-0003, T-0004, T-0005, T-0006, T-0007, T-0008, T-0010]
 ---

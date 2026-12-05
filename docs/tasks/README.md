@@ -29,7 +29,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0007](T-0007-node-toolchain.md) | chore | Install Node.js and verify the TypeScript scaffold | done | high | — |
 | [T-0008](T-0008-first-fixture.md) | task | First fixture: AbstractFactory | done | high | — |
 | [T-0010](T-0010-verify-scaffold.md) | chore | Verify the scaffold on a clean clone | done | high | — |
-| [T-0009](T-0009-planning-review.md) | review | Planning review and sign-off | todo | high | T-0002 … T-0008, T-0010 |
+| [T-0009](T-0009-planning-review.md) | review | Planning review and sign-off | doing | high | T-0002 … T-0008, T-0010 |
 
 ## Phase 02 – 10 — Modules
 

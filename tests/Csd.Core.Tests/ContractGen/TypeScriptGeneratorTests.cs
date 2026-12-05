@@ -92,6 +92,48 @@ public class TypeScriptGeneratorTests
         Assert.True(kind < point && point < record);
     }
 
+    [Fact]
+    public void OptionalListAndOptionalEnumBecomeOptionalProperties()
+    {
+        var ts = Generate(typeof(SampleOptional), typeof(SampleKind));
+        Assert.Contains("  route?: number[];\n", ts, StringComparison.Ordinal);
+        Assert.Contains("  kind?: SampleKind;\n", ts, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void UnionWithTypeDiscriminator()
+    {
+        var ts = Generate(typeof(SampleMessage), typeof(SamplePing));
+        Assert.Contains("export type SampleMessage =\n  | SamplePing;\n", ts, StringComparison.Ordinal);
+        Assert.Contains("export interface SamplePing {\n  type: \"ping\";\n", ts, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void UnionCaseMissingFromJsonDerivedTypeFailsLoudly()
+    {
+        var error = Assert.Throws<NotSupportedException>(() => Generate(typeof(SampleShape), typeof(SampleCircle), typeof(SampleGroup), typeof(SampleOrphan)));
+        Assert.Contains("SampleOrphan", error.Message, StringComparison.Ordinal);
+        Assert.Contains("[JsonDerivedType]", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void DocTextIsUnescapedAndJoinedOnOneLine()
+    {
+        var ts = Generate(typeof(SampleDocs));
+        Assert.Contains(
+            "/** First line, second line: `null`, `Value`, `Abs`, `IReadOnlyList`, a < b & c, end * / here. */\n",
+            ts,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void DoubleAndEscapedStringConstants()
+    {
+        var ts = Generate(typeof(SampleLiterals));
+        Assert.Contains("  ratio: 6.05,\n", ts, StringComparison.Ordinal);
+        Assert.Contains("  font: \"Consolas, 'Cascadia Mono', \\\"Mono\\\" ü\",\n", ts, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData(typeof(SampleWithDictionary), "no TypeScript mapping")]
     [InlineData(typeof(SampleGeneric<int>), "generic")]
@@ -102,6 +144,9 @@ public class TypeScriptGeneratorTests
     [InlineData(typeof(SampleNotSealed), "sealed")]
     [InlineData(typeof(SampleClass), "only sealed records")]
     [InlineData(typeof(SampleNotPositional), "positional")]
+    [InlineData(typeof(SampleNullableElements), "list elements must not be nullable")]
+    [InlineData(typeof(SampleNullableValueElements), "list elements must not be nullable")]
+    [InlineData(typeof(SampleHolder.Inner), "nested")]
     public void UnsupportedShapesFailLoudly(Type type, string reason)
     {
         var error = Assert.Throws<NotSupportedException>(() => Generate(type));

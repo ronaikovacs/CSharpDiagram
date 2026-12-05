@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Reflection;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Xml.Linq;
@@ -15,8 +16,10 @@ namespace Csd.ContractGen;
 /// Mapping: sealed positional records → interfaces; enums → camelCase string-literal unions;
 /// abstract records with <see cref="JsonPolymorphicAttribute"/> → a union type plus one interface per case,
 /// with the literal discriminator first; nullable properties → optional properties; <c>IReadOnlyList&lt;T&gt;</c> → <c>T[]</c>;
-/// static classes → <c>as const</c> objects of their public constants (members of other types are left out);
-/// XML doc summaries and record parameters → JSDoc. Every other shape throws <see cref="NotSupportedException"/>.
+/// static classes → <c>as const</c> objects of their public constants (members of other types are left out;
+/// static members of records, e.g. defaults, are not written);
+/// XML doc summaries and record parameters → JSDoc. Union cases keep the order of their <see cref="JsonDerivedTypeAttribute"/>s.
+/// Every other shape throws <see cref="NotSupportedException"/>.
 /// </remarks>
 internal static class TypeScriptGenerator
 {
@@ -42,6 +45,15 @@ internal static class TypeScriptGenerator
         var list = types.ToList();
         var context = new Context(list);
         var sb = new StringBuilder(Header);
+        foreach (var type in list.Where(IsUnionCase))
+        {
+            if (!type.BaseType!.GetCustomAttributes<JsonDerivedTypeAttribute>().Any(c => c.DerivedType == type))
+            {
+                throw new NotSupportedException(
+                    $"Contract type {type.FullName}: derives from the union {type.BaseType!.Name} but has no [JsonDerivedType] entry there.");
+            }
+        }
+
         foreach (var type in list.Where(t => !IsUnionCase(t)).OrderBy(t => t.Name, StringComparer.Ordinal))
         {
             var part = new StringBuilder();
@@ -58,7 +70,11 @@ internal static class TypeScriptGenerator
     private static bool IsUnionCase(Type type) =>
         type.BaseType?.GetCustomAttribute<JsonPolymorphicAttribute>() is not null;
 
+    private static readonly JsonSerializerOptions LiteralOptions = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
     private static string Camel(string name) => JsonNamingPolicy.CamelCase.ConvertName(name);
+
+    private static string StringLiteral(string value) => JsonSerializer.Serialize(value, LiteralOptions);
 
     private sealed class Context(IReadOnlyList<Type> types)
     {
@@ -70,6 +86,11 @@ internal static class TypeScriptGenerator
             if (type.IsGenericType)
             {
                 throw Unsupported(type, "generic types are not supported");
+            }
+
+            if (type.IsNested)
+            {
+                throw Unsupported(type, "nested types are not supported");
             }
 
             if (type.IsEnum)
@@ -142,7 +163,7 @@ internal static class TypeScriptGenerator
 
         private static string Literal(object? value) => value switch
         {
-            string s => JsonSerializer.Serialize(s),
+            string s => StringLiteral(s),
             bool b => b ? "true" : "false",
             int i => i.ToString(CultureInfo.InvariantCulture),
             double d => d.ToString("R", CultureInfo.InvariantCulture),
@@ -194,7 +215,7 @@ internal static class TypeScriptGenerator
             }
 
             var properties = type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                .Where(p => p.Name != "EqualityContract" && p.GetCustomAttribute<JsonIgnoreAttribute>() is null)
+                .Where(p => p.Name != "EqualityContract")
                 .ToDictionary(p => p.Name);
             var constructor = type.GetConstructors()
                 .Where(c => c.GetParameters().Length == properties.Count)
@@ -205,7 +226,7 @@ internal static class TypeScriptGenerator
             sb.Append($"export interface {type.Name} {{\n");
             if (discriminator is { } d)
             {
-                sb.Append($"  {d.Name}: \"{d.Value}\";\n");
+                sb.Append($"  {d.Name}: {StringLiteral(d.Value)};\n");
             }
 
             foreach (var parameter in constructor.GetParameters())
@@ -224,7 +245,7 @@ internal static class TypeScriptGenerator
                 }
 
                 WriteDoc(sb, type, $"T:{type.FullName}#{parameter.Name}", "  ");
-                var name = property.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name ?? Camel(property.Name);
+                var name = Camel(property.Name);
                 sb.Append($"  {name}{(optional ? "?" : "")}: {TypeName(type, property.PropertyType, info)};\n");
             }
 
@@ -255,7 +276,14 @@ internal static class TypeScriptGenerator
 
             if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(IReadOnlyList<>))
             {
-                var element = TypeName(owner, type.GetGenericArguments()[0], info.GenericTypeArguments[0]);
+                var elementType = type.GetGenericArguments()[0];
+                var elementInfo = info.GenericTypeArguments[0];
+                if (Nullable.GetUnderlyingType(elementType) is not null || elementInfo.ReadState == NullabilityState.Nullable)
+                {
+                    throw Unsupported(owner, $"list elements must not be nullable ({type})");
+                }
+
+                var element = TypeName(owner, elementType, elementInfo);
                 return element.Contains(' ', StringComparison.Ordinal) ? $"({element})[]" : $"{element}[]";
             }
 
@@ -315,7 +343,8 @@ internal static class TypeScriptGenerator
                 XElement { Name.LocalName: "see" } see => $"`{ShortName(see.Attribute("cref")?.Value ?? see.Attribute("langword")?.Value ?? "")}`",
                 XElement { Name.LocalName: "paramref" } reference => $"`{reference.Attribute("name")?.Value}`",
                 XElement other => other.Value,
-                _ => node.ToString(),
+                XText text => text.Value,
+                _ => "",
             }));
             var words = text.Split([' ', '\r', '\n', '\t'], StringSplitOptions.RemoveEmptyEntries);
             return string.Join(' ', words).Replace("*/", "* /", StringComparison.Ordinal);
@@ -323,7 +352,9 @@ internal static class TypeScriptGenerator
 
         private static string ShortName(string cref)
         {
-            var name = cref.Contains(':', StringComparison.Ordinal) ? cref[(cref.IndexOf(':', StringComparison.Ordinal) + 1)..] : cref;
+            var name = cref[(cref.IndexOf(':', StringComparison.Ordinal) + 1)..];
+            var end = name.IndexOfAny(['(', '`']);
+            name = end < 0 ? name : name[..end];
             return name[(name.LastIndexOf('.') + 1)..];
         }
     }

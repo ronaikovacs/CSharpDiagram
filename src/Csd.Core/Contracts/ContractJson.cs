@@ -9,7 +9,8 @@ namespace Csd.Core.Contracts;
 /// <remarks>
 /// camelCase properties and enum values, optional values omitted instead of <c>null</c>.
 /// Reading is strict (diagram-contract 9.1): unknown properties, unknown discriminators, missing required
-/// properties, <c>null</c> for non-nullable properties and integer enum values throw <see cref="JsonException"/>.
+/// properties, <c>null</c> for non-nullable properties, property names in another case, numbers in strings and integer
+/// enum values throw <see cref="JsonException"/>. Enum names are read case-insensitively (System.Text.Json behaviour).
 /// </remarks>
 public static class ContractJson
 {
@@ -20,6 +21,8 @@ public static class ContractJson
     {
         var options = new JsonSerializerOptions(JsonSerializerDefaults.Web)
         {
+            PropertyNameCaseInsensitive = false,
+            NumberHandling = JsonNumberHandling.Strict,
             DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
             Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false) },
             AllowOutOfOrderMetadataProperties = true,

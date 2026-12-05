@@ -75,6 +75,18 @@ public class ContractJsonTests
     }
 
     [Fact]
+    public void PropertyNameInAnotherCaseIsRejected()
+    {
+        Assert.Throws<JsonException>(() => Read<Point>("""{"X":1,"Y":2}"""));
+    }
+
+    [Fact]
+    public void NumberInAStringIsRejected()
+    {
+        Assert.Throws<JsonException>(() => Read<Point>("""{"x":"1","y":2}"""));
+    }
+
+    [Fact]
     public void IntegerEnumValueIsRejected()
     {
         Assert.Throws<JsonException>(() => Read<Side>("1"));

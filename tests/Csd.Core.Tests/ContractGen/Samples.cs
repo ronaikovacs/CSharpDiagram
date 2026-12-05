@@ -92,3 +92,48 @@ public sealed record SampleNotPositional
 {
     public int Value { get; init; }
 }
+
+/// <summary>Optional list and optional enum.</summary>
+/// <param name="Route">An optional list.</param>
+/// <param name="Kind">An optional enum.</param>
+public sealed record SampleOptional(IReadOnlyList<int>? Route = null, SampleKind? Kind = null);
+
+/// <summary>A union with discriminator "type".</summary>
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
+[JsonDerivedType(typeof(SamplePing), "ping")]
+public abstract record SampleMessage;
+
+/// <summary>A ping.</summary>
+/// <param name="Id">The id.</param>
+public sealed record SamplePing(string Id) : SampleMessage;
+
+/// <summary>Derives from a union but is missing from its [JsonDerivedType] list.</summary>
+/// <param name="Size">The size.</param>
+public sealed record SampleOrphan(double Size) : SampleShape;
+
+/// <summary>
+/// First line,
+/// second line: <see langword="null"/>, <paramref name="Value"/>, <see cref="Math.Abs(int)"/>,
+/// <see cref="IReadOnlyList{T}"/>, a &lt; b &amp; c, end */ here.
+/// </summary>
+/// <param name="Value">The value.</param>
+public sealed record SampleDocs(int Value);
+
+public sealed record SampleNullableElements(IReadOnlyList<string?> Items);
+
+public sealed record SampleNullableValueElements(IReadOnlyList<int?> Items);
+
+public static class SampleHolder
+{
+    public sealed record Inner(int Value);
+}
+
+/// <summary>Constants that need escaping or are not integers.</summary>
+public static class SampleLiterals
+{
+    /// <summary>A double.</summary>
+    public const double Ratio = 6.05;
+
+    /// <summary>A string with quotes and non-ASCII.</summary>
+    public const string Font = "Consolas, 'Cascadia Mono', \"Mono\" ü";
+}

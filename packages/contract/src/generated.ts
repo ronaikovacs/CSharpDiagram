@@ -13,6 +13,9 @@ export interface Anchor {
   fixed: boolean;
 }
 
+/** Which end of an edge an anchor edit applies to (diagram-contract 5.1). */
+export type AnchorEnd = "from" | "to";
+
 /** A type drawn as a box (diagram-contract 4.1). */
 export interface Box {
   /** Type id (diagram-contract 3.2). */
@@ -49,6 +52,193 @@ export interface BoxHeader {
   underline: boolean;
   /** "interface", "record", … without « ». */
   stereotype?: string;
+}
+
+/** What the user did on the canvas, in diagram terms; the engine decides which attributes to write (diagram-contract 5). All coordinates are absolute diagram units; the engine rounds them to whole units (diagram-contract 5.1). */
+export type CanvasEdit =
+  | MoveBoxEdit
+  | ResizeBoxEdit
+  | ResetSizeEdit
+  | SetCollapsedEdit
+  | SetColorEdit
+  | RerouteEdgeEdit
+  | ResetRouteEdit
+  | SetAnchorEdit
+  | ResetAnchorEdit
+  | MoveLabelEdit
+  | SetEdgeKindEdit
+  | AddNoteEdit
+  | MoveNoteEdit
+  | SetNoteTextEdit
+  | DeleteNoteEdit
+  | HideEdit
+  | ShowEdit
+  | BatchEdit;
+
+/** Move a box; writes `Position`. */
+export interface MoveBoxEdit {
+  kind: "moveBox";
+  /** Type id of the box. */
+  box: string;
+  /** New left edge. */
+  x: number;
+  /** New top edge. */
+  y: number;
+}
+
+/** Resize a box; writes `Size`. */
+export interface ResizeBoxEdit {
+  kind: "resizeBox";
+  /** Type id of the box. */
+  box: string;
+  /** New width. */
+  width: number;
+  /** New height. */
+  height: number;
+}
+
+/** Return a box to its automatic size; removes `Size`. */
+export interface ResetSizeEdit {
+  kind: "resetSize";
+  /** Type id of the box. */
+  box: string;
+}
+
+/** Collapse or expand a box; adds or removes `Collapsed`. */
+export interface SetCollapsedEdit {
+  kind: "setCollapsed";
+  /** Type id of the box. */
+  box: string;
+  /** True to show only the header. */
+  collapsed: boolean;
+}
+
+/** Set or remove a box's fill colour; writes `Color`. */
+export interface SetColorEdit {
+  kind: "setColor";
+  /** Type id of the box. */
+  box: string;
+  /** CSS colour; absent removes `Color`. */
+  color?: string;
+}
+
+/** Reroute an edge; writes `Draw` and `From`, and `To` when needed (diagram-contract 5.1). */
+export interface RerouteEdgeEdit {
+  kind: "rerouteEdge";
+  /** Edge id. */
+  edge: string;
+  /** The user's orthogonal polyline from the source anchor to the target anchor, as last drawn. */
+  points: Point[];
+}
+
+/** Return an edge to automatic routing; removes `Draw`. */
+export interface ResetRouteEdit {
+  kind: "resetRoute";
+  /** Edge id. */
+  edge: string;
+}
+
+/** Fix an edge end on a side of its box; writes `From` or `To`. */
+export interface SetAnchorEdit {
+  kind: "setAnchor";
+  /** Edge id. */
+  edge: string;
+  /** Which end. */
+  end: AnchorEnd;
+  /** The side of the box. */
+  side: Side;
+  /** 0..1 along the side. */
+  position: number;
+}
+
+/** Return an edge end to its automatic anchor; removes `From` or `To`. */
+export interface ResetAnchorEdit {
+  kind: "resetAnchor";
+  /** Edge id. */
+  edge: string;
+  /** Which end. */
+  end: AnchorEnd;
+}
+
+/** Move an edge's role name; writes `Label`. */
+export interface MoveLabelEdit {
+  kind: "moveLabel";
+  /** Edge id. */
+  edge: string;
+  /** New x of the role name's text baseline start (as `Position`). */
+  x: number;
+  /** New y of the role name's text baseline start. */
+  y: number;
+}
+
+/** Change the kind of a member edge (diagram-contract 5.2). */
+export interface SetEdgeKindEdit {
+  kind: "setEdgeKind";
+  /** Edge id. */
+  edge: string;
+  /** The new kind; `none` shows the member in its compartment instead. */
+  edgeKind: MemberEdgeKind;
+}
+
+/** Add a note; writes `Note`. */
+export interface AddNoteEdit {
+  kind: "addNote";
+  /** "file", a type id or a member id. */
+  owner: string;
+  /** The note text. */
+  text: string;
+  /** Left edge of the note. */
+  x: number;
+  /** Top edge of the note. */
+  y: number;
+}
+
+/** Move a note; rewrites its `Note`. */
+export interface MoveNoteEdit {
+  kind: "moveNote";
+  /** Note id. */
+  note: string;
+  /** New left edge. */
+  x: number;
+  /** New top edge. */
+  y: number;
+}
+
+/** Change a note's text; rewrites its `Note`. */
+export interface SetNoteTextEdit {
+  kind: "setNoteText";
+  /** Note id. */
+  note: string;
+  /** The new text. */
+  text: string;
+}
+
+/** Delete a note; removes its `Note`. */
+export interface DeleteNoteEdit {
+  kind: "deleteNote";
+  /** Note id. */
+  note: string;
+}
+
+/** Hide a type or member; writes `Hide`. */
+export interface HideEdit {
+  kind: "hide";
+  /** Type or member id. */
+  element: string;
+}
+
+/** Show a hidden type or member; removes `Hide` or adds `Show`. */
+export interface ShowEdit {
+  kind: "show";
+  /** Type or member id. */
+  element: string;
+}
+
+/** Several edits as one undo step, applied in order against the original text (diagram-contract 5.2). */
+export interface BatchEdit {
+  kind: "batch";
+  /** The edits. */
+  edits: CanvasEdit[];
 }
 
 /** A fixed canvas size from `Canvas(…)` (diagram-contract 4). */
@@ -170,6 +360,9 @@ export interface HiddenElement {
 
 /** What an edge label shows (diagram-contract 4.2). */
 export type LabelRole = "roleName" | "multiplicity" | "ownerMultiplicity";
+
+/** The kinds a member edge can be switched to with `SetEdgeKindEdit` (diagram-contract 5.1, 5.2). */
+export type MemberEdgeKind = "association" | "aggregation" | "composition" | "none";
 
 /** One member in a compartment, fully formatted by the engine (diagram-contract 4.1). */
 export interface MemberLine {

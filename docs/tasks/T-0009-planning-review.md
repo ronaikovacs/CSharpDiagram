@@ -5,7 +5,7 @@ phase: 01-planning
 module: none
 status: todo
 priority: high
-depends-on: [T-0002, T-0003, T-0004, T-0005, T-0006, T-0007, T-0008]
+depends-on: [T-0002, T-0003, T-0004, T-0005, T-0006, T-0007, T-0008, T-0010]
 ---
 
 # T-0009: Planning review and sign-off

@@ -36,7 +36,7 @@
 
 ## Git
 
-- Trunk-based: `main` is always green; short-lived branches `<type>/<task-id>-<slug>`, e.g. `feat/T-0012-parse-attributes`, merged by pull request (squash).
+- Trunk-based: `main` is always green; short-lived branches `<type>/<task-id>-<slug>`, where `<type>` is a Conventional Commit type or `spike`, e.g. `feat/T-0012-parse-attributes`, `spike/T-0002-roslyn-minimal-edits`. Merged by pull request (squash). Spike branches are never merged.
 - [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`, `build:`, `ci:`; optional scope = module (`feat(editing): …`); reference the task id in the body.
 - Pull requests use the template in `.github/pull_request_template.md`; CI (build + test for .NET and TypeScript) must pass.
 

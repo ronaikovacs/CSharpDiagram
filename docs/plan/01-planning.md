@@ -13,6 +13,7 @@ Remove the main technical risks with spikes, provide the first shared fixture, a
 
 | Task | Type | Summary |
 |---|---|---|
+| [T-0010](../tasks/T-0010-verify-scaffold.md) | chore | Verify the scaffold on a clean clone (build, tests, conventions) |
 | [T-0001](../tasks/T-0001-create-github-repo.md) | chore | Create the private GitHub repo and push (needs the user's go-ahead) |
 | [T-0002](../tasks/T-0002-spike-roslyn-minimal-edits.md) | spike | Minimal attribute rewriting with Roslyn, formatting preserved |
 | [T-0003](../tasks/T-0003-spike-orthogonal-router.md) | spike | Orthogonal router algorithm and auto-layout approach |

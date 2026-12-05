@@ -9,7 +9,10 @@
   "engines": {
     "vscode": "^1.100.0"
   },
-  "categories": ["Visualization", "Programming Languages"],
+  "categories": [
+    "Visualization",
+    "Programming Languages"
+  ],
   "main": "./dist/extension.js",
   "extensionDependencies": [
     "ms-dotnettools.vscode-dotnet-runtime"
@@ -18,8 +21,13 @@
     "languages": [
       {
         "id": "csd",
-        "aliases": ["CSD", "csd"],
-        "extensions": [".csd"],
+        "aliases": [
+          "CSD",
+          "csd"
+        ],
+        "extensions": [
+          ".csd"
+        ],
         "configuration": "./language-configuration.json"
       }
     ],
@@ -34,16 +42,40 @@
       {
         "viewType": "csd.diagram",
         "displayName": "CSD Diagram",
-        "selector": [{ "filenamePattern": "*.csd" }],
+        "selector": [
+          {
+            "filenamePattern": "*.csd"
+          }
+        ],
         "priority": "default"
       }
     ],
     "commands": [
-      { "command": "csd.createCsd", "title": "Create .csd", "category": "CSD" },
-      { "command": "csd.addToDiagram", "title": "Add to Diagram", "category": "CSD" },
-      { "command": "csd.updateFromCode", "title": "Update from Code", "category": "CSD" },
-      { "command": "csd.openAsCode", "title": "Open as Code", "category": "CSD" },
-      { "command": "csd.exportSvg", "title": "Export as SVG", "category": "CSD" }
+      {
+        "command": "csd.createCsd",
+        "title": "Create .csd",
+        "category": "CSD"
+      },
+      {
+        "command": "csd.addToDiagram",
+        "title": "Add to Diagram",
+        "category": "CSD"
+      },
+      {
+        "command": "csd.updateFromCode",
+        "title": "Update from Code",
+        "category": "CSD"
+      },
+      {
+        "command": "csd.openAsCode",
+        "title": "Open as Code",
+        "category": "CSD"
+      },
+      {
+        "command": "csd.exportSvg",
+        "title": "Export as SVG",
+        "category": "CSD"
+      }
     ],
     "menus": {
       "explorer/context": [
@@ -64,7 +96,10 @@
       "properties": {
         "csd.typeLevelEdgeForm": {
           "type": "string",
-          "enum": ["generic", "string"],
+          "enum": [
+            "generic",
+            "string"
+          ],
           "default": "generic",
           "description": "Form of new type-level edge attributes: Draw<T>(…) (C# 11+) or Draw(nameof(T), …)."
         },
@@ -100,6 +135,6 @@
   "devDependencies": {
     "@types/node": "^22.0.0",
     "@types/vscode": "^1.100.0",
-    "@vscode/vsce": "^3.6.0"
+    "@vscode/vsce": "^4.1.1"
   }
 }

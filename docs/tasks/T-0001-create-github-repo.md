@@ -3,7 +3,7 @@ id: T-0001
 type: chore
 phase: 01-planning
 module: none
-status: todo
+status: doing
 priority: high
 depends-on: []
 ---

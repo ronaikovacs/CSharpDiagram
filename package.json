@@ -13,11 +13,14 @@
     "typecheck": "npm run typecheck --workspaces --if-present"
   },
   "devDependencies": {
-    "esbuild": "^0.25.0",
+    "esbuild": "^0.28.2",
     "typescript": "^5.9.0",
-    "vitest": "^3.2.0"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=22"
+  },
+  "overrides": {
+    "minimatch": "^11.0.10"
   }
 }

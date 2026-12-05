@@ -54,7 +54,7 @@ export interface BoxHeader {
   stereotype?: string;
 }
 
-/** What the user did on the canvas, in diagram terms; the engine decides which attributes to write (diagram-contract 5). All coordinates are absolute diagram units. */
+/** What the user did on the canvas, in diagram terms; the engine decides which attributes to write (diagram-contract 5). All coordinates are absolute diagram units; the engine rounds them to whole units (diagram-contract 5.1). */
 export type CanvasEdit =
   | MoveBoxEdit
   | ResizeBoxEdit
@@ -122,7 +122,7 @@ export interface SetColorEdit {
   color?: string;
 }
 
-/** Reroute an edge; writes `Draw`, `From` and `To` (diagram-contract 5.1). */
+/** Reroute an edge; writes `Draw` and `From`, and `To` when needed (diagram-contract 5.1). */
 export interface RerouteEdgeEdit {
   kind: "rerouteEdge";
   /** Edge id. */
@@ -165,9 +165,9 @@ export interface MoveLabelEdit {
   kind: "moveLabel";
   /** Edge id. */
   edge: string;
-  /** New position of the text baseline start. */
+  /** New x of the role name's text baseline start (as `Position`). */
   x: number;
-  /** New position of the text baseline. */
+  /** New y of the role name's text baseline start. */
   y: number;
 }
 

@@ -4,7 +4,7 @@ namespace Csd.Core.Contracts;
 
 /// <summary>
 /// What the user did on the canvas, in diagram terms; the engine decides which attributes to write (diagram-contract 5).
-/// All coordinates are absolute diagram units.
+/// All coordinates are absolute diagram units; the engine rounds them to whole units (diagram-contract 5.1).
 /// </summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "kind")]
 [JsonDerivedType(typeof(MoveBoxEdit), "moveBox")]
@@ -53,7 +53,7 @@ public sealed record SetCollapsedEdit(string Box, bool Collapsed) : CanvasEdit;
 /// <param name="Color">CSS colour; absent removes <c>Color</c>.</param>
 public sealed record SetColorEdit(string Box, string? Color = null) : CanvasEdit;
 
-/// <summary>Reroute an edge; writes <c>Draw</c>, <c>From</c> and <c>To</c> (diagram-contract 5.1).</summary>
+/// <summary>Reroute an edge; writes <c>Draw</c> and <c>From</c>, and <c>To</c> when needed (diagram-contract 5.1).</summary>
 /// <param name="Edge">Edge id.</param>
 /// <param name="Points">The user's orthogonal polyline from the source anchor to the target anchor, as last drawn.</param>
 public sealed record RerouteEdgeEdit(string Edge, IReadOnlyList<Point> Points) : CanvasEdit;
@@ -76,8 +76,8 @@ public sealed record ResetAnchorEdit(string Edge, AnchorEnd End) : CanvasEdit;
 
 /// <summary>Move an edge's role name; writes <c>Label</c>.</summary>
 /// <param name="Edge">Edge id.</param>
-/// <param name="X">New position of the text baseline start.</param>
-/// <param name="Y">New position of the text baseline.</param>
+/// <param name="X">New x of the role name's text baseline start (as <see cref="EdgeLabel.Position"/>).</param>
+/// <param name="Y">New y of the role name's text baseline start.</param>
 public sealed record MoveLabelEdit(string Edge, double X, double Y) : CanvasEdit;
 
 /// <summary>Change the kind of a member edge (diagram-contract 5.2).</summary>

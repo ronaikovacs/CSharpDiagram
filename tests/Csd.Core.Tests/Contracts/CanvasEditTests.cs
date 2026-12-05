@@ -94,15 +94,20 @@ public class CanvasEditTests
     [InlineData("""{"kind":"moveBox","box":"A","x":1,"y":2,"z":3}""")]
     [InlineData("""{"kind":"setEdgeKind","edge":"e","edgeKind":"generalization"}""")]
     [InlineData("""{"kind":"batch","edits":[{"kind":"explode"}]}""")]
+    [InlineData("""{"kind":"moveBox","Box":"A","x":1,"y":2}""")]
+    [InlineData("""{"kind":"moveBox","box":"A","x":"1","y":2}""")]
     public void InvalidEditsAreRejected(string json)
     {
         Assert.Throws<JsonException>(() => Read(json));
     }
 
-    [Fact]
-    public void MissingDiscriminatorIsRejected()
+    [Theory]
+    [InlineData("""{"box":"A","x":1,"y":2}""")]
+    [InlineData("""{"Kind":"moveBox","box":"A","x":1,"y":2}""")]
+    [InlineData("""{"kind":"batch","edits":[{"box":"A"}]}""")]
+    public void MissingDiscriminatorIsRejected(string json)
     {
         // System.Text.Json cannot create the abstract base type and throws NotSupportedException, not JsonException.
-        Assert.Throws<NotSupportedException>(() => Read("""{"box":"A","x":1,"y":2}"""));
+        Assert.Throws<NotSupportedException>(() => Read(json));
     }
 }

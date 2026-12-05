@@ -37,7 +37,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 |---|---|---|---|---|---|
 | [T-0011](T-0011-contract-generator.md) | task | Serializer options, common types and the TypeScript generator | done | high | — |
 | [T-0012](T-0012-diagram-model-records.md) | task | Diagram model records and the fixture round trip | done | high | T-0011 |
-| [T-0013](T-0013-canvas-edit-records.md) | task | Canvas edit union | doing | high | T-0011 |
+| [T-0013](T-0013-canvas-edit-records.md) | task | Canvas edit union | review | high | T-0011 |
 | [T-0014](T-0014-protocol-and-message-records.md) | task | JSON-RPC, message, metrics and error types | todo | high | T-0012, T-0013 |
 
 ## Phase 03 – 10 — Modules

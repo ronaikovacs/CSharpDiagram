@@ -1,6 +1,6 @@
 // Placeholder. Module 08 (VS Code extension) implements the host (docs/plan/08-module-vscode.md).
 import * as vscode from "vscode";
-import { protocolVersion } from "@csd/contract";
+import { ProtocolVersion } from "@csd/contract";
 
 const notImplemented = (feature: string) => () =>
   vscode.window.showInformationMessage(`CSD: ${feature} is not implemented yet.`);
@@ -25,7 +25,7 @@ export function deactivate(): void {
 class PlaceholderDiagramEditor implements vscode.CustomTextEditorProvider {
   resolveCustomTextEditor(document: vscode.TextDocument, panel: vscode.WebviewPanel): void {
     panel.webview.html = `<!doctype html><html><body>
-      <p>CSD diagram editor (protocol ${protocolVersion}) is not implemented yet.</p>
+      <p>CSD diagram editor (protocol ${ProtocolVersion.current}) is not implemented yet.</p>
       <p>${escapeHtml(document.uri.fsPath)}</p>
     </body></html>`;
   }

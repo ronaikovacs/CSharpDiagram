@@ -31,7 +31,7 @@ Generated files are committed and marked as generated. A test in `Csd.Core.Tests
 
 Serializer options are fixed in `ContractJson.Options`:
 
-- web defaults (camelCase)
+- web defaults (camelCase), but property names case-sensitive and numbers never read from strings (added in T-0011, engine strict per diagram-contract 9.1)
 - null omitted on write
 - camelCase string enums, integers not allowed
 - out-of-order discriminators allowed

@@ -75,7 +75,7 @@ Not in this phase: the conversion requests (phase 09 adds them).
 
 ### Errors and unknown data
 
-- Reading JSON with `ContractJson.Options` throws `JsonException` for an unknown `kind` / `type`, an unknown property, a missing required property, `null` for a non-nullable property, or an integer enum value. Phase 06 maps this to `invalidEdit` (for edits) or JSON-RPC invalid params.
+- Reading JSON with `ContractJson.Options` throws `JsonException` for an unknown `kind` / `type`, an unknown property, a missing required property, `null` for a non-nullable property, a property name in another case, a number in a string, or an integer enum value. A union object **without** its `kind` / `type` throws `NotSupportedException` instead (System.Text.Json cannot create the abstract base; found in T-0013). Phase 06 maps both exceptions to `invalidEdit` (for edits) or JSON-RPC invalid params.
 - Diagram-contract 9.1 is changed accordingly (user decision, 2026-12-05): the engine is strict; host and canvas ignore unknown properties and unknown `type` / `kind` values.
 
 ### Theme colours

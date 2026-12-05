@@ -1,0 +1,120 @@
+using System.Text.Json.Serialization;
+
+namespace Csd.Core.Contracts;
+
+/// <summary>
+/// What the user did on the canvas, in diagram terms; the engine decides which attributes to write (diagram-contract 5).
+/// All coordinates are absolute diagram units.
+/// </summary>
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "kind")]
+[JsonDerivedType(typeof(MoveBoxEdit), "moveBox")]
+[JsonDerivedType(typeof(ResizeBoxEdit), "resizeBox")]
+[JsonDerivedType(typeof(ResetSizeEdit), "resetSize")]
+[JsonDerivedType(typeof(SetCollapsedEdit), "setCollapsed")]
+[JsonDerivedType(typeof(SetColorEdit), "setColor")]
+[JsonDerivedType(typeof(RerouteEdgeEdit), "rerouteEdge")]
+[JsonDerivedType(typeof(ResetRouteEdit), "resetRoute")]
+[JsonDerivedType(typeof(SetAnchorEdit), "setAnchor")]
+[JsonDerivedType(typeof(ResetAnchorEdit), "resetAnchor")]
+[JsonDerivedType(typeof(MoveLabelEdit), "moveLabel")]
+[JsonDerivedType(typeof(SetEdgeKindEdit), "setEdgeKind")]
+[JsonDerivedType(typeof(AddNoteEdit), "addNote")]
+[JsonDerivedType(typeof(MoveNoteEdit), "moveNote")]
+[JsonDerivedType(typeof(SetNoteTextEdit), "setNoteText")]
+[JsonDerivedType(typeof(DeleteNoteEdit), "deleteNote")]
+[JsonDerivedType(typeof(HideEdit), "hide")]
+[JsonDerivedType(typeof(ShowEdit), "show")]
+[JsonDerivedType(typeof(BatchEdit), "batch")]
+public abstract record CanvasEdit;
+
+/// <summary>Move a box; writes <c>Position</c>.</summary>
+/// <param name="Box">Type id of the box.</param>
+/// <param name="X">New left edge.</param>
+/// <param name="Y">New top edge.</param>
+public sealed record MoveBoxEdit(string Box, double X, double Y) : CanvasEdit;
+
+/// <summary>Resize a box; writes <c>Size</c>.</summary>
+/// <param name="Box">Type id of the box.</param>
+/// <param name="Width">New width.</param>
+/// <param name="Height">New height.</param>
+public sealed record ResizeBoxEdit(string Box, double Width, double Height) : CanvasEdit;
+
+/// <summary>Return a box to its automatic size; removes <c>Size</c>.</summary>
+/// <param name="Box">Type id of the box.</param>
+public sealed record ResetSizeEdit(string Box) : CanvasEdit;
+
+/// <summary>Collapse or expand a box; adds or removes <c>Collapsed</c>.</summary>
+/// <param name="Box">Type id of the box.</param>
+/// <param name="Collapsed">True to show only the header.</param>
+public sealed record SetCollapsedEdit(string Box, bool Collapsed) : CanvasEdit;
+
+/// <summary>Set or remove a box's fill colour; writes <c>Color</c>.</summary>
+/// <param name="Box">Type id of the box.</param>
+/// <param name="Color">CSS colour; absent removes <c>Color</c>.</param>
+public sealed record SetColorEdit(string Box, string? Color = null) : CanvasEdit;
+
+/// <summary>Reroute an edge; writes <c>Draw</c>, <c>From</c> and <c>To</c> (diagram-contract 5.1).</summary>
+/// <param name="Edge">Edge id.</param>
+/// <param name="Points">The user's orthogonal polyline from the source anchor to the target anchor, as last drawn.</param>
+public sealed record RerouteEdgeEdit(string Edge, IReadOnlyList<Point> Points) : CanvasEdit;
+
+/// <summary>Return an edge to automatic routing; removes <c>Draw</c>.</summary>
+/// <param name="Edge">Edge id.</param>
+public sealed record ResetRouteEdit(string Edge) : CanvasEdit;
+
+/// <summary>Fix an edge end on a side of its box; writes <c>From</c> or <c>To</c>.</summary>
+/// <param name="Edge">Edge id.</param>
+/// <param name="End">Which end.</param>
+/// <param name="Side">The side of the box.</param>
+/// <param name="Position">0..1 along the side.</param>
+public sealed record SetAnchorEdit(string Edge, AnchorEnd End, Side Side, double Position) : CanvasEdit;
+
+/// <summary>Return an edge end to its automatic anchor; removes <c>From</c> or <c>To</c>.</summary>
+/// <param name="Edge">Edge id.</param>
+/// <param name="End">Which end.</param>
+public sealed record ResetAnchorEdit(string Edge, AnchorEnd End) : CanvasEdit;
+
+/// <summary>Move an edge's role name; writes <c>Label</c>.</summary>
+/// <param name="Edge">Edge id.</param>
+/// <param name="X">New position of the text baseline start.</param>
+/// <param name="Y">New position of the text baseline.</param>
+public sealed record MoveLabelEdit(string Edge, double X, double Y) : CanvasEdit;
+
+/// <summary>Change the kind of a member edge (diagram-contract 5.2).</summary>
+/// <param name="Edge">Edge id.</param>
+/// <param name="EdgeKind">The new kind; <c>none</c> shows the member in its compartment instead.</param>
+public sealed record SetEdgeKindEdit(string Edge, MemberEdgeKind EdgeKind) : CanvasEdit;
+
+/// <summary>Add a note; writes <c>Note</c>.</summary>
+/// <param name="Owner">"file", a type id or a member id.</param>
+/// <param name="Text">The note text.</param>
+/// <param name="X">Left edge of the note.</param>
+/// <param name="Y">Top edge of the note.</param>
+public sealed record AddNoteEdit(string Owner, string Text, double X, double Y) : CanvasEdit;
+
+/// <summary>Move a note; rewrites its <c>Note</c>.</summary>
+/// <param name="Note">Note id.</param>
+/// <param name="X">New left edge.</param>
+/// <param name="Y">New top edge.</param>
+public sealed record MoveNoteEdit(string Note, double X, double Y) : CanvasEdit;
+
+/// <summary>Change a note's text; rewrites its <c>Note</c>.</summary>
+/// <param name="Note">Note id.</param>
+/// <param name="Text">The new text.</param>
+public sealed record SetNoteTextEdit(string Note, string Text) : CanvasEdit;
+
+/// <summary>Delete a note; removes its <c>Note</c>.</summary>
+/// <param name="Note">Note id.</param>
+public sealed record DeleteNoteEdit(string Note) : CanvasEdit;
+
+/// <summary>Hide a type or member; writes <c>Hide</c>.</summary>
+/// <param name="Element">Type or member id.</param>
+public sealed record HideEdit(string Element) : CanvasEdit;
+
+/// <summary>Show a hidden type or member; removes <c>Hide</c> or adds <c>Show</c>.</summary>
+/// <param name="Element">Type or member id.</param>
+public sealed record ShowEdit(string Element) : CanvasEdit;
+
+/// <summary>Several edits as one undo step, applied in order against the original text (diagram-contract 5.2).</summary>
+/// <param name="Edits">The edits.</param>
+public sealed record BatchEdit(IReadOnlyList<CanvasEdit> Edits) : CanvasEdit;

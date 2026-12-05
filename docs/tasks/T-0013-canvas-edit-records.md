@@ -3,7 +3,7 @@ id: T-0013
 type: task
 phase: 02-module-contracts
 module: Contracts
-status: todo
+status: doing
 priority: high
 depends-on: [T-0011]
 ---

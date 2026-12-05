@@ -1,0 +1,18 @@
+namespace Csd.Core.Contracts;
+
+/// <summary>Everything the canvas draws for one document (diagram-contract 4).</summary>
+/// <param name="Bounds">Extent of everything drawn.</param>
+/// <param name="Boxes">One box per visible type.</param>
+/// <param name="Edges">Relationships between boxes.</param>
+/// <param name="Notes">Notes from doc comments and file comments.</param>
+/// <param name="Hidden">Hidden types and members, for a "show hidden elements" menu.</param>
+/// <param name="Title">Diagram title from <c>Title(…)</c>.</param>
+/// <param name="Canvas">Fixed canvas size from <c>Canvas(…)</c>; otherwise the canvas grows to fit.</param>
+public sealed record DiagramModel(
+    Rect Bounds,
+    IReadOnlyList<Box> Boxes,
+    IReadOnlyList<Edge> Edges,
+    IReadOnlyList<Note> Notes,
+    IReadOnlyList<HiddenElement> Hidden,
+    string? Title = null,
+    CanvasSize? Canvas = null);

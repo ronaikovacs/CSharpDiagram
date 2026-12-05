@@ -1,0 +1,18 @@
+namespace Csd.Core.Contracts;
+
+/// <summary>One member in a compartment, fully formatted by the engine (diagram-contract 4.1).</summary>
+/// <param name="Id">Member id (diagram-contract 3.2).</param>
+/// <param name="Text">The formatted text, e.g. "+ AddLine(product : Product, qty : int)".</param>
+/// <param name="Italic">True for abstract members.</param>
+/// <param name="Underline">True for static members.</param>
+/// <param name="Baseline">Y offset of the text baseline, relative to the box's top.</param>
+/// <param name="Source">The declaration, for "Go to Code".</param>
+/// <param name="Doc">Doc comment summary as plain text, for tooltips.</param>
+public sealed record MemberLine(
+    string Id,
+    string Text,
+    bool Italic,
+    bool Underline,
+    double Baseline,
+    Range Source,
+    string? Doc = null);

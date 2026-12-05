@@ -3,7 +3,7 @@ id: T-0014
 type: task
 phase: 02-module-contracts
 module: Contracts
-status: review
+status: done
 priority: high
 depends-on: [T-0012, T-0013]
 ---
@@ -44,7 +44,7 @@ Regenerate the TypeScript types. Then check the whole module against the phase 0
 
 ## Result
 
-Done on 2026-12-06 (status `review` until merged).
+Done on 2026-12-06; approved by the user.
 
 - **C# types:**
   - 6.2: `InitializeParams`, `InitializeResult`, `RenderParams`, `EditParams`, `EditSettings`, `TypeLevelEdgeForm`, `EditResult`, `ExportParams`, `ExportFormat`, `ExportResult`.

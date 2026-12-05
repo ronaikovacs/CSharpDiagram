@@ -1,0 +1,12 @@
+{
+  "name": "t0006-engine-spike",
+  "displayName": "T-0006 engine spike",
+  "version": "0.0.1",
+  "publisher": "csd-spike",
+  "private": true,
+  "engines": { "vscode": "^1.100.0" },
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "extensionDependencies": ["ms-dotnettools.vscode-dotnet-runtime"],
+  "dependencies": { "vscode-jsonrpc": "^8.2.1" }
+}

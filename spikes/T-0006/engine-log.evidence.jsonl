@@ -1,0 +1,24 @@
+{"ms":52,"event":"activate","vscode":"1.149.0","platform":"win32","arch":"x64"}
+{"ms":53.5,"event":"dotnet.findPath","ok":true,"result":{"dotnetPath":"C:\\Program Files\\dotnet\\dotnet.exe"}}
+{"ms":247.1,"event":"dotnet.acquire","ok":true,"result":{"dotnetPath":"c:\\Users\\marti\\AppData\\Local\\Temp\\claude\\s\\591827045721\\scratchpad\\vscode-t0005\\User\\globalStorage\\ms-dotnettools.vscode-dotnet-runtime\\.dotnet\\10.0.15~x64\\dotnet.exe"}}
+{"ms":308.8,"event":"dotnet.acquire (cached, 2nd call)","ok":true,"result":{"dotnetPath":"c:\\Users\\marti\\AppData\\Local\\Temp\\claude\\s\\591827045721\\scratchpad\\vscode-t0005\\User\\globalStorage\\ms-dotnettools.vscode-dotnet-runtime\\.dotnet\\10.0.15~x64\\dotnet.exe"}}
+{"ms":507.4,"event":"dotnet.acquire (bad version, error path)","ok":true}
+{"ms":1417,"event":"engine stderr","label":"first","text":"[engine] listening after 90 ms, pid 33592"}
+{"ms":1523,"event":"initialize","label":"first","msFromSpawn":347.7,"init":{"protocolVersion":"0.1","engineVersion":"0.0.0-spike","formatVersions":["0.1"],"processUptimeMs":170,"runtime":".NET 10.0.15"}}
+{"ms":308,"event":"diagram/parse #1 (cold Roslyn)","ok":true,"result":{"types":12,"ms":243}}
+{"ms":10.6,"event":"diagram/parse #2 (warm)","ok":true,"result":{"types":12,"ms":4}}
+{"ms":1910,"event":"round trip x20","avgMs":3.27,"maxMs":46.98}
+{"ms":212.6,"event":"debug/slow cancelled after 200 ms","ok":false,"error":"The task was cancelled.","code":-32800}
+{"ms":9.2,"event":"unknown method","ok":false,"error":"No method by the name 'diagram/nope' is found.","code":-32601}
+{"ms":2141,"event":"connection closed","label":"first"}
+{"ms":2151,"event":"engine exit","label":"first","code":3,"signal":null}
+{"ms":18.1,"event":"request pending during crash","ok":false,"error":"Pending response rejected since connection got disposed","code":-32097}
+{"ms":2380,"event":"engine stderr","label":"restart","text":"[engine] listening after 106 ms, pid 33752"}
+{"ms":2512,"event":"initialize","label":"restart","msFromSpawn":360.1,"init":{"protocolVersion":"0.1","engineVersion":"0.0.0-spike","formatVersions":["0.1"],"processUptimeMs":208,"runtime":".NET 10.0.15"}}
+{"ms":205.3,"event":"diagram/parse after restart","ok":true,"result":{"types":12,"ms":186}}
+{"ms":2.5,"event":"shutdown","ok":true,"result":null}
+{"ms":2724,"event":"engine stderr","label":"restart","text":"[engine] exiting"}
+{"ms":2734,"event":"connection closed","label":"restart"}
+{"ms":2741,"event":"engine exit","label":"restart","code":0,"signal":null}
+{"ms":19.6,"event":"process exit after exit notification","ok":true,"result":0}
+{"ms":2742,"event":"done"}

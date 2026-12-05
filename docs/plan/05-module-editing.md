@@ -24,7 +24,7 @@ Turn canvas edits into minimal text edits on the `.csd`, keeping the user's form
 
 **Key interfaces (names, detailed at phase start):** `EditApplier` (`text` + `CanvasEdit` + settings → `TextEdit[]`), `IEditHandler<TEdit>`, `RouteCanonicalizer`, `AttributeWriter` (in `Editing.Internal`).
 
-**Rough scope:** Medium–large; the rewriting technique comes from spike T-0002.
+**Rough scope:** Medium–large. Technique from spike T-0002: span-based `TextEdit`s computed from a fresh Roslyn parse of the text (no tree rewriting); the Csd attribute name list comes from one shared place.
 
 **Acceptance criteria (high level)**
 

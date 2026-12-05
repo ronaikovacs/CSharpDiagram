@@ -19,7 +19,7 @@ public class DiagramModelTests
     [Fact]
     public void FixtureRoundTrips()
     {
-        var json = File.ReadAllText(Fixtures.Path("AbstractFactory.model.json"));
+        var json = File.ReadAllText(Fixtures.PathOf("AbstractFactory.model.json"));
 
         var result = Read<RenderResult>(json);
 

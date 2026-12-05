@@ -4,7 +4,7 @@ namespace Csd.Core.Contracts;
 /// <param name="Bounds">Extent of everything drawn.</param>
 /// <param name="Boxes">One box per visible type.</param>
 /// <param name="Edges">Relationships between boxes.</param>
-/// <param name="Notes">Notes from doc comments and file comments.</param>
+/// <param name="Notes">Notes from <c>Note(…)</c> attributes.</param>
 /// <param name="Hidden">Hidden types and members, for a "show hidden elements" menu.</param>
 /// <param name="Title">Diagram title from <c>Title(…)</c>.</param>
 /// <param name="Canvas">Fixed canvas size from <c>Canvas(…)</c>; otherwise the canvas grows to fit.</param>

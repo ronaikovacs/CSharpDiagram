@@ -7,13 +7,13 @@ internal static class Fixtures
     public static string RepositoryRoot { get; } = FindRoot();
 
     /// <summary>Full path of a fixture file.</summary>
-    public static string Path(string fileName) => System.IO.Path.Combine(RepositoryRoot, "tests", "fixtures", fileName);
+    public static string PathOf(string fileName) => Path.Combine(RepositoryRoot, "tests", "fixtures", fileName);
 
     private static string FindRoot()
     {
         for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
         {
-            if (File.Exists(System.IO.Path.Combine(dir.FullName, "Csd.slnx")))
+            if (File.Exists(Path.Combine(dir.FullName, "Csd.slnx")))
             {
                 return dir.FullName;
             }

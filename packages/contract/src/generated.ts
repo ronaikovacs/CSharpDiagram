@@ -95,7 +95,7 @@ export interface DiagramModel {
   boxes: Box[];
   /** Relationships between boxes. */
   edges: Edge[];
-  /** Notes from doc comments and file comments. */
+  /** Notes from `Note(…)` attributes. */
   notes: Note[];
   /** Hidden types and members, for a "show hidden elements" menu. */
   hidden: HiddenElement[];

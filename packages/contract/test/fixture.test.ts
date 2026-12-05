@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import fixture from "../../../tests/fixtures/AbstractFactory.model.json";
-import type { Box, EdgeKind, RenderResult, TypeKind } from "../src/index";
+import type { EdgeKind, RenderResult, TypeKind } from "../src/index";
 
 // JSON imports widen string literals to `string`, so the fixture is checked against RenderResult with its
-// string-literal unions widened. This catches missing, extra-typed and misnamed properties at compile time;
-// the literal values themselves are checked by the C# round trip (DiagramModelTests.FixtureRoundTrips).
+// string-literal unions widened. This catches missing required properties and wrong primitive or structural
+// types at compile time. Extra or misnamed optional properties and enum values are caught by the C# round trip
+// (DiagramModelTests.FixtureRoundTrips).
 type Widen<T> = T extends string
   ? string
   : T extends number
@@ -39,8 +40,7 @@ describe("AbstractFactory fixture", () => {
   });
 
   it("uses only kinds the contract defines", () => {
-    const boxes: Box[] = result.model?.boxes ?? [];
-    for (const box of boxes) {
+    for (const box of result.model?.boxes ?? []) {
       expect(typeKinds).toContain(box.kind);
     }
     for (const edge of result.model?.edges ?? []) {

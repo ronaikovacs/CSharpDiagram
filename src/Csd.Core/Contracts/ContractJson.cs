@@ -10,7 +10,9 @@ namespace Csd.Core.Contracts;
 /// camelCase properties and enum values, optional values omitted instead of <c>null</c>.
 /// Reading is strict (diagram-contract 9.1): unknown properties, unknown discriminators, missing required
 /// properties, <c>null</c> for non-nullable properties, property names in another case, numbers in strings and integer
-/// enum values throw <see cref="JsonException"/>. Enum names are read case-insensitively (System.Text.Json behaviour).
+/// enum values throw <see cref="JsonException"/>. A union object without its discriminator spelled exactly throws
+/// <see cref="NotSupportedException"/>. Lenient: discriminators may come anywhere in the object, and enum names are read
+/// case-insensitively (diagram-contract 3, 9.1).
 /// </remarks>
 public static class ContractJson
 {

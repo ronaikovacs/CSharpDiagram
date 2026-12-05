@@ -58,7 +58,7 @@ Any change to the document (typing in the code view, undo, redo, a git checkout,
 ### 2.3 Canvas edit
 
 1. The user drops a dragged box. The canvas sends `edit` with a `CanvasEdit` (5) and the `documentVersion` of the model it was looking at.
-2. If the document version has changed since, the host drops the edit and sends the current model (the canvas redraws from it).
+2. If the document version has changed since, the host drops the edit, sends `editRejected` with reason `stale` (7.1) and then the current model (the canvas redraws from it).
 3. Otherwise the host calls `diagram/edit` with the text, version and edit.
 4. The engine returns `TextEdit[]` against that text (minimal edits, see app-decisions).
 5. The host applies all text edits as **one** document change, so one undo step undoes the whole canvas action.
@@ -68,7 +68,10 @@ Any change to the document (typing in the code view, undo, redo, a git checkout,
 
 ## 3. Common types
 
-JSON uses camelCase property names. Enumerations are camelCase strings. Optional properties are omitted when absent (never `null`, unless stated). The TypeScript definitions below are normative; the C# side mirrors them as records.
+JSON uses camelCase property names. Enumerations are camelCase strings. Optional properties are omitted when absent (never `null`, unless stated). The TypeScript definitions below are normative; the C# side mirrors them as records (`Csd.Core.Contracts`), and `@csd/contract` is generated from those records (ADR 0007).
+
+- **Numbers:** text positions (`line`, `character`), `documentVersion`, `routed` and the `route` lengths are integers; all other numbers (geometry, metrics, settings) may have fractions.
+- **Unions** (`CanvasEdit`, the messages of 7) carry their discriminator `kind` / `type`; it may appear anywhere in the object.
 
 ### 3.1 Geometry and text positions
 
@@ -285,7 +288,7 @@ The canvas sends an edit only when a gesture ends (drop, end of a reroute). Duri
 
 ```ts
 // params
-{ protocolVersion: "0.1"; client: string }          // client: "vscode", "visualstudio", "test"
+{ protocolVersion: "0.1"; client: string }          // client: informational, e.g. "vscode", "visualstudio", "test"; any string is accepted
 // result
 { protocolVersion: "0.1"; engineVersion: string; formatVersions: string[] }   // formatVersions: e.g. ["0.1"]
 ```
@@ -409,7 +412,7 @@ interface TextMetrics {
 
 - **Protocol version** (this document, `"0.1"`) and **format version** (`.csd`, csd-syntax.md) are independent.
 - `initialize` fails with `unsupportedProtocol` if the major versions differ. While the major version is 0, the minor version must match too.
-- New optional properties may be added within a minor version. The host and the canvas ignore unknown properties and unknown `type` / `kind` values. The engine is strict: it rejects unknown properties and unknown `kind` values (`invalidEdit` for edits, JSON-RPC invalid params otherwise), because it always ships together with the host and a mismatch is a bug.
+- New optional properties may be added within a minor version. The host and the canvas ignore unknown properties and unknown `type` / `kind` values. The engine is strict: it rejects unknown properties, unknown or missing `kind` values, property names in another case and numbers sent as strings (`invalidEdit` for edits, JSON-RPC invalid params otherwise), because it always ships together with the host and a mismatch is a bug. Enum values are the one leniency: the engine matches them case-insensitively, but senders must use the camelCase values.
 
 ### 9.2 JSON-RPC errors
 

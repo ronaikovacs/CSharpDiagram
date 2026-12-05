@@ -60,7 +60,7 @@ Written 2026-12-05 at the start of the phase. The types below are the public con
 | 6.3 | `Diagnostic`, `DiagnosticSeverity` (enum) | |
 | 7.1 | `HostMessage` (abstract, discriminator `type`): `ModelMessage`, `EditRejectedMessage`, `SelectMessage`, `ThemeMessage`; enums `RejectReason`, `ThemeKind` (`light`, `dark`, `highContrast`) | |
 | 7.2 | `CanvasMessage` (abstract, discriminator `type`): `ReadyMessage`, `MetricsChangedMessage`, `EditMessage`, `OpenAsCodeMessage`, `ExportMessage` | |
-| 8 | `TextMetrics` with `TextMetrics.Default` | Defaults: font `Consolas, 'Cascadia Mono', monospace`, size 11, `charWidth` 6.05, line height 16, padding 8 |
+| 8 | `TextMetrics` with `TextMetrics.Default` | Defaults: font `Consolas, 'Cascadia Mono', monospace`, size 11, `charWidth` 6.05, line height 16, padding 8. `Default` is C# only (the generator writes no static members of records); the canvas measures its own metrics |
 | 9.1 | `ProtocolVersion.Current`, `FormatVersion.Current` / `Supported` (exist) | |
 | 9.2 | `ErrorCodes` (static class): `UnsupportedProtocol` −32001, `UnreadableText` −32002, `InvalidEdit` −32003, `RequestCancelled` −32800 | |
 | — | `ContractJson.Options` | The serializer options of ADR 0007 |
@@ -76,6 +76,7 @@ Not in this phase: the conversion requests (phase 09 adds them).
 ### Errors and unknown data
 
 - Reading JSON with `ContractJson.Options` throws `JsonException` for an unknown `kind` / `type`, an unknown property, a missing required property, `null` for a non-nullable property, a property name in another case, a number in a string, or an integer enum value. A union object without a `kind` / `type` spelled exactly (missing, or e.g. `"Kind"`), also nested in a `batch`, throws `NotSupportedException` instead (System.Text.Json cannot create the abstract base; found in T-0013). Phase 06 maps both exceptions to `invalidEdit` (for edits) or JSON-RPC invalid params.
+- Lenient on purpose: the discriminator may appear anywhere in the object (`AllowOutOfOrderMetadataProperties`), and enum names are matched case-insensitively (System.Text.Json). Both are written in diagram-contract 3 and 9.1.
 - Diagram-contract 9.1 is changed accordingly (user decision, 2026-12-05): the engine is strict; host and canvas ignore unknown properties and unknown `type` / `kind` values.
 
 ### Theme colours

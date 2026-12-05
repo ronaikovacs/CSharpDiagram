@@ -241,6 +241,51 @@ export interface BatchEdit {
   edits: CanvasEdit[];
 }
 
+/** A message from the canvas to the host, sent with `postMessage` (diagram-contract 7.2). */
+export type CanvasMessage =
+  | ReadyMessage
+  | MetricsChangedMessage
+  | EditMessage
+  | OpenAsCodeMessage
+  | ExportMessage;
+
+/** The canvas is loaded; the host replies with `model`. */
+export interface ReadyMessage {
+  type: "ready";
+  /** Text metrics measured with the real font. */
+  metrics: TextMetrics;
+}
+
+/** Font or zoom-independent metrics changed, e.g. through settings. */
+export interface MetricsChangedMessage {
+  type: "metricsChanged";
+  /** The new text metrics. */
+  metrics: TextMetrics;
+}
+
+/** Apply a canvas edit (diagram-contract 2.3). */
+export interface EditMessage {
+  type: "edit";
+  /** The document version of the model the canvas was looking at. */
+  documentVersion: number;
+  /** The edit. */
+  edit: CanvasEdit;
+}
+
+/** Reopen the document in the text editor, optionally at a range (e.g. "Go to Code" on a member). */
+export interface OpenAsCodeMessage {
+  type: "openAsCode";
+  /** Where to place the cursor. */
+  range?: Range;
+}
+
+/** Export; the host asks for a file name and calls `diagram/export`. */
+export interface ExportMessage {
+  type: "export";
+  /** The export format. */
+  format: ExportFormat;
+}
+
 /** A fixed canvas size from `Canvas(…)` (diagram-contract 4). */
 export interface CanvasSize {
   /** Width in diagram units. */
@@ -342,6 +387,75 @@ export interface EdgeLabel {
   moved: boolean;
 }
 
+/** Parameters of `diagram/edit` (diagram-contract 6.2). */
+export interface EditParams {
+  /** The document's URI. */
+  uri: string;
+  /** The document version the text belongs to. */
+  documentVersion: number;
+  /** The full document text. */
+  text: string;
+  /** Text metrics from the canvas. */
+  metrics: TextMetrics;
+  /** The canvas edit to apply. */
+  edit: CanvasEdit;
+  /** App settings that affect the written text. */
+  settings: EditSettings;
+}
+
+/** Result of `diagram/edit` (diagram-contract 6.2). */
+export interface EditResult {
+  /** Echoed; the edits apply to this version's text. */
+  documentVersion: number;
+  /** Non-overlapping text edits, sorted by position. */
+  edits: TextEdit[];
+}
+
+/** App settings for `diagram/edit` (diagram-contract 6.2). */
+export interface EditSettings {
+  /** How type-level edge attributes are written (app-decisions). */
+  typeLevelEdgeForm: TypeLevelEdgeForm;
+  /** Route segments shorter than this count as zero (csd-syntax 4.7). */
+  jogThreshold: number;
+  /** Minimum length of a route's first segment (csd-syntax 4.7). */
+  minStub: number;
+  /** Snap coordinates to this grid, if set. */
+  grid?: number;
+}
+
+/** JSON-RPC error codes of the engine (diagram-contract 9.2). */
+export const ErrorCodes = {
+  /** Protocol version mismatch (`initialize`). */
+  unsupportedProtocol: -32001,
+  /** `diagram/edit` on text that has no model (syntax errors break the tree). */
+  unreadableText: -32002,
+  /** Unknown id, or an edit that does not apply to the element (diagram-contract 5.2). */
+  invalidEdit: -32003,
+  /** Cancelled with `$/cancelRequest`. */
+  requestCancelled: -32800,
+} as const;
+
+/** Export formats (diagram-contract 6.2); "mermaid" is reserved for after v1. */
+export type ExportFormat = "svg";
+
+/** Parameters of `diagram/export` (diagram-contract 6.2; the method is added in phase 10). */
+export interface ExportParams {
+  /** The document's URI. */
+  uri: string;
+  /** The full document text. */
+  text: string;
+  /** Text metrics for sizing boxes. */
+  metrics: TextMetrics;
+  /** The export format. */
+  format: ExportFormat;
+}
+
+/** Result of `diagram/export` (diagram-contract 6.2). */
+export interface ExportResult {
+  /** The exported file content. */
+  content: string;
+}
+
 /** Versions of the .csd file format (docs/csd-syntax.md) this build reads and writes. */
 export const FormatVersion = {
   /** The version written into new files. */
@@ -356,6 +470,65 @@ export interface HiddenElement {
   id: string;
   /** Display name, e.g. "Order.Snapshot". */
   name: string;
+}
+
+/** A message from the host to the canvas, sent with `postMessage` (diagram-contract 7.1). */
+export type HostMessage =
+  | ModelMessage
+  | EditRejectedMessage
+  | SelectMessage
+  | ThemeMessage;
+
+/** A new render result. Without `model`, the canvas keeps the last model, greyed out, and shows the errors. */
+export interface ModelMessage {
+  type: "model";
+  /** The document version that was rendered. */
+  documentVersion: number;
+  /** Problems in the text. */
+  diagnostics: Diagnostic[];
+  /** The diagram, if the text could be read. */
+  model?: DiagramModel;
+}
+
+/** The last edit was not applied; the canvas drops its provisional state. */
+export interface EditRejectedMessage {
+  type: "editRejected";
+  /** Why the edit was rejected. */
+  reason: RejectReason;
+  /** Details for the user. */
+  message?: string;
+}
+
+/** Select elements, e.g. after "Reveal in Diagram" from the code view. */
+export interface SelectMessage {
+  type: "select";
+  /** Box, edge, member or note ids. */
+  ids: string[];
+}
+
+/** The editor theme changed. The contract carries no colours: the canvas styles itself with the host's theme. */
+export interface ThemeMessage {
+  type: "theme";
+  /** The kind of theme. */
+  kind: ThemeKind;
+}
+
+/** Parameters of `initialize` (diagram-contract 6.2). */
+export interface InitializeParams {
+  /** The protocol version the client speaks, e.g. "0.1". */
+  protocolVersion: string;
+  /** "vscode", "visualstudio" or "test". */
+  client: string;
+}
+
+/** Result of `initialize` (diagram-contract 6.2). */
+export interface InitializeResult {
+  /** The protocol version the engine speaks. */
+  protocolVersion: string;
+  /** The engine's version. */
+  engineVersion: string;
+  /** The .csd format versions the engine can read, e.g. ["0.1"]. */
+  formatVersions: string[];
 }
 
 /** What an edge label shows (diagram-contract 4.2). */
@@ -446,6 +619,21 @@ export interface Rect {
   height: number;
 }
 
+/** Why the host rejected a canvas edit (diagram-contract 7.1). */
+export type RejectReason = "stale" | "invalid";
+
+/** Parameters of `diagram/render` (diagram-contract 6.2). */
+export interface RenderParams {
+  /** The document's URI. */
+  uri: string;
+  /** The document version the text belongs to. */
+  documentVersion: number;
+  /** The full document text. */
+  text: string;
+  /** Text metrics from the canvas. */
+  metrics: TextMetrics;
+}
+
 /** Result of `diagram/render` (diagram-contract 6.2). */
 export interface RenderResult {
   /** Echoed from the request. */
@@ -470,5 +658,25 @@ export interface TextEdit {
   newText: string;
 }
 
+/** Font measurements the engine needs to size boxes; all diagram text uses one monospace font (diagram-contract 8). */
+export interface TextMetrics {
+  /** CSS font-family, e.g. "Consolas, 'Cascadia Mono', monospace". */
+  fontFamily: string;
+  /** Font size in px at 100 % zoom. */
+  fontSize: number;
+  /** Width of one character, measured by the canvas. */
+  charWidth: number;
+  /** Height of one text line. */
+  lineHeight: number;
+  /** Space inside a box, around the text. */
+  padding: number;
+}
+
+/** The kind of editor theme (diagram-contract 7.1). */
+export type ThemeKind = "light" | "dark" | "highContrast";
+
 /** The kind of type a box shows (diagram-contract 4.1). */
 export type TypeKind = "class" | "interface" | "struct" | "record" | "recordStruct" | "enum" | "delegate";
+
+/** How type-level edge attributes are written (diagram-contract 6.2, csd-syntax 4.6). */
+export type TypeLevelEdgeForm = "generic" | "string";

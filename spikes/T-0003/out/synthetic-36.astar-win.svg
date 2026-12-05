@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1755 1360" width="1755" height="1360" font-family="Consolas, monospace" font-size="11">
+<defs><marker id="tri" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#fff" stroke="#333"/></marker><marker id="open" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#333"/></marker><marker id="dia" viewBox="0 0 16 10" refX="0" refY="5" markerWidth="16" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,5 L8,0 L16,5 L8,10 z" fill="#fff" stroke="#333"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/><text x="10" y="1350" fill="#555">synthetic-36 · astar-win · length   33048  bends 109  edges through boxes  0  crossings 131  overlap  5701  time     22.6 ms</text>
+<rect x="47" y="66" width="180" height="40" fill="#f4f7fb" stroke="#333"/><text x="137" y="82" text-anchor="middle" font-weight="bold">T00</text>
+<rect x="363" y="65" width="120" height="56" fill="#f4f7fb" stroke="#333"/><text x="423" y="81" text-anchor="middle" font-weight="bold">T01</text>
+<rect x="614" y="52" width="120" height="104" fill="#f4f7fb" stroke="#333"/><text x="674" y="68" text-anchor="middle" font-weight="bold">T02</text>
+<rect x="902" y="53" width="160" height="56" fill="#f4f7fb" stroke="#333"/><text x="982" y="69" text-anchor="middle" font-weight="bold">T03</text>
+<rect x="1208" y="68" width="160" height="40" fill="#f4f7fb" stroke="#333"/><text x="1288" y="84" text-anchor="middle" font-weight="bold">T04</text>
+<rect x="1445" y="75" width="140" height="40" fill="#f4f7fb" stroke="#333"/><text x="1515" y="91" text-anchor="middle" font-weight="bold">T05</text>
+<rect x="42" y="295" width="200" height="88" fill="#f4f7fb" stroke="#333"/><text x="142" y="311" text-anchor="middle" font-weight="bold">T06</text>
+<rect x="361" y="285" width="120" height="120" fill="#f4f7fb" stroke="#333"/><text x="421" y="301" text-anchor="middle" font-weight="bold">T07</text>
+<rect x="618" y="289" width="120" height="40" fill="#f4f7fb" stroke="#333"/><text x="678" y="305" text-anchor="middle" font-weight="bold">T08</text>
+<rect x="912" y="300" width="200" height="40" fill="#f4f7fb" stroke="#333"/><text x="1012" y="316" text-anchor="middle" font-weight="bold">T09</text>
+<rect x="1168" y="261" width="180" height="72" fill="#f4f7fb" stroke="#333"/><text x="1258" y="277" text-anchor="middle" font-weight="bold">T10</text>
+<rect x="1477" y="265" width="120" height="104" fill="#f4f7fb" stroke="#333"/><text x="1537" y="281" text-anchor="middle" font-weight="bold">T11</text>
+<rect x="57" y="512" width="140" height="104" fill="#f4f7fb" stroke="#333"/><text x="127" y="528" text-anchor="middle" font-weight="bold">T12</text>
+<rect x="356" y="505" width="120" height="40" fill="#f4f7fb" stroke="#333"/><text x="416" y="521" text-anchor="middle" font-weight="bold">T13</text>
+<rect x="642" y="511" width="120" height="72" fill="#f4f7fb" stroke="#333"/><text x="702" y="527" text-anchor="middle" font-weight="bold">T14</text>
+<rect x="901" y="493" width="140" height="40" fill="#f4f7fb" stroke="#333"/><text x="971" y="509" text-anchor="middle" font-weight="bold">T15</text>
+<rect x="1164" y="503" width="120" height="104" fill="#f4f7fb" stroke="#333"/><text x="1224" y="519" text-anchor="middle" font-weight="bold">T16</text>
+<rect x="1466" y="505" width="120" height="104" fill="#f4f7fb" stroke="#333"/><text x="1526" y="521" text-anchor="middle" font-weight="bold">T17</text>
+<rect x="89" y="700" width="160" height="40" fill="#f4f7fb" stroke="#333"/><text x="169" y="716" text-anchor="middle" font-weight="bold">T18</text>
+<rect x="359" y="701" width="120" height="40" fill="#f4f7fb" stroke="#333"/><text x="419" y="717" text-anchor="middle" font-weight="bold">T19</text>
+<rect x="627" y="718" width="200" height="120" fill="#f4f7fb" stroke="#333"/><text x="727" y="734" text-anchor="middle" font-weight="bold">T20</text>
+<rect x="902" y="707" width="180" height="40" fill="#f4f7fb" stroke="#333"/><text x="992" y="723" text-anchor="middle" font-weight="bold">T21</text>
+<rect x="1191" y="720" width="160" height="104" fill="#f4f7fb" stroke="#333"/><text x="1271" y="736" text-anchor="middle" font-weight="bold">T22</text>
+<rect x="1475" y="736" width="140" height="120" fill="#f4f7fb" stroke="#333"/><text x="1545" y="752" text-anchor="middle" font-weight="bold">T23</text>
+<rect x="97" y="936" width="120" height="120" fill="#f4f7fb" stroke="#333"/><text x="157" y="952" text-anchor="middle" font-weight="bold">T24</text>
+<rect x="326" y="942" width="180" height="40" fill="#f4f7fb" stroke="#333"/><text x="416" y="958" text-anchor="middle" font-weight="bold">T25</text>
+<rect x="608" y="926" width="140" height="104" fill="#f4f7fb" stroke="#333"/><text x="678" y="942" text-anchor="middle" font-weight="bold">T26</text>
+<rect x="910" y="969" width="140" height="88" fill="#f4f7fb" stroke="#333"/><text x="980" y="985" text-anchor="middle" font-weight="bold">T27</text>
+<rect x="1202" y="934" width="180" height="104" fill="#f4f7fb" stroke="#333"/><text x="1292" y="950" text-anchor="middle" font-weight="bold">T28</text>
+<rect x="1479" y="921" width="160" height="120" fill="#f4f7fb" stroke="#333"/><text x="1559" y="937" text-anchor="middle" font-weight="bold">T29</text>
+<rect x="41" y="1150" width="140" height="120" fill="#f4f7fb" stroke="#333"/><text x="111" y="1166" text-anchor="middle" font-weight="bold">T30</text>
+<rect x="332" y="1169" width="140" height="40" fill="#f4f7fb" stroke="#333"/><text x="402" y="1185" text-anchor="middle" font-weight="bold">T31</text>
+<rect x="659" y="1146" width="160" height="40" fill="#f4f7fb" stroke="#333"/><text x="739" y="1162" text-anchor="middle" font-weight="bold">T32</text>
+<rect x="899" y="1177" width="120" height="56" fill="#f4f7fb" stroke="#333"/><text x="959" y="1193" text-anchor="middle" font-weight="bold">T33</text>
+<rect x="1162" y="1182" width="200" height="40" fill="#f4f7fb" stroke="#333"/><text x="1262" y="1198" text-anchor="middle" font-weight="bold">T34</text>
+<rect x="1495" y="1182" width="200" height="56" fill="#f4f7fb" stroke="#333"/><text x="1595" y="1198" text-anchor="middle" font-weight="bold">T35</text>
+<polyline points="42,339 12,339 12,86 47,86" fill="none" stroke="#333" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<polyline points="618,309 495,309 495,93 483,93" fill="none" stroke="#333" marker-end="url(#tri)"/>
+<polyline points="912,320 750,320 750,104 734,104" fill="none" stroke="#333" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<polyline points="197,564 344,564 344,345 361,345" fill="none" stroke="#333" marker-end="url(#tri)"/>
+<polyline points="416,505 416,417 421,417 421,405" fill="none" stroke="#333" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<polyline points="971,493 971,352 1012,352 1012,340" fill="none" stroke="#333" marker-end="url(#tri)"/>
+<polyline points="1526,505 1526,381 1537,381 1537,369" fill="none" stroke="#333" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<polyline points="169,740 169,770 77,770 77,628 127,628 127,616" fill="none" stroke="#333" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<polyline points="627,778 491,778 491,525 476,525" fill="none" stroke="#333" marker-end="url(#tri)"/>
+<polyline points="1082,727 1152,727 1152,555 1164,555" fill="none" stroke="#333" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<polyline points="1271,720 1271,619 1224,619 1224,607" fill="none" stroke="#333" marker-end="url(#tri)"/>
+<polyline points="1545,736 1545,689 261,689 261,720 249,720" fill="none" stroke="#333" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<polyline points="416,942 416,753 419,753 419,741" fill="none" stroke="#333" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<polyline points="111,1150 111,1068 157,1068 157,1056" fill="none" stroke="#333" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<polyline points="739,1146 739,1069 980,1069 980,1057" fill="none" stroke="#333" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<polyline points="899,1205 831,1205 831,978 748,978" fill="none" stroke="#333" marker-end="url(#tri)"/>
+<polyline points="734,104 889,104 889,513 901,513" fill="none" stroke="#333" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="472,1189 647,1189 647,1069 1190,1069 1190,986 1202,986" fill="none" stroke="#333" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="1019,1205 1150,1205 1150,555 1164,555" fill="none" stroke="#333" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="1362,1202 1433,1202 1433,95 1445,95" fill="none" stroke="#333" marker-start="url(#dia)"/>
+<polyline points="481,345 889,345 889,772 1191,772" fill="none" stroke="#333" marker-start="url(#dia)"/>
+<polyline points="416,942 416,850 889,850 889,81 902,81" fill="none" stroke="#333" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="127,616 127,688 169,688 169,700" fill="none" stroke="#333" marker-start="url(#dia)"/>
+<polyline points="481,345 493,345 493,721 479,721" fill="none" stroke="#333" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="627,778 493,778 493,345 481,345" fill="none" stroke="#333" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="483,93 602,93 602,104 614,104" fill="none" stroke="#333"/>
+<polyline points="1537,265 1537,249 254,249 254,339 242,339" fill="none" stroke="#333" marker-start="url(#dia)"/>
+<polyline points="912,320 839,320 839,1134 484,1134 484,1189 472,1189" fill="none" stroke="#333" marker-start="url(#dia)"/>
+<polyline points="416,505 416,493 889,493 889,555 1164,555" fill="none" stroke="#333" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="1475,796 1463,796 1463,1210 1495,1210" fill="none" stroke="#333" marker-start="url(#dia)"/>
+<polyline points="181,1210 314,1210 314,417 1537,417 1537,369" fill="none" stroke="#333"/>
+<polyline points="899,1205 887,1205 887,727 902,727" fill="none" stroke="#333" marker-start="url(#dia)"/>
+<polyline points="476,525 596,525 596,1134 1150,1134 1150,1202 1162,1202" fill="none" stroke="#333"/>
+<polyline points="1224,607 1224,695 518,695 518,1189 472,1189" fill="none" stroke="#333" marker-start="url(#dia)"/>
+<polyline points="899,1205 484,1205 484,1189 472,1189" fill="none" stroke="#333" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="137,66 137,40 1156,40 1156,297 1168,297" fill="none" stroke="#333" marker-start="url(#dia)"/>
+<polyline points="227,86 314,86 314,1157 647,1157 647,1166 659,1166" fill="none" stroke="#333" marker-start="url(#dia)"/>
+<polyline points="157,936 157,868 1545,868 1545,856" fill="none" stroke="#333" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="1168,297 1124,297 1124,1205 1019,1205" fill="none" stroke="#333" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="363,93 254,93 254,564 197,564" fill="none" stroke="#333" marker-start="url(#dia)"/>
+<polyline points="363,93 261,93 261,996 217,996" fill="none" stroke="#333" marker-start="url(#dia)"/>
+<polyline points="356,525 209,525 209,564 197,564" fill="none" stroke="#333"/>
+<polyline points="992,747 992,836 1463,836 1463,796 1475,796" fill="none" stroke="#333" marker-start="url(#dia)"/>
+<polyline points="1597,317 1627,317 1627,796 1615,796" fill="none" stroke="#333"/>
+<polyline points="1208,88 1124,88 1124,1134 111,1134 111,1150" fill="none" stroke="#333" marker-start="url(#dia)"/>
+</svg>

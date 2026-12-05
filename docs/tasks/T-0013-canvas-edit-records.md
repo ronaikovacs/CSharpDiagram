@@ -3,7 +3,7 @@ id: T-0013
 type: task
 phase: 02-module-contracts
 module: Contracts
-status: review
+status: done
 priority: high
 depends-on: [T-0011]
 ---
@@ -36,7 +36,7 @@ Add `CanvasEdit` (discriminator `kind`) with its 18 cases from diagram-contract 
 
 ## Result
 
-Done on 2026-12-05 (status `review` until merged).
+Done on 2026-12-05; approved by the user.
 
 - **C# types:**
   - `src/Csd.Core/Contracts/CanvasEdit.cs`: the union and its 18 cases.

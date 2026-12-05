@@ -20,5 +20,9 @@ Option 1. `Csd.Core` and `Csd.Engine` target `net10.0` (current LTS; SDK pinned 
 ## Consequences
 
 - Small VSIX, one package for all platforms.
-- First start may download the runtime; the host must show progress and a clear error if acquisition fails (spike T-0006).
+- **First start may download the runtime.** In spike T-0006 that took about 9 s. The host:
+  - calls `dotnet.findPath` first, so an installed .NET 10+ is used without a download
+  - calls `dotnet.acquire` otherwise, with progress
+  - treats an `undefined` result as a failure (the Install Tool shows its own error notification) and shows one *Retry* message of its own
+- **Packaging:** the engine is published with `-p:UseAppHost=false` into the VSIX, without `.pdb` files. That is 13 MB, 4.8 MB zipped (T-0006).
 - Visual Studio extension: the engine process runs outside Visual Studio's .NET Framework 4.8 process, which also avoids Roslyn version conflicts.

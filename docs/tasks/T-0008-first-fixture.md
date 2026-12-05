@@ -3,7 +3,7 @@ id: T-0008
 type: task
 phase: 01-planning
 module: none
-status: todo
+status: doing
 priority: high
 depends-on: []
 ---

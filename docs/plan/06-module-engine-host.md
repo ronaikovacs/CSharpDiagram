@@ -24,7 +24,7 @@ Expose the engine as a JSON-RPC process implementing diagram-contract 6, through
 
 **Key interfaces (names, detailed at phase start):** `CsdService` (facade), `EngineServer` (JSON-RPC target in `Csd.Engine`).
 
-**Rough scope:** Small–medium; transport details from spike T-0006.
+**Rough scope:** Small–medium. Transport as in spike T-0006: `HeaderDelimitedMessageHandler` + `SystemTextJsonFormatter` with the contract options; `[JsonRpcMethod("diagram/…", UseSingleObjectParameterDeserialization = true)]`; stderr logging; publish with `UseAppHost=false`, `InvariantGlobalization`. Optional Roslyn warm-up after `initialize` (cold parse about 0.3 s).
 
 **Acceptance criteria (high level)**
 

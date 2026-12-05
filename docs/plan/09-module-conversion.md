@@ -4,7 +4,7 @@
 
 ## Goal
 
-Create and update `.csd` files from C# code: *Create .csd*, *Add to Diagram* (drop and command) and *Update from Code*.
+Create and update `.csd` files from C# code: *Create .csd*, *Add to Diagram* (command; drop postponed, spike T-0005) and *Update from Code*.
 
 ## Entry criteria
 
@@ -15,7 +15,7 @@ Create and update `.csd` files from C# code: *Create .csd*, *Add to Diagram* (dr
 
 **Boundaries**
 
-- **In:** reading `.cs` files and folders (no project loading); csd-syntax 6.1 conversion (strip bodies, initializers and real attributes, expand records and primary constructors, merge partials, keep doc comments); adding `using Csd;`, `Version` and `Include`; *Add to Diagram* inserting types at a drop position; 6.2 update (match by qualified name and member signature, keep attributes); engine requests and contract additions for these (decided at phase start); VS Code commands, Explorer menus, save dialog, Shift-drop handling (spike T-0005).
+- **In:** reading `.cs` files and folders (no project loading); csd-syntax 6.1 conversion (strip bodies, initializers and real attributes, expand records and primary constructors, merge partials, keep doc comments); adding `using Csd;`, `Version` and `Include`; *Add to Diagram* inserting types without `Position` (placed by auto-layout); 6.2 update (match by qualified name and member signature, keep attributes); engine requests and contract additions for these (decided at phase start); VS Code commands, Explorer menus (multi-select), save dialog. No drop handling in v1 (spike T-0005).
 - **Out:** skeleton generation (6.3, later); project loading (later).
 
 **Depends on:** Contracts, Model.
@@ -29,7 +29,7 @@ Create and update `.csd` files from C# code: *Create .csd*, *Add to Diagram* (dr
 **Acceptance criteria (high level)**
 
 - *Create .csd* on `examples/AbstractFactory/AbstractFactory.cs` produces a `.csd` equivalent to the example (modulo diagram attributes).
-- Dropping a `.cs` file adds its types at the drop point; types already present are unchanged.
+- *Add to Diagram* on a `.cs` file or folder adds its types to the active diagram; types already present are unchanged.
 - *Update from Code* keeps all diagram attributes of matched types and members (csd-syntax 6.2 rules tested).
 
 ## Contract

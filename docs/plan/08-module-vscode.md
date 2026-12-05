@@ -24,7 +24,7 @@ Host the diagram editor in VS Code: own the document, run the engine, bridge can
 
 **Key interfaces (names, detailed at phase start):** `activate`, `DiagramEditorProvider`, `EngineClient`, `RuntimeLocator`, `DiagnosticsPublisher`.
 
-**Rough scope:** Medium.
+**Rough scope:** Medium. Includes a follow-up spike: find a way to make drops from the VS Code Explorer reach the diagram webview (T-0005 found none on 1.149/Windows; try other versions/platforms, proposed APIs, OS Shift-drop with file contents). Also fix: a `.csd` opened from the command line opens as text, not in the default custom editor (seen in T-0005/T-0007).
 
 **Acceptance criteria (high level)**
 

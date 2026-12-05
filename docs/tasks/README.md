@@ -24,8 +24,8 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0002](T-0002-spike-roslyn-minimal-edits.md) | spike | Minimal attribute rewriting with Roslyn | done | high | — |
 | [T-0003](T-0003-spike-orthogonal-router.md) | spike | Orthogonal router and auto-layout approach | done | high | — |
 | [T-0004](T-0004-spike-contract-type-generation.md) | spike | Generate TypeScript types from C# contract records | done | high | — |
-| [T-0005](T-0005-spike-webview-explorer-drop.md) | spike | Drop from the Explorer into a custom-editor webview | doing | medium | T-0007 |
-| [T-0006](T-0006-spike-engine-startup.md) | spike | Runtime acquisition, engine start and JSON-RPC round trip | todo | high | T-0007 |
+| [T-0005](T-0005-spike-webview-explorer-drop.md) | spike | Drop from the Explorer into a custom-editor webview | done | medium | T-0007 |
+| [T-0006](T-0006-spike-engine-startup.md) | spike | Runtime acquisition, engine start and JSON-RPC round trip | doing | high | T-0007 |
 | [T-0007](T-0007-node-toolchain.md) | chore | Install Node.js and verify the TypeScript scaffold | done | high | — |
 | [T-0008](T-0008-first-fixture.md) | task | First fixture: AbstractFactory | todo | high | — |
 | [T-0010](T-0010-verify-scaffold.md) | chore | Verify the scaffold on a clean clone | done | high | — |

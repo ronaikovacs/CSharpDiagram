@@ -41,7 +41,7 @@ Parallel work: phase 07 (TypeScript, `packages/canvas`) touches no files of phas
 | Minimal text rewriting with Roslyn loses formatting or comments | Users stop trusting canvas edits | Spike T-0002; golden edit tests on fixtures |
 | Orthogonal routing quality (crossings, edges through boxes) | Diagrams look bad | Spike T-0003; router behind `IEdgeRouter` (Strategy) |
 | C#/TypeScript contract drift | Runtime errors between engine and canvas | Generated types (ADR 0007), spike T-0004; shared fixtures |
-| Explorer drop into a webview needs Shift | Users do not find *Add to Diagram* | Spike T-0005; command as alternative; hint in the canvas |
+| Explorer drops do not reach the webview (spike T-0005) | Adding types by drag and drop is not possible in v1 | *Add to Diagram* command in v1; follow-up spike in phase 08 |
 | .NET runtime acquisition fails or is slow | Extension does not start | Spike T-0006; clear error message with a retry |
 | Node.js not installed on the dev machine | TypeScript scaffold unverified | Chore T-0007 |
 | Text measurement differs between engine and canvas | Text overflows boxes | Monospace font, measured `charWidth` (diagram-contract 8); visual check in 07 |

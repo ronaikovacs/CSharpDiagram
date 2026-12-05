@@ -20,7 +20,8 @@ C# developers want UML class diagrams that stay close to their code: easy to cre
 | **Must** | Two-way editing through the text | Canvas edits become minimal text edits; text edits re-render the diagram; one undo stack |
 | **Must** | Open as code | The normal text editor with C# colouring (`csd` language); engine diagnostics in the Problems panel |
 | **Must** | Create `.csd` from `.cs` files or folders | Explorer context menu, save dialog (csd-syntax 6.1) |
-| **Must** | Add to Diagram | Drop `.cs` files/folders on a diagram (Shift in VS Code) or use the command |
+| **Must** | Add to Diagram | *Add to Diagram* command on `.cs` files/folders (Explorer context menu, multi-select) |
+| **Could** | Add to Diagram by drop | Drop `.cs` files on the diagram; VS Code does not deliver Explorer drops to the webview (spike T-0005), so this is postponed |
 | **Should** | Update from code | Refresh the model from changed code, keeping diagram attributes (csd-syntax 6.2) |
 | **Should** | Export as SVG | |
 | **Could** | Auto-arrange | Layered layout on demand |

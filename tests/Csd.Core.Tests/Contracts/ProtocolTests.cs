@@ -93,6 +93,32 @@ public class ProtocolTests
     }
 
     [Fact]
+    public void MessageTypeMayComeLast()
+    {
+        var message = JsonSerializer.Deserialize<CanvasMessage>("""{"format":"svg","type":"export"}""", ContractJson.Options);
+
+        Assert.Equal(new ExportMessage(ExportFormat.Svg), message);
+    }
+
+    [Theory]
+    [InlineData(typeof(HostMessage), """{"type":"explode"}""")]
+    [InlineData(typeof(CanvasMessage), """{"type":"explode"}""")]
+    [InlineData(typeof(CanvasMessage), """{"type":"export","format":"mermaid"}""")]
+    [InlineData(typeof(CanvasMessage), """{"type":"openAsCode","line":3}""")]
+    public void InvalidMessagesAreRejected(Type union, string json)
+    {
+        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize(json, union, ContractJson.Options));
+    }
+
+    [Theory]
+    [InlineData(typeof(HostMessage), """{"ids":["A"]}""")]
+    [InlineData(typeof(CanvasMessage), """{"Type":"export","format":"svg"}""")]
+    public void MessageWithoutTypeIsRejected(Type union, string json)
+    {
+        Assert.Throws<NotSupportedException>(() => JsonSerializer.Deserialize(json, union, ContractJson.Options));
+    }
+
+    [Fact]
     public void TextMetricsDefaultsAreThoseOfSection8()
     {
         Assert.Equal(new TextMetrics("Consolas, 'Cascadia Mono', monospace", 11, 6.05, 16, 8), TextMetrics.Default);

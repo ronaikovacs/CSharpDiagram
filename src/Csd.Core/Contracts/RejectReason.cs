@@ -6,6 +6,6 @@ public enum RejectReason
     /// <summary>The document changed since the canvas showed it.</summary>
     Stale,
 
-    /// <summary>The edit could not be applied, e.g. the engine answered <c>invalidEdit</c>.</summary>
+    /// <summary>The edit could not be applied, for example because the engine answered <c>invalidEdit</c>.</summary>
     Invalid,
 }

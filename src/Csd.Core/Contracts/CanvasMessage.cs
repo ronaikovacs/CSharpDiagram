@@ -20,7 +20,7 @@ public sealed record ReadyMessage(TextMetrics Metrics) : CanvasMessage;
 public sealed record MetricsChangedMessage(TextMetrics Metrics) : CanvasMessage;
 
 /// <summary>Apply a canvas edit (diagram-contract 2.3).</summary>
-/// <param name="DocumentVersion">The document version the canvas showed when the gesture ended.</param>
+/// <param name="DocumentVersion">The document version of the model the canvas was looking at.</param>
 /// <param name="Edit">The edit.</param>
 public sealed record EditMessage(int DocumentVersion, CanvasEdit Edit) : CanvasMessage;
 

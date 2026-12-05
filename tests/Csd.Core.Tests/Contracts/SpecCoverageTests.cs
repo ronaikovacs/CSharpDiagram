@@ -4,6 +4,7 @@ using Csd.Core.Contracts;
 namespace Csd.Core.Tests.Contracts;
 
 /// <summary>Every type of diagram-contract 3–9 exists in C# and in the generated TypeScript (phase 02 acceptance).</summary>
+/// <remarks>The expected list is kept by hand from the spec and the module contract; update it when the spec adds a type.</remarks>
 public partial class SpecCoverageTests
 {
     /// <summary>The contract types by spec section, as named in docs/plan/02-module-contracts.md.</summary>

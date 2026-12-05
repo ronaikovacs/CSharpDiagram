@@ -266,7 +266,7 @@ export interface MetricsChangedMessage {
 /** Apply a canvas edit (diagram-contract 2.3). */
 export interface EditMessage {
   type: "edit";
-  /** The document version the canvas showed when the gesture ended. */
+  /** The document version of the model the canvas was looking at. */
   documentVersion: number;
   /** The edit. */
   edit: CanvasEdit;

@@ -1,6 +1,6 @@
 # Phase 02 — Module: Contracts
 
-> Code: `Csd.Core.Contracts` + `packages/contract` · Status: **in progress** (contract detailed 2026-12-05).
+> Code: `Csd.Core.Contracts` + `packages/contract` · Status: **done** · Signed off by the user on 2026-12-06 (M1 reached: contract types on both sides).
 
 ## Goal
 
@@ -114,4 +114,4 @@ Parallelism only for tasks that touch separate files. **Final say:** the user. S
 - All tasks of this phase `done`; acceptance criteria above met.
 - `dotnet build`, `dotnet test`, `npm run typecheck`, `npm run build`, `npm test` pass; architecture tests pass.
 - Specs updated where the implementation clarified them.
-- User sign-off.
+- User sign-off: given 2026-12-06.

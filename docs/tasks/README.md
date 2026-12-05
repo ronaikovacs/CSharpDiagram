@@ -31,7 +31,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0010](T-0010-verify-scaffold.md) | chore | Verify the scaffold on a clean clone | done | high | — |
 | [T-0009](T-0009-planning-review.md) | review | Planning review and sign-off | done | high | T-0002 … T-0008, T-0010 |
 
-## Phase 02 — Module: Contracts
+## Phase 02 — Module: Contracts (done, signed off 2026-12-06)
 
 | Task | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|

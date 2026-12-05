@@ -171,7 +171,7 @@ interface Edge {
   target: string;               // box id; the To end
   member?: string;              // member id, for member edges
   points: Point[];              // absolute polyline, first point on the source box, last on the target box
-  routed: number;               // how many leading points come from Draw(…); 0 = fully automatic
+  routed: number;               // how many leading points come from From + Draw(…): the anchor plus one per Draw number; 0 = fully automatic
   route?: number[];             // the Draw(…) path as written, if present; it starts at `from`
   from: Anchor;
   to: Anchor;
@@ -194,6 +194,8 @@ interface EdgeLabel {
   moved: boolean;               // roleName only: true if Label(…) sets its position
 }
 ```
+
+`points` keeps the end of a `Draw` path as a point even when the automatic part continues in the same direction, so `points[routed - 1]` is always where the written path ends (the canvas uses it for route editing). All other points are corners.
 
 Markers follow from `kind`: hollow triangle at the target (generalization, realization), open arrow at the target (dependency), hollow or filled diamond at the source (aggregation, composition), ⊕ at the source (nesting). Realization and dependency lines are dashed, all others solid. The canvas draws markers and line styles; `points` end exactly on the box border.
 

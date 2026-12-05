@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Csd.Core/Csd.Core.csproj" />
+    <Project Path="src/Csd.Engine/Csd.Engine.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Csd.ArchitectureTests/Csd.ArchitectureTests.csproj" />
+    <Project Path="tests/Csd.Core.Tests/Csd.Core.Tests.csproj" />
+  </Folder>
+</Solution>

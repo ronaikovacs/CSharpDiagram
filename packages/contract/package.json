@@ -1,0 +1,12 @@
+{
+  "name": "@csd/contract",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TypeScript types of the component contract (docs/diagram-contract.md). Generated from the C# records in Csd.Core.Contracts; do not edit generated files by hand.",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

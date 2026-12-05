@@ -1,0 +1,7 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "CSD",
+  "scopeName": "source.csd",
+  "comment": "A .csd file is valid C# (docs/csd-syntax.md), so the grammar reuses VS Code's built-in C# grammar.",
+  "patterns": [{ "include": "source.cs" }]
+}

@@ -1,0 +1,105 @@
+{
+  "name": "csd-vscode",
+  "displayName": "C# Diagram (CSD)",
+  "description": "UML class diagrams written as C#: edit .csd files as drag-and-drop diagrams.",
+  "version": "0.1.0",
+  "private": true,
+  "publisher": "csd",
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": ["Visualization", "Programming Languages"],
+  "main": "./dist/extension.js",
+  "extensionDependencies": [
+    "ms-dotnettools.vscode-dotnet-runtime"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "csd",
+        "aliases": ["CSD", "csd"],
+        "extensions": [".csd"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "csd",
+        "scopeName": "source.csd",
+        "path": "./syntaxes/csd.tmLanguage.json"
+      }
+    ],
+    "customEditors": [
+      {
+        "viewType": "csd.diagram",
+        "displayName": "CSD Diagram",
+        "selector": [{ "filenamePattern": "*.csd" }],
+        "priority": "default"
+      }
+    ],
+    "commands": [
+      { "command": "csd.createCsd", "title": "Create .csd", "category": "CSD" },
+      { "command": "csd.addToDiagram", "title": "Add to Diagram", "category": "CSD" },
+      { "command": "csd.updateFromCode", "title": "Update from Code", "category": "CSD" },
+      { "command": "csd.openAsCode", "title": "Open as Code", "category": "CSD" },
+      { "command": "csd.exportSvg", "title": "Export as SVG", "category": "CSD" }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "csd.createCsd",
+          "when": "resourceExtname == .cs || explorerResourceIsFolder",
+          "group": "csd@1"
+        },
+        {
+          "command": "csd.addToDiagram",
+          "when": "(resourceExtname == .cs || explorerResourceIsFolder) && activeCustomEditorId == csd.diagram",
+          "group": "csd@2"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "CSD",
+      "properties": {
+        "csd.typeLevelEdgeForm": {
+          "type": "string",
+          "enum": ["generic", "string"],
+          "default": "generic",
+          "description": "Form of new type-level edge attributes: Draw<T>(…) (C# 11+) or Draw(nameof(T), …)."
+        },
+        "csd.routes.jogThreshold": {
+          "type": "number",
+          "default": 4,
+          "description": "Route segments shorter than this (diagram units) are removed when a route is written."
+        },
+        "csd.routes.minStub": {
+          "type": "number",
+          "default": 10,
+          "description": "Minimum length of a route's first segment (diagram units)."
+        },
+        "csd.grid": {
+          "type": "number",
+          "default": 0,
+          "description": "Snap positions and route bends to this grid (0 = off)."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --target=node22 --external:vscode --sourcemap --outfile=dist/extension.js",
+    "watch": "npm run build -- --watch",
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc -p tsconfig.json",
+    "package": "vsce package --no-dependencies"
+  },
+  "dependencies": {
+    "@csd/contract": "0.1.0",
+    "vscode-jsonrpc": "^8.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.100.0",
+    "@vscode/vsce": "^3.6.0"
+  }
+}

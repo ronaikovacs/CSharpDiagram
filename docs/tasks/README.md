@@ -1,0 +1,39 @@
+# Tasks and bugs
+
+One file per task or bug: `T-NNNN-short-title.md` (task, spike, chore, review) or `B-NNNN-short-title.md` (bug). Front matter:
+
+```yaml
+id: T-0001            # unique, consecutive
+type: task            # task | spike | chore | review | bug
+phase: 01-planning    # phase doc name in ../plan/
+module: none          # contracts | model | diagram | editing | engine-host | canvas | vscode | conversion | export | none
+status: todo          # todo | doing | review | done
+priority: high        # high | medium | low
+depends-on: []        # ids
+```
+
+Body: *Description*, *Acceptance criteria* (checkboxes), *Notes*, *Result*. The structure maps to GitHub issues later (milestone = phase, issue = task).
+
+Picking up a task: take the first `todo` task of the current phase whose dependencies are `done`, set it to `doing`, work on a branch `<type>/<id>-<slug>` (e.g. `spike/T-0002-roslyn-minimal-edits`), and set it to `review` when the acceptance criteria are met.
+
+## Phase 01 — Planning
+
+| Task | Type | Title | Status | Priority | Depends on |
+|---|---|---|---|---|---|
+| [T-0001](T-0001-create-github-repo.md) | chore | Create the GitHub repository and push | todo | high | — |
+| [T-0002](T-0002-spike-roslyn-minimal-edits.md) | spike | Minimal attribute rewriting with Roslyn | todo | high | — |
+| [T-0003](T-0003-spike-orthogonal-router.md) | spike | Orthogonal router and auto-layout approach | todo | high | — |
+| [T-0004](T-0004-spike-contract-type-generation.md) | spike | Generate TypeScript types from C# contract records | todo | high | — |
+| [T-0005](T-0005-spike-webview-explorer-drop.md) | spike | Drop from the Explorer into a custom-editor webview | todo | medium | T-0007 |
+| [T-0006](T-0006-spike-engine-startup.md) | spike | Runtime acquisition, engine start and JSON-RPC round trip | todo | high | T-0007 |
+| [T-0007](T-0007-node-toolchain.md) | chore | Install Node.js and verify the TypeScript scaffold | todo | high | — |
+| [T-0008](T-0008-first-fixture.md) | task | First fixture: AbstractFactory | todo | high | — |
+| [T-0009](T-0009-planning-review.md) | review | Planning review and sign-off | todo | high | T-0002, T-0003, T-0004, T-0005, T-0006, T-0007, T-0008 |
+
+## Phase 02 – 10 — Modules
+
+Tasks are created at the start of each module phase (see [../plan/00-overview.md](../plan/00-overview.md)).
+
+## Bugs
+
+None yet.

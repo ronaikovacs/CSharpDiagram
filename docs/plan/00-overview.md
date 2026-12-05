@@ -1,0 +1,53 @@
+# Plan — Overview
+
+> Status: **Draft** · Phases for v1 of the VS Code extension. Scope: [vision.md](../vision.md). Structure: [architecture.md](../architecture.md).
+
+## Phases
+
+| # | Phase | Doc | Depends on | Milestone |
+|---|---|---|---|---|
+| 01 | Planning (spikes, fixtures, sign-off) | [01-planning.md](01-planning.md) | — | M0 Plan signed off |
+| 02 | Module: Contracts | [02-module-contracts.md](02-module-contracts.md) | 01 | M1 Contract types on both sides |
+| 03 | Module: Model | [03-module-model.md](03-module-model.md) | 02 | |
+| 04 | Module: Diagram | [04-module-diagram.md](04-module-diagram.md) | 03 | |
+| 05 | Module: Editing | [05-module-editing.md](05-module-editing.md) | 03, 04 | |
+| 06 | Module: Engine host | [06-module-engine-host.md](06-module-engine-host.md) | 02–05 | M2 Engine renders and edits fixtures over JSON-RPC |
+| 07 | Module: Canvas | [07-module-canvas.md](07-module-canvas.md) | 02 (runs in parallel with 03–06) | |
+| 08 | Module: VS Code extension | [08-module-vscode.md](08-module-vscode.md) | 06, 07 | M3 Diagram editor usable in VS Code |
+| 09 | Module: Conversion | [09-module-conversion.md](09-module-conversion.md) | 03, 08 | M4 Create .csd, Add to Diagram, Update from code |
+| 10 | Module: Export | [10-module-export.md](10-module-export.md) | 04 (wired in 08) | M5 v1 release candidate |
+| 99 | Maintenance | [99-maintenance.md](99-maintenance.md) | M5 | |
+
+Order follows dependencies and risk: the contract first (everything depends on it), then the engine pipeline in data-flow order, with the canvas built in parallel against fixtures. Conversion and Export come last because the editor is usable without them.
+
+```
+01 ─► 02 ─┬─► 03 ─► 04 ─► 05 ─► 06 ─┐
+          │                         ├─► 08 ─► 09
+          └─► 07 ───────────────────┘     └─► 10
+```
+
+Parallel work: phase 07 (TypeScript, `packages/canvas`) touches no files of phases 03–06 (C#, `src/Csd.Core`). Within one phase, run agents in parallel only where tasks touch separate files.
+
+## How a phase is run
+
+- A **module phase** starts with the module outline in its phase doc. The phase's first step (module-phase skill) details the module contract and creates the tasks in [../tasks/](../tasks/README.md); then tasks are implemented one by one.
+- Every task is a file `docs/tasks/T-NNNN-*.md`; its status is the source of truth.
+- A phase ends when its exit criteria are met and the user has signed it off.
+
+## Risks
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| Minimal text rewriting with Roslyn loses formatting or comments | Users stop trusting canvas edits | Spike T-0002; golden edit tests on fixtures |
+| Orthogonal routing quality (crossings, edges through boxes) | Diagrams look bad | Spike T-0003; router behind `IEdgeRouter` (Strategy) |
+| C#/TypeScript contract drift | Runtime errors between engine and canvas | Generated types (ADR 0007), spike T-0004; shared fixtures |
+| Explorer drop into a webview needs Shift | Users do not find *Add to Diagram* | Spike T-0005; command as alternative; hint in the canvas |
+| .NET runtime acquisition fails or is slow | Extension does not start | Spike T-0006; clear error message with a retry |
+| Node.js not installed on the dev machine | TypeScript scaffold unverified | Chore T-0007 |
+| Text measurement differs between engine and canvas | Text overflows boxes | Monospace font, measured `charWidth` (diagram-contract 8); visual check in 07 |
+
+## Assumptions
+
+- Solo developer with Claude agents; GitHub private repo `CSharpDiagram` (created in T-0001 with the user's go-ahead).
+- VS Code ≥ 1.100; Node.js ≥ 22 for development.
+- Mermaid export, language server, attribute library and Visual Studio extension are after v1.

@@ -1,0 +1,23 @@
+{
+  "name": "csd",
+  "private": true,
+  "description": "C# Diagram (CSD): TypeScript workspaces for the canvas and the VS Code extension.",
+  "workspaces": [
+    "packages/contract",
+    "packages/canvas",
+    "packages/vscode"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

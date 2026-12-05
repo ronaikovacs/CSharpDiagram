@@ -1,0 +1,24 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+*.trx
+coverage*/
+
+# Node / TypeScript
+node_modules/
+dist/
+packages/canvas/dev/canvas.js*
+*.vsix
+.vscode-test/
+
+# Editors / OS
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude Code local settings
+.claude/settings.local.json

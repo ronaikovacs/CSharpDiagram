@@ -15,7 +15,7 @@ Draw a `DiagramModel` as SVG and turn the user's gestures into canvas edits, as 
 
 **Boundaries**
 
-- **In:** SVG rendering of boxes, compartments, edges with markers and labels, qualifiers, notes; selection, zoom and pan; gestures from app-decisions *Route editing* (move/resize boxes, drag segments and corners, insert steps, straighten corners, drag anchors and labels), notes, context menus (collapse, colour, edge kind, hide/show, open as code, export); provisional feedback while dragging (5.3); `ready` with measured `TextMetrics`; message handling (7); theme; dev harness loading fixture JSON.
+- **In:** SVG rendering of boxes, compartments, edges with markers and labels, qualifiers, notes; selection, zoom and pan; gestures from app-decisions *Route editing* (move/resize boxes, drag segments and corners, insert steps, straighten corners, drag anchors and labels), notes, context menus (collapse, colour, edge kind, hide/show, open as code, export — the canvas draws the entry and sends the `export` message, phase 10 handles it in the host); provisional feedback while dragging (5.3); `ready` with measured `TextMetrics`; message handling (7); theme; dev harness loading fixture JSON.
 - **Out:** layout, routing, text editing — all from the engine.
 
 **Depends on:** `@csd/contract`.

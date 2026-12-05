@@ -26,7 +26,7 @@ Csd.slnx                      .NET solution
 Directory.Build.props         shared .NET settings (net10.0, nullable, warnings as errors, analyzers)
 Directory.Packages.props      central NuGet versions
 src/Csd.Core/                 engine library: all modules as namespaces (below)
-src/Csd.Engine/               engine process: JSON-RPC server over Csd.Core.Service
+src/Csd.Engine/               engine process: JSON-RPC server over Csd.Core.Service (net10.0, framework-dependent, ADR 0003)
 tools/Csd.ContractGen/        generates packages/contract from Csd.Core.Contracts (ADR 0007)
 tests/Csd.Core.Tests/         unit and golden tests per module
 tests/Csd.ArchitectureTests/  module dependency rules (NetArchTest)
@@ -67,13 +67,13 @@ Each module may use only the modules listed. Enforced by `tests/Csd.Architecture
 | Export | Contracts |
 | Service | all modules |
 | `Csd.Engine` (project) | Service, Contracts |
-| `Csd.ContractGen` (tool) | Contracts |
+| `Csd.ContractGen` (tool, added in phase 02) | Contracts |
 
 Further rules:
 
 - A module's public contract is the public types in its root namespace. Implementation details live in `<Module>.Internal` and are `internal`; no other module may use another module's `Internal` namespace.
 - `Csd.Core` has no dependency on the transport (`StreamJsonRpc`) or on `Csd.Engine`.
-- External libraries in `Csd.Core`: Roslyn (`Microsoft.CodeAnalysis.CSharp`) for Model, Editing and Conversion. MSAGL (`AutomaticGraphLayout`) is used only in `Csd.Core.Diagram.Internal`, for the layered auto-arrange ([ADR 0010](adr/0010-msagl-for-auto-arrange.md)). It is checked by an architecture test, and no MSAGL type is public.
+- External libraries in `Csd.Core`: Roslyn (`Microsoft.CodeAnalysis.CSharp`) for Model, Editing and Conversion. After v1, MSAGL (`AutomaticGraphLayout`) for the layered auto-arrange, only in `Csd.Core.Diagram.Internal` ([ADR 0010](adr/0010-msagl-for-auto-arrange.md)); an architecture test will check this when it is added, and no MSAGL type is public.
 - A new dependency between modules needs an ADR and an update of this table and the architecture tests.
 
 ## Patterns
@@ -83,10 +83,10 @@ Chosen where they remove a concrete problem ([ADR 0009](adr/0009-design-patterns
 | Pattern | Where | Problem it solves |
 |---|---|---|
 | Facade | `Csd.Core.Service` | The engine process and tests need one stable entry point instead of wiring modules themselves. |
-| Command | `Csd.Core.Editing`: one handler per canvas edit kind | 18 edit kinds with different rules; a handler per kind keeps each rule isolated and testable, and `batch` composes them. |
-| Strategy | `Csd.Core.Diagram`: `IEdgeRouter`, `IAutoLayout` | Routing and layout algorithms will be replaced or tuned (spike T-0003) without touching edge derivation. |
+| Command | `Csd.Core.Editing`: one handler per canvas edit kind | 17 edit kinds with different rules plus `batch`; a handler per kind keeps each rule isolated and testable, and `batch` composes them. |
+| Strategy | `Csd.Core.Diagram`: `IEdgeRouter`, `IAutoLayout` | Routing and layout algorithms are tuned or replaced (spike T-0003, ADR 0010) without touching edge derivation. |
 | Visitor | `Csd.Core.Model`: Roslyn `CSharpSyntaxWalker` subclasses | Walking the syntax tree for types, members and attributes without type switches spread over the code. |
-| Adapter | `Csd.Core.Diagram.Internal`: MSAGL layered layout behind `IAutoLayout` ([ADR 0010](adr/0010-msagl-for-auto-arrange.md)) | MSAGL's geometry graph (y-up, sources above targets) must not leak into the module; the adapter converts and can be replaced by our own layout. |
+| Adapter (after v1) | `Csd.Core.Diagram.Internal`: MSAGL layered layout behind `IAutoLayout` ([ADR 0010](adr/0010-msagl-for-auto-arrange.md)) | MSAGL's geometry graph (y-up, sources above targets) must not leak into the module; the adapter converts and can be replaced by our own layout. |
 
 ## TypeScript side
 

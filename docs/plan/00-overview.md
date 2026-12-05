@@ -14,11 +14,11 @@
 | 06 | Module: Engine host | [06-module-engine-host.md](06-module-engine-host.md) | 02–05 | M2 Engine renders and edits fixtures over JSON-RPC |
 | 07 | Module: Canvas | [07-module-canvas.md](07-module-canvas.md) | 02 (runs in parallel with 03–06) | |
 | 08 | Module: VS Code extension | [08-module-vscode.md](08-module-vscode.md) | 06, 07 | M3 Diagram editor usable in VS Code |
-| 09 | Module: Conversion | [09-module-conversion.md](09-module-conversion.md) | 03, 08 | M4 Create .csd, Add to Diagram, Update from code |
-| 10 | Module: Export | [10-module-export.md](10-module-export.md) | 04 (wired in 08) | M5 v1 release candidate |
+| 09 | Module: Conversion | [09-module-conversion.md](09-module-conversion.md) | 03, 06, 08 | M4 Create .csd, Add to Diagram, Update from code |
+| 10 | Module: Export | [10-module-export.md](10-module-export.md) | 02 (module); 06, 08 (wiring) | M5 v1 release candidate |
 | 99 | Maintenance | [99-maintenance.md](99-maintenance.md) | M5 | |
 
-Order follows dependencies and risk: the contract first (everything depends on it), then the engine pipeline in data-flow order, with the canvas built in parallel against fixtures. Conversion and Export come last because the editor is usable without them.
+Order follows dependencies and risk: the contract first (everything depends on it), then the engine pipeline in data-flow order, with the canvas built in parallel against fixtures. Conversion and Export come last because the editor is usable without them. Each of them adds its own Service method, JSON-RPC method and VS Code command on top of phases 06 and 08.
 
 ```
 01 ─► 02 ─┬─► 03 ─► 04 ─► 05 ─► 06 ─┐
@@ -38,11 +38,13 @@ Parallel work: phase 07 (TypeScript, `packages/canvas`) touches no files of phas
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Minimal text rewriting with Roslyn loses formatting or comments | Users stop trusting canvas edits | Spike T-0002; golden edit tests on fixtures |
-| Orthogonal routing quality (crossings, edges through boxes) | Diagrams look bad | Spike T-0003; router behind `IEdgeRouter` (Strategy) |
+| Minimal text rewriting with Roslyn loses formatting or comments | Users stop trusting canvas edits | Spike T-0002: span-based edits kept formatting, comments and line endings in all cases; golden edit tests on fixtures |
+| Orthogonal routing quality | Diagrams look bad | Spike T-0003: own grid A* router never crosses boxes; open: crossings and overlapping parallel segments on dense diagrams, tuned in phase 04 behind `IEdgeRouter` |
+| Render time on large diagrams | Laggy editing above about 60 boxes | Measured in T-0003: routing 0.1 s at 64 boxes, 0.4 s at 100, 1.2 s at 150. Accepted for v1 (typical diagrams have under 40 boxes); renders are cancellable; later: route caching or a sparse visibility graph |
 | C#/TypeScript contract drift | Runtime errors between engine and canvas | Generated types (ADR 0007), spike T-0004; shared fixtures |
 | Explorer drops do not reach the webview (spike T-0005) | Adding types by drag and drop is not possible in v1 | *Add to Diagram* command in v1; follow-up spike in phase 08 |
-| .NET runtime acquisition fails or is slow | Extension does not start | Spike T-0006; clear error message with a retry |
+| .NET runtime acquisition fails or is slow | Extension does not start | Spike T-0006: installed runtime used first, download about 9 s once; *Retry* message on failure |
+| macOS and Linux untested (runtime acquisition, drops, rendering) | Platform-specific bugs | Accepted for planning; phase 08 tests on at least one other platform before the release candidate |
 | Node.js not installed on the dev machine | TypeScript scaffold unverified | Chore T-0007 |
 | Text measurement differs between engine and canvas | Text overflows boxes | Monospace font, measured `charWidth` (diagram-contract 8); visual check in 07 |
 
@@ -50,4 +52,4 @@ Parallel work: phase 07 (TypeScript, `packages/canvas`) touches no files of phas
 
 - Solo developer with Claude agents; GitHub private repo `CSharpDiagram` (created in T-0001 with the user's go-ahead).
 - VS Code ≥ 1.100; Node.js ≥ 22 for development.
-- Mermaid export, language server, attribute library and Visual Studio extension are after v1.
+- Mermaid export, language server, attribute library, auto-arrange, "pull in" and the Visual Studio extension are after v1.

@@ -39,7 +39,7 @@ T-0002, T-0003, T-0004, T-0007 and T-0008 are independent and can run in paralle
 
 ## Exit criteria
 
-- All planning tasks `done` (T-0001 may stay `todo` if the user postpones it).
+- All planning tasks `done`.
 - Spike results recorded; ADRs updated where results changed a decision.
 - Every module phase doc has a checked outline.
 - User sign-off recorded in T-0009.

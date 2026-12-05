@@ -31,7 +31,7 @@ Define the component contract as C# records and generate the TypeScript types fr
 - Every type in diagram-contract.md 3–7 exists in C# and in `@csd/contract`.
 - C# serialization of a sample of each type matches the JSON shape in the contract (camelCase, omitted optionals, string enums).
 - Regenerating the TypeScript types produces no diff; CI fails on drift.
-- Contract changes pending from app-decisions (theme colours, add-types edit) are decided and added, or explicitly postponed.
+- Theme colours for the canvas (ADR 0005, contract 7.1) are decided and added, or explicitly postponed. (The conversion requests, incl. adding types, are added in phase 09.)
 
 ## Contract
 

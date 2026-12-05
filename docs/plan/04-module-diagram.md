@@ -15,7 +15,7 @@ Turn a `CsdModel` into a `DiagramModel` with complete geometry: boxes, compartme
 
 **Boundaries**
 
-- **In:** edge derivation (csd-syntax 5: associations with multiplicities and qualifiers, generalization, realization, nesting, dependencies by source); hierarchical visibility and dependency settings (4.5); member display and box headers (3.6, 3.7) in both member styles; text measurement from `TextMetrics`; box sizing; auto-placement of boxes without `Position`; anchors (4.6); route construction from `From` + `Draw` and automatic completion (4.7); label and note placement; hidden-element list.
+- **In:** edge derivation (csd-syntax 5: associations with multiplicities and qualifiers, generalization, realization, nesting, dependencies by source); hierarchical visibility and dependency settings (4.5); member display and box headers (3.6, 3.7) in both member styles; text measurement from `TextMetrics`; box sizing; auto-placement of boxes without `Position`; anchors (4.6); route construction from `From` + `Draw` and automatic completion (4.7); label and note placement; hidden-element list; the csd-syntax 2–4 diagnostics that need edges or visibility (see phase 03).
 - **Out:** writing routes back (Editing); SVG (Export).
 
 **Depends on:** Contracts, Model.
@@ -24,11 +24,11 @@ Turn a `CsdModel` into a `DiagramModel` with complete geometry: boxes, compartme
 
 **Key interfaces (names, detailed at phase start):** `DiagramBuilder` (`CsdModel` + `TextMetrics` → `DiagramModel`), `EdgeDeriver`, `IEdgeRouter`, `IAutoLayout` (Strategy, ADR 0009), `TextMeasurer`.
 
-**Rough scope:** Large. Routing per spike T-0003: own orthogonal visibility grid + A* (bend penalty, multi-source/target anchor choice, hierarchy side preference, anchor spreading, windowed grid). Tuning needed for crossings and nudging of parallel segments. `IAutoLayout`: grid placement for unpositioned boxes in v1; auto-arrange via MSAGL Sugiyama behind an `IAutoLayout` adapter in `Diagram.Internal` ([ADR 0010](../adr/0010-msagl-for-auto-arrange.md)); add the architecture test "only Diagram.Internal references Microsoft.Msagl".
+**Rough scope:** Large. Routing per spike T-0003: own orthogonal visibility grid + A* (bend penalty, multi-source/target anchor choice, hierarchy side preference, anchor spreading, windowed grid). Tuning needed for crossings and nudging of parallel segments. `IAutoLayout`: grid placement for unpositioned boxes. Auto-arrange (MSAGL adapter, ADR 0010) is after v1 and not part of this phase.
 
 **Acceptance criteria (high level)**
 
-- The AbstractFactory fixture renders to its expected `.model.json` (geometry within tolerance of the hand-drawn SVG).
+- The AbstractFactory fixture renders with the same structure and ids as the hand-written `.model.json`; geometry differs where the text metrics give other sizes (tests/fixtures/README.md). After review, the engine output replaces the hand-written file and becomes the golden file.
 - Every edge rule in csd-syntax.md 5 has a test, incl. "member shown as edge is not listed in the box".
 - Routes follow `From` + `Draw` exactly; automatic parts never cross the source or target box.
 - Rendering the same text twice gives identical output (deterministic).

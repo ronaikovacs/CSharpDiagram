@@ -8,17 +8,17 @@ Create and update `.csd` files from C# code: *Create .csd*, *Add to Diagram* (co
 
 ## Entry criteria
 
-- Phase 01 signed off; dependencies done: Contracts, Model.
+- Phase 01 signed off; dependencies done: Contracts, Model; the engine host (06) and the VS Code extension (08) for wiring.
 - Relevant spikes and their ADR updates are done (see [01-planning.md](01-planning.md)).
 
 ## Outline
 
 **Boundaries**
 
-- **In:** reading `.cs` files and folders (no project loading); csd-syntax 6.1 conversion (strip bodies, initializers and real attributes, expand records and primary constructors, merge partials, keep doc comments); adding `using Csd;`, `Version` and `Include`; *Add to Diagram* inserting types without `Position` (placed by auto-layout); 6.2 update (match by qualified name and member signature, keep attributes); engine requests and contract additions for these (decided at phase start); VS Code commands, Explorer menus (multi-select), save dialog. No drop handling in v1 (spike T-0005).
+- **In:** reading `.cs` files and folders (no project loading); csd-syntax 6.1 conversion (strip bodies, initializers and real attributes, expand records and primary constructors, merge partials, keep doc comments); adding `using Csd;`, `Version` and `Include`; *Add to Diagram* inserting types without `Position` (placed by auto-layout); 6.2 update (match by qualified name and member signature, keep attributes); the Service methods, JSON-RPC requests and contract additions for these (decided at phase start); VS Code commands, Explorer menus (multi-select), save dialog. No drop handling in v1 (spike T-0005). Decided at phase start: where *Update from Code* finds the `.cs` sources (the `.csd` has only `Include` patterns and the engine is stateless: workspace scan, a stored folder, or a prompt), and whether *Add to Diagram* without an active diagram asks with a quick pick of open `.csd` files (the current `package.json` `when` clause hides it instead).
 - **Out:** skeleton generation (6.3, later); project loading (later).
 
-**Depends on:** Contracts, Model.
+**Depends on:** Conversion module: Contracts, Model. Wiring: Service (phase 06) and `packages/vscode` (phase 08).
 
 **Owned data:** None (stateless).
 

@@ -4,7 +4,7 @@
 
 ## Purpose
 
-C# developers want UML class diagrams that stay close to their code: easy to create from existing types, easy to read and diff as text, and easy to lay out by hand. CSD (C-Sharp-Diagram) stores a class diagram as a `.csd` file: valid C# declarations plus layout attributes ([csd-syntax.md](csd-syntax.md)). The VS Code extension opens such a file as a drag-and-drop diagram.
+C# developers want UML class diagrams that stay close to their code: easy to create from existing types, easy to read and diff as text, and easy to lay out by hand. CSD (C# Diagram) stores a class diagram as a `.csd` file: valid C# declarations plus layout attributes ([csd-syntax.md](csd-syntax.md)). The VS Code extension opens such a file as a drag-and-drop diagram.
 
 ## Users
 
@@ -24,7 +24,6 @@ C# developers want UML class diagrams that stay close to their code: easy to cre
 | **Could** | Add to Diagram by drop | Drop `.cs` files on the diagram; VS Code does not deliver Explorer drops to the webview (spike T-0005), so this is postponed |
 | **Should** | Update from code | Refresh the model from changed code, keeping diagram attributes (csd-syntax 6.2) |
 | **Should** | Export as SVG | |
-| **Could** | Auto-arrange | Layered layout on demand |
 
 ## Non-goals for v1
 
@@ -32,6 +31,8 @@ C# developers want UML class diagrams that stay close to their code: easy to cre
 - Language server for the code view: completion, hover and attribute diagnostics while typing (later; noted in [app-decisions.md](app-decisions.md)).
 - The `Csd` attribute library / NuGet package (later; not needed while the code view is the `csd` language).
 - Visual Studio extension (after v1; reuses engine and canvas).
+- Auto-arrange command (after v1; ADR 0010 decides its layout algorithm).
+- "Pull in" of referenced types (csd-syntax 5.1; after v1).
 - Skeleton generation `.csd` → C# (csd-syntax 6.3; later).
 - Project loading (`.csproj` / `.sln`); v1 reads files and folders directly.
 - Diagram types other than class diagrams; diagonal edge routes.

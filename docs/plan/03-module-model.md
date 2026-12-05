@@ -15,12 +15,12 @@ Read `.csd` text into a model of types, members and diagram attributes, with dia
 
 **Boundaries**
 
-- **In:** Roslyn parsing (`LanguageVersion.Latest`); collecting `[diagram: …]` lists wherever Roslyn attaches them; types (incl. partial merging, nested types, records expanded, delegates), members, modifiers, doc comments; recognizing diagram attributes (unqualified with `using Csd;`, qualified, aliases, optional `Attribute` suffix); argument parsing incl. generic and string type-level forms; all warnings and info messages of csd-syntax.md 2–4; element ids (diagram-contract 3.2); source ranges.
+- **In:** Roslyn parsing (`LanguageVersion.Latest`); collecting `[diagram: …]` lists wherever Roslyn attaches them; types (incl. partial merging, nested types, records expanded, delegates), members, modifiers, doc comments; recognizing diagram attributes (unqualified with `using Csd;`, qualified, aliases, optional `Attribute` suffix); argument parsing incl. generic and string type-level forms; the warnings and info messages of csd-syntax.md 2–4 that need only the parsed file (syntax, attribute placement and arguments) — those that need edges or visibility (e.g. route attributes on a member that creates no edge, unknown type-level targets, `Show` inside a hidden type) are reported by Diagram, and Service merges both into `RenderResult.diagnostics`; element ids (diagram-contract 3.2); source ranges.
 - **Out:** edges, visibility resolution, geometry (Diagram); writing text (Editing).
 
 **Depends on:** Contracts.
 
-**Owned data:** `CsdModel` (immutable): types, members, attributes with their source spans, file settings, diagnostics.
+**Owned data:** `CsdModel` (immutable): types, members, attributes with their source spans, file settings, diagnostics. Also the catalogue of Csd attribute names, which Editing uses to recognise diagram attributes (spike T-0002).
 
 **Key interfaces (names, detailed at phase start):** `CsdParser` (text → `CsdModel`), `CsdModel`, `TypeDecl`, `MemberDecl`, `DiagramAttribute`, `FileSettings`; Roslyn walkers in `Model.Internal` (Visitor, ADR 0009).
 
@@ -29,7 +29,7 @@ Read `.csd` text into a model of types, members and diagram attributes, with dia
 **Acceptance criteria (high level)**
 
 - `examples/AbstractFactory/AbstractFactory.csd` and every code example in csd-syntax.md parse into the expected model.
-- Each warning/info rule in csd-syntax.md 2–4 has a test.
+- Each warning/info rule of csd-syntax.md 2–4 owned by Model has a test.
 - Semantic diagnostics (CS0501, CS8968, …) are never reported; syntax errors are.
 - Element ids match diagram-contract 3.2.
 

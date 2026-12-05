@@ -15,8 +15,8 @@ Host the diagram editor in VS Code: own the document, run the engine, bridge can
 
 **Boundaries**
 
-- **In:** custom text editor `csd.diagram` (default for `*.csd`) with the canvas webview (CSP, resource URIs); runtime acquisition via the .NET Install Tool and engine process lifecycle (start, restart on crash, stop); flows 2.1–2.3 of diagram-contract (debounced render, version check, one undo step per edit); *Open as Code* / *Reveal*; `csd` language and grammar (ADR 0008) with diagnostics in Problems; settings `csd.*`; output channel for engine logs; *Export as SVG* command wiring.
-- **Out:** conversion logic (phase 09 adds the commands' engine side).
+- **In:** custom text editor `csd.diagram` (default for `*.csd`) with the canvas webview (CSP, resource URIs); runtime acquisition via the .NET Install Tool and engine process lifecycle (start, restart on crash, stop); flows 2.1–2.3 of diagram-contract (debounced render, version check, one undo step per edit); *Open as Code* / *Reveal*; `csd` language and grammar (ADR 0008) with diagnostics in Problems; settings `csd.*` (mapped to the `diagram/edit` settings: `csd.routes.jogThreshold` → `jogThreshold`, defaulting to the grid size when a grid is set and the setting is not changed; `csd.routes.minStub` → `minStub`); output channel for engine logs; diagnostics for `.csd` text documents also when no diagram is open (the host calls `diagram/render` for open `csd` documents and publishes only the diagnostics, ADR 0008).
+- **Out:** the conversion commands (phase 09) and the *Export as SVG* command (phase 10), engine and VS Code side; the placeholders in `package.json` stay until then.
 
 **Depends on:** `@csd/contract`, the canvas bundle, the engine process.
 
@@ -32,6 +32,7 @@ Host the diagram editor in VS Code: own the document, run the engine, bridge can
 - Reopening as text shows C# colouring and engine diagnostics, no C# extension errors.
 - Killing the engine process recovers on the next request.
 - A few `@vscode/test-electron` integration tests cover open, edit, undo.
+- Before the release candidate, open, edit and engine start are checked by hand on at least one platform other than Windows (macOS or Linux).
 
 ## Contract
 

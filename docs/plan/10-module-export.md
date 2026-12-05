@@ -8,17 +8,17 @@ Export a diagram as a standalone SVG file.
 
 ## Entry criteria
 
-- Phase 01 signed off; dependencies done: Contracts.
+- Phase 01 signed off; dependencies done: Contracts; the engine host (06) and the VS Code extension (08) for wiring.
 - Relevant spikes and their ADR updates are done (see [01-planning.md](01-planning.md)).
 
 ## Outline
 
 **Boundaries**
 
-- **In:** rendering a `DiagramModel` to SVG with the same look as the canvas (markers, dashed lines, notes, underline/italic), embedded font settings; `diagram/export` request; save dialog in VS Code.
+- **In:** rendering a `DiagramModel` to SVG with the same look as the canvas (markers, dashed lines, notes, underline/italic), embedded font settings; `Export` in the Service and the `diagram/export` request; the *Export as SVG* command, the canvas `export` message and the save dialog in VS Code. This phase owns export end to end.
 - **Out:** Mermaid export (later).
 
-**Depends on:** Contracts.
+**Depends on:** Export module: Contracts. Wiring: Service (phase 06) and `packages/vscode` (phase 08).
 
 **Owned data:** None.
 

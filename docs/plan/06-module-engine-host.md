@@ -4,21 +4,21 @@
 
 ## Goal
 
-Expose the engine as a JSON-RPC process implementing diagram-contract 6, through a facade over the modules.
+Expose the engine as a JSON-RPC process implementing `initialize`, `diagram/render`, `diagram/edit` and `shutdown`/`exit` of diagram-contract 6, through a facade over the modules.
 
 ## Entry criteria
 
-- Phase 01 signed off; dependencies done: Contracts, Model, Diagram, Editing, Conversion, Export (Service); `Csd.Engine` → Service, Contracts only.
+- Phase 01 signed off; dependencies done: Contracts, Model, Diagram, Editing.
 - Relevant spikes and their ADR updates are done (see [01-planning.md](01-planning.md)).
 
 ## Outline
 
 **Boundaries**
 
-- **In:** `Csd.Core.Service` facade (ADR 0009) with `Render`, `Edit`, `Export` and the conversion requests; `Csd.Engine` console app with StreamJsonRpc over stdio, LSP-style framing; `initialize`, `diagram/render`, `diagram/edit`, `diagram/export`, `shutdown` / `exit`; cancellation; error codes (9.2); logging to stderr; protocol version check.
-- **Out:** document state (the engine is stateless, ADR 0004).
+- **In:** `Csd.Core.Service` facade (ADR 0009) with `Render` and `Edit`; `Csd.Engine` console app with StreamJsonRpc over stdio, LSP-style framing; `initialize`, `diagram/render`, `diagram/edit`, `shutdown` / `exit`; cancellation; error codes (9.2); logging to stderr; protocol version check.
+- **Out:** document state (the engine is stateless, ADR 0004). The conversion requests and `diagram/export`: phases 09 and 10 each add their Service method and JSON-RPC method on top of this phase.
 
-**Depends on:** Contracts, Model, Diagram, Editing, Conversion, Export (Service); `Csd.Engine` → Service, Contracts only.
+**Depends on:** Service uses Contracts, Model, Diagram, Editing (Conversion and Export are added in phases 09 and 10); `Csd.Engine` → Service, Contracts only.
 
 **Owned data:** None (stateless).
 

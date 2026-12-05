@@ -273,7 +273,7 @@ The canvas sends an edit only when a gesture ends (drop, end of a reroute). Duri
 
 ### 6.1 Transport
 
-- The engine is started by the host as a child process: `dotnet Csd.Engine.dll` (or a self-contained executable).
+- The engine is started by the host as a child process: `dotnet Csd.Engine.dll` (framework-dependent, ADR 0003).
 - JSON-RPC 2.0 over stdin/stdout with LSP-style framing (`Content-Length` headers). On .NET: `StreamJsonRpc`; on TypeScript: `vscode-jsonrpc`.
 - stderr is for logs only; the host writes it to an output channel.
 - The engine is **stateless**: every request carries the full document text. `.csd` files are small, and statelessness keeps the engine simple and restartable.
@@ -336,7 +336,7 @@ interface EditResult {
 
 ```ts
 // params
-{ uri: string; text: string; metrics: TextMetrics; format: "svg" | "mermaid" }
+{ uri: string; text: string; metrics: TextMetrics; format: "svg" }   // "mermaid" is reserved for after v1
 // result
 { content: string }
 ```
@@ -379,7 +379,7 @@ Messages are objects with a `type` property, sent with `postMessage`.
 | `metricsChanged` | `{ metrics: TextMetrics }` | Font or zoom-independent metrics changed (e.g. settings). |
 | `edit` | `{ documentVersion: number; edit: CanvasEdit }` | Apply a canvas edit (2.3). |
 | `openAsCode` | `{ range?: Range }` | Reopen the document in the text editor, optionally at a range (e.g. *Go to Code* on a member). |
-| `export` | `{ format: "svg" \| "mermaid" }` | Export; the host asks for a file name and calls `diagram/export`. |
+| `export` | `{ format: "svg" }` (`"mermaid"` reserved for after v1) | Export; the host asks for a file name and calls `diagram/export`. |
 
 ---
 
@@ -439,4 +439,4 @@ tests/fixtures/
 | **Canvas** | A plain browser page that loads any `.model.json`, logs the `CanvasEdit`s it would send, and can simulate `model` / `editRejected` messages. No editor and no engine needed. |
 | **Host** | A stub engine that returns fixture models, and the real canvas. |
 
-Start with `examples/AbstractFactory/AbstractFactory.csd` as the first fixture; [AbstractFactory.svg](../examples/AbstractFactory/AbstractFactory.svg) shows the expected drawing.
+The first fixture is [tests/fixtures/AbstractFactory](../tests/fixtures/README.md) (from `examples/AbstractFactory`); [AbstractFactory.svg](../examples/AbstractFactory/AbstractFactory.svg) shows the expected drawing.

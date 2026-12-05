@@ -1,4 +1,4 @@
-# CSD — C-Sharp-Diagram Syntax
+# CSD — C# Diagram Syntax
 
 > **Version 0.1** · This document describes version 0.1 of the `.csd` format (`[diagram: Version("0.1")]`).
 > Status: draft. App-level decisions are in [app-decisions.md](app-decisions.md).
@@ -235,7 +235,7 @@ These can only be used inside `[diagram: …]`.
 
 | Attribute | Signature | What it does |
 |---|---|---|
-| `Version` | `Version(string version)` | Declares the format version, e.g. `"0.1"`. Optional: a file without it is read as the latest version. Tools write it when saving. |
+| `Version` | `Version(string version)` | Declares the format version, e.g. `"0.1"`. Optional: a file without it is read as the latest version. *Create .csd* writes it (6.1); edits never add or change it. |
 | `Title` | `Title(string title)` | Sets the diagram title. |
 | `Include` | `Include(params string[] patterns)` | Selects the types taken from code when generating or updating (`Ns.*`, `Ns.Type`). |
 | `Exclude` | `Exclude(params string[] patterns)` | Leaves out types matched by `Include`. |
@@ -496,7 +496,7 @@ The jog threshold and minimum stub length are app settings (see [app-decisions.m
 
 Edges are derived from the model. An edge is drawn only when **both ends are declared in the same `.csd`** and not hidden.
 
-Types that are referenced but not declared in the `.csd` (e.g. `Guid`, or `Customer` from another namespace) appear only as type names in member lines: no box and no edge. The editor offers a "pull in" action that adds such a type's declaration from code.
+Types that are referenced but not declared in the `.csd` (e.g. `Guid`, or `Customer` from another namespace) appear only as type names in member lines: no box and no edge. A later version of the editor will offer a "pull in" action that adds such a type's declaration from code (after v1).
 
 | C# | Edge | Default multiplicity |
 |---|---|---|
@@ -623,7 +623,7 @@ public class Order
 2. Filter types using `Include` and `Exclude`.
 3. Remove method, accessor and constructor bodies, field and property initializers, and real attributes. XML doc comments are kept.
 4. Expand records and primary constructors (3.5).
-5. Write the declarations with `using Csd;` but without diagram attributes. Layout comes from auto-layout on first open.
+5. Write the declarations with `using Csd;`, `[diagram: Version("…")]` and an `Include` for the namespaces found, but without layout attributes. Layout comes from auto-layout on first open.
 
 ### 6.2 C# → `.csd` (update)
 

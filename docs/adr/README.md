@@ -11,5 +11,6 @@
 | [0007](0007-contract-types-generated-from-csharp.md) | Contract types generated from C# | Accepted |
 | [0008](0008-code-view-csd-language.md) | Code view as a csd language; language server later | Accepted |
 | [0009](0009-design-patterns.md) | Design patterns in the engine | Accepted |
+| [0010](0010-msagl-for-auto-arrange.md) | MSAGL for the layered auto-arrange; own router and grid placement | Accepted |
 
 New ADRs: copy the structure (Context, Options, Decision, Consequences, Status), number them consecutively and add them here and in [architecture.md](../architecture.md).

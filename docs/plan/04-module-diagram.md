@@ -24,7 +24,7 @@ Turn a `CsdModel` into a `DiagramModel` with complete geometry: boxes, compartme
 
 **Key interfaces (names, detailed at phase start):** `DiagramBuilder` (`CsdModel` + `TextMetrics` → `DiagramModel`), `EdgeDeriver`, `IEdgeRouter`, `IAutoLayout` (Strategy, ADR 0009), `TextMeasurer`.
 
-**Rough scope:** Large; routing is the main risk (spike T-0003).
+**Rough scope:** Large. Routing per spike T-0003: own orthogonal visibility grid + A* (bend penalty, multi-source/target anchor choice, hierarchy side preference, anchor spreading, windowed grid). Tuning needed for crossings and nudging of parallel segments. `IAutoLayout`: grid placement for unpositioned boxes in v1; auto-arrange via MSAGL Sugiyama behind an `IAutoLayout` adapter in `Diagram.Internal` ([ADR 0010](../adr/0010-msagl-for-auto-arrange.md)); add the architecture test "only Diagram.Internal references Microsoft.Msagl".
 
 **Acceptance criteria (high level)**
 

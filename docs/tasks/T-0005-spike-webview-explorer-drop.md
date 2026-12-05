@@ -3,7 +3,7 @@ id: T-0005
 type: spike
 phase: 01-planning
 module: none
-status: todo
+status: doing
 priority: medium
 depends-on: [T-0007]
 ---

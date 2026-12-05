@@ -3,7 +3,7 @@ id: T-0012
 type: task
 phase: 02-module-contracts
 module: Contracts
-status: review
+status: done
 priority: high
 depends-on: [T-0011]
 ---
@@ -38,7 +38,7 @@ If the fixture does not match the spec, the fixture is fixed (it was hand-writte
 
 ## Result
 
-Done on 2026-12-05 (status `review` until merged).
+Done on 2026-12-05; approved by the user.
 
 - `src/Csd.Core/Contracts`: `DiagramModel`, `CanvasSize`, `Box`, `BoxHeader`, `TypeKind`, `Compartment`, `CompartmentKind`, `MemberLine`, `Edge`, `EdgeKind`, `Anchor`, `EdgeLabel`, `LabelRole`, `TextAnchor`, `Qualifier`, `Note`, `HiddenElement`, `RenderResult`, `Diagnostic`, `DiagnosticSeverity`.
 - Tests:

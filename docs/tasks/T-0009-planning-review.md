@@ -3,7 +3,7 @@ id: T-0009
 type: review
 phase: 01-planning
 module: none
-status: doing
+status: done
 priority: high
 depends-on: [T-0002, T-0003, T-0004, T-0005, T-0006, T-0007, T-0008, T-0010]
 ---
@@ -19,7 +19,7 @@ Review all module outlines (phases 02–10) against csd-syntax.md, diagram-contr
 - [x] Every v1 function in vision.md is covered by exactly one module phase.
 - [x] Module dependencies in the phase docs match architecture.md and the architecture tests.
 - [x] Spike results reflected in ADRs and outlines.
-- [ ] User sign-off recorded here with the date.
+- [x] User sign-off recorded here with the date.
 
 ## Notes
 
@@ -41,3 +41,5 @@ Planning docs are consistent. Main changes (19 files under `docs/`):
 - **ADRs:** 0003 mentions `InvariantGlobalization`; 0009 lists 17 edit kinds plus `batch` and Adapter (after v1); 0010 written as after v1.
 - **Risks** (00-overview): spike results filled in; new accepted risks for render time on large diagrams and untested macOS/Linux.
 - **Specs:** csd-syntax 6.1 writes `Version` and `Include`; 5.1 "pull in" after v1; diagram-contract fixture pointer and self-contained executable removed.
+
+**Sign-off:** the user signed off the planning phase on 2026-12-05. Phase 01 is done; phase 02 (Contracts) is next, started with the module-phase skill.

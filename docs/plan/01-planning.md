@@ -1,4 +1,5 @@
 # Phase 01 — Planning
+n> Status: **Done** · Signed off by the user on 2026-12-05 (see [T-0009](../tasks/T-0009-planning-review.md)). Next: phase 02, Contracts.
 
 ## Goal
 

@@ -1,6 +1,6 @@
 # Plan — Overview
 
-> Status: **Draft** · Phases for v1 of the VS Code extension. Scope: [vision.md](../vision.md). Structure: [architecture.md](../architecture.md).
+> Status: **Plan signed off 2026-12-05 (M0)** · Current phase: 02 Contracts · Phases for v1 of the VS Code extension. Scope: [vision.md](../vision.md). Structure: [architecture.md](../architecture.md).
 
 ## Phases
 

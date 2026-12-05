@@ -103,6 +103,21 @@ public class ModuleDependencyTests
         Assert.True(result.IsSuccessful, Describe(result));
     }
 
+    [Fact]
+    public void ContractGeneratorUsesOnlyContracts()
+    {
+        var forbidden = Modules
+            .Where(module => module != "Contracts")
+            .Select(module => $"{Root}.{module}")
+            .ToArray();
+
+        var result = Types.InAssembly(Assembly.Load("Csd.ContractGen"))
+            .ShouldNot().HaveDependencyOnAny(forbidden)
+            .GetResult();
+
+        Assert.True(result.IsSuccessful, Describe(result));
+    }
+
     private static string Describe(TestResult result) =>
         result.IsSuccessful
             ? "OK"

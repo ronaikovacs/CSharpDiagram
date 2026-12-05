@@ -7,4 +7,7 @@
     <Project Path="tests/Csd.ArchitectureTests/Csd.ArchitectureTests.csproj" />
     <Project Path="tests/Csd.Core.Tests/Csd.Core.Tests.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Csd.ContractGen/Csd.ContractGen.csproj" />
+  </Folder>
 </Solution>

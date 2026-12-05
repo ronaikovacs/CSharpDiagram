@@ -16,6 +16,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Csd.Core\Csd.Core.csproj" />
     <ProjectReference Include="..\..\src\Csd.Engine\Csd.Engine.csproj" />
+    <ProjectReference Include="..\..\tools\Csd.ContractGen\Csd.ContractGen.csproj" />
   </ItemGroup>
 
   <ItemGroup>

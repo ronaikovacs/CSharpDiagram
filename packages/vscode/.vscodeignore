@@ -5,3 +5,5 @@ tsconfig.json
 test/**
 webview/**
 tsconfig.*.json
+dist-test/**
+.vscode-test/**

@@ -73,6 +73,26 @@ internal static class AttributeWriter
         return Replace(target, attribute.Syntax, name, arguments, null);
     }
 
+    /// <summary>Replaces the arguments of the <paramref name="index"/>-th attribute that matches, computed from the current argument texts.</summary>
+    public static string ReplaceAt(string text, Owner owner, Func<A, bool> match, int index, string name, Func<IReadOnlyList<string>, string> arguments)
+    {
+        var target = Target.Of(text, owner);
+        var attribute = target.Attributes.Where(match).ElementAtOrDefault(index) ?? throw EditFailure.Invalid("The attribute no longer exists.");
+        var current = attribute.Syntax.ArgumentList?.Arguments.Select(a => a.ToString()).ToList() ?? [];
+        return Replace(target, attribute.Syntax, name, arguments(current), null);
+    }
+
+    /// <summary>Renames the last attribute that matches, keeping its arguments (<c>Aggregation("1")</c> → <c>Composition("1")</c>).</summary>
+    public static string Rename(string text, Owner owner, Func<A, bool> match, string name)
+    {
+        var target = Target.Of(text, owner);
+        var attribute = target.Attributes.LastOrDefault(match) ?? throw EditFailure.Invalid("The attribute no longer exists.");
+        // A qualified name (Csd.Composition) keeps its qualifier; only the simple name changes.
+        return attribute.Syntax.Name is QualifiedNameSyntax qualified
+            ? Apply(target, new TextChange(qualified.Right.Span, name))
+            : Apply(target, new TextChange(attribute.Syntax.Name.Span, Format(target, name, null, null)));
+    }
+
     /// <summary>C# string literal for <paramref name="value"/>.</summary>
     public static string Literal(string value)
     {
@@ -80,7 +100,10 @@ internal static class AttributeWriter
             .Replace("\"", "\\\"", StringComparison.Ordinal)
             .Replace("\r", "\\r", StringComparison.Ordinal)
             .Replace("\n", "\\n", StringComparison.Ordinal)
-            .Replace("\t", "\\t", StringComparison.Ordinal);
+            .Replace("\t", "\\t", StringComparison.Ordinal)
+            .Replace("\u0085", "\\u0085", StringComparison.Ordinal)
+            .Replace("\u2028", "\\u2028", StringComparison.Ordinal)
+            .Replace("\u2029", "\\u2029", StringComparison.Ordinal);
         return $"\"{escaped}\"";
     }
 

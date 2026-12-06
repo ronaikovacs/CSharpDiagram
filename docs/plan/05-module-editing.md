@@ -70,6 +70,8 @@ public sealed record EditError(int Code, string Message);   // ErrorCodes.Invali
 | D-38 | `show` removes `Hide` when the element itself carries it; otherwise, if the element is hidden through a container, it adds `Show`; on a visible element it does nothing (empty edits, no error). `hide` on a nested type that carries `Show` removes the `Show` and, if it is still visible, adds `Hide`. | Editing |
 | D-39 | New attributes go into the element's first untargeted list that already holds a diagram attribute, else into a new list on its own line above the declaration (after the doc comment). A list left empty is removed with its line. | Editing |
 | D-40 | `rerouteEdge`: `To` is written only when the polyline's last point differs from the router's anchor for that edge by more than half the jog threshold; an existing `To` is kept otherwise. | Editing |
+| D-41 | A type-level attribute belongs to an edge when its target text matches the edge's target (whitespace ignored) or has the same simple name and the same type arguments, compared the same way (`IRepo<Order>` ≠ `IRepo<Customer>`, csd-syntax 4.4); `resetAnchor` on `from` also removes the edge's `Draw` (a `Draw` needs a `From`); anchor position 0.5 is not written. | Editing |
+| D-42 | `setEdgeKind`: `none` replaces an existing kind attribute with `NoEdge`; `association` renames a kind attribute that has multiplicity arguments to `Association(…)` (keeps them) and removes it otherwise; renaming keeps a `Csd.` qualifier. T-0026 and T-0027 merge as one PR (review fixes touch both). | Editing |
 
 ## Tasks
 

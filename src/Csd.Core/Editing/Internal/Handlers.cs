@@ -12,6 +12,17 @@ internal static class Handlers
         [typeof(ResetSizeEdit)] = (e, c) => BoxHandlers.ResetSize((ResetSizeEdit)e, c),
         [typeof(SetCollapsedEdit)] = (e, c) => BoxHandlers.SetCollapsed((SetCollapsedEdit)e, c),
         [typeof(SetColorEdit)] = (e, c) => BoxHandlers.SetColor((SetColorEdit)e, c),
+        [typeof(AddNoteEdit)] = (e, c) => NoteHandlers.Add((AddNoteEdit)e, c),
+        [typeof(MoveNoteEdit)] = (e, c) => NoteHandlers.Move((MoveNoteEdit)e, c),
+        [typeof(SetNoteTextEdit)] = (e, c) => NoteHandlers.SetText((SetNoteTextEdit)e, c),
+        [typeof(DeleteNoteEdit)] = (e, c) => NoteHandlers.Delete((DeleteNoteEdit)e, c),
+        [typeof(SetAnchorEdit)] = (e, c) => EdgeHandlers.SetAnchor((SetAnchorEdit)e, c),
+        [typeof(ResetAnchorEdit)] = (e, c) => EdgeHandlers.ResetAnchor((ResetAnchorEdit)e, c),
+        [typeof(ResetRouteEdit)] = (e, c) => EdgeHandlers.ResetRoute((ResetRouteEdit)e, c),
+        [typeof(MoveLabelEdit)] = (e, c) => EdgeHandlers.MoveLabel((MoveLabelEdit)e, c),
+        [typeof(SetEdgeKindEdit)] = (e, c) => EdgeHandlers.SetEdgeKind((SetEdgeKindEdit)e, c),
+        [typeof(HideEdit)] = (e, c) => VisibilityHandlers.Hide((HideEdit)e, c),
+        [typeof(ShowEdit)] = (e, c) => VisibilityHandlers.Show((ShowEdit)e, c),
     };
 
     /// <summary>The text after <paramref name="edit"/>.</summary>

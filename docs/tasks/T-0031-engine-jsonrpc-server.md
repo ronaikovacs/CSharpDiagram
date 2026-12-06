@@ -24,3 +24,4 @@ depends-on: [T-0030]
 
 ## Result
 `EngineServer` + `Program` in `src/Csd.Engine`; StreamJsonRpc 2.26.150 and Microsoft.Extensions.Logging.Console 10.0.15 in `Directory.Packages.props`; `UseAppHost=false`, `InvariantGlobalization=true`.
+Review fixes: params are read by EngineServer itself (-32602, or -32003 for a bad edit); EngineRpc maps unexpected exceptions to -32603 (logged, no internals) and post-shutdown failures to -32600; Release builds without .pdb (ADR 0003); coordinates beyond ±1,000,000 are invalidEdit.

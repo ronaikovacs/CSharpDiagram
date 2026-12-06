@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Csd.Core.Contracts;
 using Csd.Core.Service;
 using Microsoft.Extensions.Logging;
@@ -25,28 +26,35 @@ public sealed partial class EngineServer
         (this.logger, this.engineVersion) = (logger, engineVersion);
     }
 
+    /// <summary>True after <c>shutdown</c>.</summary>
+    public bool IsShutDown => shutdown;
+
     /// <summary>Completes with the process exit code when <c>exit</c> arrives: 0 after <c>shutdown</c>, else 1 (as in LSP).</summary>
     public Task<int> Exited => exited.Task;
 
     /// <summary><c>initialize</c>; starts warming Roslyn in the background (D-45).</summary>
     [JsonRpcMethod("initialize", UseSingleObjectParameterDeserialization = true)]
-    public InitializeResult Initialize(InitializeParams parameters)
+    public InitializeResult Initialize(JsonElement parameters)
     {
-        var result = Serve(() => CsdService.Initialize(parameters, engineVersion));
-        LogInitialized(parameters.Client, parameters.ProtocolVersion);
+        var (result, client) = Serve(() =>
+        {
+            var p = Read<InitializeParams>(parameters, "initialize");
+            return (CsdService.Initialize(p, engineVersion), p.Client);
+        });
+        LogInitialized(client, result.ProtocolVersion);
         _ = Task.Run(CsdService.WarmUp);
         return result;
     }
 
     /// <summary><c>diagram/render</c>.</summary>
     [JsonRpcMethod("diagram/render", UseSingleObjectParameterDeserialization = true)]
-    public Task<RenderResult> RenderAsync(RenderParams parameters, CancellationToken cancellationToken) =>
-        Task.Run(() => Serve(() => CsdService.Render(parameters, cancellationToken)), cancellationToken);
+    public Task<RenderResult> RenderAsync(JsonElement parameters, CancellationToken cancellationToken) =>
+        Task.Run(() => Serve(() => CsdService.Render(Read<RenderParams>(parameters, "diagram/render"), cancellationToken)), cancellationToken);
 
     /// <summary><c>diagram/edit</c>.</summary>
     [JsonRpcMethod("diagram/edit", UseSingleObjectParameterDeserialization = true)]
-    public Task<EditResult> EditAsync(EditParams parameters, CancellationToken cancellationToken) =>
-        Task.Run(() => Serve(() => CsdService.Edit(parameters, cancellationToken)), cancellationToken);
+    public Task<EditResult> EditAsync(JsonElement parameters, CancellationToken cancellationToken) =>
+        Task.Run(() => Serve(() => CsdService.Edit(Read<EditParams>(parameters, "diagram/edit"), cancellationToken)), cancellationToken);
 
     /// <summary><c>shutdown</c>: later requests fail with -32600 (D-43).</summary>
     [JsonRpcMethod("shutdown")]
@@ -59,6 +67,27 @@ public sealed partial class EngineServer
     /// <summary><c>exit</c> (notification).</summary>
     [JsonRpcMethod("exit")]
     public void Exit() => exited.TrySetResult(shutdown ? 0 : 1);
+
+    /// <summary>
+    /// Reads the params with the contract options. Unreadable params are -32602; for <c>diagram/edit</c> a bad <c>edit</c>
+    /// (unknown kind, wrong or unknown property) is -32003 (diagram-contract 9.2).
+    /// </summary>
+    private T Read<T>(JsonElement parameters, string method)
+        where T : class
+    {
+        try
+        {
+            return parameters.Deserialize<T>(ContractJson.Options) ?? throw new JsonException("The params are null.");
+        }
+        catch (Exception e) when (e is JsonException or NotSupportedException)
+        {
+            var path = (e as JsonException)?.Path ?? "$";
+            var inEdit = method == "diagram/edit" && (path.StartsWith("$.edit", StringComparison.Ordinal) || e is NotSupportedException);
+            var code = inEdit ? ErrorCodes.InvalidEdit : (int)JsonRpcErrorCode.InvalidParams;
+            LogRequestFailed(code, $"{method}: invalid params at {path}: {e.Message}");
+            throw new LocalRpcException($"Invalid params at {path}: {e.Message}") { ErrorCode = code };
+        }
+    }
 
     private T Serve<T>(Func<T> request)
     {

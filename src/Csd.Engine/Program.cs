@@ -17,7 +17,7 @@ var formatter = new SystemTextJsonFormatter { JsonSerializerOptions = new JsonSe
 var handler = new HeaderDelimitedMessageHandler(Console.OpenStandardOutput(), Console.OpenStandardInput(), formatter);
 var server = new EngineServer(logger, version);
 
-using var rpc = new JsonRpc(handler);
+using var rpc = new EngineRpc(handler, server, logger);
 rpc.AddLocalRpcTarget(server, new JsonRpcTargetOptions { AllowNonPublicInvocation = false });
 rpc.StartListening();
 logger.LogInformation("Csd.Engine {Version} listening (protocol {Protocol}).", version, ProtocolVersion.Current);

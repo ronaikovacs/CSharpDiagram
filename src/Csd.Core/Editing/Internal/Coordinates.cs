@@ -5,11 +5,14 @@ namespace Csd.Core.Editing.Internal;
 /// <summary>Numbers as the format stores them (diagram-contract 5.1): whole units, snapped to the grid if one is set.</summary>
 internal static class Coordinates
 {
+    private const double Limit = 1_000_000;
+
     public static int Whole(double value, double? grid = null)
     {
-        if (!double.IsFinite(value))
+        // Whole units must fit an int; anything beyond a million units is no diagram coordinate.
+        if (!double.IsFinite(value) || Math.Abs(value) > Limit)
         {
-            throw EditFailure.Invalid("Coordinates must be finite numbers.");
+            throw EditFailure.Invalid($"Coordinates must be finite numbers within ±{Limit}.");
         }
 
         var snapped = grid is > 0 ? Math.Round(value / grid.Value, MidpointRounding.AwayFromZero) * grid.Value : value;

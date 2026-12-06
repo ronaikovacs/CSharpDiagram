@@ -85,6 +85,39 @@ public sealed class EngineTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task UnreadableParametersAreInvalidParams()
+    {
+        object[] calls =
+        [
+            new { protocolVersion = ProtocolVersion.Current },
+            new { protocolVersion = ProtocolVersion.Current, client = "test", extra = 1 },
+        ];
+        foreach (var parameters in calls)
+        {
+            // A StreamJsonRpc client reports -32602 as RemoteMethodNotFoundException.
+            var error = await Assert.ThrowsAsync<RemoteMethodNotFoundException>(() => engine.Call<object>("initialize", parameters));
+            Assert.Equal(-32602, (int)error.ErrorCode);
+        }
+
+        var render = await Assert.ThrowsAsync<RemoteMethodNotFoundException>(() => engine.Call<object>("diagram/render", new { uri = "file:///a.csd", documentVersion = "1", text = "", metrics = TextMetrics.Default }));
+        Assert.Equal(-32602, (int)render.ErrorCode);
+        Assert.Contains("invalid params", engine.Stderr, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("{\"kind\":\"nope\",\"box\":\"S.T\",\"x\":1,\"y\":2}")]
+    [InlineData("{\"box\":\"S.T\",\"x\":1,\"y\":2}")]
+    [InlineData("{\"kind\":\"moveBox\",\"box\":\"S.T\",\"x\":\"1\",\"y\":2}")]
+    [InlineData("{\"kind\":\"moveBox\",\"Box\":\"S.T\",\"x\":1,\"y\":2}")]
+    public async Task UnreadableEditsAreInvalidEdit(string edit)
+    {
+        var parameters = new { uri = "file:///a.csd", documentVersion = 1, text = Fixture, metrics = TextMetrics.Default, edit = JsonDocument.Parse(edit).RootElement, settings = Settings };
+
+        // -32003 arrives as RemoteSerializationException in a StreamJsonRpc client (P-02).
+        await Assert.ThrowsAsync<RemoteSerializationException>(() => engine.Call<object>("diagram/edit", parameters));
+    }
+
+    [Fact]
     public async Task UnreadableTextRendersWithoutAModel()
     {
         var result = await engine.Call<RenderResult>("diagram/render", new RenderParams("file:///a.csd", 1, "using Csd; namespace S; )))", TextMetrics.Default));
@@ -120,6 +153,9 @@ public sealed class EngineTests : IAsyncLifetime
 
         var afterShutdown = await Assert.ThrowsAsync<RemoteInvocationException>(() => engine.Call<RenderResult>("diagram/render", new RenderParams("file:///a.csd", 1, Fixture, TextMetrics.Default)));
         Assert.Equal(-32600, afterShutdown.ErrorCode);
+
+        var malformed = await Assert.ThrowsAsync<RemoteInvocationException>(() => engine.Call<object>("diagram/render", new { uri = 1 }));
+        Assert.Equal(-32600, malformed.ErrorCode);
 
         await engine.Rpc.NotifyAsync("exit");
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));

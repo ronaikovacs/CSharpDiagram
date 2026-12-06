@@ -134,6 +134,7 @@ public class BoxEditTests
     public void NonFiniteCoordinatesAreInvalid()
     {
         Assert.Equal(ErrorCodes.InvalidEdit, Fail("using Csd;\nnamespace S;\nclass T { }", new MoveBoxEdit("S.T", double.NaN, 2)).Code);
+        Assert.Equal(ErrorCodes.InvalidEdit, Fail("using Csd;\nnamespace S;\nclass T { }", new MoveBoxEdit("S.T", 1e308, 2)).Code);
     }
 
     [Theory]

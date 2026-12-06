@@ -28,6 +28,7 @@ export const CANVAS_CSS = `
 .csd-name { font-weight: bold; }
 /* User colours are light pastels, so their text stays dark in every theme. */
 .csd-filled text { fill: #222222; }
+.csd-filled .csd-stereotype { fill: #555555 !important; }
 .csd-stereotype { fill: var(--csd-muted) !important; }
 .csd-italic { font-style: italic; }
 .csd-underline { text-decoration: underline; }

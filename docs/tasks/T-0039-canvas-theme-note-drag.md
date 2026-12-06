@@ -21,4 +21,4 @@ Found by the user in the dev harness (2026-12-07):
 
 - [x] High-contrast theme shows lines, boxes and text in the dev harness.
 - [x] While a note is dragged, its connector keeps the owner end and moves the note end (Vitest + harness).
-- [x] diagram-contract 4.4, `Note.cs` and the generated TypeScript say owner → note.
+- [x] diagram-contract 4.3, `Note.cs` and the generated TypeScript say owner → note.

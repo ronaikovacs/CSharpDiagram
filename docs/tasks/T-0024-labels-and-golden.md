@@ -3,7 +3,7 @@ id: T-0024
 type: task
 phase: 04-module-diagram
 module: Diagram
-status: doing
+status: done
 priority: high
 depends-on: [T-0023]
 ---

@@ -5,7 +5,7 @@ namespace Csd.Core.Diagram.Internal;
 /// <summary>
 /// Edge labels (csd-syntax 4.3, 5.1; diagram-contract 4.2): the role name and the multiplicity at the target end, the owner
 /// multiplicity at the source end, a moved role name at its <c>Label</c> offset from the path's midpoint, and the qualifier
-/// box at the owner's end (D-35).
+/// box at the owner's end, with the owner multiplicity beyond it (D-35).
 /// </summary>
 internal sealed class LabelPlacer(TextMeasurer measurer)
 {
@@ -14,7 +14,11 @@ internal sealed class LabelPlacer(TextMeasurer measurer)
 
     private readonly TextMetrics _m = measurer.Metrics;
 
-    public (List<EdgeLabel> Labels, Qualifier? Qualifier) Place(DerivedEdge edge, IReadOnlyList<Point> points)
+    /// <param name="edge">The edge.</param>
+    /// <param name="points">Its route.</param>
+    /// <param name="fromSide">The source box side the route leaves from.</param>
+    /// <param name="toSide">The target box side the route ends on.</param>
+    public (List<EdgeLabel> Labels, Qualifier? Qualifier) Place(DerivedEdge edge, IReadOnlyList<Point> points, Side fromSide, Side toSide)
     {
         var labels = new List<EdgeLabel>();
         if (points.Count < 2)
@@ -22,7 +26,7 @@ internal sealed class LabelPlacer(TextMeasurer measurer)
             return (labels, null);
         }
 
-        var targetEnd = End(points[^1], points[^2]);
+        var targetEnd = new EndInfo(points[^1], toSide);
         if (edge.Label is { } moved)
         {
             var mid = Midpoint(points);
@@ -38,13 +42,14 @@ internal sealed class LabelPlacer(TextMeasurer measurer)
             labels.Add(Slot(LabelRole.Multiplicity, multiplicity, targetEnd, first: false, false));
         }
 
-        var sourceEnd = End(points[0], points[1]);
+        var sourceEnd = new EndInfo(points[0], fromSide);
+        var qualifier = edge.Qualifier is { } text ? new Qualifier(text, QualifierBounds(text, sourceEnd)) : null;
         if (edge.OwnerMultiplicity is { } owner)
         {
-            labels.Add(Slot(LabelRole.OwnerMultiplicity, owner, sourceEnd, first: false, false));
+            // With a qualifier box, the owner multiplicity goes beyond the box's far edge.
+            labels.Add(Slot(LabelRole.OwnerMultiplicity, owner, qualifier is null ? sourceEnd : Beyond(sourceEnd, qualifier.Bounds), first: false, false));
         }
 
-        var qualifier = edge.Qualifier is { } text ? new Qualifier(text, QualifierBounds(text, sourceEnd)) : null;
         return (labels, qualifier);
     }
 
@@ -101,14 +106,13 @@ internal sealed class LabelPlacer(TextMeasurer measurer)
         };
     }
 
-    /// <summary>The side of the box an end point lies on, from the direction of the segment that leaves it.</summary>
-    private static EndInfo End(Point end, Point next)
+    private static EndInfo Beyond(EndInfo end, Rect box) => end.Side switch
     {
-        var side = Math.Abs(end.Y - next.Y) < 1e-6
-            ? (next.X < end.X ? Side.Left : Side.Right)
-            : (next.Y < end.Y ? Side.Top : Side.Bottom);
-        return new EndInfo(end, side);
-    }
+        Side.Left => end with { Point = end.Point with { X = box.X } },
+        Side.Right => end with { Point = end.Point with { X = box.X + box.Width } },
+        Side.Top => end with { Point = end.Point with { Y = box.Y } },
+        _ => end with { Point = end.Point with { Y = box.Y + box.Height } },
+    };
 
     /// <summary>The point halfway along the polyline (csd-syntax 4.1).</summary>
     internal static Point Midpoint(IReadOnlyList<Point> points)

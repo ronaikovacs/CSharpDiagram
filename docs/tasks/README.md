@@ -49,7 +49,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0017](T-0017-diagram-attributes.md) | task | Diagram attributes: recognition, arguments, placement, file settings | done | high | T-0016 |
 | [T-0018](T-0018-model-diagnostics-and-golden-tests.md) | task | Remaining Model diagnostics and golden tests on the spec examples | done | high | T-0017 |
 
-## Phase 04 — Module: Diagram
+## Phase 04 — Module: Diagram (ready for sign-off)
 
 | Task | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
@@ -58,7 +58,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0021](T-0021-boxes-and-members.md) | task | Boxes, headers, member lines and text measurement | done | high | T-0020 |
 | [T-0022](T-0022-layout-and-notes.md) | task | Auto-placement and notes | done | medium | T-0021 |
 | [T-0023](T-0023-edge-routing.md) | task | Anchors and orthogonal edge routing | done | high | T-0022 |
-| [T-0024](T-0024-labels-and-golden.md) | task | Labels, qualifiers, bounds and the fixture golden test | doing | high | T-0023 |
+| [T-0024](T-0024-labels-and-golden.md) | task | Labels, qualifiers, bounds and the fixture golden test | done | high | T-0023 |
 
 ## Phase 05 – 10 — Modules
 

@@ -1,6 +1,6 @@
 # Phase 04 — Module: Diagram
 
-> Code: `Csd.Core.Diagram` · Status: **in progress** (contract detailed 2026-12-06, overnight run).
+> Code: `Csd.Core.Diagram` · Status: **ready for sign-off** (contract detailed 2026-12-06, overnight run).
 
 ## Goal
 
@@ -110,7 +110,7 @@ Strategy (ADR 0009): `IEdgeRouter` and `IAutoLayout`, so routing can be tuned an
 | D-32 | Header height = lines × `lineHeight` + one `padding` (the convention text said padding above and below; the fixture fits neither). Emoji with default emoji presentation count as wide. | Diagram |
 | D-33 | Grid layout: columns = ⌈√(unpositioned boxes)⌉; a box and its own notes must clear everything placed by 20. Notes: attached notes in type order, then file notes; size = text + padding like a compartment; connector = straight line through the middle of the shared x or y range, else corner to corner, at the member line when the note is beside the box; none when the note overlaps its box. Notes of members drawn as edges connect to the box until labels exist (T-0024). | Diagram |
 | D-34 | Router tuning: hierarchy tree style (leave top, enter bottom) only when the base box is above; overlap with earlier edges costs 1 per unit length; notes are kept clear by 4 (boxes by 12); a self edge defaults to right side → top side at 0.75 (not reported as fixed); route points are snapped to 0.001. Search order: 200-unit window, whole diagram, whole diagram without margins, then an L-shape through the fewest boxes. A box holding a stub (a `Draw` ending inside it) is no obstacle for that edge. | Diagram |
-| D-35 | Labels: at an end on a left/right side the role name goes below the line and the multiplicity above, on the outside; on a top/bottom side the role name goes left and the multiplicity right; 6 units from line and border. The owner multiplicity uses the multiplicity slot at the source end. A `Label` is anchored `start` at midpoint + offset. The qualifier box sits against the owner's border, centred on the edge start (the line runs under it). Notes on a member drawn as an edge connect to its role name. Edge order is derivation order (the fixture's order is not specified). | Diagram |
+| D-35 | Labels: at an end on a left/right side the role name goes below the line and the multiplicity above, on the outside; on a top/bottom side the role name goes left and the multiplicity right; 6 units from line and border. The owner multiplicity uses the multiplicity slot at the source end (beyond the qualifier box if there is one). A `Label` is anchored `start` at midpoint + offset. The qualifier box sits against the owner's border, centred on the edge start (the line runs under it). Notes on a member drawn as an edge connect to its role name. Edge order is derivation order (the fixture's order is not specified). | Diagram |
 
 **Parked for the user (P-01):** whether the engine's output replaces the hand-written `AbstractFactory.model.json`. Until then the engine writes `AbstractFactory.engine.model.json` next to it.
 

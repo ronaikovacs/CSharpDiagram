@@ -89,14 +89,28 @@ public class LabelTests
     }
 
     [Fact]
+    public void OwnerMultiplicityGoesBeyondTheQualifier()
+    {
+        var edge = EdgeOf("[Position(100, 100)] class T { [Composition(\"1\", \"1\"), From(Side.Right), To(Side.Left)] public Dictionary<string, L> ByName { get; } } [Position(500, 100)] class L {}");
+        var q = edge.Qualifier!.Bounds;
+
+        var owner = edge.Labels.Single(l => l.Role == LabelRole.OwnerMultiplicity);
+        Assert.Equal((q.X + q.Width + 6, TextAnchor.Start), (owner.Position.X, owner.Anchor));
+    }
+
+    [Fact]
     public void NoteOnAMemberEdgeConnectsToTheRoleName()
     {
         var model = Build("[Position(100, 100)] class T { [Note(\"m\", 600, 200), From(Side.Right), To(Side.Left)] public L L { get; } } [Position(500, 100)] class L {}");
         var role = model.Edges.Single().Labels.Single(l => l.Role == LabelRole.RoleName);
 
         var start = model.Notes.Single().Connector![0];
-        Assert.InRange(start.X, role.Position.X - 60, role.Position.X + 60);
-        Assert.InRange(start.Y, role.Position.Y - M.FontSize - 1, role.Position.Y + M.LineHeight);
+        var width = role.Text.Length * M.CharWidth;
+        var (x0, y0) = (role.Anchor == TextAnchor.End ? role.Position.X - width : role.Position.X, role.Position.Y - M.FontSize);
+        var (x1, y1) = (x0 + width, y0 + M.FontSize + ((M.LineHeight - M.FontSize) / 2));
+        var onX = Math.Abs(start.X - x0) < 1e-6 || Math.Abs(start.X - x1) < 1e-6;
+        var onY = Math.Abs(start.Y - y0) < 1e-6 || Math.Abs(start.Y - y1) < 1e-6;
+        Assert.True((onX && start.Y >= y0 - 1e-6 && start.Y <= y1 + 1e-6) || (onY && start.X >= x0 - 1e-6 && start.X <= x1 + 1e-6), $"{start} not on the role name's border");
     }
 
     [Fact]
@@ -107,7 +121,8 @@ public class LabelTests
         var b = model.Bounds;
         var inside = model.Boxes.Select(x => x.Bounds).Concat(model.Notes.Select(n => n.Bounds));
         Assert.All(inside, r => Assert.True(r.X >= b.X && r.Y >= b.Y && r.X + r.Width <= b.X + b.Width + 1e-9 && r.Y + r.Height <= b.Y + b.Height + 1e-9, $"{r} outside {b}"));
-        Assert.All(model.Edges.SelectMany(e => e.Points), p => Assert.True(p.X >= b.X && p.Y >= b.Y, $"{p} outside {b}"));
+        Assert.All(model.Edges.SelectMany(e => e.Points), p => Assert.True(p.X >= b.X && p.Y >= b.Y && p.X <= b.X + b.Width && p.Y <= b.Y + b.Height, $"{p} outside {b}"));
+        Assert.All(model.Edges.SelectMany(e => e.Labels), l => Assert.True(l.Position.X >= b.X && l.Position.Y >= b.Y && l.Position.X <= b.X + b.Width && l.Position.Y <= b.Y + b.Height, $"{l} outside {b}"));
         Assert.Equal(new Rect(0, 0, 0, 0), Build("").Bounds);
     }
 }

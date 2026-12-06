@@ -53,7 +53,7 @@ internal sealed class Pipeline(CsdModel model, TextMetrics metrics, Cancellation
 
     private static Edge ToEdge(DerivedEdge edge, Route route, LabelPlacer labels)
     {
-        var (placed, qualifier) = labels.Place(edge, route.Points);
+        var (placed, qualifier) = labels.Place(edge, route.Points, route.From.Side, route.To.Side);
         return new Edge(
             edge.Id,
             edge.Kind,

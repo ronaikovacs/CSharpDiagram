@@ -41,9 +41,9 @@ internal sealed class AttributeArguments
         }
     }
 
-    public int PositionalCount => _positional.Count;
-
     public ExpressionSyntax? First => _positional.Count > 0 ? _positional[0] : null;
+
+    public bool HasNamed(string name) => _named.ContainsKey(name);
 
     /// <summary>The argument for parameter <paramref name="name"/> at <paramref name="index"/>, or null if not given.</summary>
     public ExpressionSyntax? Get(int index, string name)

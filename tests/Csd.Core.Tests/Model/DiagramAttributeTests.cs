@@ -248,6 +248,7 @@ public class DiagramAttributeTests
     [InlineData("", "[global::Csd.Hide]")]
     [InlineData("using D = Csd;", "[D.Hide]")]
     [InlineData("using Csd;", "[HideAttribute]")]
+    [InlineData("using D = Csd;", "[D::Hide]")]
     [InlineData("", "[Csd.HideAttribute]")]
     public void RecognisedForms(string usingLine, string attribute)
     {
@@ -255,6 +256,23 @@ public class DiagramAttributeTests
 
         Assert.IsType<A.Hide>(Assert.Single(model.FindType("T")!.Attributes));
         Assert.Empty(model.Diagnostics);
+    }
+
+    [Fact]
+    public void AliasInBlockNamespace()
+    {
+        var model = Parse("namespace Shop { using D = Csd; [D.Hide] class T {} }");
+
+        Assert.IsType<A.Hide>(Assert.Single(model.FindType("Shop.T")!.Attributes));
+    }
+
+    [Fact]
+    public void NamedTargetAndPosition()
+    {
+        var from = Assert.IsType<A.From>(OnType("[From(target: \"IBase\", side: Side.Top, position: 0.2)]"));
+
+        Assert.Equal(("IBase", Side.Top, 0.2), (from.Target!.Text, from.Side, from.At));
+        Assert.Equal(0.7, Assert.IsType<A.From>(OnMember("[From(Side.Left, position: 0.7)] public Line L { get; }")).At);
     }
 
     [Fact]
@@ -284,10 +302,12 @@ public class DiagramAttributeTests
         Assert.Empty(model.Diagnostics);
     }
 
-    [Fact]
-    public void UnknownQualifiedAttributeWarns()
+    [Theory]
+    [InlineData("[Csd.Unknown] class T {}")]
+    [InlineData("[Csd.Foo.Bar] class T {}")]
+    public void UnknownQualifiedAttributeWarns(string text)
     {
-        var model = Parse("[Csd.Unknown] class T {}");
+        var model = Parse(text);
 
         Assert.Empty(model.FindType("T")!.Attributes);
         var diagnostic = Assert.Single(model.Diagnostics);
@@ -361,6 +381,8 @@ public class DiagramAttributeTests
     [InlineData("[Draw<IBase, IOther>(40)]")]
     [InlineData("[Hide<IBase>]")]
     [InlineData("[Position(X = 1, Y = 2)]")]
+    [InlineData("[Draw<IBase>(40, foo: 1)]")]
+    [InlineData("[Draw(\"IBase\", 40, foo: 1)]")]
     [InlineData("[ShowDependencies(DependencySource.Parameter & DependencySource.ReturnType)]")]
     public void InvalidArguments(string attribute)
     {

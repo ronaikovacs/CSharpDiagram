@@ -67,7 +67,7 @@ internal sealed class AttributeReader(IReadOnlyList<UsingDirective> usings, Sour
         {
             var arguments = new AttributeArguments(attribute);
             var hasTarget = info.TargetPlacement != AttributePlacement.None
-                && (typeArguments is not null || AttributeArguments.IsStringOrNameof(arguments.First));
+                && (typeArguments is not null || AttributeArguments.IsStringOrNameof(arguments.First) || arguments.HasNamed("target"));
             if (typeArguments is not null && (info.TargetPlacement == AttributePlacement.None || typeArguments.Arguments.Count != 1))
             {
                 throw new InvalidArgumentsException("takes no type arguments, or exactly one target type");
@@ -95,8 +95,9 @@ internal sealed class AttributeReader(IReadOnlyList<UsingDirective> usings, Sour
         var offset = 0;
         if (hasTarget && target is null)
         {
+            var byName = args.HasNamed("target");
             target = AttributeArguments.Target(args.Required(0, "target"));
-            offset = 1;
+            offset = byName ? 0 : 1;
         }
 
         switch (name)
@@ -106,9 +107,9 @@ internal sealed class AttributeReader(IReadOnlyList<UsingDirective> usings, Sour
             case "Title":
                 return End(args, 1, new A.Title(syntax, AttributeArguments.String(args.Required(0, "title"))));
             case "Include":
-                return new A.Include(syntax, Patterns(args));
+                return End(args, int.MaxValue, new A.Include(syntax, Patterns(args)));
             case "Exclude":
-                return new A.Exclude(syntax, Patterns(args));
+                return End(args, int.MaxValue, new A.Exclude(syntax, Patterns(args)));
             case "Canvas":
                 return End(args, 2, new A.Canvas(syntax, Positive(args.Required(0, "width")), Positive(args.Required(1, "height"))));
             case "MemberStyle":
@@ -146,7 +147,7 @@ internal sealed class AttributeReader(IReadOnlyList<UsingDirective> usings, Sour
             case "Label":
                 return End(args, 3, new A.Label(syntax, AttributeArguments.String(args.Required(0, "text")), AttributeArguments.Int(args.Required(1, "x")), AttributeArguments.Int(args.Required(2, "y"))));
             case "Draw":
-                return new A.Draw(syntax, target, [.. args.Rest(offset, "path").Select(AttributeArguments.Int)]);
+                return End(args, int.MaxValue, new A.Draw(syntax, target, [.. args.Rest(offset, "path").Select(AttributeArguments.Int)]));
             case "From":
             case "To":
                 var side = AttributeArguments.Enum<Side>(args.Required(offset, "side"));
@@ -185,13 +186,20 @@ internal sealed class AttributeReader(IReadOnlyList<UsingDirective> usings, Sour
             case GenericNameSyntax generic when ImportsCsd(@namespace):
                 return (generic.Identifier.ValueText, generic.TypeArgumentList, false);
             case QualifiedNameSyntax qualified when IsCsd(qualified.Left, @namespace):
-                return qualified.Right is GenericNameSyntax right
-                    ? (right.Identifier.ValueText, right.TypeArgumentList, true)
-                    : (qualified.Right.Identifier.ValueText, null, true);
+                return Simple(qualified.Right);
+            case QualifiedNameSyntax qualified when Text.Normalize(qualified.Left.ToString()) is var left
+                && (left.StartsWith(DiagramAttributeCatalog.Namespace + ".", StringComparison.Ordinal) || left.StartsWith("global::" + DiagramAttributeCatalog.Namespace + ".", StringComparison.Ordinal)):
+                // Csd.Foo.Bar: in the Csd namespace but not a diagram attribute (CSD0004).
+                return ($"{left}.{qualified.Right.Identifier.ValueText}", null, true);
+            case AliasQualifiedNameSyntax alias when InScope(@namespace).Any(u => u.Alias == alias.Alias.Identifier.ValueText && IsCsdName(u.Name)):
+                return Simple(alias.Name);
             default:
                 return null;
         }
     }
+
+    private static (string, TypeArgumentListSyntax?, bool) Simple(SimpleNameSyntax name) =>
+        name is GenericNameSyntax generic ? (generic.Identifier.ValueText, generic.TypeArgumentList, true) : (name.Identifier.ValueText, null, true);
 
     private bool IsCsd(NameSyntax left, string @namespace)
     {
@@ -203,6 +211,7 @@ internal sealed class AttributeReader(IReadOnlyList<UsingDirective> usings, Sour
     private bool ImportsCsd(string @namespace) =>
         InScope(@namespace).Any(u => u.Alias is null && !u.IsStatic && IsCsdName(u.Name));
 
+    /// <remarks>Known limit: usings are matched by namespace name, so a using in one <c>namespace A { }</c> block also counts in another block of the same name.</remarks>
     private IEnumerable<UsingDirective> InScope(string @namespace) =>
         usings.Where(u => u.Namespace.Length == 0 || u.Namespace == @namespace || @namespace.StartsWith(u.Namespace + ".", StringComparison.Ordinal));
 

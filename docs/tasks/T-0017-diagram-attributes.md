@@ -3,7 +3,7 @@ id: T-0017
 type: task
 phase: 03-module-model
 module: Model
-status: review
+status: done
 priority: high
 depends-on: [T-0016]
 ---
@@ -31,3 +31,4 @@ Recognise diagram attributes (csd-syntax 4.1), parse their arguments into the ty
 - Internal: `AttributeReader` (recognition 4.1, placement, CSD0004/5/6), `AttributeArguments` (positional/named binding, literals, enums, flags, targets), `FileSettingsReader` (CSD0001, last wins).
 - Decisions D-15..D-18 (phase doc).
 - Tests: `DiagramAttributeTests`.
+- Review fixes: unknown named arguments on `Draw`/`Include`/`Exclude`, named `target:`, `D::X` aliases, `Csd.Foo.Bar` → CSD0004. Known limits (documented): usings matched by namespace name; parameter attributes of a dropped synthesized constructor are still checked.

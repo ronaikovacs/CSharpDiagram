@@ -91,10 +91,14 @@ export const cases: [string, () => Promise<void>][] = [
       const config = vscode.workspace.getConfiguration("workbench");
       const previous = config.get<string>("colorTheme");
       try {
+        // Only messages sent after each change count (earlier cases may have recorded theme messages).
+        const themeSince = (from: number, kind: string) => testApi.sent(uri).slice(from).some((m) => m.type === "theme" && m.kind === kind);
+        let from = testApi.sent(uri).length;
         await config.update("colorTheme", "Default High Contrast", vscode.ConfigurationTarget.Global);
-        await until(() => testApi.sent(uri).some((m) => m.type === "theme" && m.kind === "highContrast"), "a highContrast theme message");
+        await until(() => themeSince(from, "highContrast"), "a highContrast theme message");
+        from = testApi.sent(uri).length;
         await config.update("colorTheme", "Default Light Modern", vscode.ConfigurationTarget.Global);
-        await until(() => testApi.sent(uri).some((m) => m.type === "theme" && m.kind === "light"), "a light theme message");
+        await until(() => themeSince(from, "light"), "a light theme message");
       } finally {
         await config.update("colorTheme", previous, vscode.ConfigurationTarget.Global);
       }

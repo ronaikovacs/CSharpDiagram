@@ -3,7 +3,7 @@ id: T-0015
 type: task
 phase: 03-module-model
 module: Model
-status: todo
+status: review
 priority: high
 depends-on: []
 ---
@@ -16,13 +16,19 @@ Add Roslyn (`Microsoft.CodeAnalysis.CSharp` 5.12.0, as in spike T-0002) to `Csd.
 
 ## Acceptance criteria
 
-- [ ] Every type kind parses with the right `Kind`, `Visibility`, modifiers, type parameters and base types.
-- [ ] Ids match 3.2: namespaces, generic arity (`` Repository`1 ``), nested types (`Order.OrderState`), global namespace.
-- [ ] Partial parts merge into one `TypeDecl` (base types deduplicated, `Parts` in file order).
-- [ ] Syntax errors become `error` diagnostics with Roslyn's code and range; bodiless members, `Draw<T>` with a type parameter (CS8968) and `[diagram: …]` produce no diagnostic.
-- [ ] `Source` ranges cover the declaration including attribute lists, excluding doc comments.
-- [ ] Architecture tests still pass; `Csd.Core` references Roslyn only from Model so far.
+- [x] Every type kind parses with the right `Kind`, `Visibility`, modifiers, type parameters and base types.
+- [x] Ids match 3.2: namespaces, generic arity (`` Repository`1 ``), nested types (`Order.OrderState`), global namespace.
+- [x] Partial parts merge into one `TypeDecl` (base types deduplicated, `Parts` in file order).
+- [x] Syntax errors become `error` diagnostics with Roslyn's code and range; bodiless members, `Draw<T>` with a type parameter (CS8968) and `[diagram: …]` produce no diagnostic.
+- [x] `Source` ranges cover the declaration including attribute lists, excluding doc comments.
+- [x] Architecture tests still pass; `Csd.Core` references Roslyn only from Model so far.
 
 ## Notes
 
 ## Result
+
+- `CsdParser.Parse` → `Model.Internal.ModelBuilder`: `TypeCollector` (a `CSharpSyntaxWalker`) collects type parts and usings; parts merge by id.
+- `TypeRefParser`: arrays as `Name "[]"` with the element as argument, tuples `"(,)"`, pointers `"*"`; `Text` keeps one space only between two words. Phase doc updated.
+- Only parser errors become diagnostics (Roslyn code, invariant message).
+- New architecture test: Contracts, Diagram, Export and Service do not use Roslyn.
+- Tests: `tests/Csd.Core.Tests/Model/TypeParsingTests.cs`, `TypeRefTests.cs`.

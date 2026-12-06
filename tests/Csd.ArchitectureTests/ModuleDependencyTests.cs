@@ -88,6 +88,22 @@ public class ModuleDependencyTests
         Assert.True(result.IsSuccessful, Describe(result));
     }
 
+    /// <summary>Roslyn is used only by Model, Editing and Conversion (docs/architecture.md).</summary>
+    [Theory]
+    [InlineData("Contracts")]
+    [InlineData("Diagram")]
+    [InlineData("Export")]
+    [InlineData("Service")]
+    public void OnlyTextModulesUseRoslyn(string module)
+    {
+        var result = Types.InAssembly(CoreAssembly)
+            .That().ResideInNamespace($"{Root}.{module}")
+            .ShouldNot().HaveDependencyOn("Microsoft.CodeAnalysis")
+            .GetResult();
+
+        Assert.True(result.IsSuccessful, Describe(result));
+    }
+
     [Fact]
     public void EngineUsesOnlyServiceAndContracts()
     {

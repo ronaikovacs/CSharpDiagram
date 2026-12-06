@@ -1,0 +1,79 @@
+using Csd.Core.Model;
+
+namespace Csd.Core.Tests.Model;
+
+public class TypeRefTests
+{
+    private static TypeRef BaseOf(string type) =>
+        Assert.Single(Assert.Single(CsdParser.Parse($"class A : {type} {{}}").Types).BaseTypes);
+
+    [Fact]
+    public void SimpleName()
+    {
+        Assert.Equal(new TypeRef("IEntity", [], false, 0, "IEntity"), BaseOf("IEntity"));
+    }
+
+    [Fact]
+    public void QualifiedGenericKeepsQualifier()
+    {
+        var type = BaseOf("Shop.Data.IRepository< Order , int >");
+
+        Assert.Equal("Shop.Data.IRepository", type.Name);
+        Assert.Equal("Shop.Data.IRepository<Order,int>", type.Text);
+        Assert.Equal(["Order", "int"], type.Arguments.Select(a => a.Name));
+    }
+
+    [Fact]
+    public void NestedArgumentsAreParsed()
+    {
+        var type = BaseOf("IHandler<Dictionary<string, List<int?>>, (int Id, string)>");
+
+        var dictionary = type.Arguments[0];
+        Assert.Equal("Dictionary", dictionary.Name);
+        var list = dictionary.Arguments[1];
+        Assert.Equal("List", list.Name);
+        var nullable = Assert.Single(list.Arguments);
+        Assert.Equal("int", nullable.Name);
+        Assert.True(nullable.IsNullable);
+        Assert.Equal("int?", nullable.Text);
+        var tuple = type.Arguments[1];
+        Assert.Equal("(,)", tuple.Name);
+        Assert.Equal(["int", "string"], tuple.Arguments.Select(a => a.Name));
+    }
+
+    [Fact]
+    public void ArraysWrapTheirElement()
+    {
+        var type = BaseOf("IList<Order?[]>");
+
+        var array = Assert.Single(type.Arguments);
+        Assert.True(array.IsArray);
+        Assert.Equal("[]", array.Name);
+        Assert.Equal(1, array.ArrayRank);
+        Assert.Equal("Order?[]", array.Text);
+        var element = Assert.Single(array.Arguments);
+        Assert.Equal("Order", element.Name);
+        Assert.True(element.IsNullable);
+    }
+
+    [Fact]
+    public void JaggedArrayOutermostRankFirst()
+    {
+        var array = Assert.Single(BaseOf("IList<int[][,]>").Arguments);
+
+        Assert.Equal(1, array.ArrayRank);
+        var inner = Assert.Single(array.Arguments);
+        Assert.Equal(2, inner.ArrayRank);
+        Assert.Equal("int[,]", inner.Text);
+        Assert.Equal("int", Assert.Single(inner.Arguments).Name);
+    }
+
+    [Fact]
+    public void GlobalAliasIsKept()
+    {
+        var type = BaseOf("global::Shop.IEntity<int>");
+
+        Assert.Equal("global::Shop.IEntity", type.Name);
+        Assert.Equal("global::Shop.IEntity<int>", type.Text);
+    }
+}

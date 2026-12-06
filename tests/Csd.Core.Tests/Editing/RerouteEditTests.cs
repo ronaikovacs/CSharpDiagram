@@ -1,0 +1,151 @@
+using Csd.Core.Contracts;
+using Csd.Core.Diagram;
+using Csd.Core.Editing.Internal;
+using Csd.Core.Model;
+using static Csd.Core.Tests.Editing.EditTestKit;
+
+namespace Csd.Core.Tests.Editing;
+
+public class RerouteEditTests
+{
+    private const string Head = "using Csd;\nnamespace S;\n";
+    private const string Id = "association:S.T::L";
+
+    private static DiagramResult Render(string text) => DiagramBuilder.Build(CsdParser.Parse(text), TextMetrics.Default);
+
+    private static Edge EdgeOf(string text) => Render(text).Model.Edges.Single(e => e.Id == Id);
+
+    private static Rect BoundsOf(string text, string id) => Render(text).Model.Boxes.Single(b => b.Id == id).Bounds;
+
+    // --- Canonical form (csd-syntax 4.7 table) ---------------------------------------------------
+
+    [Theory]
+    [InlineData(new[] { 40, 2, 30 }, new[] { 70 })] // tiny jog → zero → merged
+    [InlineData(new[] { 40, 0, 30 }, new[] { 70 })] // zero segment, straight on
+    [InlineData(new[] { 40, 0, -10 }, new[] { 30 })] // zero segment, back on the same line
+    [InlineData(new[] { 40, 0, -35 }, new[] { 10 })] // minimum stub
+    [InlineData(new[] { 40, 0, -50 }, new[] { 10 })] // minimum stub, negative
+    [InlineData(new[] { 40, -60, 0 }, new[] { 40, -60 })] // zero at the end is dropped
+    [InlineData(new[] { 40, -60, 30 }, new[] { 40, -60, 30 })] // already canonical
+    [InlineData(new[] { 40, 3, 0, -3, 20 }, new[] { 60 })] // repeated until no zero is left
+    public void CanonicalRules(int[] path, int[] expected)
+    {
+        Assert.Equal(expected, RouteCanonicalizer.Canonical([.. path], Settings));
+    }
+
+    [Fact]
+    public void PathFromPointsFollowsTheSideAndScreenAxes()
+    {
+        Assert.Equal([40, -60, 30], RouteCanonicalizer.Path([new(100, 50), new(140, 50), new(140, -10), new(170, -10)], Side.Right, Settings));
+        Assert.Equal([20, 760], RouteCanonicalizer.Path([new(50, 0), new(50, -20), new(810, -20)], Side.Top, Settings));
+        Assert.Equal([30, -80, 20], RouteCanonicalizer.Path([new(50, 100), new(50, 130), new(-30, 130), new(-30, 150)], Side.Bottom, Settings));
+        Assert.Equal([40], RouteCanonicalizer.Path([new(0, 50), new(-40, 50)], Side.Left, Settings));
+    }
+
+    [Fact]
+    public void PointsOnOneLineAndTinyJogsMerge()
+    {
+        Assert.Equal([70], RouteCanonicalizer.Path([new(100, 50), new(140, 50), new(140, 52), new(170, 52)], Side.Right, Settings));
+        Assert.Equal([70], RouteCanonicalizer.Path([new(100, 50), new(140, 50), new(170, 50)], Side.Right, Settings));
+    }
+
+    [Fact]
+    public void GridSnapsBendsAndNumbersAreWhole()
+    {
+        Assert.Equal([40, -50, 40], RouteCanonicalizer.Path([new(100, 50), new(137, 50), new(137, -9), new(171, -9)], Side.Right, Settings with { Grid = 20 }));
+        Assert.Equal([40, -60], RouteCanonicalizer.Path([new(100, 50), new(140.4, 50), new(140.4, -9.6)], Side.Right, Settings));
+    }
+
+    [Fact]
+    public void AnchorIsTheNearestSide()
+    {
+        var box = new Rect(0, 0, 100, 50);
+
+        Assert.Equal((Side.Right, 0.25), RouteCanonicalizer.Anchor(box, new Point(100, 12.5)));
+        Assert.Equal((Side.Top, 0.5), RouteCanonicalizer.Anchor(box, new Point(50, 0)));
+        Assert.Equal((Side.Bottom, 1d), RouteCanonicalizer.Anchor(box, new Point(130, 51)));
+    }
+
+    // --- rerouteEdge -----------------------------------------------------------------------------
+
+    private const string TwoBoxes = Head + "[Position(0, 0)] class T { public L L { get; } } [Position(400, 0)] class L { }";
+
+    [Fact]
+    public void ReroutingThroughADetourWritesFromAndDrawAndReRendersTheDrawnPart()
+    {
+        var t = BoundsOf(TwoBoxes, "S.T");
+        var l = BoundsOf(TwoBoxes, "S.L");
+        var start = new Point(t.X + t.Width, t.Y + (t.Height / 2));
+        var drawn = new List<Point> { start, new(start.X + 40, start.Y), new(start.X + 40, start.Y + 200), new(l.X + (l.Width / 2), start.Y + 200), new(l.X + (l.Width / 2), l.Y + l.Height) };
+
+        var result = Apply(TwoBoxes, new RerouteEdgeEdit(Id, drawn));
+
+        Assert.Contains("From(Side.Right)", result, StringComparison.Ordinal);
+        Assert.Contains("Draw(40, 200", result, StringComparison.Ordinal);
+        var route = EdgeOf(result).Points;
+        Assert.Equal(start, route[0]);
+        Assert.Equal(new Point(start.X + 40, start.Y + 200), route[2]);
+    }
+
+    [Fact]
+    public void DrawingTheAutomaticRouteKeepsOnlyFrom()
+    {
+        var text = Head + "[Position(0, 0)] class T { [From(Side.Right)] public L L { get; } } [Position(400, 0)] class L { }";
+        var route = EdgeOf(text).Points;
+
+        var result = Apply(text, new RerouteEdgeEdit(Id, route));
+
+        Assert.Equal(text, result);
+        Assert.DoesNotContain("Draw", result, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ReroutingAnAutomaticEdgeWithItsOwnRouteAddsFromOnly()
+    {
+        var route = EdgeOf(TwoBoxes).Points;
+
+        var result = Apply(TwoBoxes, new RerouteEdgeEdit(Id, route));
+
+        Assert.DoesNotContain("Draw", result, StringComparison.Ordinal);
+        Assert.DoesNotContain("To(", result, StringComparison.Ordinal);
+        Assert.Equal(route, EdgeOf(result).Points);
+    }
+
+    [Fact]
+    public void ToIsWrittenWhenTheDrawnEndDiffersFromTheRouter()
+    {
+        var t = BoundsOf(TwoBoxes, "S.T");
+        var l = BoundsOf(TwoBoxes, "S.L");
+        var start = new Point(t.X + t.Width, t.Y + (t.Height / 2));
+        var bottom = new Point(l.X + (l.Width * 0.25), l.Y + l.Height);
+        var drawn = new List<Point> { start, new(start.X + 40, start.Y), new(start.X + 40, bottom.Y + 60), new(bottom.X, bottom.Y + 60), bottom };
+
+        var result = Apply(TwoBoxes, new RerouteEdgeEdit(Id, drawn));
+
+        Assert.Contains("To(Side.Bottom, 0.25)", result, StringComparison.Ordinal);
+        var end = EdgeOf(result).Points[^1];
+        Assert.True(Math.Abs(end.X - bottom.X) < 0.01 && Math.Abs(end.Y - bottom.Y) < 0.01, $"{end}");
+    }
+
+    [Fact]
+    public void TypeLevelEdgesUseTheTargetForm()
+    {
+        var text = Head + "[Position(0, 200)] interface IA { }\n[Position(0, 0)]\nclass T : IA { }";
+        var t = BoundsOf(text, "S.T");
+        var a = BoundsOf(text, "S.IA");
+        var start = new Point(t.X + t.Width, t.Y + (t.Height / 2));
+        var drawn = new List<Point> { start, new(start.X + 60, start.Y), new(start.X + 60, a.Y + (a.Height / 2)), new(a.X + a.Width, a.Y + (a.Height / 2)) };
+
+        var result = Apply(text, new RerouteEdgeEdit("realization:S.T->IA", drawn));
+
+        Assert.Contains("From<IA>(Side.Right)", result, StringComparison.Ordinal);
+        Assert.Contains("Draw<IA>(60", result, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void DiagonalSegmentsAreInvalid()
+    {
+        Assert.Equal(ErrorCodes.InvalidEdit, Fail(TwoBoxes, new RerouteEdgeEdit(Id, [new(100, 10), new(200, 80)])).Code);
+        Assert.Equal(ErrorCodes.InvalidEdit, Fail(TwoBoxes, new RerouteEdgeEdit(Id, [new(100, 10)])).Code);
+    }
+}

@@ -21,6 +21,7 @@ internal static class Handlers
         [typeof(ResetRouteEdit)] = (e, c) => EdgeHandlers.ResetRoute((ResetRouteEdit)e, c),
         [typeof(MoveLabelEdit)] = (e, c) => EdgeHandlers.MoveLabel((MoveLabelEdit)e, c),
         [typeof(SetEdgeKindEdit)] = (e, c) => EdgeHandlers.SetEdgeKind((SetEdgeKindEdit)e, c),
+        [typeof(RerouteEdgeEdit)] = (e, c) => RerouteHandler.Reroute((RerouteEdgeEdit)e, c),
         [typeof(HideEdit)] = (e, c) => VisibilityHandlers.Hide((HideEdit)e, c),
         [typeof(ShowEdit)] = (e, c) => VisibilityHandlers.Show((ShowEdit)e, c),
     };

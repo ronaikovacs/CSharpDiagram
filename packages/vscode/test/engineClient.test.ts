@@ -74,6 +74,16 @@ describe("EngineClient", () => {
     await expect(c.render(render)).rejects.toBeInstanceOf(EngineUnavailableError);
   });
 
+  it("a dotnet that cannot start counts towards the restart limit", async () => {
+    const { c, log } = client({ dotnet: () => Promise.resolve("no-such-dotnet-executable") });
+    for (let i = 0; i <= MAX_EXITS; i++) {
+      await expect(c.render(render)).rejects.not.toBeInstanceOf(EngineUnavailableError);
+    }
+
+    await expect(c.render(render)).rejects.toBeInstanceOf(EngineUnavailableError);
+    expect(log.filter((l) => l.startsWith("engine failed to start"))).toHaveLength(MAX_EXITS + 1);
+  });
+
   it("no runtime → EngineUnavailableError", async () => {
     const { c } = client({ dotnet: () => Promise.resolve(undefined) });
     await expect(c.render(render)).rejects.toThrow("CSD needs the .NET 10 runtime.");

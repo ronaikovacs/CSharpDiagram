@@ -22,13 +22,19 @@ interface DotnetResult {
 export class RuntimeLocator {
   private path: string | undefined;
   private pending: Promise<string | undefined> | undefined;
+  private readonly retryListeners: (() => void)[] = [];
 
   constructor(
     private readonly extensionId: string,
     private readonly ports: RuntimePorts,
   ) {}
 
-  /** The `dotnet` path, or undefined when there is none (after the user declined Retry). Cached after success. */
+  /** Called when the user picks Retry on the "needs .NET" message: callers render again (and so look again). */
+  onRetry(listener: () => void): void {
+    this.retryListeners.push(listener);
+  }
+
+  /** The `dotnet` path, or undefined when there is none right now. Cached after success; a later call looks again. */
   locate(): Promise<string | undefined> {
     if (this.path !== undefined) {
       return Promise.resolve(this.path);
@@ -41,19 +47,21 @@ export class RuntimeLocator {
   }
 
   private async find(): Promise<string | undefined> {
-    for (;;) {
-      const path = (await this.tryFindPath()) ?? (await this.tryAcquire());
-      if (path !== undefined) {
-        this.ports.log(`using .NET at ${path}`);
-        this.path = path;
-        return path;
-      }
-
-      // The Install Tool has shown its own error; we add one message with Retry (spike T-0006).
-      if ((await this.ports.showError(RUNTIME_MISSING, RETRY)) !== RETRY) {
-        return undefined;
-      }
+    const path = (await this.tryFindPath()) ?? (await this.tryAcquire());
+    if (path !== undefined) {
+      this.ports.log(`using .NET at ${path}`);
+      this.path = path;
+      return path;
     }
+
+    // The Install Tool has shown its own error; we add one message with Retry (spike T-0006). Not awaited: a message left
+    // open must not hold up the diagrams, which show the error state at once.
+    void Promise.resolve(this.ports.showError(RUNTIME_MISSING, RETRY)).then((choice) => {
+      if (choice === RETRY) {
+        this.retryListeners.forEach((listener) => listener());
+      }
+    });
+    return undefined;
   }
 
   private async tryFindPath(): Promise<string | undefined> {

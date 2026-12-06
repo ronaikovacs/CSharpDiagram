@@ -135,7 +135,12 @@ export class EngineClient {
     const child = spawn(dotnet, [this.options.engineDll], { stdio: ["pipe", "pipe", "pipe"], windowsHide: true });
     const spawned = new Promise<void>((resolve, reject) => {
       child.once("spawn", resolve);
-      child.once("error", reject);
+      child.once("error", (error) => {
+        // A process that never starts (bad path) fires no `exit`; count it, so D-55 applies here too.
+        log(`engine failed to start: ${error.message}`);
+        this.exits.push(this.now());
+        reject(error);
+      });
     });
     createInterface({ input: child.stderr! }).on("line", log);
     const connection = createMessageConnection(new StreamMessageReader(child.stdout!), new StreamMessageWriter(child.stdin!));

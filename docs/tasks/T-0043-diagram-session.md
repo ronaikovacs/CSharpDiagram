@@ -23,6 +23,9 @@ depends-on: []
 
 ## Notes
 
+- Review: obsolete renders are cancelled (diagram-contract 6.1); after a webview reload `select` waits for the new model.
+- Follow-up: Reveal on a member drawn as an edge selects its box, since the model has no source range for edge members. Selecting the edge needs that range in the contract (Edge or a member table); left for a later phase.
+
 - Deviation: notes have no source range in the model (diagram-contract 4.3), so `elementAt` finds boxes and member lines only; the contract section was changed to match.
 - A host failure (no runtime, engine down) reaches the canvas as `model` without `model` and one diagnostic with code `CSD-HOST`, so the canvas shows it in its status line.
 - `src/diagramSession.ts`, `src/settings.ts`, `src/reveal.ts`; tests in `test/diagramSession.test.ts` and `test/settingsReveal.test.ts`.

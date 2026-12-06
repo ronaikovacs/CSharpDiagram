@@ -61,7 +61,8 @@ engine/                 published Csd.Engine (Release, no .pdb), built by `npm r
 interface RuntimeLocator {
   /** dotnet.findPath (≥ 10.0, no previews), else dotnet.acquire with progress. undefined = no runtime (the Install Tool
    *  has shown its error; we show one "CSD needs the .NET 10 runtime" message with Retry). Cached after success. */
-  locate(): Promise<string | undefined>;
+  locate(): Promise<string | undefined>;      // never waits on the message: undefined at once
+  onRetry(listener: () => void): void;         // Retry picked → sessions render again
 }
 
 // engineClient.ts — one engine process for the whole extension (ADR 0004: stateless, shared by all documents)
@@ -72,7 +73,7 @@ interface EngineClientOptions {
 }
 // also: reset() clears the exit history (Restart Engine, D-55); processId for diagnostics
 class EngineClient {
-  render(params: RenderParams, token?: CancellationToken): Promise<RenderResult>;
+  render(params: RenderParams, token?: CancellationToken): Promise<RenderResult>;   // the session cancels obsolete renders
   edit(params: EditParams, token?: CancellationToken): Promise<EditResult>;
   dispose(): Promise<void>;                    // shutdown + exit, kill after 2 s
 }

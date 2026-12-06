@@ -15,7 +15,7 @@ function setup(engine: Partial<SessionEngine> = {}, applyResult = true) {
   const applied: TextEdit[][] = [];
   const opened: unknown[] = [];
   const log: string[] = [];
-  const render = vi.fn((p: RenderParams): Promise<RenderResult> => Promise.resolve({ documentVersion: p.documentVersion, diagnostics: [], model }));
+  const render = vi.fn((p: RenderParams, _token?: { isCancellationRequested: boolean }): Promise<RenderResult> => Promise.resolve({ documentVersion: p.documentVersion, diagnostics: [], model }));
   const edit = vi.fn((p: EditParams): Promise<EditResult> => Promise.resolve({ documentVersion: p.documentVersion, edits: [anEdit] }));
   const session = new DiagramSession({
     document: {
@@ -58,7 +58,7 @@ describe("DiagramSession", () => {
   it("ready → render with the canvas metrics → model", async () => {
     const s = setup();
     await ready(s);
-    expect(s.render).toHaveBeenCalledWith({ uri: "file:///a.csd", documentVersion: 1, text: "text v1", metrics });
+    expect(s.render).toHaveBeenCalledWith({ uri: "file:///a.csd", documentVersion: 1, text: "text v1", metrics }, expect.anything());
     expect(s.posted).toEqual([{ type: "model", documentVersion: 1, diagnostics: [], model }]);
     expect(s.session.model).toBe(model);
   });
@@ -184,7 +184,31 @@ describe("DiagramSession", () => {
     await s.session.receive({ type: "export", format: "svg" });
     expect(s.opened).toEqual([range, "svg"]);
     await s.session.receive({ type: "metricsChanged", metrics: { ...metrics, charWidth: 7 } });
-    expect(s.render).toHaveBeenLastCalledWith(expect.objectContaining({ metrics: { ...metrics, charWidth: 7 } }));
+    expect(s.render).toHaveBeenLastCalledWith(expect.objectContaining({ metrics: { ...metrics, charWidth: 7 } }), expect.anything());
+  });
+
+  it("a newer render cancels the older one", async () => {
+    const s = setup();
+    await ready(s);
+    let first: { isCancellationRequested: boolean } | undefined;
+    s.render.mockImplementationOnce((p, token) => {
+      first = token;
+      return new Promise((resolve) => setTimeout(() => resolve({ documentVersion: p.documentVersion, diagnostics: [], model }), 20));
+    });
+    const older = s.session.render();
+    await s.session.render();
+    await older;
+    expect(first?.isCancellationRequested).toBe(true);
+    expect(s.types()).toEqual(["model", "model"]);
+  });
+
+  it("after a webview reload (ready again) select waits for the new model", async () => {
+    const s = setup();
+    await ready(s);
+    const reload = s.session.receive({ type: "ready", metrics });
+    s.session.select(["S.T"]);
+    await reload;
+    expect(s.types()).toEqual(["model", "model", "select"]);
   });
 
   it("nothing is posted after dispose", async () => {

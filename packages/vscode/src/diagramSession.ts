@@ -1,5 +1,6 @@
 // DiagramSession: the Mediator between one canvas and the engine for one document (diagram-contract 2.1–2.3).
 // No `vscode` import (D-53): the document, the engine and the webview come in as ports.
+import { CancellationTokenSource, type CancellationToken } from "vscode-jsonrpc/node";
 import {
   ErrorCodes,
   type CanvasEdit,
@@ -29,7 +30,7 @@ export interface SessionDocument {
 }
 
 export interface SessionEngine {
-  render(params: RenderParams): Promise<RenderResult>;
+  render(params: RenderParams, token?: CancellationToken): Promise<RenderResult>;
   edit(params: EditParams): Promise<EditResult>;
 }
 
@@ -57,6 +58,7 @@ export class DiagramSession {
   private pendingSelect: string[] | undefined;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private renderSeq = 0;
+  private renderCancel: CancellationTokenSource | undefined;
   private disposed = false;
 
   constructor(private readonly ports: SessionPorts) {}
@@ -69,6 +71,8 @@ export class DiagramSession {
   async receive(message: CanvasMessage): Promise<void> {
     switch (message.type) {
       case "ready":
+        // A reloaded webview sends ready again: hold selections until it has a model.
+        this.lastMessage = undefined;
         this.metrics = message.metrics;
         if (this.themeKind !== undefined) {
           this.post({ type: "theme", kind: this.themeKind });
@@ -121,6 +125,7 @@ export class DiagramSession {
   dispose(): void {
     this.disposed = true;
     clearTimeout(this.timer);
+    this.renderCancel?.cancel();
   }
 
   /** Renders the current text and sends `model`; a result older than a later request or the document is dropped. */
@@ -133,14 +138,23 @@ export class DiagramSession {
 
     const { document } = this.ports;
     const seq = ++this.renderSeq;
+    // An obsolete render is cancelled (diagram-contract 6.1); its result would be dropped anyway.
+    this.renderCancel?.cancel();
+    const cancel = (this.renderCancel = new CancellationTokenSource());
     const documentVersion = document.version();
     let message: ModelMessage;
     try {
-      const result = await this.ports.engine.render({ uri: document.uri, documentVersion, text: document.text(), metrics });
+      const result = await this.ports.engine.render({ uri: document.uri, documentVersion, text: document.text(), metrics }, cancel.token);
       message = { type: "model", documentVersion: result.documentVersion, diagnostics: result.diagnostics, ...(result.model !== undefined ? { model: result.model } : {}) };
     } catch (error) {
+      if (seq !== this.renderSeq) {
+        return;
+      }
+
       this.ports.log(`render failed: ${describe(error)}`);
       message = { type: "model", documentVersion, diagnostics: [hostDiagnostic(describe(error))] };
+    } finally {
+      cancel.dispose();
     }
 
     if (seq !== this.renderSeq || document.version() !== documentVersion || this.disposed) {

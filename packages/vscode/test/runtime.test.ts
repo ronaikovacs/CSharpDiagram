@@ -37,10 +37,20 @@ describe("RuntimeLocator", () => {
     expect(calls).toEqual(["dotnet.findPath", "progress:CSD: downloading the .NET runtime…", "dotnet.acquire"]);
   });
 
-  it("failure shows one message; Retry tries again", async () => {
+  it("failure returns at once with one message; Retry notifies the listeners, and the next call looks again", async () => {
     const { p, calls } = ports({ findPath: [new Error("no tool"), undefined], acquire: [undefined, { dotnetPath: "/d" }], errors: [RETRY] });
-    expect(await new RuntimeLocator("x", p).locate()).toBe("/d");
+    const locator = new RuntimeLocator("x", p);
+    const retried = new Promise<void>((resolve) => locator.onRetry(resolve));
+    expect(await locator.locate()).toBeUndefined();
     expect(calls.filter((c) => c === `error:${RUNTIME_MISSING}`)).toHaveLength(1);
+    await retried;
+    expect(await locator.locate()).toBe("/d");
+  });
+
+  it("an unanswered message does not block locate", async () => {
+    const { p } = ports({ findPath: [undefined], acquire: [undefined] });
+    p.showError = () => new Promise(() => {});
+    expect(await new RuntimeLocator("x", p).locate()).toBeUndefined();
   });
 
   it("failure without Retry → undefined, and a later call looks again", async () => {

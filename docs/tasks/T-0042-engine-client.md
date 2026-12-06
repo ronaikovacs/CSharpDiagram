@@ -24,6 +24,8 @@ Publish the engine into `packages/vscode/engine/` (`npm run build:engine`, D-60)
 
 ## Notes
 
+- Review: a `dotnet` that fails to start counts as an exit (D-55); the Retry message is not awaited, `RuntimeLocator.onRetry` tells the sessions to render again. The *Restart Engine* message (D-55) and the runtime error state are wired in T-0044.
+
 - `src/engineClient.ts`, `src/runtime.ts` (ports instead of a `vscode` import), tests in `test/engineClient.test.ts` and `test/runtime.test.ts` (real engine, published on demand by `test/engine.ts`).
 - CI: the TypeScript job now sets up .NET, since the extension's tests run the engine.
 - `EngineClient.reset()` clears the exit history for the *Restart Engine* action (D-55).

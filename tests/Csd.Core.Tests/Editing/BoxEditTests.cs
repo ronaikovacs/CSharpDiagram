@@ -102,11 +102,38 @@ public class BoxEditTests
             using Csd;
             namespace S;
 
-            [Size(10, 10)]   // gone with it
+            [Size(10, 10)]
             class T { }
             """;
 
         Assert.Equal("using Csd;\nnamespace S;\n\nclass T { }", Apply(text, new ResetSizeEdit("S.T")).Replace("\r\n", "\n", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("[Size(10, 10)]   // why sized\nclass T { }", "// why sized\nclass T { }")]
+    [InlineData("[Position(1, 2), /* keep */ Size(1, 1)] class T { }", "[Position(1, 2) /* keep */] class T { }")]
+    [InlineData("[/* keep */ Size(1, 1), Position(1, 2)] class T { }", "[/* keep */ Position(1, 2)] class T { }")]
+    public void RemovingKeepsComments(string body, string expected)
+    {
+        Assert.Equal($"using Csd;\nnamespace S;\n{expected}", Apply($"using Csd;\nnamespace S;\n{body}", new ResetSizeEdit("S.T")));
+    }
+
+    [Fact]
+    public void UsingCsdGoesAfterGlobalUsings()
+    {
+        Assert.Equal("global using System;\nusing Csd;\nnamespace S;\n[Position(1, 2)]\nclass T { }", Apply("global using System;\nnamespace S;\nclass T { }", new MoveBoxEdit("S.T", 1, 2)));
+    }
+
+    [Fact]
+    public void ForeignAttributesWithDiagramNamesAreNotDiagramLists()
+    {
+        Assert.Equal("using Csd;\nnamespace S;\n[MyLib.Color(\"x\")]\n[Position(1, 2)]\nclass T { }", Apply("using Csd;\nnamespace S;\n[MyLib.Color(\"x\")]\nclass T { }", new MoveBoxEdit("S.T", 1, 2)));
+    }
+
+    [Fact]
+    public void NonFiniteCoordinatesAreInvalid()
+    {
+        Assert.Equal(ErrorCodes.InvalidEdit, Fail("using Csd;\nnamespace S;\nclass T { }", new MoveBoxEdit("S.T", double.NaN, 2)).Code);
     }
 
     [Theory]

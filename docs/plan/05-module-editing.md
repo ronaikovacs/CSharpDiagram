@@ -55,7 +55,7 @@ public sealed record EditError(int Code, string Message);   // ErrorCodes.Invali
 | Type (in `Editing.Internal`) | Pattern | Does |
 |---|---|---|
 | `EditContext` | — | One parse + one render of the text: `CsdModel`, `DiagramResult`, lookups by box/edge/note/member id, newline style, settings. |
-| `IEditHandler` + one handler per edit kind | Command (ADR 0009) | Turns one `CanvasEdit` into a new text, using `AttributeWriter`. Unknown ids or edits that do not apply → `invalidEdit`. |
+| `Handlers` (a table: edit type → handler) + one handler per edit kind | Command (ADR 0009) | Turns one `CanvasEdit` into a new text, using `AttributeWriter`. Unknown ids or edits that do not apply → `invalidEdit`. |
 | `AttributeWriter` | — | Span-based changes from spike T-0002: set (replace arguments or add), remove, add to an existing list or a new list, file-level `[diagram: …]`, `using Csd;`, qualified names on clashes (csd-syntax 4.1). Attribute names come from `DiagramAttributeCatalog`. |
 | `Coordinates` | — | Absolute → stored: rounding to whole units, grid snapping, relative notes, label offsets from the edge midpoint. |
 | `RouteCanonicalizer` | — | Polyline → `From` side/position + canonical `Draw` path (csd-syntax 4.7: jogs, zero segments, minimum stub, tail, automatic route, grid). |
@@ -65,7 +65,7 @@ public sealed record EditError(int Code, string Message);   // ErrorCodes.Invali
 
 | Id | Decision | Affects |
 |---|---|---|
-| D-36 | Handlers produce the **new text**, not `TextEdit`s; `batch` applies sub-edits one after another (each against the text left by the previous one, ids re-resolved on a fresh parse), and `TextDiff` turns original → final text into the returned edits. Simpler and always non-overlapping; diagram-contract 5.2 says "against the original text", which gives the same result for edits on different elements. | Editing, Engine host |
+| D-36 | Handlers produce the **new text**, not `TextEdit`s; `batch` applies sub-edits one after another (each against the text left by the previous one, ids re-resolved on a fresh parse), and `TextDiff` turns original → final text into the returned edits. Simpler and always non-overlapping; diagram-contract 5.2 is updated to match. | Editing, Engine host |
 | D-37 | Errors are returned in `EditOutcome.Error` (no exceptions across the module boundary); Engine host maps them to JSON-RPC errors. Text with syntax errors that still has a model is edited; only text without any type declarations and with errors is `unreadableText`. | Editing, Engine host |
 | D-38 | `show` removes `Hide` when the element itself carries it; otherwise, if the element is hidden through a container, it adds `Show`; on a visible element it does nothing (empty edits, no error). `hide` on a nested type that carries `Show` removes the `Show` and, if it is still visible, adds `Hide`. | Editing |
 | D-39 | New attributes go into the element's first untargeted list that already holds a diagram attribute, else into a new list on its own line above the declaration (after the doc comment). A list left empty is removed with its line. | Editing |

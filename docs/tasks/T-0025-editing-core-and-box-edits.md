@@ -3,7 +3,7 @@ id: T-0025
 type: task
 phase: 05-module-editing
 module: editing
-status: doing
+status: done
 priority: high
 depends-on: []
 ---

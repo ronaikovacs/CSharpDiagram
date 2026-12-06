@@ -15,9 +15,9 @@ internal static class EditTestKit
         var outcome = EditApplier.Apply(text, edit, settings ?? Settings, TextMetrics.Default);
         Assert.Null(outcome.Error);
         var result = ApplyEdits(text, outcome.Edits);
-        var before = CsdParser.Parse(text).Diagnostics.Select(d => d.Code).Order().ToList();
-        var after = CsdParser.Parse(result).Diagnostics.Select(d => d.Code).Order().ToList();
-        Assert.True(after.Except(before).Count() == 0 || !after.Any(c => c.StartsWith("CS", StringComparison.Ordinal)), $"New syntax errors:\n{result}");
+        var before = CsdParser.Parse(text).Diagnostics.GroupBy(d => d.Code).ToDictionary(g => g.Key, g => g.Count());
+        var added = CsdParser.Parse(result).Diagnostics.GroupBy(d => d.Code).Where(g => g.Count() > before.GetValueOrDefault(g.Key)).Select(g => g.Key).ToList();
+        Assert.True(added.Count == 0, $"New diagnostics {string.Join(", ", added)}:\n{result}");
         return result;
     }
 

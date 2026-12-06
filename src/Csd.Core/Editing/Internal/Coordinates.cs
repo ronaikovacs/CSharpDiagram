@@ -7,6 +7,11 @@ internal static class Coordinates
 {
     public static int Whole(double value, double? grid = null)
     {
+        if (!double.IsFinite(value))
+        {
+            throw EditFailure.Invalid("Coordinates must be finite numbers.");
+        }
+
         var snapped = grid is > 0 ? Math.Round(value / grid.Value, MidpointRounding.AwayFromZero) * grid.Value : value;
         return (int)Math.Round(snapped, MidpointRounding.AwayFromZero);
     }

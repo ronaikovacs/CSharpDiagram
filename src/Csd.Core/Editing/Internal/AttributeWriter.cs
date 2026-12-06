@@ -148,9 +148,10 @@ internal static class AttributeWriter
         if (list.Attributes.Count > 1)
         {
             var index = list.Attributes.IndexOf(syntax);
-            return index == 0
-                ? new TextChange(TextSpan.FromBounds(syntax.SpanStart, list.Attributes[1].SpanStart), "")
-                : new TextChange(TextSpan.FromBounds(list.Attributes[index - 1].Span.End, syntax.Span.End), "");
+            var span = index == 0
+                ? TextSpan.FromBounds(syntax.SpanStart, list.Attributes[1].SpanStart)
+                : TextSpan.FromBounds(list.Attributes[index - 1].Span.End, syntax.Span.End);
+            return new TextChange(span, KeptComments(list, span, index == 0 ? "" : " "));
         }
 
         // The last attribute of its list: the whole list goes, with its line if it stands alone there (trailing comment included).
@@ -159,9 +160,15 @@ internal static class AttributeWriter
         var last = source.Lines.GetLineFromPosition(list.Span.End);
         var before = source.ToString(TextSpan.FromBounds(first.Start, list.SpanStart));
         var after = source.ToString(TextSpan.FromBounds(list.Span.End, last.End)).Trim();
-        if (before.All(char.IsWhiteSpace) && (after.Length == 0 || after.StartsWith("//", StringComparison.Ordinal)))
+        if (before.All(char.IsWhiteSpace) && after.Length == 0)
         {
             return new TextChange(TextSpan.FromBounds(first.Start, last.EndIncludingLineBreak), "");
+        }
+
+        if (before.All(char.IsWhiteSpace) && after.StartsWith("//", StringComparison.Ordinal))
+        {
+            // Keep the user's comment on its own line.
+            return new TextChange(TextSpan.FromBounds(list.SpanStart, last.End), after);
         }
 
         var end = list.Span.End;
@@ -184,9 +191,18 @@ internal static class AttributeWriter
         var root = (CompilationUnitSyntax)model.Tree.GetRoot();
         var source = model.Tree.GetText();
         var nl = Target.NewlineOf(text);
-        if (root.Usings.Count > 0)
+        var local = root.Usings.FirstOrDefault(u => u.GlobalKeyword.IsKind(Microsoft.CodeAnalysis.CSharp.SyntaxKind.None));
+        if (local is not null || root.Usings.Count > 0)
         {
-            var line = source.Lines.GetLineFromPosition(root.Usings[0].SpanStart);
+            // Global usings must come first: insert before the first non-global using, else after the last global one.
+            var line = local is not null
+                ? source.Lines.GetLineFromPosition(local.SpanStart)
+                : source.Lines.GetLineFromPosition(root.Usings[^1].Span.End);
+            if (local is null)
+            {
+                return source.WithChanges(new TextChange(new TextSpan(line.EndIncludingLineBreak, 0), $"{(line.EndIncludingLineBreak == line.End ? nl : "")}using {DiagramAttributeCatalog.Namespace};{nl}")).ToString();
+            }
+
             return source.WithChanges(new TextChange(new TextSpan(line.Start, 0), $"using {DiagramAttributeCatalog.Namespace};{nl}")).ToString();
         }
 
@@ -211,7 +227,29 @@ internal static class AttributeWriter
         _ => throw new InvalidOperationException(),
     };
 
-    private static bool IsDiagram(AttributeSyntax attribute) => DiagramAttributeCatalog.Find(NameOf(attribute).Identifier.ValueText) is not null;
+    /// <summary>A diagram attribute: a catalog name, unqualified or qualified with <c>Csd</c> (an alias of it counts too).</summary>
+    private static bool IsDiagram(AttributeSyntax attribute)
+    {
+        var qualifier = attribute.Name switch
+        {
+            QualifiedNameSyntax q => q.Left.ToString(),
+            AliasQualifiedNameSyntax a => a.Alias.Identifier.ValueText == "global" ? null : a.Alias.Identifier.ValueText,
+            _ => null,
+        };
+        return DiagramAttributeCatalog.Find(NameOf(attribute).Identifier.ValueText) is not null
+            && (qualifier is null or DiagramAttributeCatalog.Namespace || qualifier.Length <= 2 && char.IsUpper(qualifier[0]) && attribute.SyntaxTree.GetRoot().DescendantNodes().OfType<UsingDirectiveSyntax>().Any(u => u.Alias?.Name.Identifier.ValueText == qualifier && u.Name?.ToString() == DiagramAttributeCatalog.Namespace));
+    }
+
+    /// <summary>Comments inside a removed span, kept so a removal never deletes the user's words.</summary>
+    private static string KeptComments(AttributeListSyntax list, TextSpan span, string separator)
+    {
+        var comments = list.DescendantTrivia(span)
+            .Where(t => t.IsKind(Microsoft.CodeAnalysis.CSharp.SyntaxKind.MultiLineCommentTrivia) || t.IsKind(Microsoft.CodeAnalysis.CSharp.SyntaxKind.SingleLineCommentTrivia))
+            .Where(t => span.Contains(t.Span))
+            .Select(t => t.ToString())
+            .ToList();
+        return comments.Count == 0 ? "" : $"{separator}{string.Join(" ", comments)}{(separator.Length == 0 ? " " : "")}";
+    }
 
     private static SyntaxList<AttributeListSyntax> AttributeLists(SyntaxNode host) => host switch
     {

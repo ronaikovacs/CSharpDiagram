@@ -29,7 +29,9 @@ internal static class TextDiff
             suffix++;
         }
 
-        var lcs = Lcs(a, b, prefix, a.Count - suffix, prefix, b.Count - suffix);
+        // Large changed windows (edits far apart in a long file) give one hunk instead of an O(n·m) table.
+        var window = (long)(a.Count - suffix - prefix) * (b.Count - suffix - prefix);
+        var lcs = window > 4_000_000 ? [] : Lcs(a, b, prefix, a.Count - suffix, prefix, b.Count - suffix);
         var (i, j) = (prefix, prefix);
         foreach (var (mi, mj) in lcs.Append((a.Count - suffix, b.Count - suffix)))
         {

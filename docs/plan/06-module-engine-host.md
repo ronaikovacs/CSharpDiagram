@@ -1,6 +1,6 @@
 # Phase 06 — Module: Engine host
 
-> Code: `Csd.Core.Service` + `src/Csd.Engine` · Status: **outline** (detailed at the start of the phase with the module-phase skill).
+> Code: `Csd.Core.Service` + `src/Csd.Engine` · Status: **in progress** (contract written 2026-12-06, overnight run).
 
 ## Goal
 
@@ -34,11 +34,64 @@ Expose the engine as a JSON-RPC process implementing `initialize`, `diagram/rend
 
 ## Contract
 
-*To be written at the start of the phase: public types, their responsibilities, and examples.*
+Written 2026-12-06 at the start of the phase (overnight run; decisions D-43..D-45 below and in the night report).
+
+### `Csd.Core.Service` (Facade, ADR 0009)
+
+```csharp
+public static class CsdService
+{
+    // diagram-contract 6.2. Throws ServiceException(UnsupportedProtocol) unless params.ProtocolVersion == ProtocolVersion.Current.
+    public static InitializeResult Initialize(InitializeParams parameters, string engineVersion);
+
+    // Parse + render. Model is null when the text has no types and has syntax errors (same rule as Editing's unreadableText).
+    // Diagnostics: Model's, then Diagram's. OperationCanceledException when cancelled.
+    public static RenderResult Render(RenderParams parameters, CancellationToken cancellationToken = default);
+
+    // EditApplier; an EditError becomes ServiceException(error.Code). OperationCanceledException when cancelled.
+    public static EditResult Edit(EditParams parameters, CancellationToken cancellationToken = default);
+
+    // Parses a small text once so Roslyn is loaded and JIT-compiled (spike T-0006: cold parse ~0.3 s).
+    public static void WarmUp();
+}
+
+public sealed class ServiceException(int code, string message) : Exception(message)
+{
+    public int Code { get; }   // ErrorCodes (diagram-contract 9.2)
+}
+```
+
+### `Csd.Engine` (console app; uses only Service and Contracts)
+
+- `EngineServer`: the JSON-RPC target. `initialize`, `diagram/render`, `diagram/edit` (`[JsonRpcMethod(..., UseSingleObjectParameterDeserialization = true)]`), `shutdown` (request) and `exit` (notification). A `ServiceException` becomes a `LocalRpcException` with its code; cancellation gives -32800 (StreamJsonRpc).
+- `Program`: `HeaderDelimitedMessageHandler` over stdout/stdin with `SystemTextJsonFormatter` using `ContractJson.Options`; logging with Microsoft.Extensions.Logging console provider, everything to stderr (architecture.md). Exit code 0 after `shutdown` + `exit`, 1 for `exit` without `shutdown` or when the stream ends (LSP).
+- Publish: framework-dependent, `UseAppHost=false`, `InvariantGlobalization=true` (ADR 0003, spike T-0006).
+
+### Decisions
+
+| Id | Decision | Area |
+|---|---|---|
+| D-43 | Requests before `initialize` are served (the engine is stateless; nothing depends on it). Requests after `shutdown` fail with -32600 (invalid request), as in LSP. | Engine |
+| D-44 | `initialize` accepts only the exact protocol version `ProtocolVersion.Current`; anything else is -32001. | Service |
+| D-45 | After `initialize` the engine warms Roslyn in the background (`CsdService.WarmUp`); a render that arrives first just waits for the same load. | Engine |
+
+### Errors
+
+| Situation | Result |
+|---|---|
+| Protocol mismatch | -32001 `unsupportedProtocol` |
+| `diagram/edit` on unreadable text | -32002 `unreadableText` |
+| Unknown id / edit does not apply | -32003 `invalidEdit` |
+| `$/cancelRequest` | -32800 `requestCancelled` |
+| Malformed params | -32602 (StreamJsonRpc) |
 
 ## Tasks
 
-*Created at the start of the phase in [../tasks/](../tasks/README.md) and listed here.*
+| Task | Title | Depends on |
+|---|---|---|
+| [T-0030](../tasks/T-0030-service-facade.md) | `CsdService` facade and `ServiceException` | — |
+| [T-0031](../tasks/T-0031-engine-jsonrpc-server.md) | `Csd.Engine` JSON-RPC server, logging, publish settings | T-0030 |
+| [T-0032](../tasks/T-0032-engine-integration-tests.md) | Integration tests: process, initialize/render/edit, errors, cancellation | T-0031 |
 
 ## Agents and handoffs
 

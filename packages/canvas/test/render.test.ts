@@ -66,6 +66,17 @@ describe("renderModel", () => {
     expect(byClass(root, "csd-note-connector")).toHaveLength(model.notes.filter((n) => n.connector !== undefined).length);
   });
 
+  it("a dragged note moves its connector's note end (last point), not the owner end", () => {
+    const note = model.notes.find((n) => n.connector !== undefined)!;
+    const moved = { ...note.bounds, x: note.bounds.x + 40, y: note.bounds.y + 30 };
+    const dragged = renderModel(model, { metrics: DEFAULT_METRICS, provisional: { notes: new Map([[note.id, moved]]) } });
+    const connector = byClass(dragged, "csd-note-connector").find((n) => findAll(dragged, (g) => g.tag === "g" && g.attrs["data-id"] === note.id && g.children.includes(n)).length > 0)!;
+    const first = note.connector![0]!;
+    const last = note.connector!.at(-1)!;
+    expect(connector.attrs.d).toMatch(new RegExp(`^M${first.x},${first.y} `));
+    expect(String(connector.attrs.d).endsWith(`${last.x + 40},${last.y + 30}`)).toBe(true);
+  });
+
   it("shows handles only for selected elements", () => {
     const edge = model.edges.find((e) => e.points.length > 2)!;
     const selected = renderModel(model, { metrics: DEFAULT_METRICS, selection: new Set([`${NS}IGuiFactory`, edge.id]) });

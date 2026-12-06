@@ -210,7 +210,7 @@ interface Note {
   text: string;                 // may contain "\n"
   bounds: Rect;                 // absolute
   owner: "file" | string;       // "file", a box id or a member id
-  connector?: Point[];          // dashed line from the note to its owner (absent for file notes)
+  connector?: Point[];          // dashed line from the owner (first point) to the note (last point); absent for file notes
 }
 
 interface HiddenElement {

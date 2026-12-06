@@ -17,9 +17,9 @@ depends-on: [T-0042, T-0043]
 ## Acceptance criteria
 
 - [x] Opening `AbstractFactory.csd` shows the diagram (checked by hand in an Extension Development Host; screenshot `docs/reports/img/2026-12-07-t0044-reveal.jpg`).
-- [ ] Dragging a box changes `Position` in the text; one undo restores it. → moved to T-0047 (D-64).
-- [~] Theme changes reach the canvas; *Go to Code* on a member opens the text at its line; *Reveal in Diagram* selects the element at the cursor. Open as Code and Reveal checked by hand; theme and Go to Code → T-0047 (D-64).
-- [ ] No CSP errors in the webview developer tools. → T-0047 (D-64); the canvas drew, so script and styles load.
+- [x] Dragging a box changes `Position` in the text; one undo restores it. → tested in T-0047 (D-64).
+- [x] Theme changes reach the canvas; *Go to Code* on a member opens the text at its line; *Reveal in Diagram* selects the element at the cursor. Open as Code and Reveal checked by hand; theme and Go to Code tested in T-0047 (D-64).
+- [~] No CSP errors in the webview developer tools. Not verifiable by test (T-0047); the canvas draws, so script and styles load under the CSP. Open the webview developer tools once by hand at sign-off if you want certainty.
 
 ## Notes
 

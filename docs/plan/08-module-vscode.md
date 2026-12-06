@@ -1,6 +1,6 @@
 # Phase 08 — Module: VS Code extension
 
-> Code: `packages/vscode` · Status: **in progress** (contract and tasks approved by the user 2026-12-07).
+> Code: `packages/vscode` · Status: **ready for sign-off** (contract and tasks approved by the user 2026-12-07; all tasks done 2026-12-07, see [day report](../reports/2026-12-07-day.md)).
 
 ## Goal
 
@@ -36,7 +36,7 @@ Host the diagram editor in VS Code: own the document, run the engine, bridge can
 
 ## Contract
 
-Written 2026-12-07 at the start of the phase. Package `csd-vscode` (`packages/vscode`). Decisions D-53..D-60 below.
+Written 2026-12-07 at the start of the phase. Package `csd-vscode` (`packages/vscode`). Decisions D-53..D-60 below; D-61..D-67 were taken during the tasks.
 
 **Layering (D-53).** As in the canvas (D-46), the logic lives in modules that do **not** import `vscode`, so Vitest tests them with fakes or the real engine process. Only thin adapters touch the VS Code API.
 
@@ -158,6 +158,13 @@ Per open diagram: the webview panel, its `DiagramSession` (metrics, last model a
 | D-58 | `retainContextWhenHidden: true`, so switching tabs keeps zoom, pan and selection. | VS Code |
 | D-59 | Renders after a text change are debounced by 150 ms (diagram-contract 2.2); the first render and the P-03 re-send are immediate. | VS Code |
 | D-60 | The engine is published into `packages/vscode/engine/` by `npm run build:engine` (`dotnet publish -c Release`); `npm run build` of the extension does not run it, tests do when the folder is missing. | VS Code |
+| D-61 | Menus and *Reveal in Diagram* pick `.csd` files by `resourceExtname`, not `editorLangId` (users may map `*.csd` to `csharp`). | VS Code |
+| D-62 | `@csd/canvas` exports `src/index.ts` (`main` / `types`), like `@csd/contract`. | Canvas |
+| D-63 | `EngineUnavailableError.reason` (`runtime` / `restarts` / `stopped`); only `restarts` offers *Restart Engine*, one message at a time. A failed runtime lookup is remembered until *Retry* or *Restart Engine*. | VS Code |
+| D-64 | Drag + undo, theme and Go to Code are checked by the integration tests (T-0047), not by hand. | VS Code |
+| D-65 | Activation also on `workspaceContains:**/*.csd`. | VS Code |
+| D-66 | `activate` returns a test API only in test mode (sessions, messages sent to the canvas, engine pid). | VS Code |
+| D-67 | The integration tests run in CI: own Linux job with `xvfb-run`. | VS Code |
 
 ## Tasks
 

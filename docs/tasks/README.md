@@ -92,7 +92,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0040](T-0040-note-line-box-drag.md) | bug | Note line follows a dragged class | done | high | — |
 | [T-0041](T-0041-signoff-and-parked.md) | chore | Sign-off 03–07; P-01 golden fixture, P-02 error codes, P-03 no-op rule | done | high | — |
 
-## Phase 08 — VS Code extension
+## Phase 08 — VS Code extension (ready for sign-off)
 
 | Id | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
@@ -100,9 +100,9 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0043](T-0043-diagram-session.md) | task | `DiagramSession`, settings mapping, `elementAt` | done | high | — |
 | [T-0044](T-0044-diagram-editor.md) | task | `DiagramEditorProvider`, webview, commands | done | high | T-0042, T-0043 |
 | [T-0045](T-0045-diagnostics.md) | task | `DiagnosticsPublisher` | done | medium | T-0042 |
-| [T-0046](T-0046-open-from-command-line.md) | bug | A `.csd` opened from the command line opens as a diagram | todo | medium | T-0044 |
+| [T-0046](T-0046-open-from-command-line.md) | bug | A `.csd` opened from the command line opens as a diagram | done | medium | T-0044 |
 | [T-0047](T-0047-extension-integration-tests.md) | task | `@vscode/test-electron` integration tests | done | high | T-0044, T-0045 |
-| [T-0048](T-0048-spike-explorer-drop.md) | spike | Spike: drops from the Explorer into the diagram webview | todo | low | — |
+| [T-0048](T-0048-spike-explorer-drop.md) | spike | Spike: drops from the Explorer into the diagram webview | done | low | — |
 
 ## Phase 09 – 10 — Modules
 

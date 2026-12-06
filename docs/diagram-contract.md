@@ -94,13 +94,13 @@ Ids are stable strings built from the model, so they survive re-rendering and ar
 | Element | Id format | Example |
 |---|---|---|
 | Type | Fully qualified name; generic arity as `` `n `` ; nested types joined with `.` | `Shop.Orders.Order`, `Shop.Data.Repository`1`, `Shop.Orders.Order.OrderState` |
-| Member | `<typeId>::<name>`, methods, constructors, indexers and operators with parameter types | `Shop.Orders.Order::Lines`, `Shop.Orders.Order::AddLine(Product,int)` |
+| Member | `<typeId>::<name>`, methods, constructors, indexers and operators with parameter types; generic methods with their arity as `` `n `` | `Shop.Orders.Order::Lines`, `Shop.Orders.Order::AddLine(Product,int)`, `` Shop.Data.Repo::Get`1(int) `` |
 | Member edge | `<kind>:<memberId>` | `composition:Shop.Orders.Order::Lines` |
 | Nesting edge | `nesting:<nestedTypeId>` | `nesting:Shop.Orders.Order.OrderState` |
 | Type-level edge | `<kind>:<sourceTypeId>-><target as written, normalized>` | `realization:Shop.Orders.Order->IAggregateRoot` |
 | Note | `note:<ownerId>#<index>`, `file` for file-level notes, index in file order | `note:file#0`, `note:Shop.Orders.Order#0` |
 
-Parameter types in member ids are written as in the declaration with whitespace removed, without parameter modifiers (`ref`, `out`, `in`, `params`, `this`). Names of the other member kinds: constructors use the type name (`Shop.Orders.Order::Order(Guid)`), indexers `this` (`…::this[int]`), operators `operator` plus the symbol (`…::operator+(Money,Money)`), conversion operators `implicit operator T` / `explicit operator T` (`…::implicit operator decimal(Money)`), and a delegate's signature `Invoke` (`Shop.OrderHandler::Invoke(Order)`). Fields and events with several declarators give one member each. Ids are opaque to the canvas: it compares them but never parses them.
+Parameter types in member ids are written as in the declaration with whitespace removed, without parameter modifiers (`ref`, `out`, `in`, `params`, `this`). Names of the other member kinds: constructors use the type name (`Shop.Orders.Order::Order(Guid)`), indexers `this` (`…::this[int]`), operators `operator` plus the symbol (`…::operator+(Money,Money)`), conversion operators `implicit operator T` / `explicit operator T` (`…::implicit operator decimal(Money)`), a delegate's signature `Invoke` (`Shop.OrderHandler::Invoke(Order)`), and explicit interface implementations the interface plus the name (`…::ILogger.Log(string)`). Fields and events with several declarators give one member each. Ids are opaque to the canvas: it compares them but never parses them.
 
 ---
 

@@ -7,6 +7,10 @@ internal sealed class MemberFormatter(MemberStyleKind style, string typeName)
 {
     public string Format(MemberDecl member) => style == MemberStyleKind.CSharp ? CSharp(member) : Uml(member);
 
+    /// <summary>The name as shown in the box: an explicit interface implementation (<c>ILogger.Log</c>) shows <c>Log</c>.</summary>
+    public static string Shown(MemberDecl member) =>
+        member.Kind is MemberKind.Field or MemberKind.Property or MemberKind.Event or MemberKind.Method ? member.Name[(member.Name.LastIndexOf('.') + 1)..] : member.Name;
+
     private string Uml(MemberDecl m)
     {
         var v = Symbols.Of(m.Visibility);
@@ -14,14 +18,14 @@ internal sealed class MemberFormatter(MemberStyleKind style, string typeName)
         return m.Kind switch
         {
             MemberKind.EnumLiteral => m.Name,
-            MemberKind.Field => $"{v} {m.Name} : {type}",
-            MemberKind.Property => $"{v} {m.Name} : {type}{(IsReadOnly(m) ? " {readOnly}" : "")}",
-            MemberKind.Event => $"{v} «event» {m.Name} : {type}",
+            MemberKind.Field => $"{v} {Shown(m)} : {type}",
+            MemberKind.Property => $"{v} {Shown(m)} : {type}{(IsReadOnly(m) ? " {readOnly}" : "")}",
+            MemberKind.Event => $"{v} «event» {Shown(m)} : {type}",
             MemberKind.Indexer => $"{v} this[{UmlParameters(m)}] : {type}",
             MemberKind.Constructor => $"{v} {typeName}({UmlParameters(m)})",
             MemberKind.Operator => $"{v} {OperatorName(m.Name)}({UmlParameters(m)}) : {type}",
             MemberKind.ConversionOperator => $"{v} {ConversionKeyword(m.Name)} operator({UmlParameters(m)}) : {type}",
-            _ => $"{v} {m.Name}{TypeParameters(m)}({UmlParameters(m)}){(type is "" or "void" ? "" : $" : {type}")}",
+            _ => $"{v} {Shown(m)}{TypeParameters(m)}({UmlParameters(m)}){(type is "" or "void" ? "" : $" : {type}")}",
         };
     }
 
@@ -33,14 +37,14 @@ internal sealed class MemberFormatter(MemberStyleKind style, string typeName)
         return m.Kind switch
         {
             MemberKind.EnumLiteral => m.Name,
-            MemberKind.Field => $"{v} {type} {m.Name}",
-            MemberKind.Property => $"{v} {type} {m.Name}{accessors}",
-            MemberKind.Event => $"{v} event {type} {m.Name}",
+            MemberKind.Field => $"{v} {type} {Shown(m)}",
+            MemberKind.Property => $"{v} {type} {Shown(m)}{accessors}",
+            MemberKind.Event => $"{v} event {type} {Shown(m)}",
             MemberKind.Indexer => $"{v} {type} this[{CSharpParameters(m)}]{accessors}",
             MemberKind.Constructor => $"{v} {typeName}({CSharpParameters(m)})",
             MemberKind.Operator => $"{v} {type} {OperatorName(m.Name)}({CSharpParameters(m)})",
             MemberKind.ConversionOperator => $"{v} {m.Name}({CSharpParameters(m)})",
-            _ => $"{v} {type} {m.Name}{TypeParameters(m)}({CSharpParameters(m)})",
+            _ => $"{v} {type} {Shown(m)}{TypeParameters(m)}({CSharpParameters(m)})",
         };
     }
 

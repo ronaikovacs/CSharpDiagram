@@ -63,11 +63,16 @@ internal sealed class VisibilityResolver
                 continue;
             }
 
-            result.AddRange(type.Members.Where(IsHidden).Select(m => new HiddenElement(m.Id, $"{DisplayName(type)}.{m.Name}")));
+            result.AddRange(type.Members.Where(IsHidden).Select(m => new HiddenElement(m.Id, $"{DisplayName(type)}.{MemberName(m)}")));
         }
 
         return result;
     }
+
+    /// <summary>A member as named in the "Show …" menu: short name (csd-syntax 3.6); methods with type parameters and parameter types, so overloads differ.</summary>
+    private static string MemberName(MemberDecl member) => member.Kind == MemberKind.Method
+        ? $"{MemberFormatter.Shown(member)}{(member.TypeParameters.Count == 0 ? "" : $"<{string.Join(", ", member.TypeParameters)}>")}({string.Join(", ", member.Parameters.Select(p => p.Type.Text))})"
+        : MemberFormatter.Shown(member);
 
     /// <summary>The type name with its containing types, without namespace and generic arity (<c>Order.Snapshot</c>).</summary>
     public string DisplayName(TypeDecl type)

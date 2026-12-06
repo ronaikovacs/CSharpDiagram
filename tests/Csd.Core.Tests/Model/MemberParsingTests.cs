@@ -79,11 +79,19 @@ public class MemberParsingTests
     }
 
     [Fact]
+    public void GenericArityKeepsOverloadIdsApart()
+    {
+        var members = MembersOf("class T { void Get(int id); T1 Get<T1>(int id); T1 Get<T1, T2>(int id); void ILogger.Log(string m); }");
+
+        Assert.Equal(["T::Get(int)", "T::Get`1(int)", "T::Get`2(int)", "T::ILogger.Log(string)"], members.Select(m => m.Id));
+    }
+
+    [Fact]
     public void Method()
     {
         var method = MemberOf("public static T2 Find<T2>(ref int id, params string[] names, bool exact = false) where T2 : IEntity;");
 
-        Assert.Equal("T::Find(int,string[],bool)", method.Id);
+        Assert.Equal("T::Find`1(int,string[],bool)", method.Id);
         Assert.Equal(("Find", MemberKind.Method, Visibility.Public, true), (method.Name, method.Kind, method.Visibility, method.IsStatic));
         Assert.Equal("T2", method.Type!.Text);
         Assert.Equal(["T2"], method.TypeParameters);

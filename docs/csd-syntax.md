@@ -159,7 +159,7 @@ How members are written inside a box is set for the whole file with `[diagram: M
 | Operator | `+ operator +(a : Money, b : Money) : Money` | `+ Money operator +(Money a, Money b)` |
 | Enum literal | `Draft` | `Draft` |
 
-In both styles, visibility is shown as a UML symbol (3.3), `static` members are underlined and `abstract` members are italic. In UML style, a `void` return type is not shown.
+In both styles, visibility is shown as a UML symbol (3.3), `static` members are underlined and `abstract` members are italic. In UML style, a `void` return type is not shown. An explicit interface implementation is shown without its interface: `void ILogger.Log(string m)` is drawn as `- Log(m : string)` (the same for role names).
 
 **Members shown as edges are not listed in the box.** A field or property whose association edge (4.3, 5.1) is drawn appears only as that edge, never also as a line in its declaring type's box. It is listed in the box when no edge is drawn for it: with `NoEdge`, when its type is not declared in the `.csd`, or when the target type is hidden. A box with no fields or properties left to list has no attributes compartment.
 

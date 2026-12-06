@@ -107,7 +107,7 @@ internal sealed class EdgeDeriver(CsdModel model, TypeResolver resolver, Visibil
                 Multiplicity = kindAttribute?.Multiplicity ?? unwrapped.Multiplicity,
                 OwnerMultiplicity = kindAttribute?.OwnerMultiplicity,
                 Qualifier = unwrapped.Key is { } key ? $"key : {key.Text}" : null,
-                RoleName = $"{Symbols.Of(member.Visibility)} {member.Name}",
+                RoleName = $"{Symbols.Of(member.Visibility)} {MemberFormatter.Shown(member)}",
                 RoleUnderline = member.IsStatic,
                 Label = member.Attributes.OfType<A.Label>().LastOrDefault(),
             };

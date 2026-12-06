@@ -1,6 +1,6 @@
 # Phase 03 — Module: Model
 
-> Code: `Csd.Core.Model` · Status: **in progress** (contract detailed 2026-12-06, overnight run).
+> Code: `Csd.Core.Model` · Status: **ready for sign-off** (contract detailed and all tasks done 2026-12-06, overnight run).
 
 ## Goal
 

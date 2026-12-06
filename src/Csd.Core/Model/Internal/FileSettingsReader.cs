@@ -27,6 +27,7 @@ internal static class FileSettingsReader
         }
 
         var attributes = reader.ReadTarget(lists, AttributeReader.FileTarget, AttributePlacement.File, "");
+        reader.CheckElement(attributes);
         return new FileSettings(
             attributes.OfType<A.Version>().LastOrDefault()?.Value,
             attributes.OfType<A.Title>().LastOrDefault()?.Text,

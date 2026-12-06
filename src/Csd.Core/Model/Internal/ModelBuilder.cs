@@ -25,7 +25,8 @@ internal static class ModelBuilder
         collector.Visit(root);
 
         var diagnostics = new List<Diagnostic>(SyntaxErrors(tree, source));
-        var attributes = new AttributeReader(collector.Usings, source, diagnostics);
+        var typeNames = collector.Parts.Select(p => Declarations.NameOf(p.Syntax)).ToHashSet(StringComparer.Ordinal);
+        var attributes = new AttributeReader(collector.Usings, typeNames, source, diagnostics);
         var file = FileSettingsReader.Read(root, attributes);
         var types = collector.Parts
             .GroupBy(p => p.Id)
@@ -71,10 +72,18 @@ internal static class ModelBuilder
             Constraints(syntax),
             kind == TypeKind.Enum ? [] : BaseTypes(syntax),
             new MemberReader(first.Id, name, first.Namespace, kind, source, attributes, diagnostics).Read(syntax),
-            [.. syntax.SelectMany(s => attributes.Read(s.AttributeLists, first.ContainingTypeId is null ? AttributePlacement.Type : AttributePlacement.NestedType, first.Namespace))],
+            TypeAttributes(syntax, first, attributes),
             syntax.Select(DocComments.Summary).FirstOrDefault(d => d is not null),
             Text.ToRange(source, first.Syntax.Span),
             syntax);
+    }
+
+    private static List<DiagramAttribute> TypeAttributes(IEnumerable<MemberDeclarationSyntax> parts, TypePart first, AttributeReader reader)
+    {
+        var placement = first.ContainingTypeId is null ? AttributePlacement.Type : AttributePlacement.NestedType;
+        var attributes = parts.SelectMany(s => reader.Read(s.AttributeLists, placement, first.Namespace)).ToList();
+        reader.CheckElement(attributes);
+        return attributes;
     }
 
     /// <summary>Constraints of all parts, merged per type parameter, duplicate types removed.</summary>

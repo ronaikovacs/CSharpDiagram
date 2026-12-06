@@ -10,12 +10,20 @@ using DiagnosticSeverity = Csd.Core.Contracts.DiagnosticSeverity;
 namespace Csd.Core.Model.Internal;
 
 /// <summary>Recognises diagram attributes (csd-syntax 4.1) and reads them into typed records (4.2).</summary>
-internal sealed class AttributeReader(IReadOnlyList<UsingDirective> usings, SourceText source, List<Diagnostic> diagnostics)
+internal sealed class AttributeReader(IReadOnlyList<UsingDirective> usings, IReadOnlySet<string> declaredTypeNames, SourceText source, List<Diagnostic> diagnostics)
 {
     public const string MisplacedFileList = "CSD0001";
     public const string UnknownAttribute = "CSD0004";
     public const string NotAllowedHere = "CSD0005";
     public const string InvalidArguments = "CSD0006";
+    public const string SetTwice = "CSD0003";
+    public const string InvalidColor = "CSD0007";
+    public const string AnchorClamped = "CSD0008";
+    public const string InvalidPath = "CSD0009";
+    public const string SeveralEdgeKinds = "CSD0010";
+    public const string SourcesOnParameter = "CSD0011";
+    public const string NameClash = "CSD0012";
+    public const string UnsupportedVersion = "CSD0013";
 
     public const string FileTarget = "diagram";
 
@@ -81,7 +89,12 @@ internal sealed class AttributeReader(IReadOnlyList<UsingDirective> usings, Sour
             }
 
             var target = typeArguments is not null ? TypeRefParser.Parse(typeArguments.Arguments[0]) : null;
-            return Parse(attribute, info.Name, arguments, hasTarget, target);
+            if (!qualified && declaredTypeNames.Contains(info.Name))
+            {
+                Report(attribute.Span, DiagnosticSeverity.Info, NameClash, $"'{info.Name}' is also a type declared in this file; write [Csd.{info.Name}] to keep the file clear.");
+            }
+
+            return Check(Parse(attribute, info.Name, arguments, hasTarget, target), placement);
         }
         catch (InvalidArgumentsException e)
         {
@@ -155,6 +168,68 @@ internal sealed class AttributeReader(IReadOnlyList<UsingDirective> usings, Sour
                 return End(args, offset + 2, name == "From" ? new A.From(syntax, target, side, at) : new A.To(syntax, target, side, at));
             default:
                 throw new InvalidOperationException($"No reader for diagram attribute '{name}'.");
+        }
+    }
+
+    /// <summary>Value rules of single attributes: CSD0007, CSD0008, CSD0009, CSD0011, CSD0013.</summary>
+    private A Check(A attribute, AttributePlacement placement)
+    {
+        switch (attribute)
+        {
+            case A.Color color when !Colors.IsValid(color.Value):
+                return Invalid(color.Syntax, "Color", InvalidColor, $"'{color.Value}' is not a valid colour (#rrggbb, #rrggbbaa or a CSS colour name); ignored.");
+            case A.Draw draw when draw.Path.Count == 0 || draw.Path[0] <= 0:
+                return Invalid(draw.Syntax, "Draw", InvalidPath, "Draw needs at least one number, and the first must be positive; ignored.");
+            case A.From start when start.At is < 0 or > 1:
+                return start with { At = Clamp(start.Syntax, start.At) };
+            case A.To end when end.At is < 0 or > 1:
+                return end with { At = Clamp(end.Syntax, end.At) };
+            case A.ShowDependencies { SourcesGiven: true } show when placement == AttributePlacement.Parameter:
+                WarnSourcesOnParameter(show.Syntax);
+                return show with { Sources = DependencySource.All, SourcesGiven = false };
+            case A.HideDependencies { SourcesGiven: true } hide when placement == AttributePlacement.Parameter:
+                WarnSourcesOnParameter(hide.Syntax);
+                return hide with { Sources = DependencySource.All, SourcesGiven = false };
+            case A.Version version when !FormatVersion.Supported.Contains(version.Value):
+                Warn(version.Syntax.Span, UnsupportedVersion, $"Format version \"{version.Value}\" is not supported by this build; read as version {FormatVersion.Current}.");
+                return attribute;
+            default:
+                return attribute;
+        }
+    }
+
+    private double Clamp(AttributeSyntax syntax, double value)
+    {
+        var clamped = Math.Clamp(value, 0, 1);
+        Warn(syntax.Span, AnchorClamped, $"Anchor position {value.ToString(System.Globalization.CultureInfo.InvariantCulture)} is outside 0–1; clamped to {clamped.ToString(System.Globalization.CultureInfo.InvariantCulture)}.");
+        return clamped;
+    }
+
+    private void WarnSourcesOnParameter(AttributeSyntax syntax) =>
+        Warn(syntax.Span, SourcesOnParameter, "Dependency sources are not allowed on a parameter; the sources are ignored.");
+
+    /// <summary>
+    /// Rules across the attributes of one element (all partial parts together): CSD0010 for several edge kinds,
+    /// CSD0003 for a single-valued attribute set twice. Target forms are checked per target by Diagram (D-06).
+    /// </summary>
+    public void CheckElement(IReadOnlyList<A> attributes)
+    {
+        var edgeKinds = attributes.Where(a => a is A.EdgeKind or A.NoEdge).ToList();
+        foreach (var later in edgeKinds.Skip(1))
+        {
+            Warn(later.Syntax.Span, SeveralEdgeKinds, "A member may carry only one of Association, Aggregation, Composition and NoEdge; the last one wins.");
+        }
+
+        var singleValued = attributes
+            .Where(a => a is not (A.EdgeKind or A.NoEdge or A.Invalid) && a is not A.Draw { Target: not null } and not A.From { Target: not null } and not A.To { Target: not null })
+            .Select(a => (Attribute: a, Info: DiagramAttributeCatalog.Find(a.GetType().Name)!))
+            .Where(x => !x.Info.Repeatable || x.Info.TargetPlacement != AttributePlacement.None);
+        foreach (var group in singleValued.GroupBy(x => x.Info.Name))
+        {
+            foreach (var later in group.Skip(1))
+            {
+                Warn(later.Attribute.Syntax.Span, SetTwice, $"'{group.Key}' is set more than once on this element; the last one wins.");
+            }
         }
     }
 
@@ -235,6 +310,8 @@ internal sealed class AttributeReader(IReadOnlyList<UsingDirective> usings, Sour
         return new A.Invalid(attribute, name, message);
     }
 
-    private void Warn(TextSpan span, string code, string message) =>
-        diagnostics.Add(new Diagnostic(Text.ToRange(source, span), DiagnosticSeverity.Warning, code, message));
+    private void Warn(TextSpan span, string code, string message) => Report(span, DiagnosticSeverity.Warning, code, message);
+
+    private void Report(TextSpan span, DiagnosticSeverity severity, string code, string message) =>
+        diagnostics.Add(new Diagnostic(Text.ToRange(source, span), severity, code, message));
 }

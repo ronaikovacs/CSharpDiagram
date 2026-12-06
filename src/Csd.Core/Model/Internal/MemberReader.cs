@@ -73,7 +73,7 @@ internal sealed class MemberReader(string typeId, string typeName, string @names
     private IEnumerable<MemberDecl> Variables(BaseFieldDeclarationSyntax declaration, VariableDeclarationSyntax variables, MemberKind memberKind, IReadOnlyList<string> accessors)
     {
         // Read once: every declarator shares the declaration's attributes.
-        var shared = attributes.Read(declaration.AttributeLists, PlacementOf(memberKind), @namespace);
+        var shared = Attributes(declaration.AttributeLists, PlacementOf(memberKind));
         foreach (var variable in variables.Variables)
         {
             WarnIfPresent(variable.Initializer);
@@ -93,7 +93,7 @@ internal sealed class MemberReader(string typeId, string typeName, string @names
         [],
         [],
         [],
-        attributes.Read(literal.AttributeLists, AttributePlacement.OtherMember, @namespace),
+        Attributes(literal.AttributeLists, AttributePlacement.OtherMember),
         DocComments.Summary(literal),
         Text.ToRange(source, literal.Span),
         literal,
@@ -126,7 +126,7 @@ internal sealed class MemberReader(string typeId, string typeName, string @names
             accessors,
             typeParameters?.Parameters.Select(p => p.Identifier.ValueText).ToList() ?? [],
             Declarations.Constraints(constraints),
-            readAttributes ?? attributes.Read(syntax.AttributeLists, PlacementOf(memberKind), @namespace),
+            readAttributes ?? Attributes(syntax.AttributeLists, PlacementOf(memberKind)),
             DocComments.Summary(syntax),
             Text.ToRange(source, syntax.Span),
             syntax,
@@ -201,11 +201,18 @@ internal sealed class MemberReader(string typeId, string typeName, string @names
         accessors,
         [],
         [],
-        attributes.ReadTarget(parameter.AttributeLists, "property", AttributePlacement.Member, @namespace),
+        Attributes(parameter.AttributeLists, AttributePlacement.Member, "property"),
         null,
         Text.ToRange(source, parameter.Span),
         null,
         true);
+
+    private List<DiagramAttribute> Attributes(SyntaxList<AttributeListSyntax> lists, AttributePlacement placement, string? target = null)
+    {
+        var read = attributes.ReadTarget(lists, target, placement, @namespace);
+        attributes.CheckElement(read);
+        return read;
+    }
 
     private static AttributePlacement PlacementOf(MemberKind memberKind) => memberKind switch
     {
@@ -236,7 +243,7 @@ internal sealed class MemberReader(string typeId, string typeName, string @names
             Type(parameter),
             modifiers.Count == 0 ? null : string.Join(' ', modifiers),
             parameter.Default is not null,
-            attributes.Read(parameter.AttributeLists, AttributePlacement.Parameter, @namespace));
+            Attributes(parameter.AttributeLists, AttributePlacement.Parameter));
     }
 
     private static TypeRef Type(ParameterSyntax parameter) =>

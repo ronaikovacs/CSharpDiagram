@@ -1,0 +1,394 @@
+using Csd.Core.Contracts;
+using Csd.Core.Model;
+using A = Csd.Core.Model.DiagramAttribute;
+using Diagnostic = Csd.Core.Contracts.Diagnostic;
+using Range = Csd.Core.Contracts.Range;
+using TypeKind = Csd.Core.Contracts.TypeKind;
+
+namespace Csd.Core.Diagram.Internal;
+
+/// <summary>Derives the edges of csd-syntax 5 from the model, with their ids (diagram-contract 3.2) and origins.</summary>
+internal sealed class EdgeDeriver(CsdModel model, TypeResolver resolver, VisibilityResolver visibility, List<Diagnostic> diagnostics)
+{
+    public const string DrawWithoutFrom = "CSD0100";
+    public const string RouteWithoutEdge = "CSD0101";
+    public const string UnknownTarget = "CSD0102";
+    public const string DuplicateTarget = "CSD0103";
+
+    /// <summary>All edges, in file order of their owners: per type its base edges, its nesting edge, its member edges, its dependencies.</summary>
+    public List<DerivedEdge> Derive()
+    {
+        var edges = new List<DerivedEdge>();
+        var dependencies = new List<(TypeDecl Type, List<Reference> References)>();
+        foreach (var type in model.Types)
+        {
+            var visible = !visibility.IsHidden(type);
+            var typeEdges = new List<DerivedEdge>();
+            if (visible)
+            {
+                typeEdges.AddRange(BaseEdges(type));
+                if (NestingEdge(type) is { } nesting)
+                {
+                    typeEdges.Add(nesting);
+                }
+            }
+
+            typeEdges.AddRange(visible ? MemberEdges(type) : []);
+            CheckMemberRoutes(type, typeEdges);
+            edges.AddRange(typeEdges);
+            dependencies.Add((type, References(type)));
+        }
+
+        foreach (var (type, references) in dependencies)
+        {
+            var dependencyEdges = DependencyEdges(type, references, edges);
+            ApplyTypeLevelRoutes(type, edges, dependencyEdges, references);
+            edges.AddRange(dependencyEdges);
+        }
+
+        return [.. edges.Select(WithoutUnanchoredDraw)];
+    }
+
+    // --- Generalization, realization (5.1) -------------------------------------------------
+
+    private IEnumerable<DerivedEdge> BaseEdges(TypeDecl type)
+    {
+        foreach (var baseType in type.BaseTypes)
+        {
+            if (VisibleTarget(baseType, type) is not { } target)
+            {
+                continue;
+            }
+
+            var kind = target.Kind == TypeKind.Interface && type.Kind != TypeKind.Interface ? EdgeKind.Realization : EdgeKind.Generalization;
+            var id = $"{Name(kind)}:{type.Id}->{baseType.Text}";
+            yield return new DerivedEdge(id, kind, type.Id, target.Id, new EdgeOrigin(id, type.Id, baseType));
+        }
+    }
+
+    // --- Nesting (5.4) -----------------------------------------------------------------
+
+    private DerivedEdge? NestingEdge(TypeDecl type)
+    {
+        if (type.ContainingTypeId is not { } containerId
+            || resolver.Find(containerId) is not { } container
+            || visibility.IsHidden(container)
+            || type.Attributes.Any(a => a is A.NoEdge))
+        {
+            return null;
+        }
+
+        var id = $"nesting:{type.Id}";
+        return WithRoute(new DerivedEdge(id, EdgeKind.Nesting, container.Id, type.Id, new EdgeOrigin(id, type.Id, null)), type.Attributes);
+    }
+
+    // --- Associations (4.3, 5.1, 5.2) -----------------------------------------------------
+
+    private IEnumerable<DerivedEdge> MemberEdges(TypeDecl type)
+    {
+        foreach (var member in type.Members)
+        {
+            if (AssociationTarget(type, member) is not var (target, unwrapped))
+            {
+                continue;
+            }
+
+            var kindAttribute = member.Attributes.LastOrDefault(a => a is A.EdgeKind or A.NoEdge) as A.EdgeKind;
+            var kind = kindAttribute?.Kind switch
+            {
+                AssociationKind.Aggregation => EdgeKind.Aggregation,
+                AssociationKind.Composition => EdgeKind.Composition,
+                _ => EdgeKind.Association,
+            };
+            var id = $"{Name(kind)}:{member.Id}";
+            var edge = new DerivedEdge(id, kind, type.Id, target.Id, new EdgeOrigin(id, member.Id, null))
+            {
+                Member = member.Id,
+                Multiplicity = kindAttribute?.Multiplicity ?? unwrapped.Multiplicity,
+                OwnerMultiplicity = kindAttribute?.OwnerMultiplicity,
+                Qualifier = unwrapped.Key is { } key ? $"key : {key.Text}" : null,
+                RoleName = $"{Symbols.Of(member.Visibility)} {member.Name}",
+                RoleUnderline = member.IsStatic,
+                Label = member.Attributes.OfType<A.Label>().LastOrDefault(),
+            };
+            yield return WithRoute(edge, member.Attributes);
+        }
+    }
+
+    /// <summary>The declared, visible target of a field or property drawn as an edge; null if the member is listed in the box (3.6).</summary>
+    public (TypeDecl Target, Unwrapped Unwrapped)? AssociationTarget(TypeDecl type, MemberDecl member)
+    {
+        if (member.Kind is not (MemberKind.Field or MemberKind.Property)
+            || member.Type is null
+            || visibility.IsHidden(type)
+            || visibility.IsHidden(member)
+            || member.Attributes.LastOrDefault(a => a is A.EdgeKind or A.NoEdge) is A.NoEdge)
+        {
+            return null;
+        }
+
+        var unwrapped = TypeShapes.Unwrap(member.Type);
+        return VisibleTarget(unwrapped.Target, type) is { } target ? (target, unwrapped) : null;
+    }
+
+    // --- Dependencies (5.3) ----------------------------------------------------------------
+
+    /// <summary>
+    /// A reference that may create a dependency: whether the hierarchical settings show it, and whether its type and
+    /// member are visible. Hidden references still count as known targets for type-level routes (4.4).
+    /// </summary>
+    private sealed record Reference(TypeRef Type, TypeDecl? Target, bool Shown, bool Visible);
+
+    private List<Reference> References(TypeDecl type)
+    {
+        var result = new List<Reference>();
+
+        var typeVisible = !visibility.IsHidden(type);
+
+        void Add(TypeRef written, DependencySource source, MemberDecl? member, ParameterDecl? parameter)
+        {
+            var visible = typeVisible && (member is null || !visibility.IsHidden(member));
+            foreach (var referenced in TypeShapes.Referenced(written))
+            {
+                var target = resolver.Resolve(referenced, type) is { } id ? resolver.Find(id) : null;
+                result.Add(new Reference(referenced, target, Shown(type, source, member, parameter), visible));
+            }
+        }
+
+        foreach (var constraint in type.Constraints)
+        {
+            constraint.Types.ToList().ForEach(t => Add(t, DependencySource.GenericConstraint, null, null));
+        }
+
+        foreach (var baseType in type.BaseTypes)
+        {
+            baseType.Arguments.ToList().ForEach(t => Add(t, DependencySource.BaseTypeArgument, null, null));
+        }
+
+        foreach (var member in type.Members)
+        {
+            switch (member.Kind)
+            {
+                case MemberKind.Event when member.Type is not null:
+                    Add(member.Type, DependencySource.EventType, member, null);
+                    break;
+                case MemberKind.Constructor:
+                    member.Parameters.ToList().ForEach(p => Add(p.Type, DependencySource.ConstructorParameter, member, p));
+                    break;
+                case MemberKind.Method or MemberKind.Indexer or MemberKind.Operator or MemberKind.ConversionOperator:
+                    member.Parameters.ToList().ForEach(p => Add(p.Type, DependencySource.Parameter, member, p));
+                    if (member.Type is not null)
+                    {
+                        Add(member.Type, DependencySource.ReturnType, member, null);
+                    }
+
+                    member.Constraints.SelectMany(c => c.Types).ToList().ForEach(t => Add(t, DependencySource.GenericConstraint, member, null));
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>The nearest setting that covers <paramref name="source"/>: parameter, member, type, containing types, file; hidden by default.</summary>
+    private bool Shown(TypeDecl type, DependencySource source, MemberDecl? member, ParameterDecl? parameter)
+    {
+        var levels = new List<IReadOnlyList<A>>();
+        if (parameter is not null)
+        {
+            levels.Add(parameter.Attributes);
+        }
+
+        if (member is not null)
+        {
+            levels.Add(member.Attributes);
+        }
+
+        for (var current = type; current is not null; current = current.ContainingTypeId is null ? null : resolver.Find(current.ContainingTypeId))
+        {
+            levels.Add(current.Attributes);
+        }
+
+        levels.Add(model.File.Attributes);
+        foreach (var attributes in levels)
+        {
+            var setting = attributes.LastOrDefault(a => a switch
+            {
+                A.ShowDependencies show => show.Sources.HasFlag(source),
+                A.HideDependencies hide => hide.Sources.HasFlag(source),
+                _ => false,
+            });
+            if (setting is not null)
+            {
+                return setting is A.ShowDependencies;
+            }
+        }
+
+        return false;
+    }
+
+    private List<DerivedEdge> DependencyEdges(TypeDecl type, List<Reference> references, List<DerivedEdge> drawn)
+    {
+        var result = new List<DerivedEdge>();
+        foreach (var group in references.Where(r => r.Target is not null && r.Shown && r.Visible).GroupBy(r => r.Target!.Id))
+        {
+            var target = group.First().Target!;
+            if (target.Id == type.Id
+                || visibility.IsHidden(type)
+                || visibility.IsHidden(target)
+                || drawn.Any(e => e.Kind != EdgeKind.Dependency && ((e.Source == type.Id && e.Target == target.Id) || (e.Kind == EdgeKind.Nesting && e.Source == target.Id && e.Target == type.Id))))
+            {
+                continue;
+            }
+
+            var written = group.First().Type;
+            var id = $"dependency:{type.Id}->{written.Text}";
+            result.Add(new DerivedEdge(id, EdgeKind.Dependency, type.Id, target.Id, new EdgeOrigin(id, type.Id, written)));
+        }
+
+        return result;
+    }
+
+    // --- Route attributes (4.3, 4.4, 4.7) ------------------------------------------------------
+
+    /// <summary>Type-level <c>Draw&lt;T&gt;</c>, <c>From&lt;T&gt;</c>, <c>To&lt;T&gt;</c>: matched to base or dependency targets; CSD0102, CSD0103.</summary>
+    private void ApplyTypeLevelRoutes(TypeDecl type, List<DerivedEdge> edges, List<DerivedEdge> dependencyEdges, List<Reference> references)
+    {
+        var targeted = type.Attributes.Where(a => a is A.Draw { Target: not null } or A.From { Target: not null } or A.To { Target: not null }).ToList();
+        var seen = new HashSet<(string Kind, string Target)>();
+        foreach (var attribute in targeted)
+        {
+            var written = attribute switch
+            {
+                A.Draw d => d.Target!,
+                A.From f => f.Target!,
+                _ => ((A.To)attribute).Target!,
+            };
+            var key = Key(written, type);
+            var isBase = type.BaseTypes.Any(b => Key(b, type) == key);
+            var isDependency = references.Any(r => r.Target is not null && Key(r.Type, type) == key);
+            if (!isBase && !isDependency)
+            {
+                Warn(attribute.Source, UnknownTarget, $"'{written.Text}' is neither a base type nor a dependency target of '{visibility.DisplayName(type)}'; ignored.");
+                continue;
+            }
+
+            if (!seen.Add((attribute.GetType().Name, key)))
+            {
+                Warn(attribute.Source, DuplicateTarget, $"A second '{attribute.GetType().Name}' for '{written.Text}'; the last one wins.");
+            }
+
+            ApplyTo(edges, type, key, attribute);
+            ApplyToDependency(dependencyEdges, type, written, attribute);
+        }
+    }
+
+    /// <summary>Base edges: the attribute's key must equal the base type's key.</summary>
+    private void ApplyTo(List<DerivedEdge> edges, TypeDecl type, string key, A attribute)
+    {
+        for (var i = 0; i < edges.Count; i++)
+        {
+            var edge = edges[i];
+            if (edge.Kind != EdgeKind.Dependency && edge.Source == type.Id && edge.Origin.OwnerId == type.Id && edge.Origin.Target is { } target && Key(target, type) == key)
+            {
+                edges[i] = With(edge, attribute);
+            }
+        }
+    }
+
+    /// <summary>Dependency edges: one per pair of types (5.3), so the attribute matches by the declared target type.</summary>
+    private void ApplyToDependency(List<DerivedEdge> edges, TypeDecl type, TypeRef written, A attribute)
+    {
+        var targetId = resolver.Resolve(written, type);
+        for (var i = 0; i < edges.Count; i++)
+        {
+            if (edges[i].Target == targetId)
+            {
+                edges[i] = With(edges[i], attribute);
+            }
+        }
+    }
+
+    private static DerivedEdge With(DerivedEdge edge, A attribute) => attribute switch
+    {
+        A.Draw draw => edge with { Draw = draw },
+        A.From from => edge with { From = from },
+        A.To to => edge with { To = to },
+        _ => edge,
+    };
+
+    /// <summary>
+    /// Structural key of a type reference (4.4 <i>Matching</i>): the declared id when it resolves, with the keys of its
+    /// type arguments (so <c>IRepository&lt;Order&gt;</c> and <c>IRepository&lt;Customer&gt;</c> differ); the normalized text otherwise.
+    /// </summary>
+    private string Key(TypeRef type, TypeDecl context) =>
+        resolver.Resolve(type, context) is { } id
+            ? type.Arguments.Count == 0 ? id : $"{id}<{string.Join(",", type.Arguments.Select(a => Key(a, context)))}>"
+            : type.Arguments.Count == 0 || type.Name is "[]" or "(,)" or "*" ? type.Text : $"{type.Name}<{string.Join(",", type.Arguments.Select(a => Key(a, context)))}>";
+
+    /// <summary>Member-form <c>Draw</c>, <c>From</c>, <c>To</c>, <c>Label</c> on a member or nested type that has no edge: CSD0101.</summary>
+    private void CheckMemberRoutes(TypeDecl type, List<DerivedEdge> typeEdges)
+    {
+        if (visibility.IsHidden(type))
+        {
+            return;
+        }
+
+        var owners = typeEdges.Select(e => e.Origin.OwnerId).ToHashSet(StringComparer.Ordinal);
+        foreach (var member in type.Members.Where(m => !visibility.IsHidden(m) && !owners.Contains(m.Id)))
+        {
+            WarnRoutes(member.Attributes, $"'{member.Name}' has no edge");
+        }
+
+        if (type.ContainingTypeId is not null && !typeEdges.Any(e => e.Kind == EdgeKind.Nesting))
+        {
+            WarnRoutes(type.Attributes, $"'{visibility.DisplayName(type)}' has no nesting edge");
+        }
+    }
+
+    private void WarnRoutes(IReadOnlyList<A> attributes, string reason)
+    {
+        foreach (var attribute in attributes.Where(a => a is A.Draw { Target: null } or A.From { Target: null } or A.To { Target: null } or A.Label))
+        {
+            Warn(attribute.Source, RouteWithoutEdge, $"{reason}; '{attribute.GetType().Name}' is ignored.");
+        }
+    }
+
+    private static DerivedEdge WithRoute(DerivedEdge edge, IReadOnlyList<A> attributes) => edge with
+    {
+        From = attributes.OfType<A.From>().LastOrDefault(a => a.Target is null),
+        To = attributes.OfType<A.To>().LastOrDefault(a => a.Target is null),
+        Draw = attributes.OfType<A.Draw>().LastOrDefault(a => a.Target is null),
+    };
+
+    /// <summary><c>Draw</c> needs a <c>From</c> for the same edge (4.7): CSD0100, the path is ignored.</summary>
+    private DerivedEdge WithoutUnanchoredDraw(DerivedEdge edge)
+    {
+        if (edge is { Draw: { } draw, From: null })
+        {
+            Warn(draw.Source, DrawWithoutFrom, "'Draw' needs a 'From' for the same edge; the path is ignored and the edge is routed automatically.");
+            return edge with { Draw = null };
+        }
+
+        return edge;
+    }
+
+    private TypeDecl? VisibleTarget(TypeRef reference, TypeDecl context) =>
+        resolver.Resolve(reference, context) is { } id && resolver.Find(id) is { } target && !visibility.IsHidden(target) ? target : null;
+
+    private static string Name(EdgeKind kind) => kind switch
+    {
+        EdgeKind.Generalization => "generalization",
+        EdgeKind.Realization => "realization",
+        EdgeKind.Association => "association",
+        EdgeKind.Aggregation => "aggregation",
+        EdgeKind.Composition => "composition",
+        EdgeKind.Dependency => "dependency",
+        _ => "nesting",
+    };
+
+    private void Warn(Range range, string code, string message) =>
+        diagnostics.Add(new Diagnostic(range, DiagnosticSeverity.Warning, code, message));
+}

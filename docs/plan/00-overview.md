@@ -9,8 +9,8 @@
 | 01 | Planning (spikes, fixtures, sign-off) | [01-planning.md](01-planning.md) | — | M0 Plan signed off |
 | 02 | Module: Contracts | [02-module-contracts.md](02-module-contracts.md) | 01 | M1 Contract types on both sides |
 | 03 | Module: Model | [03-module-model.md](03-module-model.md) | 02 | ready for sign-off |
-| 04 | Module: Diagram | [04-module-diagram.md](04-module-diagram.md) | 03 | in progress |
-| 05 | Module: Editing | [05-module-editing.md](05-module-editing.md) | 03, 04 | |
+| 04 | Module: Diagram | [04-module-diagram.md](04-module-diagram.md) | 03 | ready for sign-off |
+| 05 | Module: Editing | [05-module-editing.md](05-module-editing.md) | 03, 04 | in progress |
 | 06 | Module: Engine host | [06-module-engine-host.md](06-module-engine-host.md) | 02–05 | M2 Engine renders and edits fixtures over JSON-RPC |
 | 07 | Module: Canvas | [07-module-canvas.md](07-module-canvas.md) | 02 (runs in parallel with 03–06) | |
 | 08 | Module: VS Code extension | [08-module-vscode.md](08-module-vscode.md) | 06, 07 | M3 Diagram editor usable in VS Code |

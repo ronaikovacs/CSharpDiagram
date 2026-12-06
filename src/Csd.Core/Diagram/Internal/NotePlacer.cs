@@ -40,7 +40,9 @@ internal sealed class NotePlacer
     public IReadOnlyList<Rect> Free() => [.. _free.Select(p => p.Bounds)];
 
     /// <summary>All notes: attached ones in type order, then file notes.</summary>
-    public List<Note> Place(IReadOnlyList<Box> boxes)
+    /// <param name="boxes">The placed boxes.</param>
+    /// <param name="roleNames">Per member drawn as an edge, the rectangle of its role name: its notes connect there (4.2 <c>Note</c>).</param>
+    public List<Note> Place(IReadOnlyList<Box> boxes, IReadOnlyDictionary<string, Rect> roleNames)
     {
         var byId = boxes.ToDictionary(b => b.Id, StringComparer.Ordinal);
         var result = new List<Note>();
@@ -48,7 +50,10 @@ internal sealed class NotePlacer
         {
             var box = byId[p.BoxId!];
             var bounds = p.Bounds with { X = box.Bounds.X + p.Bounds.X, Y = box.Bounds.Y + p.Bounds.Y };
-            result.Add(new Note(p.Id, p.Text, bounds, p.Owner, Connector(box, p.MemberId, bounds)));
+            var connector = p.MemberId is { } member && roleNames.TryGetValue(member, out var role)
+                ? Connector(role, null, bounds)
+                : Connector(box.Bounds, p.MemberId is null ? null : box.Compartments.SelectMany(c => c.Lines).FirstOrDefault(l => l.Id == p.MemberId), bounds);
+            result.Add(new Note(p.Id, p.Text, bounds, p.Owner, connector));
         }
 
         result.AddRange(_free.Select(p => new Note(p.Id, p.Text, p.Bounds, "file")));
@@ -71,15 +76,13 @@ internal sealed class NotePlacer
     /// shared range when the two overlap on one axis, otherwise between the nearest points. A listed member is reached
     /// at its line when the note is beside the box and the line lies inside it (a <c>Size</c> may cut lines off). Null when the note overlaps the box.
     /// </summary>
-    internal IReadOnlyList<Point>? Connector(Box box, string? memberId, Rect note)
+    private List<Point>? Connector(Rect b, MemberLine? line, Rect note)
     {
-        var b = box.Bounds;
         if (Intersects(b, note))
         {
             return null;
         }
 
-        var line = memberId is null ? null : box.Compartments.SelectMany(c => c.Lines).FirstOrDefault(l => l.Id == memberId);
         var beside = note.X >= b.X + b.Width || note.X + note.Width <= b.X;
         var lineY = line is null ? double.NaN : b.Y + line.Baseline - (_m.LineHeight / 2);
         if (beside && lineY > b.Y && lineY < b.Y + b.Height)

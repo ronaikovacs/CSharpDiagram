@@ -104,6 +104,7 @@ Strategy (ADR 0009): `IEdgeRouter` and `IAutoLayout`, so routing can be tuned an
 | D-26 | An interface extending an interface is a generalization (UML); realization only from a non-interface to an interface. | Diagram |
 | D-27 | A dependency edge's id uses the first shown reference as written (unwrapped), e.g. `dependency:A->Invoice` for `Task<Invoice>`. | Diagram, Editing |
 | D-28 | CSD0100 (`Draw` without `From`) is checked during edge derivation, not in the router. | Diagram |
+| D-29 | A nesting edge suppresses dependency edges between the two types in both directions (5.4 does not say which). | Diagram |
 
 **Parked for the user (P-01):** whether the engine's output replaces the hand-written `AbstractFactory.model.json`. Until then the engine writes `AbstractFactory.engine.model.json` next to it.
 

@@ -3,7 +3,7 @@ id: T-0020
 type: task
 phase: 04-module-diagram
 module: Diagram
-status: review
+status: done
 priority: high
 depends-on: [T-0019]
 ---
@@ -30,3 +30,4 @@ depends-on: [T-0019]
 - The pipeline emits edges without geometry until T-0023.
 - Decisions D-26..D-28.
 - Tests: `EdgeDerivationTests` (incl. the 5.3 example and the fixture's 12 edges).
+- Review fixes (2 blocking): CSD0101 for route attributes on a nested type without nesting edge; hidden types/members keep their dependency targets known (no false CSD0102). Also: dependency routes match by target type, keys of unresolved generics use argument keys, undeclared targets are unknown, D-29.

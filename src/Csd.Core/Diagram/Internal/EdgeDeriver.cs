@@ -36,7 +36,7 @@ internal sealed class EdgeDeriver(CsdModel model, TypeResolver resolver, Visibil
             typeEdges.AddRange(visible ? MemberEdges(type) : []);
             CheckMemberRoutes(type, typeEdges);
             edges.AddRange(typeEdges);
-            dependencies.Add((type, visible ? References(type) : []));
+            dependencies.Add((type, References(type)));
         }
 
         foreach (var (type, references) in dependencies)
@@ -133,19 +133,25 @@ internal sealed class EdgeDeriver(CsdModel model, TypeResolver resolver, Visibil
 
     // --- Dependencies (5.3) ----------------------------------------------------------------
 
-    /// <summary>A reference that may create a dependency, with whether the hierarchical settings show it.</summary>
-    private sealed record Reference(TypeRef Type, TypeDecl? Target, bool Shown);
+    /// <summary>
+    /// A reference that may create a dependency: whether the hierarchical settings show it, and whether its type and
+    /// member are visible. Hidden references still count as known targets for type-level routes (4.4).
+    /// </summary>
+    private sealed record Reference(TypeRef Type, TypeDecl? Target, bool Shown, bool Visible);
 
     private List<Reference> References(TypeDecl type)
     {
         var result = new List<Reference>();
 
+        var typeVisible = !visibility.IsHidden(type);
+
         void Add(TypeRef written, DependencySource source, MemberDecl? member, ParameterDecl? parameter)
         {
+            var visible = typeVisible && (member is null || !visibility.IsHidden(member));
             foreach (var referenced in TypeShapes.Referenced(written))
             {
                 var target = resolver.Resolve(referenced, type) is { } id ? resolver.Find(id) : null;
-                result.Add(new Reference(referenced, target, Shown(type, source, member, parameter)));
+                result.Add(new Reference(referenced, target, Shown(type, source, member, parameter), visible));
             }
         }
 
@@ -159,7 +165,7 @@ internal sealed class EdgeDeriver(CsdModel model, TypeResolver resolver, Visibil
             baseType.Arguments.ToList().ForEach(t => Add(t, DependencySource.BaseTypeArgument, null, null));
         }
 
-        foreach (var member in type.Members.Where(m => !visibility.IsHidden(m)))
+        foreach (var member in type.Members)
         {
             switch (member.Kind)
             {
@@ -226,10 +232,11 @@ internal sealed class EdgeDeriver(CsdModel model, TypeResolver resolver, Visibil
     private List<DerivedEdge> DependencyEdges(TypeDecl type, List<Reference> references, List<DerivedEdge> drawn)
     {
         var result = new List<DerivedEdge>();
-        foreach (var group in references.Where(r => r.Target is not null && r.Shown).GroupBy(r => r.Target!.Id))
+        foreach (var group in references.Where(r => r.Target is not null && r.Shown && r.Visible).GroupBy(r => r.Target!.Id))
         {
             var target = group.First().Target!;
             if (target.Id == type.Id
+                || visibility.IsHidden(type)
                 || visibility.IsHidden(target)
                 || drawn.Any(e => e.Kind != EdgeKind.Dependency && ((e.Source == type.Id && e.Target == target.Id) || (e.Kind == EdgeKind.Nesting && e.Source == target.Id && e.Target == type.Id))))
             {
@@ -261,7 +268,7 @@ internal sealed class EdgeDeriver(CsdModel model, TypeResolver resolver, Visibil
             };
             var key = Key(written, type);
             var isBase = type.BaseTypes.Any(b => Key(b, type) == key);
-            var isDependency = references.Any(r => Key(r.Type, type) == key);
+            var isDependency = references.Any(r => r.Target is not null && Key(r.Type, type) == key);
             if (!isBase && !isDependency)
             {
                 Warn(attribute.Source, UnknownTarget, $"'{written.Text}' is neither a base type nor a dependency target of '{visibility.DisplayName(type)}'; ignored.");
@@ -274,27 +281,43 @@ internal sealed class EdgeDeriver(CsdModel model, TypeResolver resolver, Visibil
             }
 
             ApplyTo(edges, type, key, attribute);
-            ApplyTo(dependencyEdges, type, key, attribute);
+            ApplyToDependency(dependencyEdges, type, written, attribute);
         }
     }
 
+    /// <summary>Base edges: the attribute's key must equal the base type's key.</summary>
     private void ApplyTo(List<DerivedEdge> edges, TypeDecl type, string key, A attribute)
     {
         for (var i = 0; i < edges.Count; i++)
         {
             var edge = edges[i];
-            if (edge.Source == type.Id && edge.Origin.OwnerId == type.Id && edge.Origin.Target is { } target && Key(target, type) == key)
+            if (edge.Kind != EdgeKind.Dependency && edge.Source == type.Id && edge.Origin.OwnerId == type.Id && edge.Origin.Target is { } target && Key(target, type) == key)
             {
-                edges[i] = attribute switch
-                {
-                    A.Draw draw => edge with { Draw = draw },
-                    A.From from => edge with { From = from },
-                    A.To to => edge with { To = to },
-                    _ => edge,
-                };
+                edges[i] = With(edge, attribute);
             }
         }
     }
+
+    /// <summary>Dependency edges: one per pair of types (5.3), so the attribute matches by the declared target type.</summary>
+    private void ApplyToDependency(List<DerivedEdge> edges, TypeDecl type, TypeRef written, A attribute)
+    {
+        var targetId = resolver.Resolve(written, type);
+        for (var i = 0; i < edges.Count; i++)
+        {
+            if (edges[i].Target == targetId)
+            {
+                edges[i] = With(edges[i], attribute);
+            }
+        }
+    }
+
+    private static DerivedEdge With(DerivedEdge edge, A attribute) => attribute switch
+    {
+        A.Draw draw => edge with { Draw = draw },
+        A.From from => edge with { From = from },
+        A.To to => edge with { To = to },
+        _ => edge,
+    };
 
     /// <summary>
     /// Structural key of a type reference (4.4 <i>Matching</i>): the declared id when it resolves, with the keys of its
@@ -303,7 +326,7 @@ internal sealed class EdgeDeriver(CsdModel model, TypeResolver resolver, Visibil
     private string Key(TypeRef type, TypeDecl context) =>
         resolver.Resolve(type, context) is { } id
             ? type.Arguments.Count == 0 ? id : $"{id}<{string.Join(",", type.Arguments.Select(a => Key(a, context)))}>"
-            : type.Text;
+            : type.Arguments.Count == 0 || type.Name is "[]" or "(,)" or "*" ? type.Text : $"{type.Name}<{string.Join(",", type.Arguments.Select(a => Key(a, context)))}>";
 
     /// <summary>Member-form <c>Draw</c>, <c>From</c>, <c>To</c>, <c>Label</c> on a member or nested type that has no edge: CSD0101.</summary>
     private void CheckMemberRoutes(TypeDecl type, List<DerivedEdge> typeEdges)
@@ -319,7 +342,7 @@ internal sealed class EdgeDeriver(CsdModel model, TypeResolver resolver, Visibil
             WarnRoutes(member.Attributes, $"'{member.Name}' has no edge");
         }
 
-        if (type.ContainingTypeId is not null && !owners.Contains(type.Id))
+        if (type.ContainingTypeId is not null && !typeEdges.Any(e => e.Kind == EdgeKind.Nesting))
         {
             WarnRoutes(type.Attributes, $"'{visibility.DisplayName(type)}' has no nesting edge");
         }

@@ -323,6 +323,37 @@ public class EdgeDerivationTests
         Assert.Empty(result.Model.Edges);
     }
 
+    [Theory]
+    [InlineData("[Hide, From<Line>(Side.Top), Draw<Line>(20)] class A { void M(Line l); } class Line {}")]
+    [InlineData("[From<Line>(Side.Top), Draw<Line>(20)] class A { [Hide] void M(Line l); } class Line {}")]
+    public void RoutesForHiddenDependenciesAreKept(string body)
+    {
+        Assert.Empty(Build(body).Diagnostics);
+    }
+
+    [Fact]
+    public void UndeclaredDependencyTargetIsUnknown()
+    {
+        Assert.Equal("CSD0102", Assert.Single(Build("[From<Guid>(Side.Top)] class A { void M(Guid g); }").Diagnostics).Code);
+    }
+
+    [Fact]
+    public void DependencyRouteMatchesAnyReferenceToTheTarget()
+    {
+        var edge = Single("[ShowDependencies, From<IRepository<Customer>>(Side.Left), Draw<IRepository<Customer>>(20)] class A { void M(IRepository<Order> o); void N(IRepository<Customer> c); } interface IRepository<T> {}");
+
+        Assert.Equal((Side.Left, true), (edge.From.Side, edge.From.Fixed));
+        Assert.Equal([20], edge.Route!);
+    }
+
+    [Fact]
+    public void UnresolvedOuterNameStillMatchesResolvedArguments()
+    {
+        var result = Build("[From<Task<Order>>(Side.Top)] class A : Task<S.Order> {} class Order {}");
+
+        Assert.Empty(result.Diagnostics);
+    }
+
     [Fact]
     public void DuplicateTypeLevelTargetWarnsAndLastWins()
     {
@@ -337,6 +368,7 @@ public class EdgeDerivationTests
     [InlineData("class Order { [Label(\"x\", 1, 2)] Guid a; }")]
     [InlineData("class Order { [Draw(20), From(Side.Top)] Line a; } [Hide] class Line {}")]
     [InlineData("class Order { [NoEdge, From(Side.Top)] class Inner {} }")]
+    [InlineData("class Order { [NoEdge, From(Side.Bottom), Draw(40)] class Inner : Base {} } class Base {}")]
     public void RouteAttributesWithoutEdgeWarn(string body)
     {
         Assert.All(Build(body).Diagnostics, d => Assert.Equal("CSD0101", d.Code));

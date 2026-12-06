@@ -1,0 +1,108 @@
+import { describe, expect, it } from "vitest";
+import { GestureController, MIN_SIZE } from "../src/gestures";
+import { isCorner, simplify } from "../src/routeEditing";
+import { abstractFactory, NS } from "./fixture";
+
+const model = abstractFactory();
+const factory = model.boxes.find((b) => b.id === `${NS}IGuiFactory`)!;
+const association = model.edges.find((e) => e.id === `association:${NS}Application::_factory`)!;
+const bent = model.edges.find((e) => e.points.length >= 4)!;
+
+function drag(target: { id: string; part: string } | undefined, from: { x: number; y: number }, to: { x: number; y: number }, modifiers = {}) {
+  const c = new GestureController(model);
+  c.down(target, from, modifiers);
+  const provisional = c.move(to);
+  return { provisional, result: c.up(to) };
+}
+
+describe("GestureController", () => {
+  it("a tiny drag is a click with its target", () => {
+    const { provisional, result } = drag({ id: factory.id, part: "box" }, { x: 10, y: 10 }, { x: 11, y: 11 });
+    expect(provisional).toBeUndefined();
+    expect(result).toEqual({ kind: "click", target: { id: factory.id, part: "box" }, additive: false });
+  });
+
+  it("ctrl-click is additive; a click on the background has no target", () => {
+    const c = new GestureController(model);
+    c.down(undefined, { x: 0, y: 0 }, { ctrl: true });
+    expect(c.up({ x: 0, y: 0 })).toEqual({ kind: "click", target: undefined, additive: true });
+  });
+
+  it("moving a box → moveBox, with its edges and notes following", () => {
+    const { provisional, result } = drag({ id: factory.id, part: "header" }, { x: 600, y: 50 }, { x: 640, y: 80 });
+    expect(result).toMatchObject({ kind: "edit", edit: { kind: "moveBox", box: factory.id, x: factory.bounds.x + 40, y: factory.bounds.y + 30 } });
+    expect(provisional?.boxes?.get(factory.id)).toMatchObject({ x: factory.bounds.x + 40 });
+    const attached = model.edges.filter((e) => e.source === factory.id || e.target === factory.id);
+    expect([...(provisional?.edges?.keys() ?? [])].sort()).toEqual(attached.map((e) => e.id).sort());
+    expect(provisional?.notes?.has(`note:${factory.id}#0`)).toBe(true);
+  });
+
+  it("dragging a member line moves its box", () => {
+    const line = factory.compartments[0]!.lines[0]!;
+    expect(drag({ id: line.id, part: "member" }, { x: 0, y: 0 }, { x: 10, y: 0 }).result).toMatchObject({ edit: { kind: "moveBox", box: factory.id } });
+  });
+
+  it("resizing → resizeBox, never below the minimum size", () => {
+    const { result } = drag({ id: factory.id, part: "resize" }, { x: 0, y: 0 }, { x: -1000, y: 20 });
+    expect(result).toMatchObject({ edit: { kind: "resizeBox", box: factory.id, width: MIN_SIZE, height: factory.bounds.height + 20 } });
+  });
+
+  it("moving a note → moveNote", () => {
+    const note = model.notes[0]!;
+    expect(drag({ id: note.id, part: "note" }, { x: 0, y: 0 }, { x: 5, y: 7 }).result).toMatchObject({ edit: { kind: "moveNote", note: note.id, x: note.bounds.x + 5, y: note.bounds.y + 7 } });
+  });
+
+  it("moving the role name → moveLabel with the text start, whatever the anchor", () => {
+    const label = association.labels.find((l) => l.role === "roleName")!;
+    for (const anchor of ["start", "middle", "end"] as const) {
+      const edges = model.edges.map((e) => (e.id === association.id ? { ...e, labels: e.labels.map((l) => (l === label ? { ...l, anchor } : l)) } : e));
+      const c = new GestureController({ ...model, edges }, 3, 6);
+      c.down({ id: association.id, part: "label" }, { x: 0, y: 0 });
+      c.move({ x: 4, y: -6 });
+      const width = label.text.length * 6;
+      const start = label.position.x - (anchor === "end" ? width : anchor === "middle" ? width / 2 : 0);
+      expect(c.up({ x: 4, y: -6 })).toMatchObject({ edit: { kind: "moveLabel", edge: association.id, x: Math.round(start + 4), y: Math.round(label.position.y - 6) } });
+    }
+  });
+
+  it("dragging a line end along a side → setAnchor", () => {
+    const target = model.boxes.find((b) => b.id === association.target)!;
+    const bottom = { x: target.bounds.x + target.bounds.width / 4, y: target.bounds.y + target.bounds.height + 2 };
+    const { result, provisional } = drag({ id: association.id, part: "end:to" }, association.points[association.points.length - 1]!, bottom);
+    expect(result).toMatchObject({ edit: { kind: "setAnchor", edge: association.id, end: "to", side: "bottom", position: 0.25 } });
+    expect(provisional?.edges?.get(association.id)?.at(-1)).toEqual({ x: bottom.x, y: target.bounds.y + target.bounds.height });
+  });
+
+  it("dragging a segment or a corner → rerouteEdge with an orthogonal polyline", () => {
+    for (const target of [{ id: bent.id, part: "segment:1" }, { id: bent.id, part: "corner:1" }]) {
+      const { result } = drag(target, bent.points[1]!, { x: bent.points[1]!.x + 15, y: bent.points[1]!.y + 15 });
+      expect(result.kind).toBe("edit");
+      if (result.kind !== "edit" || result.edit.kind !== "rerouteEdge") {
+        throw new Error("expected rerouteEdge");
+      }
+
+      const points = result.edit.points;
+      expect(points[0]).toEqual(bent.points[0]);
+      expect(points.at(-1)).toEqual(bent.points.at(-1));
+      for (let i = 0; i + 1 < points.length; i++) {
+        expect(points[i]!.x === points[i + 1]!.x || points[i]!.y === points[i + 1]!.y).toBe(true);
+      }
+    }
+  });
+
+  it("alt-drag on a segment inserts a step", () => {
+    const a = bent.points[1]!;
+    const b = bent.points[2]!;
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    const { result } = drag({ id: bent.id, part: "segment:1" }, mid, { x: mid.x + 20, y: mid.y + 20 }, { alt: true });
+    expect(result.kind === "edit" && result.edit.kind === "rerouteEdge" && result.edit.points.length).toBe(simplify(bent.points).length + 2);
+  });
+
+  it("double-click on a corner straightens it at once", () => {
+    const c = new GestureController(model);
+    const corner = bent.points.findIndex((_, i) => isCorner(bent.points, i));
+    const result = c.down({ id: bent.id, part: `corner:${corner}` }, bent.points[corner]!, { double: true });
+    expect(result).toMatchObject({ kind: "edit", edit: { kind: "rerouteEdge", edge: bent.id } });
+    expect(c.active).toBe(false);
+  });
+});

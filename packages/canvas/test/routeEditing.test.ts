@@ -1,0 +1,97 @@
+import type { Point } from "@csd/contract";
+import { describe, expect, it } from "vitest";
+import { insertStep, moveCorner, moveSegment, simplePath, simplify, slideOnBox, straightenCorner } from "../src/routeEditing";
+
+const P = (x: number, y: number): Point => ({ x, y });
+
+/** Every segment is horizontal or vertical. */
+function expectOrthogonal(points: Point[]): void {
+  for (let i = 0; i + 1 < points.length; i++) {
+    const a = points[i]!;
+    const b = points[i + 1]!;
+    expect(a.x === b.x || a.y === b.y, `segment ${i}: ${JSON.stringify(a)} → ${JSON.stringify(b)}`).toBe(true);
+  }
+}
+
+// Leaves a box's right side at (100, 30), goes right, down, right into the target's left side at (300, 130).
+const route = [P(100, 30), P(150, 30), P(150, 130), P(300, 130)];
+
+describe("route editing", () => {
+  it("simplify drops duplicates and straight-through points", () => {
+    expect(simplify([P(0, 0), P(0, 0), P(10, 0), P(20, 0), P(20, 5)])).toEqual([P(0, 0), P(20, 0), P(20, 5)]);
+  });
+
+  it("moves a middle segment sideways", () => {
+    const moved = moveSegment(route, 1, P(30, 99));
+    expect(moved).toEqual([P(100, 30), P(180, 30), P(180, 130), P(300, 130)]);
+  });
+
+  it("moving an end segment slides its end along the box side", () => {
+    const moved = moveSegment(route, 0, P(0, 20), { from: { x: 0, y: 0, width: 100, height: 60 } });
+    expectOrthogonal(moved);
+    expect(moved).toEqual([P(100, 50), P(150, 50), P(150, 130), P(300, 130)]);
+  });
+
+  it("an end slid along the side stops at the box corner", () => {
+    const moved = moveSegment(route, 0, P(0, 100), { from: { x: 0, y: 0, width: 100, height: 60 } });
+    expect(moved[0]).toEqual(P(100, 60));
+  });
+
+  it("the reviewer's case: no stub along the border", () => {
+    const moved = moveSegment([P(100, 30), P(200, 30), P(200, 100), P(300, 100)], 0, P(0, 20), { from: { x: 0, y: 0, width: 100, height: 80 } });
+    expect(moved).toEqual([P(100, 50), P(200, 50), P(200, 100), P(300, 100)]);
+  });
+
+  it("moves a corner with both segments", () => {
+    const moved = moveCorner([P(0, 0), P(0, 50), P(100, 50), P(100, 100), P(200, 100)], 2, P(120, 70));
+    expectOrthogonal(moved);
+    expect(moved).toEqual([P(0, 0), P(0, 70), P(120, 70), P(120, 100), P(200, 100)]);
+  });
+
+  it("moving a corner next to an end keeps the end", () => {
+    const moved = moveCorner(route, 1, P(170, 60));
+    expectOrthogonal(moved);
+    expect(moved[0]).toEqual(P(100, 30));
+    expect(moved[moved.length - 1]).toEqual(P(300, 130));
+    expect(moved).toContainEqual(P(170, 60));
+  });
+
+  it("inserts a step with two new corners", () => {
+    const stepped = insertStep(route, 2, P(200, 130), P(0, -40));
+    expectOrthogonal(stepped);
+    expect(stepped).toEqual([P(100, 30), P(150, 30), P(150, 130), P(200, 130), P(200, 90), P(300, 90), P(300, 130)]);
+  });
+
+  it("inserting a step in a middle segment keeps the next segment in line", () => {
+    const stepped = insertStep(route, 1, P(150, 80), P(25, 0));
+    expectOrthogonal(stepped);
+    expect(stepped).toEqual([P(100, 30), P(150, 30), P(150, 80), P(175, 80), P(175, 130), P(300, 130)]);
+  });
+
+  it("straightening a corner removes a step", () => {
+    const zig = [P(0, 0), P(50, 0), P(50, 10), P(100, 10), P(100, 60)];
+    const straight = straightenCorner(zig, 2);
+    expectOrthogonal(straight);
+    expect(straight).toEqual([P(0, 0), P(100, 0), P(100, 60)]);
+  });
+
+  it("straightening the first or last corner moves the end segment", () => {
+    const from = { x: 0, y: 0, width: 100, height: 60 };
+    const to = { x: 300, y: 100, width: 100, height: 60 };
+    expect(straightenCorner(route, 1, { from, to })).toEqual([P(100, 30), P(150, 30), P(150, 130), P(300, 130)]);
+    const z = [P(100, 30), P(200, 30), P(200, 50), P(300, 50)];
+    expect(straightenCorner(z, 1, { from, to: { x: 300, y: 0, width: 100, height: 60 } })).toEqual([P(100, 50), P(300, 50)]);
+    expect(straightenCorner(z, 2, { from, to: { x: 300, y: 0, width: 100, height: 60 } })).toEqual([P(100, 30), P(300, 30)]);
+  });
+
+  it("slides an end along the nearest side", () => {
+    expect(slideOnBox({ x: 0, y: 0, width: 100, height: 50 }, P(25, -3))).toEqual({ side: "top", position: 0.25, point: P(25, 0) });
+    expect(slideOnBox({ x: 0, y: 0, width: 100, height: 50 }, P(104, 40))).toEqual({ side: "right", position: 0.8, point: P(100, 40) });
+  });
+
+  it("simple paths are straight or have one corner", () => {
+    expect(simplePath(P(0, 0), "right", P(50, 0))).toEqual([P(0, 0), P(50, 0)]);
+    expect(simplePath(P(0, 0), "right", P(50, 40))).toEqual([P(0, 0), P(50, 0), P(50, 40)]);
+    expect(simplePath(P(0, 0), "bottom", P(50, 40))).toEqual([P(0, 0), P(0, 40), P(50, 40)]);
+  });
+});

@@ -3,11 +3,20 @@
 <head>
   <meta charset="utf-8">
   <title>CSD canvas – dev harness</title>
+  <style>
+    body { margin: 0; display: grid; grid-template-rows: auto 1fr 140px; height: 100vh; font: 12px sans-serif; }
+    header { padding: 4px 8px; border-bottom: 1px solid #ccc; }
+    #canvas { min-height: 0; }
+    #log { overflow: auto; border-top: 1px solid #ccc; padding: 4px 8px; font: 11px monospace; }
+  </style>
 </head>
 <body>
-  <!-- Dev harness (docs/diagram-contract.md 10): loads a fixture model and logs the canvas edits.
-       Run "npm run dev -w @csd/canvas" and open the printed URL. Implemented in module 07. -->
+  <!-- Run "npm run dev -w @csd/canvas" and open the printed URL. Drag, right-click, Ctrl+wheel to zoom. -->
+  <header>CSD canvas dev harness · AbstractFactory ·
+    <label>Theme <select id="theme"><option>light</option><option>dark</option><option>highContrast</option></select></label>
+  </header>
   <div id="canvas"></div>
+  <div id="log"></div>
   <script src="canvas.js"></script>
 </body>
 </html>

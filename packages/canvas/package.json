@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "esbuild src/index.ts --bundle --format=iife --global-name=CsdCanvas --target=es2022 --sourcemap --outfile=dist/canvas.js",
-    "dev": "esbuild src/index.ts --bundle --format=iife --global-name=CsdCanvas --target=es2022 --sourcemap --outfile=dev/canvas.js --watch --servedir=dev",
+    "dev": "esbuild dev/harness.ts --bundle --format=iife --target=es2022 --sourcemap --outfile=dev/canvas.js --watch --servedir=dev",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json"
   },

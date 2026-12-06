@@ -1,0 +1,23 @@
+using Csd.Core.Contracts;
+
+namespace Csd.Core.Editing.Internal;
+
+/// <summary>One handler per edit kind (Command, ADR 0009); <see cref="Apply"/> picks the handler for an edit.</summary>
+internal static class Handlers
+{
+    private static readonly Dictionary<Type, Func<CanvasEdit, EditContext, string>> ByKind = new()
+    {
+        [typeof(MoveBoxEdit)] = (e, c) => BoxHandlers.Move((MoveBoxEdit)e, c),
+        [typeof(ResizeBoxEdit)] = (e, c) => BoxHandlers.Resize((ResizeBoxEdit)e, c),
+        [typeof(ResetSizeEdit)] = (e, c) => BoxHandlers.ResetSize((ResetSizeEdit)e, c),
+        [typeof(SetCollapsedEdit)] = (e, c) => BoxHandlers.SetCollapsed((SetCollapsedEdit)e, c),
+        [typeof(SetColorEdit)] = (e, c) => BoxHandlers.SetColor((SetColorEdit)e, c),
+    };
+
+    /// <summary>The text after <paramref name="edit"/>.</summary>
+    public static string Apply(string text, CanvasEdit edit, EditSettings settings, TextMetrics metrics, CancellationToken cancellationToken)
+    {
+        var handler = ByKind.GetValueOrDefault(edit.GetType()) ?? throw EditFailure.Invalid($"Edit kind '{edit.GetType().Name}' is not supported yet.");
+        return handler(edit, EditContext.Create(text, settings, metrics, cancellationToken));
+    }
+}

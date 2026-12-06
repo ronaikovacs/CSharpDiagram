@@ -1,0 +1,25 @@
+---
+id: T-0026
+type: task
+phase: 05-module-editing
+module: editing
+status: todo
+priority: high
+depends-on: [T-0025]
+---
+
+# T-0026: Note edits, hide and show
+
+## Description
+
+Handlers `addNote`, `moveNote`, `setNoteText`, `deleteNote` (file notes absolute, type/member notes relative to the box, csd-syntax 4.1; note ids diagram-contract 3.2; text escaping), `hide`, `show` (D-38).
+
+## Acceptance criteria
+
+- [ ] Note edits on file, type and member owners write the right coordinates and text (escapes for quotes, backslashes, line breaks).
+- [ ] `deleteNote` removes the indexed `Note` only.
+- [ ] `hide`/`show` follow D-38 for types, nested types and members; `hide` on a member edge's member hides the member.
+
+## Notes
+
+## Result

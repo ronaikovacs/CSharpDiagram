@@ -126,7 +126,8 @@
     "watch": "npm run build -- --watch",
     "test": "vitest run --passWithNoTests",
     "typecheck": "tsc -p tsconfig.json",
-    "package": "vsce package --no-dependencies"
+    "package": "vsce package --no-dependencies",
+    "build:engine": "dotnet publish ../../src/Csd.Engine/Csd.Engine.csproj -c Release -o engine --nologo"
   },
   "dependencies": {
     "@csd/contract": "0.1.0",

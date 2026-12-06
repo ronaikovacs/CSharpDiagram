@@ -22,3 +22,6 @@ Thumbs.db
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Published engine for the extension (npm run build:engine -w csd-vscode)
+packages/vscode/engine/

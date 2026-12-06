@@ -3,7 +3,7 @@ id: T-0042
 type: task
 phase: 08-module-vscode
 module: vscode
-status: todo
+status: review
 priority: high
 depends-on: []
 ---
@@ -16,8 +16,14 @@ Publish the engine into `packages/vscode/engine/` (`npm run build:engine`, D-60)
 
 ## Acceptance criteria
 
-- [ ] `npm run build:engine` publishes Release output without `.pdb` into `packages/vscode/engine/` (git-ignored).
-- [ ] Vitest against the real engine: `render` of `AbstractFactory.csd` equals the golden model; an edit returns text edits; `invalidEdit` arrives as a `ResponseError` with -32012.
-- [ ] Killing the process: the next `render` succeeds on a new process; 4 exits within 60 s give `EngineUnavailableError`.
-- [ ] `dispose` ends the process with exit code 0.
-- [ ] `RuntimeLocator` logic tested with a fake command runner (findPath hit, acquire, failure + Retry).
+- [x] `npm run build:engine` publishes Release output without `.pdb` into `packages/vscode/engine/` (git-ignored).
+- [x] Vitest against the real engine: `render` of `AbstractFactory.csd` equals the golden model; an edit returns text edits; `invalidEdit` arrives as a `ResponseError` with -32012.
+- [x] Killing the process: the next `render` succeeds on a new process; 4 exits within 60 s give `EngineUnavailableError`.
+- [x] `dispose` ends the process with exit code 0.
+- [x] `RuntimeLocator` logic tested with a fake command runner (findPath hit, acquire, failure + Retry).
+
+## Notes
+
+- `src/engineClient.ts`, `src/runtime.ts` (ports instead of a `vscode` import), tests in `test/engineClient.test.ts` and `test/runtime.test.ts` (real engine, published on demand by `test/engine.ts`).
+- CI: the TypeScript job now sets up .NET, since the extension's tests run the engine.
+- `EngineClient.reset()` clears the exit history for the *Restart Engine* action (D-55).

@@ -3,7 +3,7 @@ id: T-0028
 type: task
 phase: 05-module-editing
 module: editing
-status: review
+status: done
 priority: high
 depends-on: [T-0027]
 ---

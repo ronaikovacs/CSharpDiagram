@@ -6,6 +6,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/Csd.ArchitectureTests/Csd.ArchitectureTests.csproj" />
     <Project Path="tests/Csd.Core.Tests/Csd.Core.Tests.csproj" />
+    <Project Path="tests/Csd.Engine.Tests/Csd.Engine.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/Csd.ContractGen/Csd.ContractGen.csproj" />

@@ -67,10 +67,18 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0025](T-0025-editing-core-and-box-edits.md) | task | Edit applier, context, attribute writer, text diff, box edits | done | high | — |
 | [T-0026](T-0026-note-and-visibility-edits.md) | task | Note edits, hide and show | done | high | T-0025 |
 | [T-0027](T-0027-edge-attribute-edits.md) | task | Anchors, labels, edge kinds, reset route; type-level forms | done | high | T-0025 |
-| [T-0028](T-0028-route-canonicalizer.md) | task | Route canonical form and `rerouteEdge` | todo | high | T-0027 |
-| [T-0029](T-0029-batch-golden-roundtrip.md) | task | `batch`, golden edit fixtures, round trip through Diagram | review | high | T-0026, T-0028 |
+| [T-0028](T-0028-route-canonicalizer.md) | task | Route canonical form and `rerouteEdge` | done | high | T-0027 |
+| [T-0029](T-0029-batch-golden-roundtrip.md) | task | `batch`, golden edit fixtures, round trip through Diagram | done | high | T-0026, T-0028 |
 
-## Phase 06 – 10 — Modules
+## Phase 06 — Engine host
+
+| Id | Type | Title | Status | Priority | Depends on |
+|---|---|---|---|---|---|
+| [T-0030](T-0030-service-facade.md) | task | `CsdService` facade and `ServiceException` | review | high | — |
+| [T-0031](T-0031-engine-jsonrpc-server.md) | task | `Csd.Engine` JSON-RPC server, logging, publish settings | review | high | T-0030 |
+| [T-0032](T-0032-engine-integration-tests.md) | task | Integration tests: process, initialize/render/edit, errors, cancellation | review | high | T-0031 |
+
+## Phase 07 – 10 — Modules
 
 Tasks are created at the start of each module phase (see [../plan/00-overview.md](../plan/00-overview.md)).
 

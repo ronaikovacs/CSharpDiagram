@@ -14,6 +14,9 @@
     "Programming Languages"
   ],
   "main": "./dist/extension.js",
+  "activationEvents": [
+    "onLanguage:csd"
+  ],
   "extensionDependencies": [
     "ms-dotnettools.vscode-dotnet-runtime"
   ],
@@ -72,6 +75,16 @@
         "category": "CSD"
       },
       {
+        "command": "csd.revealInDiagram",
+        "title": "Reveal in Diagram",
+        "category": "CSD"
+      },
+      {
+        "command": "csd.restartEngine",
+        "title": "Restart Engine",
+        "category": "CSD"
+      },
+      {
         "command": "csd.exportSvg",
         "title": "Export as SVG",
         "category": "CSD"
@@ -88,6 +101,35 @@
           "command": "csd.addToDiagram",
           "when": "(resourceExtname == .cs || explorerResourceIsFolder) && activeCustomEditorId == csd.diagram",
           "group": "csd@2"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "csd.revealInDiagram",
+          "when": "resourceExtname == .csd && !activeCustomEditorId",
+          "group": "navigation@90"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "csd.openAsCode",
+          "when": "activeCustomEditorId == csd.diagram",
+          "group": "navigation@1"
+        },
+        {
+          "command": "csd.revealInDiagram",
+          "when": "resourceExtname == .csd && !activeCustomEditorId",
+          "group": "navigation@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "csd.openAsCode",
+          "when": "activeCustomEditorId == csd.diagram"
+        },
+        {
+          "command": "csd.revealInDiagram",
+          "when": "resourceExtname == .csd && !activeCustomEditorId"
         }
       ]
     },
@@ -122,16 +164,19 @@
     }
   },
   "scripts": {
-    "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --target=node22 --external:vscode --sourcemap --outfile=dist/extension.js",
-    "watch": "npm run build -- --watch",
+    "build": "npm run build:extension && npm run build:webview",
+    "build:extension": "esbuild src/extension.ts --bundle --platform=node --format=cjs --target=node22 --external:vscode --sourcemap --outfile=dist/extension.js",
+    "build:webview": "esbuild webview/main.ts --bundle --platform=browser --format=iife --target=es2022 --outfile=dist/webview.js",
+    "build:engine": "dotnet publish ../../src/Csd.Engine/Csd.Engine.csproj -c Release -o engine --nologo",
+    "watch": "npm run build:extension -- --watch",
     "test": "vitest run --passWithNoTests",
-    "typecheck": "tsc -p tsconfig.json",
-    "package": "vsce package --no-dependencies",
-    "build:engine": "dotnet publish ../../src/Csd.Engine/Csd.Engine.csproj -c Release -o engine --nologo"
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.webview.json",
+    "package": "vsce package --no-dependencies"
   },
   "dependencies": {
     "@csd/contract": "0.1.0",
-    "vscode-jsonrpc": "^8.2.0"
+    "vscode-jsonrpc": "^8.2.0",
+    "@csd/canvas": "0.1.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

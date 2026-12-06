@@ -35,6 +35,14 @@ export interface EngineClientOptions {
 /** No runtime, or the engine stopped too often (D-55). */
 export class EngineUnavailableError extends Error {
   override readonly name = "EngineUnavailableError";
+
+  constructor(
+    message: string,
+    /** `runtime`: no .NET; `restarts`: D-55 limit hit (the host offers Restart Engine); `stopped`: disposed. */
+    readonly reason: "runtime" | "restarts" | "stopped",
+  ) {
+    super(message);
+  }
 }
 
 /** D-55: more than this many exits within the window make the engine unavailable until `reset`. */
@@ -106,7 +114,7 @@ export class EngineClient {
 
   private ensure(): Promise<Running> {
     if (this.disposed) {
-      return Promise.reject(new EngineUnavailableError("The CSD engine has been stopped."));
+      return Promise.reject(new EngineUnavailableError("The CSD engine has been stopped.", "stopped"));
     }
 
     if (this.running !== undefined) {
@@ -123,12 +131,12 @@ export class EngineClient {
     const now = this.now();
     this.exits = this.exits.filter((t) => now - t < EXIT_WINDOW_MS);
     if (this.exits.length > MAX_EXITS) {
-      throw new EngineUnavailableError(`The CSD engine stopped ${this.exits.length} times within a minute.`);
+      throw new EngineUnavailableError(`The CSD engine stopped ${this.exits.length} times within a minute.`, "restarts");
     }
 
     const dotnet = await this.options.dotnet();
     if (dotnet === undefined) {
-      throw new EngineUnavailableError("CSD needs the .NET 10 runtime.");
+      throw new EngineUnavailableError("CSD needs the .NET 10 runtime.", "runtime");
     }
 
     const { log } = this.options;

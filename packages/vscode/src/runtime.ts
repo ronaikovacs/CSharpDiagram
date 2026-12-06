@@ -22,6 +22,8 @@ interface DotnetResult {
 export class RuntimeLocator {
   private path: string | undefined;
   private pending: Promise<string | undefined> | undefined;
+  /** A failed lookup is remembered until Retry or `reset`, so renders do not start a download each time. */
+  private failed = false;
   private readonly retryListeners: (() => void)[] = [];
 
   constructor(
@@ -34,10 +36,20 @@ export class RuntimeLocator {
     this.retryListeners.push(listener);
   }
 
-  /** The `dotnet` path, or undefined when there is none right now. Cached after success; a later call looks again. */
+  /** Forgets a failed lookup (Restart Engine): the next `locate` looks again. */
+  reset(): void {
+    this.failed = false;
+  }
+
+  /** The `dotnet` path, or undefined when there is none. Cached after success; after a failure undefined at once until
+   *  Retry or `reset`. */
   locate(): Promise<string | undefined> {
     if (this.path !== undefined) {
       return Promise.resolve(this.path);
+    }
+
+    if (this.failed) {
+      return Promise.resolve(undefined);
     }
 
     this.pending ??= this.find().finally(() => {
@@ -54,10 +66,12 @@ export class RuntimeLocator {
       return path;
     }
 
+    this.failed = true;
     // The Install Tool has shown its own error; we add one message with Retry (spike T-0006). Not awaited: a message left
     // open must not hold up the diagrams, which show the error state at once.
     void Promise.resolve(this.ports.showError(RUNTIME_MISSING, RETRY)).then((choice) => {
       if (choice === RETRY) {
+        this.failed = false;
         this.retryListeners.forEach((listener) => listener());
       }
     });

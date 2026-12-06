@@ -1,36 +1,97 @@
-// Placeholder. Module 08 (VS Code extension) implements the host (docs/plan/08-module-vscode.md).
+// Composition root: output channel, runtime locator, one engine client, the diagram editor and the commands.
+import type { EditParams, RenderParams } from "@csd/contract";
 import * as vscode from "vscode";
-import { ProtocolVersion } from "@csd/contract";
+import type { CancellationToken } from "vscode-jsonrpc/node";
+import { DiagramEditorProvider, VIEW_TYPE, openAsCode } from "./diagramEditor";
+import type { SessionEngine } from "./diagramSession";
+import { EngineClient, EngineUnavailableError } from "./engineClient";
+import { RuntimeLocator } from "./runtime";
 
-const notImplemented = (feature: string) => () =>
-  vscode.window.showInformationMessage(`CSD: ${feature} is not implemented yet.`);
+const RESTART = "Restart Engine";
+
+let engine: EngineClient | undefined;
 
 export function activate(context: vscode.ExtensionContext): void {
+  const output = vscode.window.createOutputChannel("CSD");
+  const log = (line: string) => output.appendLine(line);
+  const runtime = new RuntimeLocator(context.extension.id, {
+    execute: (command, ...args) => vscode.commands.executeCommand(command, ...args),
+    withProgress: (title, task) => vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title }, task),
+    showError: (message, ...actions) => vscode.window.showErrorMessage(message, ...actions),
+    log,
+  });
+  const client = new EngineClient({ dotnet: () => runtime.locate(), engineDll: context.asAbsolutePath("engine/Csd.Engine.dll"), log });
+  engine = client;
+
+  let provider: DiagramEditorProvider | undefined;
+  const restart = () => {
+    client.reset();
+    runtime.reset();
+    log("engine restart requested");
+    provider?.renderAll();
+  };
+
+  // D-55: when the restart limit is hit, one error message offers Restart Engine (not one per render).
+  let restartOffered = false;
+  const offerRestart = <T>(promise: Promise<T>): Promise<T> =>
+    promise.catch((error: unknown) => {
+      if (error instanceof EngineUnavailableError && error.reason === "restarts" && !restartOffered) {
+        restartOffered = true;
+        void vscode.window.showErrorMessage(`${error.message} See the CSD output for details.`, RESTART).then((choice) => {
+          restartOffered = false;
+          if (choice === RESTART) {
+            restart();
+          }
+        });
+      }
+
+      throw error;
+    });
+  const sessionEngine: SessionEngine = {
+    render: (params: RenderParams, token?: CancellationToken) => offerRestart(client.render(params, token)),
+    edit: (params: EditParams) => offerRestart(client.edit(params)),
+  };
+
+  provider = new DiagramEditorProvider(context.extensionUri, sessionEngine, log);
+  runtime.onRetry(() => provider?.renderAll());
+
   context.subscriptions.push(
-    vscode.window.registerCustomEditorProvider("csd.diagram", new PlaceholderDiagramEditor(), {
-      webviewOptions: { retainContextWhenHidden: false },
+    output,
+    provider,
+    vscode.window.registerCustomEditorProvider(VIEW_TYPE, provider, { webviewOptions: { retainContextWhenHidden: true } }),
+    vscode.commands.registerCommand("csd.openAsCode", (uri?: vscode.Uri) => {
+      const target = uri ?? activeDiagramUri();
+      return target === undefined ? undefined : openAsCode(target);
     }),
-    vscode.commands.registerCommand("csd.createCsd", notImplemented("Create .csd")),
-    vscode.commands.registerCommand("csd.addToDiagram", notImplemented("Add to Diagram")),
-    vscode.commands.registerCommand("csd.updateFromCode", notImplemented("Update from Code")),
-    vscode.commands.registerCommand("csd.openAsCode", notImplemented("Open as Code")),
-    vscode.commands.registerCommand("csd.exportSvg", notImplemented("Export as SVG")),
+    vscode.commands.registerCommand("csd.revealInDiagram", () => {
+      const editor = vscode.window.activeTextEditor;
+      // By extension, not language id: users may map *.csd to csharp (files.associations).
+      if (editor === undefined || !editor.document.uri.path.toLowerCase().endsWith(".csd")) {
+        return undefined;
+      }
+
+      const { line, character } = editor.selection.active;
+      return provider.reveal(editor.document, { line, character });
+    }),
+    vscode.commands.registerCommand("csd.restartEngine", restart),
+    vscode.commands.registerCommand("csd.createCsd", notYet("Create .csd")),
+    vscode.commands.registerCommand("csd.addToDiagram", notYet("Add to Diagram")),
+    vscode.commands.registerCommand("csd.updateFromCode", notYet("Update from Code")),
+    vscode.commands.registerCommand("csd.exportSvg", notYet("Export as SVG")),
   );
 }
 
-export function deactivate(): void {
-  // Nothing to clean up yet; module 08 stops the engine process here.
+export function deactivate(): Promise<void> | undefined {
+  const running = engine;
+  engine = undefined;
+  return running?.dispose();
 }
 
-class PlaceholderDiagramEditor implements vscode.CustomTextEditorProvider {
-  resolveCustomTextEditor(document: vscode.TextDocument, panel: vscode.WebviewPanel): void {
-    panel.webview.html = `<!doctype html><html><body>
-      <p>CSD diagram editor (protocol ${ProtocolVersion.current}) is not implemented yet.</p>
-      <p>${escapeHtml(document.uri.fsPath)}</p>
-    </body></html>`;
-  }
+function activeDiagramUri(): vscode.Uri | undefined {
+  const input = vscode.window.tabGroups.activeTabGroup.activeTab?.input;
+  return input instanceof vscode.TabInputCustom && input.viewType === VIEW_TYPE ? input.uri : undefined;
 }
 
-function escapeHtml(text: string): string {
-  return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+function notYet(feature: string): () => Thenable<string | undefined> {
+  return () => vscode.window.showInformationMessage(`CSD: ${feature} comes in a later version.`);
 }

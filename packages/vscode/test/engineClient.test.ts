@@ -61,7 +61,7 @@ describe("EngineClient", () => {
       await killAndWait(c, log);
     }
 
-    await expect(c.render(render)).rejects.toBeInstanceOf(EngineUnavailableError);
+    await expect(c.render(render)).rejects.toMatchObject({ name: "EngineUnavailableError", reason: "restarts" });
     c.reset();
     await expect(c.render(render)).resolves.toBeDefined();
   }, 30_000);
@@ -71,7 +71,7 @@ describe("EngineClient", () => {
     await c.render(render);
     await c.dispose();
     expect(log).toContain("engine exited (code 0)");
-    await expect(c.render(render)).rejects.toBeInstanceOf(EngineUnavailableError);
+    await expect(c.render(render)).rejects.toMatchObject({ reason: "stopped" });
   });
 
   it("a dotnet that cannot start counts towards the restart limit", async () => {
@@ -86,7 +86,7 @@ describe("EngineClient", () => {
 
   it("no runtime → EngineUnavailableError", async () => {
     const { c } = client({ dotnet: () => Promise.resolve(undefined) });
-    await expect(c.render(render)).rejects.toThrow("CSD needs the .NET 10 runtime.");
+    await expect(c.render(render)).rejects.toMatchObject({ message: "CSD needs the .NET 10 runtime.", reason: "runtime" });
   });
 
   it("engine stderr reaches the log", async () => {

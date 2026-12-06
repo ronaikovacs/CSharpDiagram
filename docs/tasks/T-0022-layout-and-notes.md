@@ -16,10 +16,14 @@ depends-on: [T-0021]
 
 ## Acceptance criteria
 
-- [ ] Unpositioned boxes never overlap positioned boxes, notes or each other; placement is deterministic.
-- [ ] Note bounds and ids of the AbstractFactory fixture equal `AbstractFactory.model.json` (sizes may differ only by text metrics).
-- [ ] Connectors start on the owner's border and end on the note's border.
+- [x] Unpositioned boxes never overlap positioned boxes, notes or each other; placement is deterministic.
+- [x] Note bounds and ids of the AbstractFactory fixture equal `AbstractFactory.model.json` (sizes may differ only by text metrics).
+- [x] Connectors start on the owner's border and end on the note's border.
 
 ## Notes
 
+Decision D-33. The fixture note sizes and the Application connector x differ (hand-written fixture; P-01).
+
 ## Result
+
+`IAutoLayout`, `GridLayout`, `NotePlacer` in `Diagram.Internal`; `Position` applied in `BoxBuilder`; tests in `LayoutAndNoteTests.cs`.

@@ -71,7 +71,7 @@ public class LayoutAndNoteTests
     public void NoteIdsTextsAndSizes()
     {
         var model = Build(
-            "[Position(100, 100), Note(\"a\", 0, -50), Note(\"two\nlines\", 300, 0)] class T { [Note(\"m\", 300, 80)] int x; } [Hide, Note(\"gone\", 0, 0)] class H {}",
+            "[Position(100, 100), Note(\"a\", 0, -50), Note(\"two\\nlines\", 300, 0)] class T { [Note(\"m\", 300, 80)] int x; } [Hide, Note(\"gone\", 0, 0)] class H {}",
             "[diagram: Note(\"free\", 500, 500)]");
 
         Assert.Equal(["note:S.T#0", "note:S.T#1", "note:S.T::x#0", "note:file#0"], model.Notes.Select(n => n.Id));

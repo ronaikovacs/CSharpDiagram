@@ -108,6 +108,7 @@ Strategy (ADR 0009): `IEdgeRouter` and `IAutoLayout`, so routing can be tuned an
 | D-30 | UML `{readOnly}` for properties with `get` and no `set` (`init` counts as read-only); events go in the attributes compartment. | Diagram |
 | D-31 | UML parameter directions: `ref` → `inout`, `out` → `out`, `in` → `in`, `params` dropped; conversion operators as `implicit operator(m : Money) : decimal`. | Diagram |
 | D-32 | Header height = lines × `lineHeight` + one `padding` (the convention text said padding above and below; the fixture fits neither). Emoji with default emoji presentation count as wide. | Diagram |
+| D-33 | Grid layout: columns = ⌈√(unpositioned boxes)⌉; a box and its own notes must clear everything placed by 20. Notes: attached notes in type order, then file notes; size = text + padding like a compartment; connector = straight line through the middle of the shared x or y range, else corner to corner, at the member line when the note is beside the box; none when the note overlaps its box. Notes of members drawn as edges connect to the box until labels exist (T-0024). | Diagram |
 
 **Parked for the user (P-01):** whether the engine's output replaces the hand-written `AbstractFactory.model.json`. Until then the engine writes `AbstractFactory.engine.model.json` next to it.
 

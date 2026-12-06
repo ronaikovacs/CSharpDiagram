@@ -11,6 +11,8 @@ internal sealed class Pipeline(CsdModel model, TextMetrics metrics, Cancellation
 
     private static IAutoLayout Layout { get; } = new GridLayout();
 
+    private static IEdgeRouter Router { get; } = new GridRouter();
+
     public DiagramResult Run()
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -27,12 +29,13 @@ internal sealed class Pipeline(CsdModel model, TextMetrics metrics, Cancellation
         var notePlacer = new NotePlacer(model, visibility, measurer);
         var placed = Layout.Place(boxes, notePlacer.Relative(), notePlacer.Free());
         var notes = notePlacer.Place(placed);
+        var routes = Router.Route(placed, [.. notes.Select(n => n.Bounds)], edges);
         cancellationToken.ThrowIfCancellationRequested();
 
         var diagram = new DiagramModel(
             new Rect(0, 0, 0, 0),
             placed,
-            [.. edges.Select(Unrouted)],
+            [.. edges.Select((e, i) => ToEdge(e, routes[i]))],
             notes,
             visibility.HiddenElements(),
             model.File.Title,
@@ -41,16 +44,16 @@ internal sealed class Pipeline(CsdModel model, TextMetrics metrics, Cancellation
         return new DiagramResult(diagram, ordered, [.. edges.Select(e => e.Origin)]);
     }
 
-    /// <summary>Until routing exists (T-0023): the edge without geometry.</summary>
-    private static Edge Unrouted(DerivedEdge edge) => new(
+    /// <summary>The contract edge; labels come with T-0024.</summary>
+    private static Edge ToEdge(DerivedEdge edge, Route route) => new(
         edge.Id,
         edge.Kind,
         edge.Source,
         edge.Target,
-        [],
-        0,
-        new Anchor(edge.From?.Side ?? Side.Top, edge.From?.At ?? 0.5, edge.From is not null),
-        new Anchor(edge.To?.Side ?? Side.Top, edge.To?.At ?? 0.5, edge.To is not null),
+        route.Points,
+        route.Routed,
+        route.From,
+        route.To,
         [],
         edge.Member,
         edge.Draw?.Path);

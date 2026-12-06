@@ -37,9 +37,12 @@ export class DiagnosticsPublisher implements vscode.Disposable {
   }
 }
 
+/** Schemes of documents the user edits; compare views and read-only copies (git, vfs) get no problems. */
+const SCHEMES = new Set(["file", "untitled", "vscode-remote"]);
+
 /** By extension, not language id: users may map `*.csd` to `csharp` (D-61). */
 export function isCsd(document: vscode.TextDocument): boolean {
-  return document.uri.path.toLowerCase().endsWith(".csd") && document.uri.scheme !== "git";
+  return SCHEMES.has(document.uri.scheme) && document.uri.path.toLowerCase().endsWith(".csd");
 }
 
 function adapt(document: vscode.TextDocument): ProblemDocument {

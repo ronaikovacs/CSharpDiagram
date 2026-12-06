@@ -35,7 +35,7 @@ Read `.csd` text into a model of types, members and diagram attributes, with dia
 
 ## Contract
 
-Written 2026-12-06 at the start of the phase (overnight run; decisions D-01..D-09 are listed at the end and in the night report). Namespace `Csd.Core.Model`; implementation in `Csd.Core.Model.Internal`. Model uses Contracts (`Range`, `Position`, `Diagnostic`, `DiagnosticSeverity`, `TypeKind`, `Side`) and Roslyn (`Microsoft.CodeAnalysis.CSharp`, already allowed for Model in architecture.md).
+Written 2026-12-06 at the start of the phase (overnight run; decisions D-01..D-14 are listed at the end and in the night report). Namespace `Csd.Core.Model`; implementation in `Csd.Core.Model.Internal`. Model uses Contracts (`Range`, `Position`, `Diagnostic`, `DiagnosticSeverity`, `TypeKind`, `Side`) and Roslyn (`Microsoft.CodeAnalysis.CSharp`, already allowed for Model in architecture.md).
 
 ### Entry point
 
@@ -118,6 +118,11 @@ Visitor (ADR 0009): `CSharpSyntaxWalker` subclasses in `Model.Internal` collect 
 | D-07 | Several edge-kind attributes on one member: warning, the last wins. | Model |
 | D-08 | A delegate is a type with one synthesized `Invoke` member. | Model, Diagram |
 | D-09 | Interface members are not implicitly abstract in the model. | Model, Diagram |
+| D-10 | `const` fields are static (underlined in UML). | Model, Diagram |
+| D-11 | A constructor initializer (`: base(x)`) is implementation → CSD0002. | Model |
+| D-12 | Synthesized members (record properties, then the constructor) come before declared members. | Model, Diagram |
+| D-13 | Field-like events have no accessors; destructors and incomplete members are not in the model. | Model |
+| D-14 | Explicit interface implementations are named `IFoo.Bar`; generic method ids carry no arity. | Model, Editing |
 
 ## Tasks
 

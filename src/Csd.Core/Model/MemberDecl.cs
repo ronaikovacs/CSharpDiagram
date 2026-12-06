@@ -12,13 +12,13 @@ namespace Csd.Core.Model;
 /// <param name="IsAbstract">True if written <c>abstract</c>.</param>
 /// <param name="Type">Field, property, event or indexer type; method or operator return type; null for constructors and enum literals.</param>
 /// <param name="Parameters">Parameters of methods, constructors, indexers and operators.</param>
-/// <param name="Accessors">Accessor keywords in order: <c>get</c>, <c>set</c>, <c>init</c>, <c>add</c>, <c>remove</c>.</param>
+/// <param name="Accessors">Accessor keywords in order: <c>get</c>, <c>set</c>, <c>init</c>, <c>add</c>, <c>remove</c>. Accessor modifiers (<c>private set</c>) are not kept.</param>
 /// <param name="TypeParameters">Type parameters of a generic method.</param>
 /// <param name="Constraints">Type constraints of a generic method.</param>
 /// <param name="Attributes">Diagram attributes on the member.</param>
 /// <param name="Doc">Doc comment summary as plain text, or null.</param>
 /// <param name="Source">The declaration (for synthesized members: what they were synthesized from).</param>
-/// <param name="Syntax">The declaration syntax (a variable declarator for fields and field-like events); null when synthesized.</param>
+/// <param name="Syntax">The declaration syntax (the variable declarator for fields and field-like events, whose <c>Source</c> is the whole declaration); null when synthesized.</param>
 /// <param name="IsSynthesized">True for members created by record expansion or a delegate's <c>Invoke</c>.</param>
 public sealed record MemberDecl(
     string Id,

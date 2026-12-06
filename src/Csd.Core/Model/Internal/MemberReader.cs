@@ -1,0 +1,260 @@
+using Csd.Core.Contracts;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
+using Diagnostic = Csd.Core.Contracts.Diagnostic;
+using DiagnosticSeverity = Csd.Core.Contracts.DiagnosticSeverity;
+using TypeKind = Csd.Core.Contracts.TypeKind;
+
+namespace Csd.Core.Model.Internal;
+
+/// <summary>Reads the members of one type (csd-syntax 3.2, 3.5; diagram-contract 3.2).</summary>
+internal sealed class MemberReader(string typeId, string typeName, TypeKind kind, SourceText source, List<Diagnostic> diagnostics)
+{
+    public const string ImplementationCode = "CSD0002";
+
+    private const string ImplementationMessage = "Implementation is ignored by the diagram; a .csd holds declarations only.";
+
+    private readonly Visibility _defaultVisibility = kind is TypeKind.Interface ? Visibility.Public : Visibility.Private;
+
+    /// <summary>Synthesized members (records, primary constructors, delegates) first, then declared members in file order.</summary>
+    public List<MemberDecl> Read(IReadOnlyList<MemberDeclarationSyntax> parts)
+    {
+        var declared = parts.SelectMany(DeclaredMembers).ToList();
+        var isReadOnly = parts.Any(p => p.Modifiers.Any(SyntaxKind.ReadOnlyKeyword));
+        var synthesized = parts.SelectMany(p => Synthesized(p, declared, isReadOnly)).ToList();
+        return [.. synthesized, .. declared];
+    }
+
+    private IEnumerable<MemberDecl> DeclaredMembers(MemberDeclarationSyntax part) => part switch
+    {
+        TypeDeclarationSyntax type => type.Members.SelectMany(Members),
+        EnumDeclarationSyntax @enum => @enum.Members.Select(EnumLiteral),
+        _ => [],
+    };
+
+    private IEnumerable<MemberDecl> Members(MemberDeclarationSyntax member)
+    {
+        switch (member)
+        {
+            case FieldDeclarationSyntax field:
+                return Variables(field, field.Declaration, MemberKind.Field, []);
+            case EventFieldDeclarationSyntax @event:
+                return Variables(@event, @event.Declaration, MemberKind.Event, []);
+            case PropertyDeclarationSyntax property:
+                WarnIfPresent(property.Initializer, property.ExpressionBody);
+                return [Member(property, Name(property.ExplicitInterfaceSpecifier, property.Identifier.ValueText), MemberKind.Property, property.Type, [], Accessors(property.AccessorList, property.ExpressionBody))];
+            case EventDeclarationSyntax @event:
+                return [Member(@event, Name(@event.ExplicitInterfaceSpecifier, @event.Identifier.ValueText), MemberKind.Event, @event.Type, [], Accessors(@event.AccessorList, null))];
+            case IndexerDeclarationSyntax indexer:
+                WarnIfPresent(indexer.ExpressionBody);
+                return [Member(indexer, Name(indexer.ExplicitInterfaceSpecifier, "this"), MemberKind.Indexer, indexer.Type, indexer.ParameterList.Parameters, Accessors(indexer.AccessorList, indexer.ExpressionBody), brackets: true)];
+            case MethodDeclarationSyntax method:
+                WarnIfPresent(method.Body, method.ExpressionBody);
+                return [Member(method, Name(method.ExplicitInterfaceSpecifier, method.Identifier.ValueText), MemberKind.Method, method.ReturnType, method.ParameterList.Parameters, [], method.TypeParameterList, method.ConstraintClauses)];
+            case ConstructorDeclarationSyntax constructor:
+                WarnIfPresent(constructor.Body, constructor.ExpressionBody, constructor.Initializer);
+                return [Member(constructor, typeName, MemberKind.Constructor, null, constructor.ParameterList.Parameters, [])];
+            case OperatorDeclarationSyntax @operator:
+                WarnIfPresent(@operator.Body, @operator.ExpressionBody);
+                var symbol = Text.Normalize($"operator {@operator.CheckedKeyword.Text} {@operator.OperatorToken.Text}");
+                return [Member(@operator, symbol, MemberKind.Operator, @operator.ReturnType, @operator.ParameterList.Parameters, [])];
+            case ConversionOperatorDeclarationSyntax conversion:
+                WarnIfPresent(conversion.Body, conversion.ExpressionBody);
+                var name = Text.Normalize($"{conversion.ImplicitOrExplicitKeyword.Text} operator {conversion.CheckedKeyword.Text} {TypeRefParser.Parse(conversion.Type).Text}");
+                return [Member(conversion, name, MemberKind.ConversionOperator, conversion.Type, conversion.ParameterList.Parameters, [])];
+            default:
+                // Nested types are read as types; destructors and incomplete members are not part of the subset.
+                return [];
+        }
+    }
+
+    private IEnumerable<MemberDecl> Variables(BaseFieldDeclarationSyntax declaration, VariableDeclarationSyntax variables, MemberKind memberKind, IReadOnlyList<string> accessors)
+    {
+        foreach (var variable in variables.Variables)
+        {
+            WarnIfPresent(variable.Initializer);
+            yield return Member(declaration, variable.Identifier.ValueText, memberKind, variables.Type, [], accessors) with { Syntax = variable };
+        }
+    }
+
+    private MemberDecl EnumLiteral(EnumMemberDeclarationSyntax literal) => new(
+        $"{typeId}::{literal.Identifier.ValueText}",
+        literal.Identifier.ValueText,
+        MemberKind.EnumLiteral,
+        Visibility.Public,
+        false,
+        false,
+        null,
+        [],
+        [],
+        [],
+        [],
+        [],
+        DocComments.Summary(literal),
+        Text.ToRange(source, literal.Span),
+        literal,
+        false);
+
+    private MemberDecl Member(
+        MemberDeclarationSyntax syntax,
+        string name,
+        MemberKind memberKind,
+        TypeSyntax? type,
+        SeparatedSyntaxList<ParameterSyntax> parameters,
+        IReadOnlyList<string> accessors,
+        TypeParameterListSyntax? typeParameters = null,
+        SyntaxList<TypeParameterConstraintClauseSyntax> constraints = default,
+        bool brackets = false)
+    {
+        var modifiers = syntax.Modifiers;
+        var parameterDecls = parameters.Select(Parameter).ToList();
+        var hasSignature = memberKind is MemberKind.Method or MemberKind.Constructor or MemberKind.Indexer or MemberKind.Operator or MemberKind.ConversionOperator;
+        return new MemberDecl(
+            Id(name, hasSignature ? parameterDecls : null, brackets),
+            name,
+            memberKind,
+            Declarations.VisibilityOf(modifiers) ?? _defaultVisibility,
+            modifiers.Any(SyntaxKind.StaticKeyword) || modifiers.Any(SyntaxKind.ConstKeyword),
+            modifiers.Any(SyntaxKind.AbstractKeyword),
+            type is null ? null : TypeRefParser.Parse(type),
+            parameterDecls,
+            accessors,
+            typeParameters?.Parameters.Select(p => p.Identifier.ValueText).ToList() ?? [],
+            Declarations.Constraints(constraints),
+            [],
+            DocComments.Summary(syntax),
+            Text.ToRange(source, syntax.Span),
+            syntax,
+            false);
+    }
+
+    private IEnumerable<MemberDecl> Synthesized(MemberDeclarationSyntax part, List<MemberDecl> declared, bool isReadOnly)
+    {
+        switch (part)
+        {
+            case DelegateDeclarationSyntax @delegate:
+                yield return SynthesizedMember(@delegate, "Invoke", MemberKind.Method, TypeRefParser.Parse(@delegate.ReturnType), @delegate.ParameterList.Parameters, []);
+                break;
+            case TypeDeclarationSyntax { ParameterList: { } primary } type:
+                if (type is RecordDeclarationSyntax record)
+                {
+                    var accessors = record.ClassOrStructKeyword.IsKind(SyntaxKind.StructKeyword) && !isReadOnly
+                        ? (string[])["get", "set"]
+                        : ["get", "init"];
+                    foreach (var parameter in primary.Parameters)
+                    {
+                        if (!declared.Any(m => m.Name == parameter.Identifier.ValueText))
+                        {
+                            yield return SynthesizedProperty(parameter, accessors);
+                        }
+                    }
+                }
+
+                var constructor = SynthesizedMember(type, typeName, MemberKind.Constructor, null, primary.Parameters, []);
+                if (!declared.Any(m => m.Id == constructor.Id))
+                {
+                    yield return constructor with { Source = Text.ToRange(source, primary.Span) };
+                }
+
+                break;
+            default:
+                break;
+        }
+    }
+
+    private MemberDecl SynthesizedMember(MemberDeclarationSyntax owner, string name, MemberKind memberKind, TypeRef? type, SeparatedSyntaxList<ParameterSyntax> parameters, IReadOnlyList<string> accessors)
+    {
+        var parameterDecls = parameters.Select(Parameter).ToList();
+        return new MemberDecl(
+            Id(name, parameterDecls, brackets: false),
+            name,
+            memberKind,
+            Visibility.Public,
+            false,
+            false,
+            type,
+            parameterDecls,
+            accessors,
+            [],
+            [],
+            [],
+            null,
+            Text.ToRange(source, owner.Span),
+            null,
+            true);
+    }
+
+    private MemberDecl SynthesizedProperty(ParameterSyntax parameter, IReadOnlyList<string> accessors) => new(
+        $"{typeId}::{parameter.Identifier.ValueText}",
+        parameter.Identifier.ValueText,
+        MemberKind.Property,
+        Visibility.Public,
+        false,
+        false,
+        Type(parameter),
+        [],
+        accessors,
+        [],
+        [],
+        [],
+        null,
+        Text.ToRange(source, parameter.Span),
+        null,
+        true);
+
+    private string Id(string name, IReadOnlyList<ParameterDecl>? parameters, bool brackets)
+    {
+        if (parameters is null)
+        {
+            return $"{typeId}::{name}";
+        }
+
+        var types = string.Join(',', parameters.Select(p => p.Type.Text));
+        return brackets ? $"{typeId}::{name}[{types}]" : $"{typeId}::{name}({types})";
+    }
+
+    private static string Name(ExplicitInterfaceSpecifierSyntax? explicitInterface, string name) =>
+        explicitInterface is null ? name : $"{Text.Normalize(explicitInterface.Name.ToString())}.{name}";
+
+    private static ParameterDecl Parameter(ParameterSyntax parameter)
+    {
+        var modifiers = parameter.Modifiers.Where(m => !m.IsKind(SyntaxKind.ScopedKeyword)).Select(m => m.Text).ToList();
+        return new ParameterDecl(
+            parameter.Identifier.ValueText,
+            Type(parameter),
+            modifiers.Count == 0 ? null : string.Join(' ', modifiers),
+            parameter.Default is not null,
+            []);
+    }
+
+    private static TypeRef Type(ParameterSyntax parameter) =>
+        parameter.Type is null ? new TypeRef("", [], false, 0, "") : TypeRefParser.Parse(parameter.Type);
+
+    private List<string> Accessors(AccessorListSyntax? list, ArrowExpressionClauseSyntax? expressionBody)
+    {
+        if (list is null)
+        {
+            return expressionBody is null ? [] : ["get"];
+        }
+
+        foreach (var accessor in list.Accessors)
+        {
+            WarnIfPresent(accessor.Body, accessor.ExpressionBody);
+        }
+
+        return [.. list.Accessors.Select(a => a.Keyword.ValueText)];
+    }
+
+    private void WarnIfPresent(params SyntaxNode?[] implementations)
+    {
+        foreach (var node in implementations)
+        {
+            if (node is not null)
+            {
+                diagnostics.Add(new Diagnostic(Text.ToRange(source, node.Span), DiagnosticSeverity.Warning, ImplementationCode, ImplementationMessage));
+            }
+        }
+    }
+}

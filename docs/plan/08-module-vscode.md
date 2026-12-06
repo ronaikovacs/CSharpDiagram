@@ -61,7 +61,8 @@ engine/                 published Csd.Engine (Release, no .pdb), built by `npm r
 interface RuntimeLocator {
   /** dotnet.findPath (≥ 10.0, no previews), else dotnet.acquire with progress. undefined = no runtime (the Install Tool
    *  has shown its error; we show one "CSD needs the .NET 10 runtime" message with Retry). Cached after success. */
-  locate(): Promise<string | undefined>;
+  locate(): Promise<string | undefined>;      // never waits on the message: undefined at once
+  onRetry(listener: () => void): void;         // Retry picked → sessions render again
 }
 
 // engineClient.ts — one engine process for the whole extension (ADR 0004: stateless, shared by all documents)
@@ -70,8 +71,9 @@ interface EngineClientOptions {
   engineDll: string;                           // <extension>/engine/Csd.Engine.dll
   log: (line: string) => void;                 // engine stderr + client events → output channel "CSD"
 }
+// also: reset() clears the exit history (Restart Engine, D-55); processId for diagnostics
 class EngineClient {
-  render(params: RenderParams, token?: CancellationToken): Promise<RenderResult>;
+  render(params: RenderParams, token?: CancellationToken): Promise<RenderResult>;   // the session cancels obsolete renders
   edit(params: EditParams, token?: CancellationToken): Promise<EditResult>;
   dispose(): Promise<void>;                    // shutdown + exit, kill after 2 s
 }
@@ -109,7 +111,7 @@ function readEditSettings(get: (key: string) => unknown, changed: (key: string) 
 // csd.routes.jogThreshold → jogThreshold, defaulting to the grid size when a grid is set and the setting is unchanged.
 
 // reveal.ts
-function elementAt(model: DiagramModel, position: Position): string | undefined;   // innermost box / member line / note by source range
+function elementAt(model: DiagramModel, position: Position): string | undefined;   // innermost box / member line by source range
 
 // diagramEditor.ts
 class DiagramEditorProvider implements vscode.CustomTextEditorProvider { /* one DiagramSession per panel */ }

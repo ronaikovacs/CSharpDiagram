@@ -114,8 +114,10 @@ internal sealed class MemberReader(string typeId, string typeName, string @names
         var modifiers = syntax.Modifiers;
         var parameterDecls = parameters.Select(Parameter).ToList();
         var hasSignature = memberKind is MemberKind.Method or MemberKind.Constructor or MemberKind.Indexer or MemberKind.Operator or MemberKind.ConversionOperator;
+        // A generic method's id carries its arity like a generic type's (D-14): Get`1(int) differs from Get(int).
+        var arity = typeParameters is { Parameters.Count: > 0 } list ? $"`{list.Parameters.Count}" : "";
         return new MemberDecl(
-            Id(name, hasSignature ? parameterDecls : null, brackets),
+            Id(name + arity, hasSignature ? parameterDecls : null, brackets),
             name,
             memberKind,
             Declarations.VisibilityOf(modifiers) ?? _defaultVisibility,

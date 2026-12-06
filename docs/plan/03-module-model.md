@@ -122,7 +122,7 @@ Visitor (ADR 0009): `CSharpSyntaxWalker` subclasses in `Model.Internal` collect 
 | D-11 | A constructor initializer (`: base(x)`) is implementation → CSD0002. | Model |
 | D-12 | Synthesized members (record properties, then the constructor) come before declared members. | Model, Diagram |
 | D-13 | Field-like events have no accessors; destructors and incomplete members are not in the model. | Model |
-| D-14 | Explicit interface implementations are named `IFoo.Bar`; generic method ids carry no arity. | Model, Editing |
+| D-14 | Explicit interface implementations are named `IFoo.Bar` in ids, shown as `Bar` in boxes; generic method ids carry their arity (`` Get`1(int) ``). Changed 2026-12-07 after review (T-0038). | Model, Diagram, Editing |
 | D-15 | The anchor position of `From` / `To` is the record property `At` (C# forbids a member named like the sibling record `Position`). Each attribute is a nested record of `DiagramAttribute` (`DiagramAttribute.Position`, …). | Model, Diagram, Editing |
 | D-16 | On a record's primary-constructor parameter, `[property: X]` goes to the synthesized property and `[X]` to the constructor parameter. | Model |
 | D-17 | `Canvas` and `Size` need positive numbers; `Include` / `Exclude` need at least one pattern; otherwise CSD0006. | Model |

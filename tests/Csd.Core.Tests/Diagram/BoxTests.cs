@@ -34,6 +34,8 @@ public class BoxTests
     [InlineData("public static Money operator +(Money a, Money b);", "+ operator +(a : Money, b : Money) : Money", "+ Money operator +(Money a, Money b)")]
     [InlineData("public static implicit operator decimal(Money m);", "+ implicit operator(m : Money) : decimal", "+ implicit operator decimal(Money m)")]
     [InlineData("protected internal List<Dictionary<string,int>> M<TKey>(ref int a, out string? b, params int[] c);", "# M<TKey>(inout a : int, out b : string?, c : int[]) : List<Dictionary<string, int>>", "# List<Dictionary<string, int>> M<TKey>(ref int a, out string? b, params int[] c)")]
+    [InlineData("void ILogger.Log(string m);", "- Log(m : string)", "- void Log(string m)")]
+    [InlineData("int IList<A.B>.Count { get; }", "- Count : int {readOnly}", "- int Count { get; }")]
     [InlineData("internal (int, string) Pair();", "~ Pair() : (int, string)", "~ (int, string) Pair()")]
     public void MemberStyles(string member, string uml, string csharp)
     {

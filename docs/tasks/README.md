@@ -65,7 +65,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | Task | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
 | [T-0025](T-0025-editing-core-and-box-edits.md) | task | Edit applier, context, attribute writer, text diff, box edits | done | high | — |
-| [T-0026](T-0026-note-and-visibility-edits.md) | task | Note edits, hide and show | todo | high | T-0025 |
+| [T-0026](T-0026-note-and-visibility-edits.md) | task | Note edits, hide and show | doing | high | T-0025 |
 | [T-0027](T-0027-edge-attribute-edits.md) | task | Anchors, labels, edge kinds, reset route; type-level forms | todo | high | T-0025 |
 | [T-0028](T-0028-route-canonicalizer.md) | task | Route canonical form and `rerouteEdge` | todo | high | T-0027 |
 | [T-0029](T-0029-batch-golden-roundtrip.md) | task | `batch`, golden edit fixtures, round trip through Diagram | todo | high | T-0026, T-0028 |

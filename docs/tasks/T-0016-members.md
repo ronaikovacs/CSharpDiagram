@@ -3,7 +3,7 @@ id: T-0016
 type: task
 phase: 03-module-model
 module: Model
-status: review
+status: done
 priority: high
 depends-on: [T-0015]
 ---
@@ -31,3 +31,4 @@ Fill `TypeDecl.Members`: fields (one per declarator), properties (accessors), me
 - CSD0002 on bodies, expression bodies, accessor bodies, initializers and constructor initializers; the member stays.
 - Decisions D-10..D-14 (phase doc decision table).
 - Tests: `MemberParsingTests`, `RecordTests`, `ImplementationWarningTests`, `TypeRefTests.MemberAndParameterTypes`.
+- Review fixes: declarator `Syntax` per field, checked conversions, `readonly` across partial record structs; more tests.

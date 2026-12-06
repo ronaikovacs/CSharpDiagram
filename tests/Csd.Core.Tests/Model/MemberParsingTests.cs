@@ -26,6 +26,28 @@ public class MemberParsingTests
     }
 
     [Fact]
+    public void StructMembersArePrivateByDefault()
+    {
+        Assert.Equal(Visibility.Private, MemberOf("int x;", "struct").Visibility);
+    }
+
+    [Fact]
+    public void EachDeclaratorHasItsOwnSyntax()
+    {
+        var members = MembersOf("class T { [Hide] int a, b; }");
+
+        Assert.Equal(["a", "b"], members.Select(m => ((Microsoft.CodeAnalysis.CSharp.Syntax.VariableDeclaratorSyntax)m.Syntax!).Identifier.ValueText));
+        Assert.Equal(members[0].Source, members[1].Source);
+        Assert.Equal(10, members[0].Source.Start.Character);
+    }
+
+    [Fact]
+    public void CheckedConversionHasItsOwnId()
+    {
+        Assert.Equal("T::explicit operator checked int(T)", MemberOf("public static explicit operator checked int(T t);").Id);
+    }
+
+    [Fact]
     public void ConstIsStatic()
     {
         Assert.True(MemberOf("public const int Max;").IsStatic);

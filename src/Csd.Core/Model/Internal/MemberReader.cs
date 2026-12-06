@@ -22,7 +22,8 @@ internal sealed class MemberReader(string typeId, string typeName, TypeKind kind
     public List<MemberDecl> Read(IReadOnlyList<MemberDeclarationSyntax> parts)
     {
         var declared = parts.SelectMany(DeclaredMembers).ToList();
-        var synthesized = parts.SelectMany(p => Synthesized(p, declared)).ToList();
+        var isReadOnly = parts.Any(p => p.Modifiers.Any(SyntaxKind.ReadOnlyKeyword));
+        var synthesized = parts.SelectMany(p => Synthesized(p, declared, isReadOnly)).ToList();
         return [.. synthesized, .. declared];
     }
 
@@ -61,7 +62,7 @@ internal sealed class MemberReader(string typeId, string typeName, TypeKind kind
                 return [Member(@operator, symbol, MemberKind.Operator, @operator.ReturnType, @operator.ParameterList.Parameters, [])];
             case ConversionOperatorDeclarationSyntax conversion:
                 WarnIfPresent(conversion.Body, conversion.ExpressionBody);
-                var name = $"{conversion.ImplicitOrExplicitKeyword.Text} operator {TypeRefParser.Parse(conversion.Type).Text}";
+                var name = Text.Normalize($"{conversion.ImplicitOrExplicitKeyword.Text} operator {conversion.CheckedKeyword.Text} {TypeRefParser.Parse(conversion.Type).Text}");
                 return [Member(conversion, name, MemberKind.ConversionOperator, conversion.Type, conversion.ParameterList.Parameters, [])];
             default:
                 // Nested types are read as types; destructors and incomplete members are not part of the subset.
@@ -74,7 +75,7 @@ internal sealed class MemberReader(string typeId, string typeName, TypeKind kind
         foreach (var variable in variables.Variables)
         {
             WarnIfPresent(variable.Initializer);
-            yield return Member(declaration, variable.Identifier.ValueText, memberKind, variables.Type, [], accessors);
+            yield return Member(declaration, variable.Identifier.ValueText, memberKind, variables.Type, [], accessors) with { Syntax = variable };
         }
     }
 
@@ -129,7 +130,7 @@ internal sealed class MemberReader(string typeId, string typeName, TypeKind kind
             false);
     }
 
-    private IEnumerable<MemberDecl> Synthesized(MemberDeclarationSyntax part, List<MemberDecl> declared)
+    private IEnumerable<MemberDecl> Synthesized(MemberDeclarationSyntax part, List<MemberDecl> declared, bool isReadOnly)
     {
         switch (part)
         {
@@ -139,7 +140,7 @@ internal sealed class MemberReader(string typeId, string typeName, TypeKind kind
             case TypeDeclarationSyntax { ParameterList: { } primary } type:
                 if (type is RecordDeclarationSyntax record)
                 {
-                    var accessors = record.ClassOrStructKeyword.IsKind(SyntaxKind.StructKeyword) && !record.Modifiers.Any(SyntaxKind.ReadOnlyKeyword)
+                    var accessors = record.ClassOrStructKeyword.IsKind(SyntaxKind.StructKeyword) && !isReadOnly
                         ? (string[])["get", "set"]
                         : ["get", "init"];
                     foreach (var parameter in primary.Parameters)

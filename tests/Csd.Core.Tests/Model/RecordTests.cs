@@ -52,6 +52,22 @@ public class RecordTests
     }
 
     [Fact]
+    public void PropertyInAnotherPartSuppressesSynthesizedProperty()
+    {
+        var type = TypeOf("partial record Order(Guid Id); partial record Order { public Guid Id { get; } }");
+
+        Assert.Equal(["Order::Order(Guid)", "Order::Id"], type.Members.Select(m => m.Id));
+    }
+
+    [Fact]
+    public void ReadonlyOnAnotherPartMakesPropertiesInitOnly()
+    {
+        var type = TypeOf("partial record struct P(int X); readonly partial record struct P;");
+
+        Assert.Equal(["get", "init"], type.Members[0].Accessors);
+    }
+
+    [Fact]
     public void RecordWithoutParametersHasNoSynthesizedMembers()
     {
         Assert.Empty(TypeOf("record Empty;").Members);

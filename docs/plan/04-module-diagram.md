@@ -1,6 +1,6 @@
 # Phase 04 — Module: Diagram
 
-> Code: `Csd.Core.Diagram` · Status: **outline** (detailed at the start of the phase with the module-phase skill).
+> Code: `Csd.Core.Diagram` · Status: **in progress** (contract detailed 2026-12-06, overnight run).
 
 ## Goal
 
@@ -35,11 +35,84 @@ Turn a `CsdModel` into a `DiagramModel` with complete geometry: boxes, compartme
 
 ## Contract
 
-*To be written at the start of the phase: public types, their responsibilities, and examples.*
+Written 2026-12-06 at the start of the phase (overnight run; decisions D-19..D-23 are listed at the end and in the night report). Namespace `Csd.Core.Diagram`; implementation in `Csd.Core.Diagram.Internal`. Diagram uses Contracts (the `DiagramModel` records, `TextMetrics`, `Diagnostic`) and Model (`CsdModel` and its records). No Roslyn (architecture test).
+
+### Entry point
+
+```csharp
+public static class DiagramBuilder
+{
+    // Deterministic: the same model and metrics always give the same result.
+    public static DiagramResult Build(CsdModel model, TextMetrics metrics, CancellationToken cancellationToken = default);
+}
+
+public sealed record DiagramResult(
+    DiagramModel Model,                       // diagram-contract 4
+    IReadOnlyList<Diagnostic> Diagnostics,    // Diagram's own (CSD0100–0199); Service merges them with Model's
+    IReadOnlyList<EdgeOrigin> Origins);       // one per edge in Model.Edges, same order; for Editing
+
+// Where an edge's attributes live in the text (Editing writes From/To/Draw/Label there).
+public sealed record EdgeOrigin(
+    string EdgeId,
+    string OwnerId,                           // type id (type-level and nesting edges) or member id (member edges)
+    TypeRef? Target);                         // type-level edges: the target as in the base list / reference; else null
+```
+
+### Pipeline (internal, one class per step)
+
+| Step | Type (in `Diagram.Internal`) | Does |
+|---|---|---|
+| 1 | `TypeResolver` | Resolves a `TypeRef` to a declared type id: usings (aliases included), enclosing namespaces, nested types, generic arity (csd-syntax 4.4 *Matching*). Unresolved names stay as written. |
+| 2 | `VisibilityResolver` | Hierarchical `Hide` / `Show` (4.5); the hidden-element list. |
+| 3 | `EdgeDeriver` | Generalization, realization, nesting, associations (unwrapping, multiplicities, qualifiers, edge-kind attributes), dependencies with the hierarchical `ShowDependencies` / `HideDependencies` (5.1–5.4). Edge ids (diagram-contract 3.2), `EdgeOrigin`s, and Diagram's diagnostics. |
+| 4 | `BoxBuilder` + `MemberFormatter` + `TextMeasurer` | Headers (3.7, nested names 5.4), member lines in UML or C# style (3.6) minus members drawn as edges, compartments, sizes from `TextMetrics` (diagram-contract 8), `Size`, `Collapsed`, `Color`. |
+| 5 | `IAutoLayout` (Strategy) → `GridLayout` | Boxes with `Position` stay; the others are placed in free grid cells. |
+| 6 | `IEdgeRouter` (Strategy) → `GridRouter` | Anchors (4.6), `From` + `Draw` expansion (4.7), orthogonal grid A* completion (spike T-0003: bend penalty, multi-source/target anchor choice, hierarchy side preference, windowed grid), anchor spreading, an occupancy penalty against overlapping segments. |
+| 7 | `LabelPlacer`, `NotePlacer` | Role names, multiplicities, `Label` offsets, qualifier boxes; notes and their connectors; `bounds`. |
+
+### Geometry conventions (diagram-contract 4, 8)
+
+- Box: header = optional stereotype line + name line, each `lineHeight`, plus `padding` above and below; each compartment starts at `top` with a separator and holds one line per member (`baseline` = previous + `lineHeight`), plus `padding` at the end. Width = longest text × `charWidth` + 2 × `padding`; wide characters (outside the fixed-width range) count twice.
+- `Size(w, h)` overrides the computed size (no minimum); `Collapsed` drops the compartments.
+- Unpositioned boxes: a grid of cells (widest box + 60 by tallest box + 60) starting at (40, 40), row-major, skipping cells that overlap positioned boxes or notes.
+
+### Diagnostics owned by Diagram
+
+| Code | Severity | Rule (csd-syntax) |
+|---|---|---|
+| CSD0100 | warning | `Draw` without `From` for the same edge; the path is ignored and the edge auto-routed (4.7) |
+| CSD0101 | warning | `Draw`, `From`, `To` or `Label` on a member that creates no edge (`NoEdge`, type not declared, target hidden) (4.3) |
+| CSD0102 | warning | Type-level target that matches no base type and no dependency target; ignored (4.4) |
+| CSD0103 | warning | A second `Draw`, `From` or `To` for the same type-level target; the last wins (4.4) |
+| CSD0104 | warning | `Show` on a member of a hidden type; ignored (4.5) |
+
+### Patterns
+
+Strategy (ADR 0009): `IEdgeRouter` and `IAutoLayout`, so routing can be tuned and the layout swapped (MSAGL after v1, ADR 0010) without touching edge derivation. Pipeline of small internal steps; `DiagramBuilder` is the only public entry (Facade).
+
+### Decisions taken at phase start (overnight run, all reversible)
+
+| Id | Decision | Affects |
+|---|---|---|
+| D-19 | `DiagramBuilder` returns `DiagramResult`: the model, Diagram's own diagnostics, and one `EdgeOrigin` per edge (where its attributes live), so Editing needs no second derivation. | Diagram, Editing, Service |
+| D-20 | Diagram diagnostic codes CSD0100–CSD0104 as in the table above. | Diagram |
+| D-21 | Auto-placement: grid cells (widest box + 60 × tallest box + 60) from (40, 40), row-major in file order, skipping occupied cells. | Diagram |
+| D-22 | Wide characters (East Asian wide/fullwidth, emoji) count as two characters in text measurement. | Diagram, Canvas |
+| D-23 | The router adds an occupancy penalty for grid segments used by earlier edges (spike T-0003 weakness). | Diagram |
+
+**Parked for the user (P-01):** whether the engine's output replaces the hand-written `AbstractFactory.model.json`. Until then the engine writes `AbstractFactory.engine.model.json` next to it.
+
 
 ## Tasks
 
-*Created at the start of the phase in [../tasks/](../tasks/README.md) and listed here.*
+| Task | Title | Depends on |
+|---|---|---|
+| [T-0019](../tasks/T-0019-resolution-and-visibility.md) | Diagram contract types, type resolution and visibility | — |
+| [T-0020](../tasks/T-0020-edge-derivation.md) | Edge derivation | T-0019 |
+| [T-0021](../tasks/T-0021-boxes-and-members.md) | Boxes, headers, member lines and text measurement | T-0020 |
+| [T-0022](../tasks/T-0022-layout-and-notes.md) | Auto-placement and notes | T-0021 |
+| [T-0023](../tasks/T-0023-edge-routing.md) | Anchors and orthogonal edge routing | T-0022 |
+| [T-0024](../tasks/T-0024-labels-and-golden.md) | Labels, qualifiers, bounds and the fixture golden test | T-0023 |
 
 ## Agents and handoffs
 

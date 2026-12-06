@@ -49,7 +49,18 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0017](T-0017-diagram-attributes.md) | task | Diagram attributes: recognition, arguments, placement, file settings | done | high | T-0016 |
 | [T-0018](T-0018-model-diagnostics-and-golden-tests.md) | task | Remaining Model diagnostics and golden tests on the spec examples | done | high | T-0017 |
 
-## Phase 04 – 10 — Modules
+## Phase 04 — Module: Diagram
+
+| Task | Type | Title | Status | Priority | Depends on |
+|---|---|---|---|---|---|
+| [T-0019](T-0019-resolution-and-visibility.md) | task | Diagram contract types, type resolution and visibility | todo | high | — |
+| [T-0020](T-0020-edge-derivation.md) | task | Edge derivation | todo | high | T-0019 |
+| [T-0021](T-0021-boxes-and-members.md) | task | Boxes, headers, member lines and text measurement | todo | high | T-0020 |
+| [T-0022](T-0022-layout-and-notes.md) | task | Auto-placement and notes | todo | medium | T-0021 |
+| [T-0023](T-0023-edge-routing.md) | task | Anchors and orthogonal edge routing | todo | high | T-0022 |
+| [T-0024](T-0024-labels-and-golden.md) | task | Labels, qualifiers, bounds and the fixture golden test | todo | high | T-0023 |
+
+## Phase 05 – 10 — Modules
 
 Tasks are created at the start of each module phase (see [../plan/00-overview.md](../plan/00-overview.md)).
 

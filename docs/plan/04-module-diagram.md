@@ -101,6 +101,9 @@ Strategy (ADR 0009): `IEdgeRouter` and `IAutoLayout`, so routing can be tuned an
 | D-23 | The router adds an occupancy penalty for grid segments used by earlier edges (spike T-0003 weakness). | Diagram |
 | D-24 | `DiagramAttribute` gets a `Source` range, so Diagram reports attribute ranges without Roslyn (Model contract addition). | Model, Diagram |
 | D-25 | `hidden` lists hidden types and the hidden members of visible types (members of hidden types are implied). | Diagram, Canvas |
+| D-26 | An interface extending an interface is a generalization (UML); realization only from a non-interface to an interface. | Diagram |
+| D-27 | A dependency edge's id uses the first shown reference as written (unwrapped), e.g. `dependency:A->Invoice` for `Task<Invoice>`. | Diagram, Editing |
+| D-28 | CSD0100 (`Draw` without `From`) is checked during edge derivation, not in the router. | Diagram |
 
 **Parked for the user (P-01):** whether the engine's output replaces the hand-written `AbstractFactory.model.json`. Until then the engine writes `AbstractFactory.engine.model.json` next to it.
 

@@ -1,6 +1,6 @@
 # Phase 05 — Module: Editing
 
-> Code: `Csd.Core.Editing` · Status: **in progress** (contract written 2026-12-06, overnight run).
+> Code: `Csd.Core.Editing` · Status: **ready for sign-off** (all tasks done 2026-12-07, PRs #16–#18).
 
 ## Goal
 

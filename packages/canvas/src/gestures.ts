@@ -1,0 +1,254 @@
+// Pointer gestures on hit targets (D-47) → provisional geometry while dragging (5.3, D-48) and one CanvasEdit at the end.
+// Pure: points are diagram coordinates; the canvas feeds it from DOM events.
+import type { Box, CanvasEdit, DiagramModel, Edge, Point, Rect } from "@csd/contract";
+import type { Provisional } from "./render.js";
+import { insertStep, isCorner, moveCorner, moveSegment, simplePath, simplify, slideOnBox, straightenCorner } from "./routeEditing.js";
+
+export interface HitTarget {
+  id: string;
+  /** `box`, `header`, `member`, `resize`, `segment:<i>`, `corner:<i>`, `end:from`, `end:to`, `label`, `note`. */
+  part: string;
+}
+
+export interface Modifiers {
+  alt?: boolean;
+  shift?: boolean;
+  ctrl?: boolean;
+  /** Second click of a double-click. */
+  double?: boolean;
+}
+
+export type GestureResult =
+  | { kind: "none" }
+  | { kind: "click"; target: HitTarget | undefined; additive: boolean }
+  | { kind: "edit"; edit: CanvasEdit; provisional: Provisional };
+
+/** Smallest box size a resize can produce, in diagram units. */
+export const MIN_SIZE = 20;
+
+type Drag =
+  | { kind: "moveBox"; box: Box }
+  | { kind: "resize"; box: Box }
+  | { kind: "moveNote"; id: string; bounds: Rect }
+  | { kind: "label"; edge: Edge; position: Point }
+  | { kind: "end"; edge: Edge; end: "from" | "to" }
+  | { kind: "segment"; edge: Edge; index: number; step: boolean }
+  | { kind: "corner"; edge: Edge; index: number }
+  | { kind: "select" };
+
+export class GestureController {
+  private drag: Drag | undefined;
+  private target: HitTarget | undefined;
+  private start: Point = { x: 0, y: 0 };
+  private modifiers: Modifiers = {};
+  private moved = false;
+
+  /**
+   * @param model The model on screen.
+   * @param clickTolerance Diagram units below which a drag is a click (D-50: 3 screen pixels / zoom).
+   */
+  constructor(private readonly model: DiagramModel, private readonly clickTolerance = 3) {}
+
+  get active(): boolean {
+    return this.drag !== undefined;
+  }
+
+  down(target: HitTarget | undefined, point: Point, modifiers: Modifiers = {}): GestureResult {
+    this.target = target;
+    this.start = point;
+    this.modifiers = modifiers;
+    this.moved = false;
+    this.drag = target === undefined ? { kind: "select" } : this.dragFor(target, modifiers);
+
+    // Double-click on a corner straightens it at once.
+    if (modifiers.double && this.drag?.kind === "corner") {
+      const { edge, index } = this.drag;
+      this.drag = undefined;
+      const line = simplify(edge.points);
+      const at = line.findIndex((p) => p.x === edge.points[index]!.x && p.y === edge.points[index]!.y);
+      return at > 0 ? this.reroute(edge, straightenCorner(line, at)) : { kind: "none" };
+    }
+
+    return { kind: "none" };
+  }
+
+  /** Provisional geometry for the drag so far, or undefined while it is still a click. */
+  move(point: Point): Provisional | undefined {
+    if (this.drag === undefined) {
+      return undefined;
+    }
+
+    // Whole diagram units: the edits are written into the .csd text.
+    const delta = { x: Math.round(point.x - this.start.x), y: Math.round(point.y - this.start.y) };
+    if (!this.moved && Math.hypot(delta.x, delta.y) < this.clickTolerance) {
+      return undefined;
+    }
+
+    this.moved = true;
+    return this.outcome(point, delta)?.provisional;
+  }
+
+  up(point: Point): GestureResult {
+    const drag = this.drag;
+    this.drag = undefined;
+    if (drag === undefined) {
+      return { kind: "none" };
+    }
+
+    // Whole diagram units: the edits are written into the .csd text.
+    const delta = { x: Math.round(point.x - this.start.x), y: Math.round(point.y - this.start.y) };
+    if (!this.moved && Math.hypot(delta.x, delta.y) < this.clickTolerance) {
+      return { kind: "click", target: this.target, additive: Boolean(this.modifiers.ctrl || this.modifiers.shift) };
+    }
+
+    this.drag = drag;
+    const outcome = this.outcome(point, delta);
+    this.drag = undefined;
+    return outcome === undefined ? { kind: "none" } : { kind: "edit", ...outcome };
+  }
+
+  cancel(): void {
+    this.drag = undefined;
+  }
+
+  private dragFor(target: HitTarget, modifiers: Modifiers): Drag | undefined {
+    const { id, part } = target;
+    const box = this.model.boxes.find((b) => b.id === id);
+    const edge = this.model.edges.find((e) => e.id === id);
+    const note = this.model.notes.find((n) => n.id === id);
+    if ((part === "box" || part === "header") && box !== undefined) {
+      return { kind: "moveBox", box };
+    }
+
+    if (part === "member") {
+      // Dragging a member line moves its box.
+      const owner = this.model.boxes.find((b) => b.compartments.some((c) => c.lines.some((l) => l.id === id)));
+      return owner === undefined ? undefined : { kind: "moveBox", box: owner };
+    }
+
+    if (part === "resize" && box !== undefined) {
+      return { kind: "resize", box };
+    }
+
+    if (part === "note" && note !== undefined) {
+      return { kind: "moveNote", id, bounds: note.bounds };
+    }
+
+    if (edge === undefined) {
+      return undefined;
+    }
+
+    if (part === "label") {
+      const label = edge.labels.find((l) => l.role === "roleName");
+      return label === undefined ? undefined : { kind: "label", edge, position: label.position };
+    }
+
+    if (part === "end:from" || part === "end:to") {
+      return { kind: "end", edge, end: part === "end:from" ? "from" : "to" };
+    }
+
+    const [name, index] = part.split(":");
+    if (name === "segment") {
+      return { kind: "segment", edge, index: Number(index), step: Boolean(modifiers.alt || modifiers.double) };
+    }
+
+    if (name === "corner") {
+      return { kind: "corner", edge, index: Number(index) };
+    }
+
+    return undefined;
+  }
+
+  private outcome(point: Point, delta: Point): { edit: CanvasEdit; provisional: Provisional } | undefined {
+    const drag = this.drag;
+    switch (drag?.kind) {
+      case "moveBox": {
+        const b = drag.box.bounds;
+        const bounds = { ...b, x: b.x + delta.x, y: b.y + delta.y };
+        return { edit: { kind: "moveBox", box: drag.box.id, x: bounds.x, y: bounds.y }, provisional: this.boxFeedback(drag.box, bounds, delta) };
+      }
+      case "resize": {
+        const b = drag.box.bounds;
+        const bounds = { ...b, width: Math.max(MIN_SIZE, b.width + delta.x), height: Math.max(MIN_SIZE, b.height + delta.y) };
+        return { edit: { kind: "resizeBox", box: drag.box.id, width: bounds.width, height: bounds.height }, provisional: { boxes: new Map([[drag.box.id, bounds]]) } };
+      }
+      case "moveNote": {
+        const bounds = { ...drag.bounds, x: drag.bounds.x + delta.x, y: drag.bounds.y + delta.y };
+        return { edit: { kind: "moveNote", note: drag.id, x: bounds.x, y: bounds.y }, provisional: { notes: new Map([[drag.id, bounds]]) } };
+      }
+      case "label": {
+        const position = { x: drag.position.x + delta.x, y: drag.position.y + delta.y };
+        return { edit: { kind: "moveLabel", edge: drag.edge.id, x: position.x, y: position.y }, provisional: { labels: new Map([[drag.edge.id, position]]) } };
+      }
+      case "end": {
+        const box = this.model.boxes.find((b) => b.id === (drag.end === "from" ? drag.edge.source : drag.edge.target));
+        if (box === undefined) {
+          return undefined;
+        }
+
+        const slid = slideOnBox(box.bounds, point);
+        const points = drag.end === "from" ? [slid.point, ...drag.edge.points.slice(1)] : [...drag.edge.points.slice(0, -1), slid.point];
+        const from = points[0]!;
+        const to = points[points.length - 1]!;
+        const feedback = drag.end === "from" ? simplePath(from, slid.side, to) : simplePath(from, drag.edge.from.side, to);
+        return {
+          edit: { kind: "setAnchor", edge: drag.edge.id, end: drag.end, side: slid.side, position: slid.position },
+          provisional: { edges: new Map([[drag.edge.id, feedback]]) },
+        };
+      }
+      case "segment": {
+        const { edge, index } = drag;
+        const points = drag.step ? insertStep(edge.points, index, this.start, delta) : moveSegment(edge.points, index, delta);
+        return this.rerouteOutcome(edge, points);
+      }
+      case "corner": {
+        // Corners are found on the simplified line; a point on a straight run (the end of a Draw path) starts a step.
+        const { edge, index } = drag;
+        const corner = edge.points[index]!;
+        const to = { x: corner.x + delta.x, y: corner.y + delta.y };
+        const line = simplify(edge.points);
+        const at = line.findIndex((p) => p.x === corner.x && p.y === corner.y);
+        return this.rerouteOutcome(edge, at > 0 && isCorner(line, at) ? moveCorner(line, at, to) : insertStep(edge.points, index, corner, delta));
+      }
+      default:
+        return undefined;
+    }
+  }
+
+  private reroute(edge: Edge, points: Point[]): GestureResult {
+    return { kind: "edit", ...this.rerouteOutcome(edge, points) };
+  }
+
+  private rerouteOutcome(edge: Edge, points: Point[]): { edit: CanvasEdit; provisional: Provisional } {
+    const route = simplify(points);
+    return { edit: { kind: "rerouteEdge", edge: edge.id, points: route }, provisional: { edges: new Map([[edge.id, route]]) } };
+  }
+
+  /** D-48: the moved box, its notes, and its edges as simple paths between the moved anchors. */
+  private boxFeedback(box: Box, bounds: Rect, delta: Point): Provisional {
+    const edges = new Map<string, Point[]>();
+    for (const edge of this.model.edges) {
+      const fromMoves = edge.source === box.id;
+      const toMoves = edge.target === box.id;
+      if (!fromMoves && !toMoves) {
+        continue;
+      }
+
+      const first = edge.points[0]!;
+      const last = edge.points[edge.points.length - 1]!;
+      const from = fromMoves ? { x: first.x + delta.x, y: first.y + delta.y } : first;
+      const to = toMoves ? { x: last.x + delta.x, y: last.y + delta.y } : last;
+      edges.set(edge.id, fromMoves && toMoves ? edge.points.map((p) => ({ x: p.x + delta.x, y: p.y + delta.y })) : simplePath(from, edge.from.side, to));
+    }
+
+    const memberIds = new Set(box.compartments.flatMap((c) => c.lines.map((l) => l.id)));
+    const notes = new Map<string, Rect>();
+    for (const note of this.model.notes) {
+      if (note.owner === box.id || memberIds.has(note.owner)) {
+        notes.set(note.id, { ...note.bounds, x: note.bounds.x + delta.x, y: note.bounds.y + delta.y });
+      }
+    }
+
+    return { boxes: new Map([[box.id, bounds]]), edges, notes };
+  }
+}

@@ -1,0 +1,111 @@
+// Context-menu entries per target (D-49) → edits, host messages, text prompts or local view actions.
+import type { CanvasEdit, CanvasMessage, DiagramModel, MemberEdgeKind, Point } from "@csd/contract";
+import type { HitTarget } from "./gestures.js";
+
+export type MenuAction =
+  | { kind: "edit"; edit: CanvasEdit }
+  | { kind: "message"; message: CanvasMessage }
+  | { kind: "prompt"; title: string; initial: string; edit: (text: string) => CanvasEdit }
+  | { kind: "fit" };
+
+export type MenuEntry = { label: string; action: MenuAction } | "separator";
+
+/** A short fixed palette (D-49); `undefined` removes the colour. */
+export const PALETTE: readonly { name: string; color: string | undefined }[] = [
+  { name: "None", color: undefined },
+  { name: "Blue", color: "aliceblue" },
+  { name: "Green", color: "honeydew" },
+  { name: "Yellow", color: "lemonchiffon" },
+  { name: "Orange", color: "moccasin" },
+  { name: "Red", color: "mistyrose" },
+  { name: "Purple", color: "lavender" },
+];
+
+const EDGE_KINDS: readonly MemberEdgeKind[] = ["association", "aggregation", "composition", "none"];
+
+const title = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** The menu for a right-click on `target` (undefined = the background) at diagram point `at`. */
+export function menuFor(model: DiagramModel, target: HitTarget | undefined, at: Point): MenuEntry[] {
+  const box = model.boxes.find((b) => b.id === target?.id);
+  const edge = model.edges.find((e) => e.id === target?.id);
+  const note = model.notes.find((n) => n.id === target?.id);
+  const member = model.boxes.flatMap((b) => b.compartments.flatMap((c) => c.lines)).find((l) => l.id === target?.id);
+  const addNote = (owner: string): MenuEntry => ({
+    label: "Add Note…",
+    action: { kind: "prompt", title: "Note text", initial: "", edit: (text) => ({ kind: "addNote", owner, text, x: at.x, y: at.y }) },
+  });
+
+  if (note !== undefined) {
+    return [
+      { label: "Edit Note…", action: { kind: "prompt", title: "Note text", initial: note.text, edit: (text) => ({ kind: "setNoteText", note: note.id, text }) } },
+      { label: "Delete Note", action: { kind: "edit", edit: { kind: "deleteNote", note: note.id } } },
+    ];
+  }
+
+  if (member !== undefined) {
+    return [
+      { label: "Go to Code", action: { kind: "message", message: { type: "openAsCode", range: member.source } } },
+      addNote(member.id),
+      "separator",
+      { label: "Hide Member", action: { kind: "edit", edit: { kind: "hide", element: member.id } } },
+    ];
+  }
+
+  if (box !== undefined) {
+    return [
+      { label: "Go to Code", action: { kind: "message", message: { type: "openAsCode", range: box.source } } },
+      addNote(box.id),
+      "separator",
+      { label: box.collapsed ? "Expand" : "Collapse", action: { kind: "edit", edit: { kind: "setCollapsed", box: box.id, collapsed: !box.collapsed } } },
+      ...(box.sized ? [{ label: "Reset Size", action: { kind: "edit", edit: { kind: "resetSize", box: box.id } } } satisfies MenuEntry] : []),
+      ...PALETTE.map((p): MenuEntry => ({
+        label: `Colour: ${p.name}${(box.fill ?? undefined) === p.color ? " ✓" : ""}`,
+        action: { kind: "edit", edit: p.color === undefined ? { kind: "setColor", box: box.id } : { kind: "setColor", box: box.id, color: p.color } },
+      })),
+      "separator",
+      { label: "Hide", action: { kind: "edit", edit: { kind: "hide", element: box.id } } },
+    ];
+  }
+
+  if (edge !== undefined) {
+    const entries: MenuEntry[] = [];
+    if (edge.route !== undefined) {
+      entries.push({ label: "Reset Route", action: { kind: "edit", edit: { kind: "resetRoute", edge: edge.id } } });
+    }
+
+    if (edge.from.fixed) {
+      entries.push({ label: "Reset Start", action: { kind: "edit", edit: { kind: "resetAnchor", edge: edge.id, end: "from" } } });
+    }
+
+    if (edge.to.fixed) {
+      entries.push({ label: "Reset End", action: { kind: "edit", edit: { kind: "resetAnchor", edge: edge.id, end: "to" } } });
+    }
+
+    if (edge.member !== undefined) {
+      const member = edge.member;
+      if (entries.length > 0) {
+        entries.push("separator");
+      }
+
+      for (const kind of EDGE_KINDS) {
+        const current = kind === edge.kind || (kind === "association" && edge.kind === "association");
+        entries.push({ label: `${kind === "none" ? "No Edge" : title(kind)}${current ? " ✓" : ""}`, action: { kind: "edit", edit: { kind: "setEdgeKind", edge: edge.id, edgeKind: kind } } });
+      }
+
+      entries.push("separator", { label: "Hide Member", action: { kind: "edit", edit: { kind: "hide", element: member } } });
+    }
+
+    return entries;
+  }
+
+  return [
+    addNote("file"),
+    { label: "Fit to Window", action: { kind: "fit" } },
+    "separator",
+    ...model.hidden.map((hidden): MenuEntry => ({ label: `Show ${hidden.name}`, action: { kind: "edit", edit: { kind: "show", element: hidden.id } } })),
+    ...(model.hidden.length > 0 ? ["separator" as const] : []),
+    { label: "Open as Code", action: { kind: "message", message: { type: "openAsCode" } } },
+    { label: "Export as SVG…", action: { kind: "message", message: { type: "export", format: "svg" } } },
+  ];
+}

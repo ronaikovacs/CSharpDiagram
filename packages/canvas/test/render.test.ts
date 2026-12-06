@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_METRICS, headerHeight, renderModel } from "../src/render";
+import { isCorner } from "../src/routeEditing";
 import { findAll, h, toMarkup, type SvgNode } from "../src/svg";
 import { abstractFactory, NS } from "./fixture";
 
@@ -70,7 +71,7 @@ describe("renderModel", () => {
     const selected = renderModel(model, { metrics: DEFAULT_METRICS, selection: new Set([`${NS}IGuiFactory`, edge.id]) });
     expect(byPart(root, "resize")).toHaveLength(0);
     expect(byPart(selected, "resize")).toHaveLength(1);
-    expect(findAll(selected, (n) => String(n.attrs["data-part"] ?? "").startsWith("corner:"))).toHaveLength(edge.points.length - 2);
+    expect(findAll(selected, (n) => String(n.attrs["data-part"] ?? "").startsWith("corner:"))).toHaveLength(edge.points.filter((_, i) => isCorner(edge.points, i)).length);
     expect(byPart(selected, "end:from")).toHaveLength(1);
   });
 

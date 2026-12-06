@@ -35,7 +35,7 @@ Draw a `DiagramModel` as SVG and turn the user's gestures into canvas edits, as 
 
 ## Contract
 
-Written 2026-12-07 at the start of the phase (overnight run; decisions D-46..D-50 below and in the night report). Package `@csd/canvas`, no import from `vscode`; contract types only from `@csd/contract`.
+Written 2026-12-07 at the start of the phase (overnight run; decisions D-46..D-52 below and in the night report). Package `@csd/canvas`, no import from `vscode`; contract types only from `@csd/contract`.
 
 ### Entry point
 
@@ -73,6 +73,8 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
 | D-48 | Provisional feedback while dragging a box: attached edges are drawn as a simple orthogonal path (straight if aligned, else one corner) between the moved anchors; while rerouting, the edited polyline itself. Dropped on the next `model` or `editRejected`. | Canvas |
 | D-49 | Context menus are drawn by the canvas (HTML overlay), so they are the same in VS Code and WebView2; colours come from a short fixed palette plus "none". | Canvas |
 | D-50 | A drag shorter than 3 screen pixels is a click (selection), not an edit. | Canvas |
+| D-51 | Drag edits are whole diagram units (deltas rounded); anchor positions keep 3 decimals. The values go into the `.csd` text. | Canvas |
+| D-52 | User box colours are light pastels, so text in a coloured box stays dark in every theme (a dark colour written by hand gets poor contrast; acceptable for now). | Canvas |
 
 ## Tasks
 

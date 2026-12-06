@@ -1,0 +1,60 @@
+import type { CanvasEdit } from "@csd/contract";
+import { describe, expect, it } from "vitest";
+import { menuFor, type MenuEntry } from "../src/commands";
+import { abstractFactory, NS } from "./fixture";
+
+const model = abstractFactory();
+const at = { x: 10, y: 20 };
+
+const labels = (entries: MenuEntry[]) => entries.map((e) => (e === "separator" ? "-" : e.label));
+const edits = (entries: MenuEntry[]): CanvasEdit[] =>
+  entries.flatMap((e) => (e === "separator" ? [] : e.action.kind === "edit" ? [e.action.edit] : e.action.kind === "prompt" ? [e.action.edit("text")] : []));
+
+describe("menuFor", () => {
+  it("boxes: go to code, note, collapse, size, colours, hide", () => {
+    const app = model.boxes.find((b) => b.id === `${NS}Application`)!;
+    const menu = menuFor(model, { id: app.id, part: "box" }, at);
+    expect(labels(menu)).toContain("Collapse");
+    expect(labels(menu)).toContain("Reset Size");
+    expect(menu[0]).toEqual({ label: "Go to Code", action: { kind: "message", message: { type: "openAsCode", range: app.source } } });
+    const kinds = edits(menu).map((e) => e.kind);
+    expect(kinds).toEqual(expect.arrayContaining(["addNote", "setCollapsed", "resetSize", "setColor", "hide"]));
+    expect(edits(menu)).toContainEqual({ kind: "setColor", box: app.id });
+    expect(edits(menu)).toContainEqual({ kind: "addNote", owner: app.id, text: "text", x: 10, y: 20 });
+  });
+
+  it("a collapsed box offers Expand", () => {
+    const config = model.boxes.find((b) => b.id === `${NS}AppConfig`)!;
+    expect(labels(menuFor(model, { id: config.id, part: "box" }, at))).toContain("Expand");
+  });
+
+  it("member edges: reset route / anchors, edge kinds, hide member", () => {
+    const aggregation = model.edges.find((e) => e.id === `aggregation:${NS}Application::_button`)!;
+    const menu = menuFor(model, { id: aggregation.id, part: "segment:0" }, at);
+    expect(labels(menu)).toEqual(expect.arrayContaining(["Reset Route", "Reset Start", "Association", "Aggregation ✓", "Composition", "No Edge", "Hide Member"]));
+    expect(edits(menu)).toContainEqual({ kind: "setEdgeKind", edge: aggregation.id, edgeKind: "composition" });
+    expect(edits(menu)).toContainEqual({ kind: "hide", element: aggregation.member });
+  });
+
+  it("type-level edges have no kind entries", () => {
+    const realization = model.edges.find((e) => e.id === `realization:${NS}WinFactory->IGuiFactory`)!;
+    expect(edits(menuFor(model, { id: realization.id, part: "segment:0" }, at)).map((e) => e.kind)).toEqual(["resetRoute", "resetAnchor"]);
+  });
+
+  it("notes: edit text and delete", () => {
+    const note = model.notes[0]!;
+    expect(edits(menuFor(model, { id: note.id, part: "note" }, at))).toEqual([{ kind: "setNoteText", note: note.id, text: "text" }, { kind: "deleteNote", note: note.id }]);
+  });
+
+  it("members: go to code, note, hide", () => {
+    const line = model.boxes[0]!.compartments[0]!.lines[0]!;
+    expect(edits(menuFor(model, { id: line.id, part: "member" }, at))).toEqual([{ kind: "addNote", owner: line.id, text: "text", x: 10, y: 20 }, { kind: "hide", element: line.id }]);
+  });
+
+  it("background: file note, fit, show hidden, open as code, export", () => {
+    const menu = menuFor({ ...model, hidden: [{ id: `${NS}Secret`, name: "Secret" }] }, undefined, at);
+    expect(labels(menu)).toEqual(["Add Note…", "Fit to Window", "-", "Show Secret", "-", "Open as Code", "Export as SVG…"]);
+    expect(edits(menu)).toEqual([{ kind: "addNote", owner: "file", text: "text", x: 10, y: 20 }, { kind: "show", element: `${NS}Secret` }]);
+    expect(menu.at(-1)).toEqual({ label: "Export as SVG…", action: { kind: "message", message: { type: "export", format: "svg" } } });
+  });
+});

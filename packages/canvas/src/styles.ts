@@ -2,6 +2,7 @@
 // and for WebView2. The contract carries no colours (diagram-contract 7.1); the theme kind only switches the fallbacks.
 
 export const CANVAS_CSS = `
+.csd-root:focus { outline: none; }
 .csd-root { position: relative; overflow: hidden; width: 100%; height: 100%; user-select: none;
   --csd-bg: var(--vscode-editor-background, #ffffff);
   --csd-fg: var(--vscode-editor-foreground, #222222);
@@ -22,6 +23,8 @@ export const CANVAS_CSS = `
 .csd-box-shape { fill: var(--csd-box); stroke: var(--csd-line); stroke-width: 1; }
 .csd-separator { stroke: var(--csd-line); stroke-width: 1; }
 .csd-name { font-weight: bold; }
+/* User colours are light pastels, so their text stays dark in every theme. */
+.csd-filled text { fill: #222222; }
 .csd-stereotype { fill: var(--csd-muted) !important; }
 .csd-italic { font-style: italic; }
 .csd-underline { text-decoration: underline; }

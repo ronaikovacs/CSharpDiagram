@@ -1,5 +1,6 @@
 // Draws a DiagramModel as a virtual SVG tree (diagram-contract 4; D-46, D-47).
 import type { Box, DiagramModel, Edge, EdgeKind, EdgeLabel, Note, Point, Rect, TextMetrics } from "@csd/contract";
+import { isCorner } from "./routeEditing.js";
 import { h, num, pathData, type SvgNode } from "./svg.js";
 
 /** Default text metrics (diagram-contract 8). */
@@ -140,7 +141,7 @@ function renderBox(box: Box, metrics: TextMetrics, selected: boolean, selection:
     children.push(h("rect", { x: num(x + width - 6), y: num(y + height - 6), width: 8, height: 8, class: "csd-handle csd-resize", "data-id": box.id, "data-part": "resize" }));
   }
 
-  return h("g", { class: `csd-box csd-kind-${box.kind}${selected ? " csd-selected" : ""}`, "data-id": box.id }, children);
+  return h("g", { class: `csd-box csd-kind-${box.kind}${box.fill === undefined ? "" : " csd-filled"}${selected ? " csd-selected" : ""}`, "data-id": box.id }, children);
 }
 
 // --- Edges -----------------------------------------------------------------------------------
@@ -177,6 +178,10 @@ function renderEdge(edge: Edge, selection: ReadonlySet<string>, provisional: Pro
 
   if (selected && points.length > 0) {
     for (let i = 1; i + 1 < points.length; i++) {
+      if (!isCorner(points, i)) {
+        continue;
+      }
+
       children.push(h("circle", { cx: num(points[i]!.x), cy: num(points[i]!.y), r: 3.5, class: "csd-handle", "data-id": edge.id, "data-part": `corner:${i}` }));
     }
 

@@ -395,6 +395,19 @@ public class DiagramAttributeTests
     }
 
     [Fact]
+    public void EveryAttributeHasItsSourceRange()
+    {
+        var model = Parse($"{Using}[diagram: Title(\"x\")]\n[Position(1, 2), Csd.Size(3)]\nclass T {{ [Hide] int a; void M([ShowDependencies] int p); }}");
+
+        var all = model.File.Attributes
+            .Concat(model.Types.SelectMany(t => t.Attributes.Concat(t.Members.SelectMany(m => m.Attributes.Concat(m.Parameters.SelectMany(p => p.Attributes))))))
+            .ToList();
+        Assert.Equal(["Title", "Position", "Invalid", "Hide", "ShowDependencies"], all.Select(a => a.GetType().Name));
+        Assert.All(all, a => Assert.Equal(a.Syntax.Span.Length, a.Source.End.Character - a.Source.Start.Character));
+        Assert.Equal(new Csd.Core.Contracts.Range(new Position(2, 17), new Position(2, 28)), all[2].Source);
+    }
+
+    [Fact]
     public void InvalidKeepsSyntaxAndName()
     {
         var invalid = Assert.IsType<A.Invalid>(OnType("[PositionAttribute(1)]"));

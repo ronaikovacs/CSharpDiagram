@@ -1,4 +1,5 @@
 using Csd.Core.Contracts;
+using Range = Csd.Core.Contracts.Range;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Csd.Core.Model;
@@ -7,6 +8,9 @@ namespace Csd.Core.Model;
 /// <param name="Syntax">The attribute in the text, for Editing.</param>
 public abstract record DiagramAttribute(AttributeSyntax Syntax)
 {
+    /// <summary>The attribute's range in the text, for modules that do not use Roslyn (Diagram).</summary>
+    public Range Source { get; init; } = new(new Contracts.Position(0, 0), new Contracts.Position(0, 0));
+
     /// <summary><c>Version(string)</c>: the declared format version.</summary>
     /// <param name="Syntax">The attribute in the text.</param>
     /// <param name="Value">The version, e.g. <c>0.1</c>.</param>

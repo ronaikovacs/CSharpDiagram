@@ -12,15 +12,19 @@ internal sealed class Pipeline(CsdModel model, TextMetrics metrics, Cancellation
     public DiagramResult Run()
     {
         cancellationToken.ThrowIfCancellationRequested();
-        _ = metrics;
         var visibility = new VisibilityResolver(model, _diagnostics);
         var resolver = new TypeResolver(model);
-        var edges = new EdgeDeriver(model, resolver, visibility, _diagnostics).Derive();
+        var deriver = new EdgeDeriver(model, resolver, visibility, _diagnostics);
+        var edges = deriver.Derive();
         cancellationToken.ThrowIfCancellationRequested();
+
+        var nestedWithEdge = edges.Where(e => e.Kind == EdgeKind.Nesting).Select(e => e.Target).ToHashSet(StringComparer.Ordinal);
+        var boxBuilder = new BoxBuilder(model, visibility, deriver, nestedWithEdge, new TextMeasurer(metrics));
+        var boxes = model.Types.Where(t => !visibility.IsHidden(t)).Select(boxBuilder.Build).ToList();
 
         var diagram = new DiagramModel(
             new Rect(0, 0, 0, 0),
-            [],
+            boxes,
             [.. edges.Select(Unrouted)],
             [],
             visibility.HiddenElements(),

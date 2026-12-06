@@ -105,6 +105,8 @@ Strategy (ADR 0009): `IEdgeRouter` and `IAutoLayout`, so routing can be tuned an
 | D-27 | A dependency edge's id uses the first shown reference as written (unwrapped), e.g. `dependency:A->Invoice` for `Task<Invoice>`. | Diagram, Editing |
 | D-28 | CSD0100 (`Draw` without `From`) is checked during edge derivation, not in the router. | Diagram |
 | D-29 | A nesting edge suppresses dependency edges between the two types in both directions (5.4 does not say which). | Diagram |
+| D-30 | UML `{readOnly}` for properties with `get` and no `set` (`init` counts as read-only); events go in the attributes compartment. | Diagram |
+| D-31 | UML parameter directions: `ref` → `inout`, `out` → `out`, `in` → `in`, `params` dropped; conversion operators as `implicit operator(m : Money) : decimal`. | Diagram |
 
 **Parked for the user (P-01):** whether the engine's output replaces the hand-written `AbstractFactory.model.json`. Until then the engine writes `AbstractFactory.engine.model.json` next to it.
 

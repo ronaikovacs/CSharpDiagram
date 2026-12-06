@@ -3,7 +3,7 @@ id: T-0021
 type: task
 phase: 04-module-diagram
 module: Diagram
-status: todo
+status: doing
 priority: high
 depends-on: [T-0020]
 ---
@@ -16,11 +16,15 @@ depends-on: [T-0020]
 
 ## Acceptance criteria
 
-- [ ] Every row of the 3.6 table in both styles; every row of the 3.7 table.
-- [ ] A member drawn as an edge is not listed; with `NoEdge`, an undeclared type or a hidden target it is listed.
-- [ ] Box geometry follows the *Geometry conventions* of the contract; header and member texts of the AbstractFactory fixture equal `AbstractFactory.model.json`.
-- [ ] Wide characters count twice.
+- [x] Every row of the 3.6 table in both styles; every row of the 3.7 table.
+- [x] A member drawn as an edge is not listed; with `NoEdge`, an undeclared type or a hidden target it is listed.
+- [x] Box geometry follows the *Geometry conventions* of the contract; header and member texts of the AbstractFactory fixture equal `AbstractFactory.model.json`.
+- [x] Wide characters count twice.
 
 ## Notes
 
+Decisions D-30, D-31 (see the phase doc). Edges stay unrouted until T-0023.
+
 ## Result
+
+`TextMeasurer`, `MemberFormatter`, `BoxBuilder` in `Diagram.Internal`; tests in `tests/Csd.Core.Tests/Diagram/BoxTests.cs`.

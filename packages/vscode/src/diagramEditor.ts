@@ -4,13 +4,11 @@ import { randomBytes } from "node:crypto";
 import type { CanvasMessage, Position, Range, TextEdit, ThemeKind } from "@csd/contract";
 import * as vscode from "vscode";
 import { DiagramSession, type SessionEngine } from "./diagramSession";
+import { LOOKUP_METRICS } from "./problems";
 import { elementAt } from "./reveal";
 import { readEditSettings } from "./settings";
 
 export const VIEW_TYPE = "csd.diagram";
-
-/** Metrics for lookups that need ids only (ids do not depend on text metrics). */
-const LOOKUP_METRICS = { fontFamily: "monospace", fontSize: 11, charWidth: 6.05, lineHeight: 16, padding: 8 };
 
 export class DiagramEditorProvider implements vscode.CustomTextEditorProvider, vscode.Disposable {
   private readonly sessions = new Map<string, Set<DiagramSession>>();

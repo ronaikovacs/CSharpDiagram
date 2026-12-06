@@ -1,0 +1,235 @@
+// Draws a DiagramModel as a virtual SVG tree (diagram-contract 4; D-46, D-47).
+import type { Box, DiagramModel, Edge, EdgeKind, EdgeLabel, Note, Point, Rect, TextMetrics } from "@csd/contract";
+import { h, num, pathData, type SvgNode } from "./svg.js";
+
+/** Default text metrics (diagram-contract 8). */
+export const DEFAULT_METRICS: TextMetrics = {
+  fontFamily: "Consolas, 'Cascadia Mono', monospace",
+  fontSize: 11,
+  charWidth: 6.05,
+  lineHeight: 16,
+  padding: 8,
+};
+
+/** Geometry drawn instead of the model's while a gesture is in progress (5.3, D-48). */
+export interface Provisional {
+  boxes?: ReadonlyMap<string, Rect>;
+  edges?: ReadonlyMap<string, readonly Point[]>;
+  notes?: ReadonlyMap<string, Rect>;
+  labels?: ReadonlyMap<string, Point>;
+}
+
+export interface RenderView {
+  metrics: TextMetrics;
+  selection?: ReadonlySet<string>;
+  /** The last model, shown greyed out because the text cannot be read (7.1). */
+  greyed?: boolean;
+  /** Transform of the content group (zoom and pan), e.g. "translate(10,20) scale(1.5)". */
+  transform?: string;
+  provisional?: Provisional;
+}
+
+/** Margin around the diagram's bounds in the stand-alone view box. */
+export const MARGIN = 20;
+
+const DASHED: ReadonlySet<EdgeKind> = new Set<EdgeKind>(["realization", "dependency"]);
+
+/** Marker ids per edge kind: [at the source (marker-start), at the target (marker-end)]. */
+const MARKERS: Record<EdgeKind, [string | undefined, string | undefined]> = {
+  generalization: [undefined, "csd-triangle"],
+  realization: [undefined, "csd-triangle"],
+  dependency: [undefined, "csd-arrow"],
+  association: [undefined, undefined],
+  aggregation: ["csd-diamond", undefined],
+  composition: ["csd-diamond-filled", undefined],
+  nesting: ["csd-nesting", undefined],
+};
+
+/** The whole drawing: defs, then edges, boxes, notes on top (boxes cover edge ends, notes cover both). */
+export function renderModel(model: DiagramModel, view: RenderView): SvgNode {
+  const { metrics } = view;
+  const selection = view.selection ?? new Set<string>();
+  const b = model.bounds;
+  const width = Math.max(model.canvas?.width ?? 0, b.x + b.width) + MARGIN;
+  const height = Math.max(model.canvas?.height ?? 0, b.y + b.height) + MARGIN;
+  const boxes = model.boxes.map((box) => ({ ...box, bounds: view.provisional?.boxes?.get(box.id) ?? box.bounds }));
+
+  return h(
+    "svg",
+    {
+      xmlns: "http://www.w3.org/2000/svg",
+      class: `csd-diagram${view.greyed ? " csd-greyed" : ""}`,
+      viewBox: `${num(Math.min(0, b.x - MARGIN))} ${num(Math.min(0, b.y - MARGIN))} ${num(width)} ${num(height)}`,
+      "font-family": metrics.fontFamily,
+      "font-size": metrics.fontSize,
+    },
+    [
+      ...(model.title === undefined ? [] : [h("title", {}, [], model.title)]),
+      markerDefs(),
+      h("g", { class: "csd-content", transform: view.transform }, [
+        h("g", { class: "csd-edges" }, model.edges.map((e) => renderEdge(e, selection, view.provisional))),
+        h("g", { class: "csd-boxes" }, boxes.map((box) => renderBox(box, metrics, selection.has(box.id), selection))),
+        h("g", { class: "csd-notes" }, model.notes.map((n) => renderNote(n, metrics, selection.has(n.id), view.provisional))),
+      ]),
+    ],
+  );
+}
+
+function markerDefs(): SvgNode {
+  const marker = (id: string, viewBox: string, refX: number, refY: number, w: number, hgt: number, shape: SvgNode) =>
+    h("marker", { id, viewBox, refX, refY, markerWidth: w, markerHeight: hgt, markerUnits: "userSpaceOnUse", orient: "auto-start-reverse" }, [shape]);
+  return h("defs", {}, [
+    marker("csd-triangle", "0 0 12 12", 12, 6, 12, 12, h("path", { d: "M0,0 L12,6 L0,12 z", class: "csd-marker-hollow" })),
+    marker("csd-arrow", "0 0 10 10", 10, 5, 10, 10, h("path", { d: "M0,0 L10,5 L0,10", class: "csd-marker-open" })),
+    marker("csd-diamond", "0 0 16 10", 16, 5, 16, 10, h("path", { d: "M0,5 L8,0 L16,5 L8,10 z", class: "csd-marker-hollow" })),
+    marker("csd-diamond-filled", "0 0 16 10", 16, 5, 16, 10, h("path", { d: "M0,5 L8,0 L16,5 L8,10 z", class: "csd-marker-filled" })),
+    marker("csd-nesting", "0 0 12 12", 12, 6, 12, 12, h("g", {}, [
+      h("circle", { cx: 6, cy: 6, r: 5.5, class: "csd-marker-hollow" }),
+      h("path", { d: "M0.5,6 H11.5 M6,0.5 V11.5", class: "csd-marker-open" }),
+    ])),
+  ]);
+}
+
+// --- Boxes -----------------------------------------------------------------------------------
+
+/** Height of the header: down to the first compartment's separator, or the whole box. */
+export function headerHeight(box: Box): number {
+  const first = box.collapsed ? undefined : box.compartments[0];
+  return first?.top ?? box.bounds.height;
+}
+
+/** Baseline of a text line whose line box starts at `top`. */
+function baseline(top: number, metrics: TextMetrics): number {
+  return top + (metrics.lineHeight + metrics.fontSize) / 2 - metrics.fontSize * 0.15;
+}
+
+function renderBox(box: Box, metrics: TextMetrics, selected: boolean, selection: ReadonlySet<string>): SvgNode {
+  const { x, y, width, height } = box.bounds;
+  const header = headerHeight(box);
+  const lines: { text: string; cls: string }[] = [];
+  if (box.header.stereotype !== undefined) {
+    lines.push({ text: `«${box.header.stereotype}»`, cls: "csd-stereotype" });
+  }
+
+  const nameClasses = ["csd-name", box.header.italic ? "csd-italic" : "", box.header.underline ? "csd-underline" : ""].filter((c) => c !== "").join(" ");
+  lines.push({ text: box.header.name, cls: nameClasses });
+  const firstTop = y + (header - lines.length * metrics.lineHeight) / 2;
+
+  const children: SvgNode[] = [
+    h("rect", { x: num(x), y: num(y), width: num(width), height: num(height), class: "csd-box-shape", style: box.fill === undefined ? undefined : `fill:${box.fill}`, "data-id": box.id, "data-part": "box" }),
+    ...lines.map((line, i) =>
+      h("text", { x: num(x + width / 2), y: num(baseline(firstTop + i * metrics.lineHeight, metrics)), "text-anchor": "middle", class: line.cls, "data-id": box.id, "data-part": "header" }, [], line.text),
+    ),
+  ];
+
+  if (!box.collapsed) {
+    for (const compartment of box.compartments) {
+      children.push(h("line", { x1: num(x), y1: num(y + compartment.top), x2: num(x + width), y2: num(y + compartment.top), class: "csd-separator" }));
+      for (const line of compartment.lines) {
+        const cls = ["csd-member", line.italic ? "csd-italic" : "", line.underline ? "csd-underline" : "", selection.has(line.id) ? "csd-selected" : ""].filter((c) => c !== "").join(" ");
+        children.push(h("text", { x: num(x + metrics.padding), y: num(y + line.baseline), class: cls, "data-id": line.id, "data-part": "member" }, line.doc === undefined ? [] : [h("title", {}, [], line.doc)], line.text));
+      }
+    }
+  }
+
+  if (box.doc !== undefined) {
+    children.unshift(h("title", {}, [], box.doc));
+  }
+
+  if (selected) {
+    children.push(h("rect", { x: num(x + width - 6), y: num(y + height - 6), width: 8, height: 8, class: "csd-handle csd-resize", "data-id": box.id, "data-part": "resize" }));
+  }
+
+  return h("g", { class: `csd-box csd-kind-${box.kind}${selected ? " csd-selected" : ""}`, "data-id": box.id }, children);
+}
+
+// --- Edges -----------------------------------------------------------------------------------
+
+function renderEdge(edge: Edge, selection: ReadonlySet<string>, provisional: Provisional | undefined): SvgNode {
+  const points = provisional?.edges?.get(edge.id) ?? edge.points;
+  const selected = selection.has(edge.id);
+  const [start, end] = MARKERS[edge.kind];
+  const children: SvgNode[] = [
+    h("path", {
+      d: pathData(points),
+      class: `csd-line${DASHED.has(edge.kind) ? " csd-dashed" : ""}`,
+      "marker-start": start === undefined ? undefined : `url(#${start})`,
+      "marker-end": end === undefined ? undefined : `url(#${end})`,
+    }),
+  ];
+
+  // Wide transparent strokes per segment are the hit targets (D-47).
+  for (let i = 0; i + 1 < points.length; i++) {
+    children.push(h("path", { d: pathData([points[i]!, points[i + 1]!]), class: "csd-hit", "data-id": edge.id, "data-part": `segment:${i}` }));
+  }
+
+  if (edge.qualifier !== undefined) {
+    const q = edge.qualifier.bounds;
+    children.push(
+      h("rect", { x: num(q.x), y: num(q.y), width: num(q.width), height: num(q.height), class: "csd-qualifier" }),
+      h("text", { x: num(q.x + q.width / 2), y: num(q.y + q.height / 2 + 4), "text-anchor": "middle", class: "csd-label" }, [], edge.qualifier.text),
+    );
+  }
+
+  for (const label of edge.labels) {
+    children.push(renderLabel(edge, label, provisional));
+  }
+
+  if (selected && points.length > 0) {
+    for (let i = 1; i + 1 < points.length; i++) {
+      children.push(h("circle", { cx: num(points[i]!.x), cy: num(points[i]!.y), r: 3.5, class: "csd-handle", "data-id": edge.id, "data-part": `corner:${i}` }));
+    }
+
+    const first = points[0]!;
+    const last = points[points.length - 1]!;
+    children.push(
+      h("circle", { cx: num(first.x), cy: num(first.y), r: 4, class: "csd-handle csd-end", "data-id": edge.id, "data-part": "end:from" }),
+      h("circle", { cx: num(last.x), cy: num(last.y), r: 4, class: "csd-handle csd-end", "data-id": edge.id, "data-part": "end:to" }),
+    );
+  }
+
+  return h("g", { class: `csd-edge csd-edge-${edge.kind}${selected ? " csd-selected" : ""}`, "data-id": edge.id }, children);
+}
+
+function renderLabel(edge: Edge, label: EdgeLabel, provisional: Provisional | undefined): SvgNode {
+  const roleName = label.role === "roleName";
+  const position = (roleName ? provisional?.labels?.get(edge.id) : undefined) ?? label.position;
+  return h(
+    "text",
+    {
+      x: num(position.x),
+      y: num(position.y),
+      "text-anchor": label.anchor,
+      class: `csd-label${label.underline ? " csd-underline" : ""}`,
+      "data-id": roleName ? edge.id : undefined,
+      "data-part": roleName ? "label" : undefined,
+    },
+    [],
+    label.text,
+  );
+}
+
+// --- Notes -----------------------------------------------------------------------------------
+
+const FOLD = 8;
+
+function renderNote(note: Note, metrics: TextMetrics, selected: boolean, provisional: Provisional | undefined): SvgNode {
+  const bounds = provisional?.notes?.get(note.id) ?? note.bounds;
+  const { x, y, width, height } = bounds;
+  const shape = `M${num(x)},${num(y)} H${num(x + width - FOLD)} L${num(x + width)},${num(y + FOLD)} V${num(y + height)} H${num(x)} Z M${num(x + width - FOLD)},${num(y)} V${num(y + FOLD)} H${num(x + width)}`;
+  const children: SvgNode[] = [];
+  const dx = bounds.x - note.bounds.x;
+  const dy = bounds.y - note.bounds.y;
+  if (note.connector !== undefined && note.connector.length > 1) {
+    // While a note is dragged its connector's note end moves with it.
+    const connector = note.connector.map((p, i) => (i === 0 ? { x: p.x + dx, y: p.y + dy } : p));
+    children.push(h("path", { d: pathData(connector), class: "csd-note-connector" }));
+  }
+
+  children.push(h("path", { d: shape, class: "csd-note-shape", "data-id": note.id, "data-part": "note" }));
+  note.text.split("\n").forEach((line, i) => {
+    children.push(h("text", { x: num(x + metrics.padding), y: num(baseline(y + metrics.padding / 2 + i * metrics.lineHeight, metrics)), class: "csd-note-text", "data-id": note.id, "data-part": "note" }, [], line));
+  });
+
+  return h("g", { class: `csd-note${selected ? " csd-selected" : ""}`, "data-id": note.id }, children);
+}

@@ -1,0 +1,54 @@
+// Canvas CSS. Colours come from the host's theme variables (VS Code: --vscode-*), with fallbacks for a plain page
+// and for WebView2. The contract carries no colours (diagram-contract 7.1); the theme kind only switches the fallbacks.
+
+export const CANVAS_CSS = `
+.csd-root { position: relative; overflow: hidden; width: 100%; height: 100%; user-select: none;
+  --csd-bg: var(--vscode-editor-background, #ffffff);
+  --csd-fg: var(--vscode-editor-foreground, #222222);
+  --csd-line: var(--vscode-editorWidget-border, #444444);
+  --csd-box: var(--vscode-editorWidget-background, #ffffff);
+  --csd-muted: var(--vscode-descriptionForeground, #666666);
+  --csd-accent: var(--vscode-focusBorder, #0078d4);
+  --csd-note: var(--vscode-editorWarning-background, #fff8c4);
+  --csd-note-line: var(--vscode-editorWarning-border, #a89a3c);
+  background: var(--csd-bg); color: var(--csd-fg); }
+.csd-root.csd-theme-dark { --csd-bg: var(--vscode-editor-background, #1e1e1e); --csd-fg: var(--vscode-editor-foreground, #d4d4d4);
+  --csd-line: var(--vscode-editorWidget-border, #a0a0a0); --csd-box: var(--vscode-editorWidget-background, #252526);
+  --csd-note: var(--vscode-editorWarning-background, #4b4520); --csd-note-line: var(--vscode-editorWarning-border, #c8b95a); }
+.csd-root.csd-theme-highContrast { --csd-line: var(--vscode-contrastBorder, #ffffff); --csd-accent: var(--vscode-contrastActiveBorder, #f38518); }
+.csd-diagram { display: block; width: 100%; height: 100%; }
+.csd-diagram text { fill: var(--csd-fg); white-space: pre; }
+.csd-greyed { opacity: 0.45; filter: grayscale(1); }
+.csd-box-shape { fill: var(--csd-box); stroke: var(--csd-line); stroke-width: 1; }
+.csd-separator { stroke: var(--csd-line); stroke-width: 1; }
+.csd-name { font-weight: bold; }
+.csd-stereotype { fill: var(--csd-muted) !important; }
+.csd-italic { font-style: italic; }
+.csd-underline { text-decoration: underline; }
+.csd-line { fill: none; stroke: var(--csd-line); stroke-width: 1; }
+.csd-dashed { stroke-dasharray: 6 4; }
+.csd-hit { fill: none; stroke: transparent; stroke-width: 9; cursor: pointer; }
+.csd-marker-hollow { fill: var(--csd-bg); stroke: var(--csd-line); stroke-width: 1; }
+.csd-marker-filled { fill: var(--csd-line); stroke: var(--csd-line); stroke-width: 1; }
+.csd-marker-open { fill: none; stroke: var(--csd-line); stroke-width: 1; }
+.csd-qualifier { fill: var(--csd-box); stroke: var(--csd-line); }
+.csd-label { font-size: 0.95em; }
+.csd-note-shape { fill: var(--csd-note); stroke: var(--csd-note-line); }
+.csd-note-connector { fill: none; stroke: var(--csd-note-line); stroke-dasharray: 3 3; }
+.csd-selected > .csd-box-shape, .csd-selected > .csd-note-shape { stroke: var(--csd-accent); stroke-width: 2; }
+.csd-edge.csd-selected > .csd-line { stroke: var(--csd-accent); stroke-width: 2; }
+.csd-member.csd-selected { fill: var(--csd-accent); }
+.csd-handle { fill: var(--csd-bg); stroke: var(--csd-accent); stroke-width: 1.5; cursor: move; }
+.csd-resize { cursor: nwse-resize; }
+.csd-box [data-part="box"], .csd-box [data-part="header"], .csd-note [data-part="note"] { cursor: move; }
+.csd-label[data-part="label"] { cursor: move; }
+.csd-status { position: absolute; left: 8px; bottom: 8px; padding: 4px 8px; font: 12px sans-serif;
+  background: var(--vscode-inputValidation-errorBackground, #f8d7da); color: var(--csd-fg);
+  border: 1px solid var(--vscode-inputValidation-errorBorder, #d33); max-width: 80%; white-space: pre-wrap; }
+.csd-menu { position: absolute; min-width: 180px; padding: 4px 0; font: 13px sans-serif; z-index: 10;
+  background: var(--vscode-menu-background, var(--csd-box)); color: var(--vscode-menu-foreground, var(--csd-fg));
+  border: 1px solid var(--vscode-menu-border, var(--csd-line)); box-shadow: 0 2px 8px rgba(0,0,0,0.25); }
+.csd-menu-item { padding: 4px 16px; cursor: default; }
+.csd-menu-item:hover { background: var(--vscode-menu-selectionBackground, var(--csd-accent)); color: var(--vscode-menu-selectionForeground, #fff); }
+.csd-menu-separator { height: 1px; margin: 4px 0; background: var(--vscode-menu-separatorBackground, var(--csd-line)); }
+`;

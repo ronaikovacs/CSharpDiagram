@@ -1,0 +1,95 @@
+import { describe, expect, it } from "vitest";
+import { DEFAULT_METRICS, headerHeight, renderModel } from "../src/render";
+import { findAll, h, toMarkup, type SvgNode } from "../src/svg";
+import { abstractFactory, NS } from "./fixture";
+
+const model = abstractFactory();
+const byPart = (root: SvgNode, part: string) => findAll(root, (n) => n.attrs["data-part"] === part);
+const byClass = (root: SvgNode, cls: string) => findAll(root, (n) => String(n.attrs.class ?? "").split(" ").includes(cls));
+
+describe("renderModel", () => {
+  const root = renderModel(model, { metrics: DEFAULT_METRICS });
+
+  it("draws every box, edge and note once, edges below boxes below notes", () => {
+    const groups = findAll(root, (n) => n.tag === "g" && ["csd-edges", "csd-boxes", "csd-notes"].includes(String(n.attrs.class)));
+    expect(groups.map((g) => g.attrs.class)).toEqual(["csd-edges", "csd-boxes", "csd-notes"]);
+    expect(byClass(root, "csd-box")).toHaveLength(model.boxes.length);
+    expect(byClass(root, "csd-edge")).toHaveLength(model.edges.length);
+    expect(byClass(root, "csd-note")).toHaveLength(model.notes.length);
+  });
+
+  it("draws headers with stereotypes and every member line at its baseline", () => {
+    const factory = model.boxes.find((b) => b.id === `${NS}IGuiFactory`)!;
+    const headers = byPart(root, "header").filter((n) => n.attrs["data-id"] === factory.id);
+    expect(headers.map((n) => n.text)).toEqual(["«interface»", "IGuiFactory"]);
+    for (const n of headers) {
+      expect(Number(n.attrs.y)).toBeGreaterThan(factory.bounds.y);
+      expect(Number(n.attrs.y)).toBeLessThan(factory.bounds.y + headerHeight(factory));
+    }
+
+    const members = byPart(root, "member");
+    const lines = model.boxes.flatMap((b) => (b.collapsed ? [] : b.compartments.flatMap((c) => c.lines.map((l) => ({ b, l })))));
+    expect(members).toHaveLength(lines.length);
+    for (const { b, l } of lines) {
+      const node = members.find((m) => m.attrs["data-id"] === l.id)!;
+      expect(node.text).toBe(l.text);
+      expect(Number(node.attrs.y)).toBeCloseTo(b.bounds.y + l.baseline, 2);
+      expect(Number(node.attrs.x)).toBeCloseTo(b.bounds.x + DEFAULT_METRICS.padding, 2);
+    }
+  });
+
+  it("uses the markers and dashes of diagram-contract 4.2", () => {
+    const line = (id: string) => findAll(root, (n) => n.attrs["data-id"] === id && n.tag === "g")[0]!.children[0]!;
+    const realization = line(`realization:${NS}WinFactory->IGuiFactory`);
+    expect(realization.attrs["marker-end"]).toBe("url(#csd-triangle)");
+    expect(realization.attrs.class).toContain("csd-dashed");
+    const aggregation = line(`aggregation:${NS}Application::_button`);
+    expect(aggregation.attrs["marker-start"]).toBe("url(#csd-diamond)");
+    expect(aggregation.attrs.class).not.toContain("csd-dashed");
+    const dependency = line(`dependency:${NS}IGuiFactory->IButton`);
+    expect(dependency.attrs["marker-end"]).toBe("url(#csd-arrow)");
+    expect(line(`association:${NS}Application::_factory`).attrs["marker-end"]).toBeUndefined();
+  });
+
+  it("gives every segment a hit target and only role names a label target", () => {
+    const segments = model.edges.reduce((sum, e) => sum + e.points.length - 1, 0);
+    expect(findAll(root, (n) => String(n.attrs["data-part"] ?? "").startsWith("segment:"))).toHaveLength(segments);
+    const roleNames = model.edges.flatMap((e) => e.labels.filter((l) => l.role === "roleName"));
+    expect(byPart(root, "label")).toHaveLength(roleNames.length);
+  });
+
+  it("draws notes line by line with their connectors", () => {
+    const file = model.notes.find((n) => n.id === "note:file#0")!;
+    const texts = byPart(root, "note").filter((n) => n.tag === "text" && n.attrs["data-id"] === file.id);
+    expect(texts.map((t) => t.text)).toEqual(file.text.split("\n"));
+    expect(byClass(root, "csd-note-connector")).toHaveLength(model.notes.filter((n) => n.connector !== undefined).length);
+  });
+
+  it("shows handles only for selected elements", () => {
+    const edge = model.edges.find((e) => e.points.length > 2)!;
+    const selected = renderModel(model, { metrics: DEFAULT_METRICS, selection: new Set([`${NS}IGuiFactory`, edge.id]) });
+    expect(byPart(root, "resize")).toHaveLength(0);
+    expect(byPart(selected, "resize")).toHaveLength(1);
+    expect(findAll(selected, (n) => String(n.attrs["data-part"] ?? "").startsWith("corner:"))).toHaveLength(edge.points.length - 2);
+    expect(byPart(selected, "end:from")).toHaveLength(1);
+  });
+
+  it("draws provisional geometry instead of the model's", () => {
+    const id = `${NS}IGuiFactory`;
+    const moved = renderModel(model, { metrics: DEFAULT_METRICS, provisional: { boxes: new Map([[id, { x: 1, y: 2, width: 3, height: 4 }]]) } });
+    const rect = byPart(moved, "box").find((n) => n.attrs["data-id"] === id)!;
+    expect([rect.attrs.x, rect.attrs.y, rect.attrs.width, rect.attrs.height]).toEqual(["1", "2", "3", "4"]);
+  });
+
+  it("greys out a stale model and applies box colours", () => {
+    expect(renderModel(model, { metrics: DEFAULT_METRICS, greyed: true }).attrs.class).toContain("csd-greyed");
+    const win = byPart(root, "box").find((n) => n.attrs["data-id"] === `${NS}WinFactory`)!;
+    expect(win.attrs.style).toMatch(/^fill:/);
+  });
+});
+
+describe("toMarkup", () => {
+  it("escapes text and attributes and drops undefined attributes", () => {
+    expect(toMarkup(h("text", { x: 1, title: 'a"b', skip: undefined }, [], "<A & B>"))).toBe('<text x="1" title="a&quot;b">&lt;A &amp; B&gt;</text>');
+  });
+});

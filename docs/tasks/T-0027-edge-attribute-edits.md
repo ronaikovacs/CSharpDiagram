@@ -3,7 +3,7 @@ id: T-0027
 type: task
 phase: 05-module-editing
 module: editing
-status: todo
+status: doing
 priority: high
 depends-on: [T-0025]
 ---
@@ -16,9 +16,13 @@ Handlers `setAnchor`, `resetAnchor`, `moveLabel` (offset from the edge midpoint)
 
 ## Acceptance criteria
 
-- [ ] Each handler has tests for member, nesting and type-level edges where it applies; edits that do not apply (e.g. `moveLabel` on a generalization) give `invalidEdit`.
-- [ ] Type-level edges use the generic or string form as set; an existing form is replaced in place.
+- [x] Each handler has tests for member, nesting and type-level edges where it applies; edits that do not apply (e.g. `moveLabel` on a generalization) give `invalidEdit`.
+- [x] Type-level edges use the generic or string form as set; an existing form is replaced in place.
 
 ## Notes
 
+Decision D-41.
+
 ## Result
+
+`EdgeTarget`, `EdgeHandlers`, `AttributeWriter.Rename`; tests in `EdgeEditTests.cs`.

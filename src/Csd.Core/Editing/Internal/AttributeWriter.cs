@@ -73,6 +73,14 @@ internal static class AttributeWriter
         return Replace(target, attribute.Syntax, name, arguments, null);
     }
 
+    /// <summary>Renames the last attribute that matches, keeping its arguments (<c>Aggregation("1")</c> → <c>Composition("1")</c>).</summary>
+    public static string Rename(string text, Owner owner, Func<A, bool> match, string name)
+    {
+        var target = Target.Of(text, owner);
+        var attribute = target.Attributes.LastOrDefault(match) ?? throw EditFailure.Invalid("The attribute no longer exists.");
+        return Apply(target, new TextChange(attribute.Syntax.Name.Span, Format(target, name, null, null)));
+    }
+
     /// <summary>C# string literal for <paramref name="value"/>.</summary>
     public static string Literal(string value)
     {

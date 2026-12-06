@@ -54,6 +54,41 @@ public class TypeParsingTests
     }
 
     [Fact]
+    public void NestedTypeInInterfaceDefaultsToPublic()
+    {
+        var model = Parse("interface IShop { class Cart {} }");
+
+        Assert.Equal(Visibility.Public, model.FindType("IShop.Cart")!.Visibility);
+    }
+
+    [Fact]
+    public void NestedTypeInPartialTypeIsFound()
+    {
+        var model = Parse("partial class A {} partial class A { enum State { X } }");
+
+        Assert.Equal(["A", "A.State"], model.Types.Select(t => t.Id));
+    }
+
+    [Fact]
+    public void DelegateTypeParametersAndConstraintsAreRead()
+    {
+        var type = Single("delegate T Factory<T>(int id) where T : IEntity;");
+
+        Assert.Equal("Factory`1", type.Id);
+        Assert.Equal(["T"], type.TypeParameters);
+        Assert.Equal("IEntity", Assert.Single(Assert.Single(type.Constraints).Types).Text);
+    }
+
+    [Fact]
+    public void ConstraintsMergeAcrossParts()
+    {
+        var type = Single("partial class R<T> where T : IEntity {} partial class R<T> where T : IEntity, IAudited {}");
+
+        var constraint = Assert.Single(type.Constraints);
+        Assert.Equal(["IEntity", "IAudited"], constraint.Types.Select(t => t.Text));
+    }
+
+    [Fact]
     public void ModifiersAreRead()
     {
         var model = Parse("""
@@ -227,7 +262,7 @@ public class TypeParsingTests
         Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
         Assert.Equal("CS1002", diagnostic.Code);
         Assert.Equal("; expected", diagnostic.Message);
-        Assert.Equal(1, diagnostic.Range.Start.Line);
+        Assert.Equal(new Range(new Position(1, 7), new Position(1, 7)), diagnostic.Range);
     }
 
     [Fact]

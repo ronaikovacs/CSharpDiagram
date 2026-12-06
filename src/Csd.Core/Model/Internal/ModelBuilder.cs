@@ -3,9 +3,9 @@ using Csd.Core.Contracts;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using TypeKind = Csd.Core.Contracts.TypeKind;
 using Microsoft.CodeAnalysis.Text;
 using Diagnostic = Csd.Core.Contracts.Diagnostic;
+using TypeKind = Csd.Core.Contracts.TypeKind;
 
 namespace Csd.Core.Model.Internal;
 
@@ -48,8 +48,7 @@ internal static class ModelBuilder
         var first = parts[0];
         var syntax = parts.Select(p => p.Syntax).ToList();
         var modifiers = syntax.Select(s => s.Modifiers).ToList();
-        var fallback = first.ContainingTypeId is null ? Visibility.Internal : Visibility.Private;
-        var visibility = modifiers.Select(Declarations.VisibilityOf).FirstOrDefault(v => v is not null) ?? fallback;
+        var visibility = modifiers.Select(Declarations.VisibilityOf).FirstOrDefault(v => v is not null) ?? first.DefaultVisibility;
         var kind = Declarations.KindOf(first.Syntax);
 
         return new TypeDecl(
@@ -65,7 +64,7 @@ internal static class ModelBuilder
             modifiers.Any(m => m.Any(SyntaxKind.PartialKeyword)),
             syntax.Select(Declarations.TypeParametersOf).FirstOrDefault(p => p is not null)?.Parameters
                 .Select(p => p.Identifier.ValueText).ToList() ?? [],
-            [.. syntax.SelectMany(s => Declarations.Constraints(Declarations.ConstraintsOf(s)))],
+            Constraints(syntax),
             kind == TypeKind.Enum ? [] : BaseTypes(syntax),
             [],
             [],
@@ -73,6 +72,15 @@ internal static class ModelBuilder
             Text.ToRange(source, first.Syntax.Span),
             syntax);
     }
+
+    /// <summary>Constraints of all parts, merged per type parameter, duplicate types removed.</summary>
+    private static List<TypeConstraint> Constraints(IEnumerable<MemberDeclarationSyntax> parts) =>
+    [
+        .. parts
+            .SelectMany(s => Declarations.Constraints(Declarations.ConstraintsOf(s)))
+            .GroupBy(c => c.TypeParameter)
+            .Select(g => new TypeConstraint(g.Key, [.. g.SelectMany(c => c.Types).DistinctBy(t => t.Text)])),
+    ];
 
     private static List<TypeRef> BaseTypes(IEnumerable<MemberDeclarationSyntax> parts)
     {

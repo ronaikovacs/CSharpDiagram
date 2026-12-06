@@ -69,6 +69,16 @@ public class TypeRefTests
     }
 
     [Fact]
+    public void PointerWrapsItsElement()
+    {
+        var pointer = Assert.Single(BaseOf("IList<int*>").Arguments);
+
+        Assert.Equal("*", pointer.Name);
+        Assert.Equal("int*", pointer.Text);
+        Assert.Equal("int", Assert.Single(pointer.Arguments).Name);
+    }
+
+    [Fact]
     public void GlobalAliasIsKept()
     {
         var type = BaseOf("global::Shop.IEntity<int>");

@@ -3,7 +3,7 @@ id: T-0015
 type: task
 phase: 03-module-model
 module: Model
-status: review
+status: done
 priority: high
 depends-on: []
 ---
@@ -32,3 +32,4 @@ Add Roslyn (`Microsoft.CodeAnalysis.CSharp` 5.12.0, as in spike T-0002) to `Csd.
 - Only parser errors become diagnostics (Roslyn code, invariant message).
 - New architecture test: Contracts, Diagram, Export and Service do not use Roslyn.
 - Tests: `tests/Csd.Core.Tests/Model/TypeParsingTests.cs`, `TypeRefTests.cs`.
+- Review fixes: nested types in an interface default to public; constraints merge across parts; known `TypeRef` limit for `Outer<int>.Inner<T>` documented in `TypeRefParser`.

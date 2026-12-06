@@ -23,8 +23,8 @@ internal static class DocComments
 
         var sb = new StringBuilder();
         AppendContent(sb, summary.Content);
-        var text = Text.Normalize(sb.ToString().Replace('\n', ' '));
-        return text.Length == 0 ? null : CollapseSpaces(sb.ToString());
+        var text = CollapseSpaces(sb.ToString());
+        return text.Length == 0 ? null : text;
     }
 
     private static string CollapseSpaces(string text) =>

@@ -3,6 +3,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Csd.Core.Model.Internal;
 
 /// <summary>Turns Roslyn type syntax into a <see cref="TypeRef"/>.</summary>
+/// <remarks>Known limit: for <c>Outer&lt;int&gt;.Inner&lt;string&gt;</c> the left side stays in <see cref="TypeRef.Name"/> as written; only the right side's arguments are parsed.</remarks>
 internal static class TypeRefParser
 {
     public static TypeRef Parse(TypeSyntax type)

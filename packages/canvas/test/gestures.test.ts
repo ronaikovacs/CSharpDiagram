@@ -35,6 +35,8 @@ describe("GestureController", () => {
     const attached = model.edges.filter((e) => e.source === factory.id || e.target === factory.id);
     expect([...(provisional?.edges?.keys() ?? [])].sort()).toEqual(attached.map((e) => e.id).sort());
     expect(provisional?.notes?.has(`note:${factory.id}#0`)).toBe(true);
+    const note = model.notes.find((n) => n.id === `note:${factory.id}#0`)!;
+    expect(provisional?.connectors?.get(note.id)).toEqual(note.connector!.map((p) => ({ x: p.x + 40, y: p.y + 30 })));
   });
 
   it("dragging a member line moves its box", () => {

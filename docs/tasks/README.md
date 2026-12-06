@@ -89,6 +89,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0037](T-0037-canvas-commands.md) | task | Context menus and commands | done | high | T-0034 |
 | [T-0038](T-0038-generic-method-ids.md) | task | Generic arity in method ids; explicit interface names in boxes (D-14 change) | done | medium | — |
 | [T-0039](T-0039-canvas-theme-note-drag.md) | bug | High-contrast theme; note-drag connector end | done | high | — |
+| [T-0040](T-0040-note-line-box-drag.md) | bug | Note line follows a dragged class | done | high | — |
 
 ## Phase 08 – 10 — Modules
 

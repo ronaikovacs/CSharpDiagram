@@ -18,6 +18,8 @@ export interface Provisional {
   edges?: ReadonlyMap<string, readonly Point[]>;
   notes?: ReadonlyMap<string, Rect>;
   labels?: ReadonlyMap<string, Point>;
+  /** Whole note connectors, when the owner moves too (a box drag carries its notes and their lines). */
+  connectors?: ReadonlyMap<string, readonly Point[]>;
 }
 
 export interface RenderView {
@@ -228,7 +230,7 @@ function renderNote(note: Note, metrics: TextMetrics, selected: boolean, provisi
   if (note.connector !== undefined && note.connector.length > 1) {
     // While a note is dragged its connector's note end (the last point, diagram-contract 4.3) moves with it.
     const last = note.connector.length - 1;
-    const connector = note.connector.map((p, i) => (i === last ? { x: p.x + dx, y: p.y + dy } : p));
+    const connector = provisional?.connectors?.get(note.id) ?? note.connector.map((p, i) => (i === last ? { x: p.x + dx, y: p.y + dy } : p));
     children.push(h("path", { d: pathData(connector), class: "csd-note-connector" }));
   }
 

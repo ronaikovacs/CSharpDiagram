@@ -264,12 +264,17 @@ export class GestureController {
 
     const memberIds = new Set(box.compartments.flatMap((c) => c.lines.map((l) => l.id)));
     const notes = new Map<string, Rect>();
+    const connectors = new Map<string, Point[]>();
     for (const note of this.model.notes) {
       if (note.owner === box.id || memberIds.has(note.owner)) {
         notes.set(note.id, { ...note.bounds, x: note.bounds.x + delta.x, y: note.bounds.y + delta.y });
+        // The note and its owner move together, so the whole line moves with them.
+        if (note.connector !== undefined) {
+          connectors.set(note.id, note.connector.map((p) => ({ x: p.x + delta.x, y: p.y + delta.y })));
+        }
       }
     }
 
-    return { boxes: new Map([[box.id, bounds]]), edges, notes };
+    return { boxes: new Map([[box.id, bounds]]), edges, notes, connectors };
   }
 }

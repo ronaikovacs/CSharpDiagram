@@ -1,7 +1,7 @@
 // DiagramEditorProvider: the custom text editor `csd.diagram`. One DiagramSession per panel; this file is the thin VS Code
 // adapter around it (D-53): webview HTML and CSP (D-57), document events, theme, Open as Code, Reveal in Diagram.
 import { randomBytes } from "node:crypto";
-import type { CanvasMessage, Position, Range, TextEdit, ThemeKind } from "@csd/contract";
+import type { CanvasMessage, HostMessage, Position, Range, TextEdit, ThemeKind } from "@csd/contract";
 import * as vscode from "vscode";
 import { DiagramSession, type SessionEngine } from "./diagramSession";
 import { LOOKUP_METRICS } from "./problems";
@@ -12,12 +12,25 @@ export const VIEW_TYPE = "csd.diagram";
 
 export class DiagramEditorProvider implements vscode.CustomTextEditorProvider, vscode.Disposable {
   private readonly sessions = new Map<string, Set<DiagramSession>>();
+  /** Messages sent to the canvas per document, kept only for the integration tests (T-0047). */
+  private readonly sent = new Map<string, HostMessage[]>();
 
   constructor(
     private readonly extensionUri: vscode.Uri,
     private readonly engine: SessionEngine,
     private readonly log: (line: string) => void,
+    private readonly recordMessages = false,
   ) {}
+
+  /** The open sessions of a document (integration tests). */
+  sessionsOf(uri: vscode.Uri): DiagramSession[] {
+    return [...(this.sessions.get(uri.toString()) ?? [])];
+  }
+
+  /** Messages sent to the canvas of a document, if recording is on (integration tests). */
+  sentTo(uri: vscode.Uri): HostMessage[] {
+    return this.sent.get(uri.toString()) ?? [];
+  }
 
   /** Every open session (Retry of the runtime and Restart Engine render them all again). */
   renderAll(): void {
@@ -41,7 +54,13 @@ export class DiagramEditorProvider implements vscode.CustomTextEditorProvider, v
         applyEdits: (edits) => vscode.workspace.applyEdit(workspaceEdit(document.uri, edits)),
       },
       engine: this.engine,
-      post: (message) => void webview.postMessage(message),
+      post: (message) => {
+        if (this.recordMessages) {
+          this.sent.set(key, [...this.sentTo(document.uri), message]);
+        }
+
+        void webview.postMessage(message);
+      },
       settings: () => {
         const config = vscode.workspace.getConfiguration("csd", document.uri);
         return readEditSettings(

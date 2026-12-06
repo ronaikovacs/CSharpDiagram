@@ -25,3 +25,5 @@ Thumbs.db
 
 # Published engine for the extension (npm run build:engine -w csd-vscode)
 packages/vscode/engine/
+packages/vscode/dist-test/
+packages/vscode/.vscode-test/

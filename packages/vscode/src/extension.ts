@@ -1,10 +1,10 @@
 // Composition root: output channel, runtime locator, one engine client, the diagram editor and the commands.
-import type { EditParams, RenderParams } from "@csd/contract";
+import type { EditParams, HostMessage, RenderParams } from "@csd/contract";
 import * as vscode from "vscode";
 import type { CancellationToken } from "vscode-jsonrpc/node";
 import { DiagnosticsPublisher } from "./diagnostics";
 import { DiagramEditorProvider, VIEW_TYPE, openAsCode } from "./diagramEditor";
-import type { SessionEngine } from "./diagramSession";
+import type { DiagramSession, SessionEngine } from "./diagramSession";
 import { EngineClient, EngineUnavailableError } from "./engineClient";
 import { RuntimeLocator } from "./runtime";
 
@@ -12,7 +12,14 @@ const RESTART = "Restart Engine";
 
 let engine: EngineClient | undefined;
 
-export function activate(context: vscode.ExtensionContext): void {
+/** Returned by `activate` in test mode only (T-0047): the tests drive sessions as the canvas would. */
+export interface CsdTestApi {
+  sessions(uri: vscode.Uri): DiagramSession[];
+  sent(uri: vscode.Uri): HostMessage[];
+  engineProcessId(): number | undefined;
+}
+
+export function activate(context: vscode.ExtensionContext): CsdTestApi | undefined {
   const output = vscode.window.createOutputChannel("CSD");
   const log = (line: string) => output.appendLine(line);
   const runtime = new RuntimeLocator(context.extension.id, {
@@ -58,7 +65,8 @@ export function activate(context: vscode.ExtensionContext): void {
     edit: (params: EditParams) => offerRestart(client.edit(params)),
   };
 
-  provider = new DiagramEditorProvider(context.extensionUri, sessionEngine, log);
+  const testMode = context.extensionMode === vscode.ExtensionMode.Test;
+  provider = new DiagramEditorProvider(context.extensionUri, sessionEngine, log, testMode);
   diagnostics = new DiagnosticsPublisher(sessionEngine, log);
   runtime.onRetry(renderAll);
 
@@ -87,6 +95,9 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand("csd.updateFromCode", notYet("Update from Code")),
     vscode.commands.registerCommand("csd.exportSvg", notYet("Export as SVG")),
   );
+
+  const editor = provider;
+  return testMode ? { sessions: (uri) => editor.sessionsOf(uri), sent: (uri) => editor.sentTo(uri), engineProcessId: () => client.processId } : undefined;
 }
 
 export function deactivate(): Promise<void> | undefined {

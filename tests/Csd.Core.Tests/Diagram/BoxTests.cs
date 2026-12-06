@@ -189,6 +189,8 @@ public class BoxTests
         Assert.Equal(6, TextMeasurer.Columns("ab注文"));
         Assert.Equal(4, TextMeasurer.Columns("a😀b"));
         Assert.Equal(3, TextMeasurer.Columns("äöü"));
+        Assert.All(["🚀", "✅", "🫠", "🀄"], e => Assert.Equal(2, TextMeasurer.Columns(e)));
+        Assert.Equal((4 * TextMetrics.Default.CharWidth) + (2 * TextMetrics.Default.Padding), BoxOf("class 注文 {}", "S.注文").Bounds.Width, 6);
     }
 
     // --- Fixture -------------------------------------------------------------------------------

@@ -72,7 +72,7 @@ public sealed record EdgeOrigin(
 
 ### Geometry conventions (diagram-contract 4, 8)
 
-- Box: header = optional stereotype line + name line, each `lineHeight`, plus `padding` above and below; each compartment starts at `top` with a separator and holds one line per member (`baseline` = previous + `lineHeight`), plus `padding` at the end. Width = longest text × `charWidth` + 2 × `padding`; wide characters (outside the fixed-width range) count twice.
+- Box: header = optional stereotype line + name line, each `lineHeight`, plus one `padding` (split above and below the text); each compartment starts at `top` with a separator and holds one line per member (`baseline` = previous + `lineHeight`), plus `padding` at the end. Width = longest text × `charWidth` + 2 × `padding`; wide characters (outside the fixed-width range) count twice.
 - `Size(w, h)` overrides the computed size (no minimum); `Collapsed` drops the compartments.
 - Unpositioned boxes: a grid of cells (widest box + 60 by tallest box + 60) starting at (40, 40), row-major, skipping cells that overlap positioned boxes or notes.
 
@@ -107,6 +107,7 @@ Strategy (ADR 0009): `IEdgeRouter` and `IAutoLayout`, so routing can be tuned an
 | D-29 | A nesting edge suppresses dependency edges between the two types in both directions (5.4 does not say which). | Diagram |
 | D-30 | UML `{readOnly}` for properties with `get` and no `set` (`init` counts as read-only); events go in the attributes compartment. | Diagram |
 | D-31 | UML parameter directions: `ref` → `inout`, `out` → `out`, `in` → `in`, `params` dropped; conversion operators as `implicit operator(m : Money) : decimal`. | Diagram |
+| D-32 | Header height = lines × `lineHeight` + one `padding` (the convention text said padding above and below; the fixture fits neither). Emoji with default emoji presentation count as wide. | Diagram |
 
 **Parked for the user (P-01):** whether the engine's output replaces the hand-written `AbstractFactory.model.json`. Until then the engine writes `AbstractFactory.engine.model.json` next to it.
 

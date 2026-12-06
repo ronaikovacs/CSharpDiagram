@@ -89,8 +89,8 @@ public class MemberParsingTests
         Assert.Equal(["T2"], method.TypeParameters);
         Assert.Equal("IEntity", Assert.Single(Assert.Single(method.Constraints).Types).Text);
         Assert.Equal(
-            [new ParameterDecl("id", method.Parameters[0].Type, "ref", false, []), new ParameterDecl("names", method.Parameters[1].Type, "params", false, []), new ParameterDecl("exact", method.Parameters[2].Type, null, true, [])],
-            method.Parameters);
+            [("id", "ref", false), ("names", "params", false), ("exact", null, true)],
+            method.Parameters.Select(p => (p.Name, p.Modifier, p.HasDefault)));
         Assert.Equal(["int", "string[]", "bool"], method.Parameters.Select(p => p.Type.Text));
     }
 

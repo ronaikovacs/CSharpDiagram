@@ -35,7 +35,7 @@ Read `.csd` text into a model of types, members and diagram attributes, with dia
 
 ## Contract
 
-Written 2026-12-06 at the start of the phase (overnight run; decisions D-01..D-14 are listed at the end and in the night report). Namespace `Csd.Core.Model`; implementation in `Csd.Core.Model.Internal`. Model uses Contracts (`Range`, `Position`, `Diagnostic`, `DiagnosticSeverity`, `TypeKind`, `Side`) and Roslyn (`Microsoft.CodeAnalysis.CSharp`, already allowed for Model in architecture.md).
+Written 2026-12-06 at the start of the phase (overnight run; decisions D-01..D-18 are listed at the end and in the night report). Namespace `Csd.Core.Model`; implementation in `Csd.Core.Model.Internal`. Model uses Contracts (`Range`, `Position`, `Diagnostic`, `DiagnosticSeverity`, `TypeKind`, `Side`) and Roslyn (`Microsoft.CodeAnalysis.CSharp`, already allowed for Model in architecture.md).
 
 ### Entry point
 
@@ -52,7 +52,7 @@ public static class CsdParser
 | Type | Holds |
 |---|---|
 | `CsdModel` | `Tree` (Roslyn `SyntaxTree`, D-01), `File` (`FileSettings`), `Usings`, `Types` (all types incl. nested, partial parts merged, in file order of their first part), `Diagnostics` (Model's own, see below). Helper `FindType(id)`. |
-| `FileSettings` | Values from `[diagram: …]` lists (last wins): `Version`, `Title`, `Include`, `Exclude`, `Canvas` (`CanvasSize?`), `MemberStyle`, `ShowTypeVisibility`; `Notes`, `ShowDependencies` / `HideDependencies` in order; `Attributes` (all file-level attributes, for Editing); `Lists` (the `[diagram: …]` `AttributeListSyntax` nodes). |
+| `FileSettings` | Values from `[diagram: …]` lists (last wins): `Version`, `Title`, `Include`, `Exclude`, `Canvas` (`CanvasSize?`), `MemberStyle`, `ShowTypeVisibility`; `Attributes` (all file-level attributes in order, notes and dependency settings included, for Diagram and Editing); `Lists` (the `[diagram: …]` `AttributeListSyntax` nodes). |
 | `UsingDirective` | `Name` (as written, whitespace removed), `Alias?`, `IsStatic`, `IsGlobal`, `Namespace` (enclosing namespace, `""` at file level). Diagram resolves names with these (csd-syntax 4.4). |
 | `TypeDecl` | `Id` (diagram-contract 3.2), `Name`, `Namespace`, `ContainingTypeId?`, `Kind` (`TypeKind`), `Visibility`, `IsAbstract`, `IsStatic`, `IsSealed`, `IsPartial`, `TypeParameters`, `Constraints`, `BaseTypes` (`TypeRef`s in base-list order, duplicates across parts removed), `Members`, `Attributes`, `Doc?`, `Source` (`Range` of the first part's declaration, attributes included, trivia excluded), `Parts` (the declaration syntax nodes). |
 | `MemberDecl` | `Id`, `Name`, `Kind` (`MemberKind`), `Visibility`, `IsStatic`, `IsAbstract`, `Type?` (field/property/event/indexer type, method/operator return type; null for constructors and enum literals), `Parameters`, `Accessors` (`"get"`, `"set"`, `"init"`, `"add"`, `"remove"`), `TypeParameters`, `Constraints`, `Attributes`, `Doc?`, `Source`, `Syntax` (null when synthesized), `IsSynthesized` (record expansion, delegate `Invoke`). |
@@ -70,7 +70,7 @@ Records (csd-syntax 3.5): a hand-written primary constructor is expanded — one
 
 `DiagramAttribute` is an abstract record with one nested sealed record per attribute of csd-syntax 4.2, each with typed arguments and the `Syntax` (`AttributeSyntax`):
 
-`Version(string)`, `Title(string)`, `Include(patterns)`, `Exclude(patterns)`, `Canvas(int, int)`, `MemberStyle(MemberStyleKind)`, `ShowTypeVisibility`, `Position(int, int)`, `Size(int, int)`, `Collapsed`, `Color(string)`, `Note(string, int, int)`, `Hide`, `Show`, `ShowDependencies(DependencySource, bool SourcesGiven)`, `HideDependencies(…)`, `EdgeKind(AssociationKind, string? Multiplicity, string? OwnerMultiplicity)` (for `Association`, `Aggregation`, `Composition`), `NoEdge`, `Label(string, int, int)`, `Draw(TypeRef? Target, path)`, `From(TypeRef? Target, Side, double)`, `To(TypeRef? Target, Side, double)`, and `Invalid(string Name, string Reason)` for a recognised diagram attribute whose arguments or placement are wrong (kept so Editing can find and replace it; Diagram ignores it).
+`Version(string)`, `Title(string)`, `Include(patterns)`, `Exclude(patterns)`, `Canvas(int, int)`, `MemberStyle(MemberStyleKind)`, `ShowTypeVisibility`, `Position(int, int)`, `Size(int, int)`, `Collapsed`, `Color(string)`, `Note(string, int, int)`, `Hide`, `Show`, `ShowDependencies(DependencySource, bool SourcesGiven)`, `HideDependencies(…)`, `EdgeKind(AssociationKind, string? Multiplicity, string? OwnerMultiplicity)` (for `Association`, `Aggregation`, `Composition`), `NoEdge`, `Label(string, int, int)`, `Draw(TypeRef? Target, path)`, `From(TypeRef? Target, Side, double At)`, `To(TypeRef? Target, Side, double At)`, and `Invalid(string Name, string Reason)` for a recognised diagram attribute whose arguments or placement are wrong (kept so Editing can find and replace it; Diagram ignores it).
 
 - **Recognition** (csd-syntax 4.1): unqualified names count only with `using Csd;` (also `global using`, or in an enclosing namespace); `Csd.X` and aliases (`using D = Csd;`, `D.X`) always; the `Attribute` suffix is optional. Other attributes are ignored silently (3.4).
 - **Targets:** generic form `Draw<T>` → `Target` from the type argument; string form → `Target` parsed from the string as a C# type, or from `nameof(X)`.
@@ -123,6 +123,10 @@ Visitor (ADR 0009): `CSharpSyntaxWalker` subclasses in `Model.Internal` collect 
 | D-12 | Synthesized members (record properties, then the constructor) come before declared members. | Model, Diagram |
 | D-13 | Field-like events have no accessors; destructors and incomplete members are not in the model. | Model |
 | D-14 | Explicit interface implementations are named `IFoo.Bar`; generic method ids carry no arity. | Model, Editing |
+| D-15 | The anchor position of `From` / `To` is the record property `At` (C# forbids a member named like the sibling record `Position`). Each attribute is a nested record of `DiagramAttribute` (`DiagramAttribute.Position`, …). | Model, Diagram, Editing |
+| D-16 | On a record's primary-constructor parameter, `[property: X]` goes to the synthesized property and `[X]` to the constructor parameter. | Model |
+| D-17 | `Canvas` and `Size` need positive numbers; `Include` / `Exclude` need at least one pattern; otherwise CSD0006. | Model |
+| D-18 | Attributes on accessors, type parameters and lists with other targets (`return:`, `field:`, …) are ignored silently. A `[diagram: …]` list is file-level when it is attached to the file's first namespace or type. | Model |
 
 ## Tasks
 

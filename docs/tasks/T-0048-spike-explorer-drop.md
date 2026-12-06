@@ -3,7 +3,7 @@ id: T-0048
 type: spike
 phase: 08-module-vscode
 module: vscode
-status: review
+status: done
 priority: low
 depends-on: []
 ---

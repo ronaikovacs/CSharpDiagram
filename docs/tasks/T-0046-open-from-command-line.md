@@ -3,7 +3,7 @@ id: T-0046
 type: bug
 phase: 08-module-vscode
 module: vscode
-status: review
+status: done
 priority: medium
 depends-on: [T-0044]
 ---
@@ -17,7 +17,7 @@ Seen in T-0005 / T-0007: a `.csd` passed on the command line (or restored at sta
 ## Acceptance criteria
 
 - [x] Cause recorded in this file.
-- [x] `code path/to/AbstractFactory.csd` opens the diagram, or the limitation and workaround are documented in the README.
+- [x] `code path/to/AbstractFactory.csd` opens the diagram, or the limitation and workaround are documented in the README. (It opens the diagram; the workaround is recorded below. The extension has no README yet; phase 10 writes it.)
 
 ## Result (2026-12-07, VS Code 1.149.0, Windows 11)
 

@@ -31,6 +31,37 @@ export function pan(v: Viewport, dx: number, dy: number): Viewport {
   return { ...v, offsetX: v.offsetX + dx, offsetY: v.offsetY + dy };
 }
 
+/** Mouse buttons that pan the view (D-68): right and middle. Left stays for selecting and editing. */
+export function pansWith(button: number): boolean {
+  return button === 1 || button === 2;
+}
+
+/** A pan drag in screen pixels. Once it moves more than `threshold`, it counts as a drag, so a right-click that
+ * moved does not open the context menu. */
+export class PanDrag {
+  private last: Point;
+  private moved = 0;
+
+  constructor(
+    private readonly start: Point,
+    private readonly threshold = 3,
+  ) {
+    this.last = start;
+  }
+
+  get dragged(): boolean {
+    return this.moved > this.threshold;
+  }
+
+  /** Returns the screen delta since the last move. */
+  move(p: Point): Point {
+    const delta = { x: p.x - this.last.x, y: p.y - this.last.y };
+    this.last = p;
+    this.moved = Math.max(this.moved, Math.hypot(p.x - this.start.x, p.y - this.start.y));
+    return delta;
+  }
+}
+
 /** Shows `bounds` centred in a `width` × `height` view with `margin` screen pixels around it; never zooms in beyond 1. */
 export function fit(bounds: Rect, width: number, height: number, margin = 20): Viewport {
   if (bounds.width <= 0 || bounds.height <= 0 || width <= 0 || height <= 0) {

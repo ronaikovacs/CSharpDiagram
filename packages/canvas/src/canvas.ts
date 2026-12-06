@@ -8,7 +8,7 @@ import { renderModel, type Provisional } from "./render.js";
 import { keepExisting, select } from "./selection.js";
 import { CANVAS_CSS } from "./styles.js";
 import { toDom } from "./svg.js";
-import { fit, IDENTITY, pan, toDiagram, transform, zoomAt, type Viewport } from "./viewport.js";
+import { fit, IDENTITY, pan, PanDrag, pansWith, toDiagram, transform, zoomAt, type Viewport } from "./viewport.js";
 
 export interface Canvas {
   receive(message: HostMessage): void;
@@ -49,7 +49,9 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
   let selection = new Set<string>();
   let gesture: GestureController | undefined;
   let dragFeedback: Provisional | undefined;
-  let panning: { x: number; y: number } | undefined;
+  let panning: PanDrag | undefined;
+  /** A right-button pan moved: swallow the context menu it ends with (Windows sends it on button up). */
+  let suppressMenu = false;
   let svg: Element | undefined;
   let menu: HTMLElement | undefined;
   let lastClick = { time: 0, id: "" };
@@ -206,14 +208,17 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
 
     root.focus();
     const target = targetOf(e);
-    if (e.button === 1 || (e.button === 0 && target === undefined && !e.ctrlKey && !e.shiftKey)) {
-      panning = screenPoint(e);
-      if (e.button === 0) {
-        selection = new Set();
-        draw();
-      }
-
+    suppressMenu = false;
+    if (pansWith(e.button)) {
+      panning = new PanDrag(screenPoint(e));
       root.setPointerCapture(e.pointerId);
+      return;
+    }
+
+    if (e.button === 0 && target === undefined && !e.ctrlKey && !e.shiftKey) {
+      // Left on empty space only clears the selection for now (a selection rectangle comes later).
+      selection = new Set();
+      draw();
       return;
     }
 
@@ -238,9 +243,12 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
 
   const onPointerMove = (e: PointerEvent) => {
     if (panning !== undefined) {
-      const p = screenPoint(e);
-      viewport = pan(viewport, p.x - panning.x, p.y - panning.y);
-      panning = p;
+      const d = panning.move(screenPoint(e));
+      if (panning.dragged && menu !== undefined) {
+        closeMenu(); // macOS and Linux open the menu on button down
+      }
+
+      viewport = pan(viewport, d.x, d.y);
       draw();
       return;
     }
@@ -264,6 +272,7 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
 
   const onPointerUp = (e: PointerEvent) => {
     if (panning !== undefined) {
+      suppressMenu = panning.dragged;
       panning = undefined;
       return;
     }
@@ -286,6 +295,11 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
 
   const onContextMenu = (e: MouseEvent) => {
     e.preventDefault();
+    if (suppressMenu || panning?.dragged) {
+      suppressMenu = false;
+      return;
+    }
+
     if (bridge.model === undefined || bridge.greyed) {
       return;
     }

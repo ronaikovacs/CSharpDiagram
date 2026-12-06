@@ -75,6 +75,7 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
 | D-50 | A drag shorter than 3 screen pixels is a click (selection), not an edit. | Canvas |
 | D-51 | Drag edits are whole diagram units (deltas rounded); anchor positions keep 3 decimals. The values go into the `.csd` text. | Canvas |
 | D-52 | User box colours are light pastels, so text in a coloured box stays dark in every theme (a dark colour written by hand gets poor contrast; acceptable for now). | Canvas |
+| D-68 | Right-drag (and middle-drag) pans the view; a right-click that moves less than 3 px still opens the context menu. Left-drag on empty space no longer pans: it only clears the selection, and is kept for a selection rectangle later. Added after phase 08 hand testing. | Canvas |
 
 ## Tasks
 

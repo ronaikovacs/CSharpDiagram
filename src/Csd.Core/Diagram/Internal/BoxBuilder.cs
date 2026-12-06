@@ -6,8 +6,8 @@ using TypeKind = Csd.Core.Contracts.TypeKind;
 namespace Csd.Core.Diagram.Internal;
 
 /// <summary>
-/// Boxes without position (csd-syntax 3.6, 3.7; diagram-contract 4.1): header, compartments with member lines, size.
-/// <c>Bounds.X</c> and <c>Bounds.Y</c> are set later by the layout.
+/// Boxes (csd-syntax 3.6, 3.7; diagram-contract 4.1): header, compartments with member lines, size, and the
+/// <c>Position</c> if written; the layout places the others.
 /// </summary>
 internal sealed class BoxBuilder(CsdModel model, VisibilityResolver visibility, EdgeDeriver edges, IReadOnlySet<string> nestedWithEdge, TextMeasurer measurer)
 {
@@ -45,12 +45,13 @@ internal sealed class BoxBuilder(CsdModel model, VisibilityResolver visibility, 
         var width = size?.Width ?? widest + (2 * _m.Padding);
         var height = size?.Height ?? top;
         var color = type.Attributes.OfType<A.Color>().LastOrDefault();
+        var position = type.Attributes.OfType<A.Position>().LastOrDefault();
         return new Box(
             type.Id,
             type.Kind,
             header,
-            new Rect(0, 0, width, height),
-            type.Attributes.Any(a => a is A.Position),
+            new Rect(position?.X ?? 0, position?.Y ?? 0, width, height),
+            position is not null,
             size is not null,
             collapsed,
             compartments,

@@ -9,6 +9,8 @@ internal sealed class Pipeline(CsdModel model, TextMetrics metrics, Cancellation
 {
     private readonly List<Diagnostic> _diagnostics = [];
 
+    private static IAutoLayout Layout { get; } = new GridLayout();
+
     public DiagramResult Run()
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -19,14 +21,19 @@ internal sealed class Pipeline(CsdModel model, TextMetrics metrics, Cancellation
         cancellationToken.ThrowIfCancellationRequested();
 
         var nestedWithEdge = edges.Where(e => e.Kind == EdgeKind.Nesting).Select(e => e.Target).ToHashSet(StringComparer.Ordinal);
-        var boxBuilder = new BoxBuilder(model, visibility, deriver, nestedWithEdge, new TextMeasurer(metrics));
+        var measurer = new TextMeasurer(metrics);
+        var boxBuilder = new BoxBuilder(model, visibility, deriver, nestedWithEdge, measurer);
         var boxes = model.Types.Where(t => !visibility.IsHidden(t)).Select(boxBuilder.Build).ToList();
+        var notePlacer = new NotePlacer(model, visibility, measurer);
+        var placed = Layout.Place(boxes, notePlacer.Relative(), notePlacer.Free());
+        var notes = notePlacer.Place(placed);
+        cancellationToken.ThrowIfCancellationRequested();
 
         var diagram = new DiagramModel(
             new Rect(0, 0, 0, 0),
-            boxes,
+            placed,
             [.. edges.Select(Unrouted)],
-            [],
+            notes,
             visibility.HiddenElements(),
             model.File.Title,
             model.File.Canvas);

@@ -21,6 +21,7 @@ internal static class Handlers
         [typeof(ResetRouteEdit)] = (e, c) => EdgeHandlers.ResetRoute((ResetRouteEdit)e, c),
         [typeof(MoveLabelEdit)] = (e, c) => EdgeHandlers.MoveLabel((MoveLabelEdit)e, c),
         [typeof(SetEdgeKindEdit)] = (e, c) => EdgeHandlers.SetEdgeKind((SetEdgeKindEdit)e, c),
+        [typeof(RerouteEdgeEdit)] = (e, c) => RerouteHandler.Reroute((RerouteEdgeEdit)e, c),
         [typeof(HideEdit)] = (e, c) => VisibilityHandlers.Hide((HideEdit)e, c),
         [typeof(ShowEdit)] = (e, c) => VisibilityHandlers.Show((ShowEdit)e, c),
     };
@@ -28,6 +29,12 @@ internal static class Handlers
     /// <summary>The text after <paramref name="edit"/>.</summary>
     public static string Apply(string text, CanvasEdit edit, EditSettings settings, TextMetrics metrics, CancellationToken cancellationToken)
     {
+        // D-36: each edit applies to the text left by the previous one; ids are resolved again each time. A failure fails all.
+        if (edit is BatchEdit batch)
+        {
+            return batch.Edits.Aggregate(text, (current, next) => Apply(current, next, settings, metrics, cancellationToken));
+        }
+
         var handler = ByKind.GetValueOrDefault(edit.GetType()) ?? throw EditFailure.Invalid($"Edit kind '{edit.GetType().Name}' is not supported yet.");
         return handler(edit, EditContext.Create(text, settings, metrics, cancellationToken));
     }

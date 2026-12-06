@@ -4,7 +4,7 @@ namespace Csd.Core.Diagram.Internal;
 
 /// <summary>
 /// Unpositioned boxes go into grid cells (widest box + 60 by tallest box + 60) from (40, 40), row-major in file order,
-/// skipping cells where the box or its notes would overlap anything already placed (D-32).
+/// skipping cells where the box or its notes would overlap anything already placed (D-33).
 /// </summary>
 internal sealed class GridLayout : IAutoLayout
 {

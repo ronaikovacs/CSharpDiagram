@@ -116,6 +116,29 @@ public class LayoutAndNoteTests
         Assert.Equal(new Point(300, 100 + line.Baseline - (M.LineHeight / 2)), connector[0]);
     }
 
+    [Theory]
+    [InlineData("[Position(100, 100), Size(80, 40)] class T { int a; int b; [Note(\"m\", 200, 0)] int c; }")]
+    [InlineData("[Position(100, 100), Collapsed] class T { [Note(\"m\", 200, 0)] int c; }")]
+    [InlineData("[Position(100, 100)] class T { [Note(\"m\", 300, 200)] int c; }")]
+    [InlineData("[Position(100, 100)] class T { [Note(\"m\", 300, 0)] L l; } [Position(600, 600)] class L {}")]
+    [InlineData("[Position(100, 100), Note(\"edge\", 50, 46)] class T { }")]
+    public void ConnectorEndsStayOnBorders(string body)
+    {
+        var model = Build(body);
+        var box = model.Boxes.First().Bounds;
+        var connector = model.Notes.Single().Connector!;
+
+        Assert.True(OnBorder(connector[0], box), $"{connector[0]} not on {box}");
+        Assert.True(OnBorder(connector[^1], model.Notes.Single().Bounds));
+        Assert.NotEqual(connector[0], connector[^1]);
+    }
+
+    [Fact]
+    public void HiddenMemberDropsItsNote()
+    {
+        Assert.Empty(Build("class T { [Hide, Note(\"m\", 0, 0)] int a; }").Notes);
+    }
+
     [Fact]
     public void AbstractFactoryNotesMatchTheFixture()
     {

@@ -69,7 +69,7 @@ internal sealed class NotePlacer
     /// <summary>
     /// A straight dashed line from the owner's border to the note's border: horizontal or vertical through the middle of the
     /// shared range when the two overlap on one axis, otherwise between the nearest points. A listed member is reached
-    /// at its line when the note is beside the box. Null when the note overlaps the box.
+    /// at its line when the note is beside the box and the line lies inside it (a <c>Size</c> may cut lines off). Null when the note overlaps the box.
     /// </summary>
     internal IReadOnlyList<Point>? Connector(Box box, string? memberId, Rect note)
     {
@@ -81,9 +81,10 @@ internal sealed class NotePlacer
 
         var line = memberId is null ? null : box.Compartments.SelectMany(c => c.Lines).FirstOrDefault(l => l.Id == memberId);
         var beside = note.X >= b.X + b.Width || note.X + note.Width <= b.X;
-        if (line is not null && beside)
+        var lineY = line is null ? double.NaN : b.Y + line.Baseline - (_m.LineHeight / 2);
+        if (beside && lineY > b.Y && lineY < b.Y + b.Height)
         {
-            var y = b.Y + line.Baseline - (_m.LineHeight / 2);
+            var y = lineY;
             var leftOfBox = note.X + note.Width <= b.X;
             var start = new Point(leftOfBox ? b.X : b.X + b.Width, y);
             var end = new Point(leftOfBox ? note.X + note.Width : note.X, Math.Clamp(y, note.Y, note.Y + note.Height));
@@ -92,7 +93,7 @@ internal sealed class NotePlacer
 
         var x0 = Math.Max(b.X, note.X);
         var x1 = Math.Min(b.X + b.Width, note.X + note.Width);
-        if (x0 <= x1)
+        if (x0 < x1)
         {
             var x = (x0 + x1) / 2;
             return note.Y >= b.Y + b.Height
@@ -102,7 +103,7 @@ internal sealed class NotePlacer
 
         var y0 = Math.Max(b.Y, note.Y);
         var y1 = Math.Min(b.Y + b.Height, note.Y + note.Height);
-        if (y0 <= y1)
+        if (y0 < y1)
         {
             var y = (y0 + y1) / 2;
             return note.X >= b.X + b.Width

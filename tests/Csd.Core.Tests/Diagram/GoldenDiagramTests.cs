@@ -7,13 +7,12 @@ using Csd.Core.Model;
 namespace Csd.Core.Tests.Diagram;
 
 /// <summary>
-/// The AbstractFactory fixture end to end. Structure and ids are compared with the hand-written
-/// <c>AbstractFactory.model.json</c>; the engine's full output is kept in <c>AbstractFactory.engine.model.json</c> for review
-/// (P-01). Set <c>CSD_UPDATE_GOLDEN=1</c> to regenerate it.
+/// The AbstractFactory fixture end to end: the engine's output is the golden file <c>AbstractFactory.model.json</c> (P-01,
+/// it replaced the hand-written one). Set <c>CSD_UPDATE_GOLDEN=1</c> to regenerate it, then review the diff.
 /// </summary>
 public class GoldenDiagramTests
 {
-    private const string EngineFile = "AbstractFactory.engine.model.json";
+    private const string EngineFile = "AbstractFactory.model.json";
 
     private static readonly JsonSerializerOptions Indented = new(ContractJson.Options) { WriteIndented = true };
 
@@ -24,41 +23,58 @@ public class GoldenDiagramTests
         return new RenderResult(1, [.. model.Diagnostics, .. diagram.Diagnostics], diagram.Model);
     }
 
-    private static RenderResult Fixture() =>
-        JsonSerializer.Deserialize<RenderResult>(File.ReadAllText(Fixtures.PathOf("AbstractFactory.model.json")), ContractJson.Options)!;
+    [Fact]
+    public void TheFixtureRendersWithoutDiagnostics()
+    {
+        Assert.Empty(Render().Diagnostics);
+    }
+
+    // Checks that do not depend on the golden file, so regenerating it cannot hide a regression.
 
     [Fact]
-    public void SameStructureAndIdsAsTheFixture()
+    public void TheFixtureHasItsBoxesAndEdges()
     {
-        var (actual, expected) = (Render(), Fixture());
-        var (a, e) = (actual.Model!, expected.Model!);
-        var (aEdges, eEdges) = (a.Edges.OrderBy(x => x.Id, StringComparer.Ordinal).ToList(), e.Edges.OrderBy(x => x.Id, StringComparer.Ordinal).ToList());
+        var model = Render().Model!;
 
-        Assert.Empty(actual.Diagnostics);
-        Assert.Equal(e.Title, a.Title);
-        Assert.Equal(e.Boxes.Select(b => (b.Id, b.Kind, b.Header, b.Positioned, b.Collapsed)), a.Boxes.Select(b => (b.Id, b.Kind, b.Header, b.Positioned, b.Collapsed)));
-        Assert.Equal(eEdges.Select(x => (x.Id, x.Kind, x.Source, x.Target, x.Member)), aEdges.Select(x => (x.Id, x.Kind, x.Source, x.Target, x.Member)));
+        Assert.Equal(12, model.Boxes.Count);
         Assert.Equal(
-            eEdges.Select(x => string.Join(" | ", x.Labels.Select(l => $"{l.Role}:{l.Text}:{l.Moved}:{l.Underline}"))),
-            aEdges.Select(x => string.Join(" | ", x.Labels.Select(l => $"{l.Role}:{l.Text}:{l.Moved}:{l.Underline}"))));
-        Assert.Equal(eEdges.Select(x => (x.From.Fixed, x.To.Fixed, x.Routed)), aEdges.Select(x => (x.From.Fixed, x.To.Fixed, x.Routed)));
-        Assert.Equal(e.Notes.Select(n => (n.Id, n.Owner, n.Text, n.Connector is null)), a.Notes.Select(n => (n.Id, n.Owner, n.Text, n.Connector is null)));
-        Assert.Equal(e.Hidden.Select(h => h.Id), a.Hidden.Select(h => h.Id));
+            [("aggregation", 1), ("association", 1), ("dependency", 4), ("realization", 6)],
+            model.Edges.GroupBy(e => e.Kind.ToString().ToLowerInvariant()).OrderBy(g => g.Key, StringComparer.Ordinal).Select(g => (g.Key, g.Count())));
+        Assert.Equal(3, model.Notes.Count);
     }
 
     [Fact]
-    public void GeometryWhereTheMetricsAgree()
+    public void BoxesAndNotesSitWhereTheTextPutsThem()
     {
-        var (a, e) = (Render().Model!, Fixture().Model!);
+        var source = CsdParser.Parse(File.ReadAllText(Fixtures.PathOf("AbstractFactory.csd")));
+        var model = Render().Model!;
 
-        // Positions are written in the text; sizes depend on text metrics the hand-written file only approximated.
-        Assert.Equal(e.Boxes.Select(b => (b.Bounds.X, b.Bounds.Y)), a.Boxes.Select(b => (b.Bounds.X, b.Bounds.Y)));
-        Assert.Equal(e.Notes.Select(n => (n.Bounds.X, n.Bounds.Y)), a.Notes.Select(n => (n.Bounds.X, n.Bounds.Y)));
-        // The moved role name keeps its offset from the midpoint of whatever route the router chose.
-        var edge = a.Edges.Single(x => x.Labels.Any(l => l.Moved));
-        var (start, end) = (edge.Points[0], edge.Points[^1]);
-        Assert.True(edge.Points.Count >= 2 && start != end);
-        Assert.Equal(e.Edges.Single(x => x.Id == edge.Id).Labels.Single(l => l.Moved).Text, edge.Labels.Single(l => l.Moved).Text);
+        foreach (var type in source.Types)
+        {
+            var box = model.Boxes.Single(b => b.Id == type.Id);
+            if (type.Attributes.OfType<DiagramAttribute.Position>().SingleOrDefault() is { } position)
+            {
+                Assert.Equal((position.X, position.Y), ((int)box.Bounds.X, (int)box.Bounds.Y));
+            }
+
+            foreach (var (note, i) in type.Attributes.OfType<DiagramAttribute.Note>().Select((n, i) => (n, i)))
+            {
+                var placed = model.Notes.Single(n => n.Id == $"note:{type.Id}#{i}");
+                Assert.Equal((box.Bounds.X + note.X, box.Bounds.Y + note.Y), (placed.Bounds.X, placed.Bounds.Y));
+                Assert.Equal(note.Text, placed.Text);
+            }
+        }
+    }
+
+    [Fact]
+    public void TheMovedRoleNameAndTheDrawEndAreKept()
+    {
+        var model = Render().Model!;
+
+        Assert.Single(model.Edges.SelectMany(e => e.Labels), l => l.Moved);
+        // The aggregation's Draw(20, 760) path ends at (930, 20) and stays a point of the line (diagram-contract 4.2).
+        var aggregation = model.Edges.Single(e => e.Kind == EdgeKind.Aggregation);
+        Assert.Contains(aggregation.Points, p => p.X == 930 && p.Y == 20);
     }
 
     [Fact]

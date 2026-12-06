@@ -63,6 +63,7 @@ Any change to the document (typing in the code view, undo, redo, a git checkout,
 4. The engine returns `TextEdit[]` against that text (minimal edits, see app-decisions).
 5. The host applies all text edits as **one** document change, so one undo step undoes the whole canvas action.
 6. The change triggers flow 2.2, which delivers the new model.
+7. If the engine returns no text edits (the edit changes nothing, e.g. a route nudged by less than the jog threshold), there is no document change. The host then sends the current model again at once, so the canvas drops its provisional state (5.3).
 
 ---
 
@@ -418,10 +419,12 @@ interface TextMetrics {
 
 | Code | Name | When |
 |---|---|---|
-| -32001 | `unsupportedProtocol` | Protocol version mismatch (`initialize`) |
-| -32002 | `unreadableText` | `diagram/edit` on text that has no model (syntax errors break the tree) |
-| -32003 | `invalidEdit` | Unknown id, or an edit that does not apply to the element (5.2) |
+| -32010 | `unsupportedProtocol` | Protocol version mismatch (`initialize`) |
+| -32011 | `unreadableText` | `diagram/edit` on text that has no model (syntax errors break the tree) |
+| -32012 | `invalidEdit` | Unknown id, or an edit that does not apply to the element (5.2) |
 | -32800 | `requestCancelled` | Cancelled with `$/cancelRequest` |
+
+The engine's own codes start at -32010: StreamJsonRpc uses -32000..-32004 for its own errors, so a .NET host would misread them.
 
 ---
 

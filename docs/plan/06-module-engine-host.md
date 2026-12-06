@@ -1,6 +1,6 @@
 # Phase 06 — Module: Engine host
 
-> Code: `Csd.Core.Service` + `src/Csd.Engine` · Status: **ready for sign-off** (all tasks done 2026-12-07, PR #19).
+> Code: `Csd.Core.Service` + `src/Csd.Engine` · Status: **done** · Signed off by the user on 2026-12-07 (M2 reached: engine renders and edits fixtures over JSON-RPC). (all tasks done 2026-12-07, PR #19.)
 
 ## Goal
 
@@ -72,16 +72,16 @@ public sealed class ServiceException(int code, string message) : Exception(messa
 | Id | Decision | Area |
 |---|---|---|
 | D-43 | Requests before `initialize` are served (the engine is stateless; nothing depends on it). Requests after `shutdown` fail with -32600 (invalid request), as in LSP. | Engine |
-| D-44 | `initialize` accepts only the exact protocol version `ProtocolVersion.Current`; anything else is -32001. | Service |
+| D-44 | `initialize` accepts only the exact protocol version `ProtocolVersion.Current`; anything else is `unsupportedProtocol` (-32010 since P-02). | Service |
 | D-45 | After `initialize` the engine warms Roslyn in the background (`CsdService.WarmUp`); a render that arrives first just waits for the same load. | Engine |
 
 ### Errors
 
 | Situation | Result |
 |---|---|
-| Protocol mismatch | -32001 `unsupportedProtocol` |
-| `diagram/edit` on unreadable text | -32002 `unreadableText` |
-| Unknown id / edit does not apply | -32003 `invalidEdit` |
+| Protocol mismatch | -32010 `unsupportedProtocol` |
+| `diagram/edit` on unreadable text | -32011 `unreadableText` |
+| Unknown id / edit does not apply | -32012 `invalidEdit` |
 | `$/cancelRequest` | -32800 `requestCancelled` |
 | Malformed params | -32602 (StreamJsonRpc) |
 

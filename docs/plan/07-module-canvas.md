@@ -1,6 +1,6 @@
 # Phase 07 — Module: Canvas
 
-> Code: `packages/canvas` · Status: **ready for sign-off** (all tasks done 2026-12-07, PR #20).
+> Code: `packages/canvas` · Status: **done** · Signed off by the user on 2026-12-07. (all tasks done 2026-12-07, PR #20.)
 
 ## Goal
 
@@ -99,7 +99,7 @@ Parallelism only for tasks that touch separate files. **Final say:** the user. S
 
 ## Follow-ups (after review)
 
-- P-03 (night report): no-op edits leave provisional geometry until the next model; needs a contract rule, phase 08.
+- P-03 (decided 2026-12-07): the host re-sends the current model when an edit gives no text edits (diagram-contract 2.3 step 7); implemented by the host in phase 08.
 - `metricsChanged` (7.2) is not sent yet; `select` does not scroll the element into view.
 - Member edges have no "Go to Code" menu entry.
 

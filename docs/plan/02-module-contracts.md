@@ -62,7 +62,7 @@ Written 2026-12-05 at the start of the phase. The types below are the public con
 | 7.2 | `CanvasMessage` (abstract, discriminator `type`): `ReadyMessage`, `MetricsChangedMessage`, `EditMessage`, `OpenAsCodeMessage`, `ExportMessage` | |
 | 8 | `TextMetrics` with `TextMetrics.Default` | Defaults: font `Consolas, 'Cascadia Mono', monospace`, size 11, `charWidth` 6.05, line height 16, padding 8. `Default` is C# only (the generator writes no static members of records); the canvas measures its own metrics |
 | 9.1 | `ProtocolVersion.Current`, `FormatVersion.Current` / `Supported` (exist) | |
-| 9.2 | `ErrorCodes` (static class): `UnsupportedProtocol` −32001, `UnreadableText` −32002, `InvalidEdit` −32003, `RequestCancelled` −32800 | |
+| 9.2 | `ErrorCodes` (static class): `UnsupportedProtocol` −32010, `UnreadableText` −32011, `InvalidEdit` −32012 (renumbered 2026-12-07, P-02), `RequestCancelled` −32800 | |
 | — | `ContractJson.Options` | The serializer options of ADR 0007 |
 
 Not in this phase: the conversion requests (phase 09 adds them).

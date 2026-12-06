@@ -1,6 +1,6 @@
 # Phase 03 — Module: Model
 
-> Code: `Csd.Core.Model` · Status: **ready for sign-off** (contract detailed and all tasks done 2026-12-06, overnight run).
+> Code: `Csd.Core.Model` · Status: **done** · Signed off by the user on 2026-12-07. (contract detailed and all tasks done 2026-12-06, overnight run.)
 
 ## Goal
 

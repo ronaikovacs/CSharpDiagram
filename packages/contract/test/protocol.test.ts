@@ -47,9 +47,9 @@ function handleCanvas(message: CanvasMessage): string {
 describe("protocol types", () => {
   it("exports the error codes and the protocol version as constants", () => {
     expect(ErrorCodes).toEqual({
-      unsupportedProtocol: -32001,
-      unreadableText: -32002,
-      invalidEdit: -32003,
+      unsupportedProtocol: -32010,
+      unreadableText: -32011,
+      invalidEdit: -32012,
       requestCancelled: -32800,
     });
     const params: InitializeParams = { protocolVersion: ProtocolVersion.current, client: "test" };

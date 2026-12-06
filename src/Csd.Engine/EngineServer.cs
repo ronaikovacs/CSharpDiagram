@@ -70,7 +70,7 @@ public sealed partial class EngineServer
 
     /// <summary>
     /// Reads the params with the contract options. Unreadable params are -32602; for <c>diagram/edit</c> a bad <c>edit</c>
-    /// (unknown kind, wrong or unknown property) is -32003 (diagram-contract 9.2).
+    /// (unknown kind, wrong or unknown property) is invalidEdit (diagram-contract 9.2).
     /// </summary>
     private T Read<T>(JsonElement parameters, string method)
         where T : class

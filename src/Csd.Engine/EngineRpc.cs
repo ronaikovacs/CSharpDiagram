@@ -8,7 +8,7 @@ namespace Csd.Engine;
 /// <summary>
 /// JSON-RPC connection with the engine's error mapping: errors raised on purpose (<see cref="LocalRpcException"/>) keep
 /// their code; anything failing after <c>shutdown</c> is -32600; any other exception is logged and sent as -32603 without
-/// internals. Params are read by <see cref="EngineServer"/> itself, so unreadable params get -32602 / -32003 there.
+/// internals. Params are read by <see cref="EngineServer"/> itself, so unreadable params get -32602 / invalidEdit there.
 /// </summary>
 public sealed partial class EngineRpc : JsonRpc
 {

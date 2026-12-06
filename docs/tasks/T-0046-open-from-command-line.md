@@ -3,7 +3,7 @@ id: T-0046
 type: bug
 phase: 08-module-vscode
 module: vscode
-status: todo
+status: review
 priority: medium
 depends-on: [T-0044]
 ---
@@ -16,5 +16,12 @@ Seen in T-0005 / T-0007: a `.csd` passed on the command line (or restored at sta
 
 ## Acceptance criteria
 
-- [ ] Cause recorded in this file.
-- [ ] `code path/to/AbstractFactory.csd` opens the diagram, or the limitation and workaround are documented in the README.
+- [x] Cause recorded in this file.
+- [x] `code path/to/AbstractFactory.csd` opens the diagram, or the limitation and workaround are documented in the README.
+
+## Result (2026-12-07, VS Code 1.149.0, Windows 11)
+
+- **Not reproducible with the real extension.** `code --new-window --extensionDevelopmentPath=packages/vscode <file>.csd` opened the diagram twice (AF.csd, Broken.csd). The integration test "a .csd opens in the diagram editor by default" (`vscode.open`, T-0047) passes on Windows and on Linux CI.
+- **Likely cause of the earlier sightings (T-0005, T-0007):** not proven. Those runs used a placeholder/spike extension and reused windows; VS Code restores an editor with the editor type it last had, so a file once opened as text comes back as text. No code change made.
+- **Workaround if it happens:** *Reopen Editor With… → CSD Diagram*, or the title-bar action of the text editor (*Reveal in Diagram*).
+- If it shows up again with a packaged VSIX (phase 10), reopen this as a bug with the exact steps.

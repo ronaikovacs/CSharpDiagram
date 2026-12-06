@@ -11,16 +11,17 @@ internal sealed class VisibilityResolver
     public const string ShowInHiddenType = "CSD0104";
 
     private readonly CsdModel _model;
+    private readonly Dictionary<string, TypeDecl> _types;
     private readonly Dictionary<string, bool> _typeHidden = new(StringComparer.Ordinal);
     private readonly HashSet<string> _memberHidden = new(StringComparer.Ordinal);
 
     public VisibilityResolver(CsdModel model, List<Diagnostic> diagnostics)
     {
         _model = model;
-        var types = model.Types.ToDictionary(t => t.Id, StringComparer.Ordinal);
+        _types = model.Types.ToDictionary(t => t.Id, StringComparer.Ordinal);
         foreach (var type in model.Types)
         {
-            TypeHidden(type, types);
+            TypeHidden(type, _types);
         }
 
         foreach (var type in model.Types)
@@ -72,13 +73,15 @@ internal sealed class VisibilityResolver
     public string DisplayName(TypeDecl type)
     {
         var name = type.Name;
-        for (var id = type.ContainingTypeId; id is not null; id = _model.FindType(id)?.ContainingTypeId)
+        for (var container = Container(type); container is not null; container = Container(container))
         {
-            name = $"{_model.FindType(id)!.Name}.{name}";
+            name = $"{container.Name}.{name}";
         }
 
         return name;
     }
+
+    private TypeDecl? Container(TypeDecl type) => type.ContainingTypeId is null ? null : _types.GetValueOrDefault(type.ContainingTypeId);
 
     private bool TypeHidden(TypeDecl type, Dictionary<string, TypeDecl> types)
     {

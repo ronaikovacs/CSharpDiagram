@@ -27,7 +27,12 @@ public class TypeResolverTests
     [InlineData("namespace Shop.Orders; class Order { State M; enum State { A } }", "Shop.Orders.Order.State")]
     [InlineData("namespace Shop.Orders; class Order { Order.State M; enum State { A } }", "Shop.Orders.Order.State")]
     [InlineData("namespace Shop.Orders; class Order { IRepository<Order> M; } interface IRepository<T> {} interface IRepository {}", "Shop.Orders.IRepository`1")]
-    public void Resolves(string text, string expected)
+    [InlineData("using State = Shop.Other.State; namespace Shop.Orders; class Order { State M; enum State { A } } namespace Shop.Other { class State {} }", "Shop.Orders.Order.State")]
+    [InlineData("class Line {} namespace Shop.Orders { using Shop.Data; class Order { Line M; } } namespace Shop.Data { class Line {} }", "Shop.Data.Line")]
+    [InlineData("using static Shop.Data.Holder; namespace Shop.Orders { class Order { Line M; } } namespace Shop.Data { class Holder { public class Line {} } }", "Shop.Data.Holder.Line")]
+    [InlineData("using R = Shop.Data.IRepository<Shop.Orders.Order>; namespace Shop.Orders { class Order { R M; } } namespace Shop.Data { interface IRepository<T> {} }", "Shop.Data.IRepository`1")]
+    [InlineData("namespace Shop.Orders; class Order { Outer<int>.Inner M; } class Outer<T> { public class Inner {} }", null)]
+    public void Resolves(string text, string? expected)
     {
         Assert.Equal(expected, Resolve(text));
     }

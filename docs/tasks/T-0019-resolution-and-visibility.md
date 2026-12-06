@@ -3,7 +3,7 @@ id: T-0019
 type: task
 phase: 04-module-diagram
 module: Diagram
-status: review
+status: done
 priority: high
 depends-on: []
 ---
@@ -31,3 +31,4 @@ Add the public entry `DiagramBuilder.Build` (returning an empty-geometry `Diagra
 - `VisibilityResolver`: nearest `Hide`/`Show` wins, last one on an element wins; CSD0104.
 - Decisions D-24 (attribute `Source` range in Model), D-25 (hidden list).
 - Tests: `TypeResolverTests`, `VisibilityTests`.
+- Review fixes: C# lookup order level by level (nested, namespace, then that level's aliases and usings), `using static`, generic aliases; a test that every attribute has its `Source`. Lenient approximations documented in `TypeResolver`.

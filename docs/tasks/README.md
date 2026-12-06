@@ -96,9 +96,9 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 
 | Id | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
-| [T-0042](T-0042-engine-client.md) | task | Engine publish, `RuntimeLocator`, `EngineClient` | review | high | — |
-| [T-0043](T-0043-diagram-session.md) | task | `DiagramSession`, settings mapping, `elementAt` | review | high | — |
-| [T-0044](T-0044-diagram-editor.md) | task | `DiagramEditorProvider`, webview, commands | todo | high | T-0042, T-0043 |
+| [T-0042](T-0042-engine-client.md) | task | Engine publish, `RuntimeLocator`, `EngineClient` | done | high | — |
+| [T-0043](T-0043-diagram-session.md) | task | `DiagramSession`, settings mapping, `elementAt` | done | high | — |
+| [T-0044](T-0044-diagram-editor.md) | task | `DiagramEditorProvider`, webview, commands | review | high | T-0042, T-0043 |
 | [T-0045](T-0045-diagnostics.md) | task | `DiagnosticsPublisher` | todo | medium | T-0042 |
 | [T-0046](T-0046-open-from-command-line.md) | bug | A `.csd` opened from the command line opens as a diagram | todo | medium | T-0044 |
 | [T-0047](T-0047-extension-integration-tests.md) | task | `@vscode/test-electron` integration tests | todo | high | T-0044, T-0045 |

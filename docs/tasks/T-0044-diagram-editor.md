@@ -3,7 +3,7 @@ id: T-0044
 type: task
 phase: 08-module-vscode
 module: vscode
-status: todo
+status: review
 priority: high
 depends-on: [T-0042, T-0043]
 ---
@@ -16,7 +16,17 @@ depends-on: [T-0042, T-0043]
 
 ## Acceptance criteria
 
-- [ ] Opening `AbstractFactory.csd` shows the diagram (checked by hand, screenshot in the PR).
-- [ ] Dragging a box changes `Position` in the text; one undo restores it.
-- [ ] Theme changes reach the canvas; *Go to Code* on a member opens the text at its line; *Reveal in Diagram* selects the element at the cursor.
-- [ ] No CSP errors in the webview developer tools.
+- [x] Opening `AbstractFactory.csd` shows the diagram (checked by hand in an Extension Development Host; screenshot `docs/reports/img/2026-12-07-t0044-reveal.jpg`).
+- [ ] Dragging a box changes `Position` in the text; one undo restores it. → moved to T-0047 (D-64).
+- [~] Theme changes reach the canvas; *Go to Code* on a member opens the text at its line; *Reveal in Diagram* selects the element at the cursor. Open as Code and Reveal checked by hand; theme and Go to Code → T-0047 (D-64).
+- [ ] No CSP errors in the webview developer tools. → T-0047 (D-64); the canvas drew, so script and styles load.
+
+## Notes
+
+- `src/diagramEditor.ts` (provider, CSP HTML, Open as Code, Reveal), `src/extension.ts` (composition root), `webview/main.ts`, `tsconfig.webview.json`.
+- D-61: menus and `csd.revealInDiagram` use `resourceExtname == .csd`, not `editorLangId`: a user setting `files.associations: {"*.csd": "csharp"}` (yours) hid them.
+- D-62: `@csd/canvas` gets `main`/`types` = `src/index.ts` (like `@csd/contract`), so the webview imports it.
+- D-63: `EngineUnavailableError.reason` (`runtime` / `restarts` / `stopped`); only `restarts` shows *Restart Engine*, once at a time.
+- D-64: my desktop control is click-only for VS Code (no drag, no keys), so drag + undo, theme, Go to Code and CSP go into the T-0047 integration tests.
+- Open as Code opens the text editor as a second tab next to the diagram (VS Code's `openWith` behaviour).
+

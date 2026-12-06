@@ -99,6 +99,8 @@ Strategy (ADR 0009): `IEdgeRouter` and `IAutoLayout`, so routing can be tuned an
 | D-21 | Auto-placement: grid cells (widest box + 60 × tallest box + 60) from (40, 40), row-major in file order, skipping occupied cells. | Diagram |
 | D-22 | Wide characters (East Asian wide/fullwidth, emoji) count as two characters in text measurement. | Diagram, Canvas |
 | D-23 | The router adds an occupancy penalty for grid segments used by earlier edges (spike T-0003 weakness). | Diagram |
+| D-24 | `DiagramAttribute` gets a `Source` range, so Diagram reports attribute ranges without Roslyn (Model contract addition). | Model, Diagram |
+| D-25 | `hidden` lists hidden types and the hidden members of visible types (members of hidden types are implied). | Diagram, Canvas |
 
 **Parked for the user (P-01):** whether the engine's output replaces the hand-written `AbstractFactory.model.json`. Until then the engine writes `AbstractFactory.engine.model.json` next to it.
 

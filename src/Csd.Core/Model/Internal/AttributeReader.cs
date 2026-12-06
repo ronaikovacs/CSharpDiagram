@@ -41,7 +41,7 @@ internal sealed class AttributeReader(IReadOnlyList<UsingDirective> usings, IRea
             {
                 if (ReadOne(attribute, placement, @namespace) is { } read)
                 {
-                    result.Add(read);
+                    result.Add(read with { Source = Text.ToRange(source, attribute.Span) });
                 }
             }
         }

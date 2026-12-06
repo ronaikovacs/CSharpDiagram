@@ -53,7 +53,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 
 | Task | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
-| [T-0019](T-0019-resolution-and-visibility.md) | task | Diagram contract types, type resolution and visibility | todo | high | — |
+| [T-0019](T-0019-resolution-and-visibility.md) | task | Diagram contract types, type resolution and visibility | review | high | — |
 | [T-0020](T-0020-edge-derivation.md) | task | Edge derivation | todo | high | T-0019 |
 | [T-0021](T-0021-boxes-and-members.md) | task | Boxes, headers, member lines and text measurement | todo | high | T-0020 |
 | [T-0022](T-0022-layout-and-notes.md) | task | Auto-placement and notes | todo | medium | T-0021 |

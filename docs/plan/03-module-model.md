@@ -68,7 +68,7 @@ Records (csd-syntax 3.5): a hand-written primary constructor is expanded — one
 
 ### Diagram attributes
 
-`DiagramAttribute` is an abstract record with one nested sealed record per attribute of csd-syntax 4.2, each with typed arguments and the `Syntax` (`AttributeSyntax`):
+`DiagramAttribute` is an abstract record with one nested sealed record per attribute of csd-syntax 4.2, each with typed arguments, the `Syntax` (`AttributeSyntax`) and its `Source` range (for Roslyn-free modules, D-24):
 
 `Version(string)`, `Title(string)`, `Include(patterns)`, `Exclude(patterns)`, `Canvas(int, int)`, `MemberStyle(MemberStyleKind)`, `ShowTypeVisibility`, `Position(int, int)`, `Size(int, int)`, `Collapsed`, `Color(string)`, `Note(string, int, int)`, `Hide`, `Show`, `ShowDependencies(DependencySource, bool SourcesGiven)`, `HideDependencies(…)`, `EdgeKind(AssociationKind, string? Multiplicity, string? OwnerMultiplicity)` (for `Association`, `Aggregation`, `Composition`), `NoEdge`, `Label(string, int, int)`, `Draw(TypeRef? Target, path)`, `From(TypeRef? Target, Side, double At)`, `To(TypeRef? Target, Side, double At)`, and `Invalid(string Name, string Reason)` for a recognised diagram attribute whose arguments or placement are wrong, or with an invalid colour or path (CSD0007, CSD0009) (kept so Editing can find and replace it; Diagram ignores it).
 

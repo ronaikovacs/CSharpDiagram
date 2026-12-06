@@ -3,7 +3,7 @@ id: T-0019
 type: task
 phase: 04-module-diagram
 module: Diagram
-status: todo
+status: review
 priority: high
 depends-on: []
 ---
@@ -16,12 +16,18 @@ Add the public entry `DiagramBuilder.Build` (returning an empty-geometry `Diagra
 
 ## Acceptance criteria
 
-- [ ] `TypeResolver` tests: simple, qualified, alias-qualified, `using` in an enclosing namespace, nested (`Order.OrderState` and `OrderState` from inside `Order`), generic (`IRepository<Order>` → `` IRepository`1 ``), not declared → null.
-- [ ] Visibility tests for every case in csd-syntax 4.5, incl. the `[Hide]` / `[Show]` example and `Show` where nothing is hidden.
-- [ ] `hidden` lists hidden types and members with display names (`Order.Snapshot`).
-- [ ] CSD0104 for `Show` on a member of a hidden type.
-- [ ] Architecture tests: Diagram uses no Roslyn.
+- [x] `TypeResolver` tests: simple, qualified, alias-qualified, `using` in an enclosing namespace, nested (`Order.OrderState` and `OrderState` from inside `Order`), generic (`IRepository<Order>` → `` IRepository`1 ``), not declared → null.
+- [x] Visibility tests for every case in csd-syntax 4.5, incl. the `[Hide]` / `[Show]` example and `Show` where nothing is hidden.
+- [x] `hidden` lists hidden types and members with display names (`Order.Snapshot`).
+- [x] CSD0104 for `Show` on a member of a hidden type.
+- [x] Architecture tests: Diagram uses no Roslyn.
 
 ## Notes
 
 ## Result
+
+- Public: `DiagramBuilder.Build`, `DiagramResult`, `EdgeOrigin` (title, canvas and hidden list filled; geometry follows in later tasks).
+- `TypeResolver`: global, aliases (namespace and type), nested chain, enclosing namespaces, usings in scope, generic arity.
+- `VisibilityResolver`: nearest `Hide`/`Show` wins, last one on an element wins; CSD0104.
+- Decisions D-24 (attribute `Source` range in Model), D-25 (hidden list).
+- Tests: `TypeResolverTests`, `VisibilityTests`.

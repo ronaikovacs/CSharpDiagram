@@ -57,7 +57,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0020](T-0020-edge-derivation.md) | task | Edge derivation | done | high | T-0019 |
 | [T-0021](T-0021-boxes-and-members.md) | task | Boxes, headers, member lines and text measurement | done | high | T-0020 |
 | [T-0022](T-0022-layout-and-notes.md) | task | Auto-placement and notes | done | medium | T-0021 |
-| [T-0023](T-0023-edge-routing.md) | task | Anchors and orthogonal edge routing | todo | high | T-0022 |
+| [T-0023](T-0023-edge-routing.md) | task | Anchors and orthogonal edge routing | doing | high | T-0022 |
 | [T-0024](T-0024-labels-and-golden.md) | task | Labels, qualifiers, bounds and the fixture golden test | todo | high | T-0023 |
 
 ## Phase 05 – 10 — Modules

@@ -3,7 +3,7 @@ id: T-0023
 type: task
 phase: 04-module-diagram
 module: Diagram
-status: todo
+status: doing
 priority: high
 depends-on: [T-0022]
 ---
@@ -16,12 +16,16 @@ depends-on: [T-0022]
 
 ## Acceptance criteria
 
-- [ ] Every row of the 4.7 path table gives the written route; `points[routed - 1]` is the end of the path.
-- [ ] Automatic parts never cross a box (property test over random layouts) and end exactly on the box border.
-- [ ] Fixed anchors are kept; free anchors are spread.
-- [ ] Same input → same output (determinism test).
-- [ ] AbstractFactory: no edge through a box; total bends within 30 % of the hand-drawn SVG (spike metric).
+- [x] Every row of the 4.7 path table gives the written route; `points[routed - 1]` is the end of the path.
+- [x] Automatic parts never cross a box (property test over random layouts) and end exactly on the box border.
+- [x] Fixed anchors are kept; free anchors are spread.
+- [x] Same input → same output (determinism test).
+- [x] AbstractFactory: no edge through a box; total bends within 30 % of the hand-drawn SVG (spike metric).
 
 ## Notes
 
+Decision D-34. CSD0100 already came with T-0020. AbstractFactory: 23 bends (reference 18, limit 23), no edge through a box.
+
 ## Result
+
+`IEdgeRouter`, `GridRouter` in `Diagram.Internal`; tests in `RoutingTests.cs`.

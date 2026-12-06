@@ -3,7 +3,7 @@ id: T-0031
 type: task
 phase: 06-module-engine-host
 module: service
-status: todo
+status: doing
 priority: high
 depends-on: [T-0030]
 ---

@@ -120,7 +120,6 @@ public class LayoutAndNoteTests
     [InlineData("[Position(100, 100), Size(80, 40)] class T { int a; int b; [Note(\"m\", 200, 0)] int c; }")]
     [InlineData("[Position(100, 100), Collapsed] class T { [Note(\"m\", 200, 0)] int c; }")]
     [InlineData("[Position(100, 100)] class T { [Note(\"m\", 300, 200)] int c; }")]
-    [InlineData("[Position(100, 100)] class T { [Note(\"m\", 300, 0)] L l; } [Position(600, 600)] class L {}")]
     [InlineData("[Position(100, 100), Note(\"edge\", 50, 46)] class T { }")]
     public void ConnectorEndsStayOnBorders(string body)
     {

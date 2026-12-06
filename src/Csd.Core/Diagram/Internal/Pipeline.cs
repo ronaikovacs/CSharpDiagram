@@ -28,14 +28,21 @@ internal sealed class Pipeline(CsdModel model, TextMetrics metrics, Cancellation
         var boxes = model.Types.Where(t => !visibility.IsHidden(t)).Select(boxBuilder.Build).ToList();
         var notePlacer = new NotePlacer(model, visibility, measurer);
         var placed = Layout.Place(boxes, notePlacer.Relative(), notePlacer.Free());
-        var notes = notePlacer.Place(placed);
-        var routes = Router.Route(placed, [.. notes.Select(n => n.Bounds)], edges);
+        var obstacles = notePlacer.Relative().SelectMany(kv => kv.Value.Select(r => Offset(r, placed.First(b => b.Id == kv.Key).Bounds))).Concat(notePlacer.Free()).ToList();
+        var routes = Router.Route(placed, obstacles, edges);
         cancellationToken.ThrowIfCancellationRequested();
 
+        var labelPlacer = new LabelPlacer(measurer);
+        var contractEdges = edges.Select((e, i) => ToEdge(e, routes[i], labelPlacer)).ToList();
+        var roleNames = contractEdges
+            .Where(e => e.Member is not null && e.Labels.Any(l => l.Role == LabelRole.RoleName))
+            .ToDictionary(e => e.Member!, e => labelPlacer.Bounds(e.Labels.First(l => l.Role == LabelRole.RoleName)), StringComparer.Ordinal);
+        var notes = notePlacer.Place(placed, roleNames);
+
         var diagram = new DiagramModel(
-            new Rect(0, 0, 0, 0),
+            Extent(placed, contractEdges, notes, labelPlacer),
             placed,
-            [.. edges.Select((e, i) => ToEdge(e, routes[i]))],
+            contractEdges,
             notes,
             visibility.HiddenElements(),
             model.File.Title,
@@ -44,17 +51,42 @@ internal sealed class Pipeline(CsdModel model, TextMetrics metrics, Cancellation
         return new DiagramResult(diagram, ordered, [.. edges.Select(e => e.Origin)]);
     }
 
-    /// <summary>The contract edge; labels come with T-0024.</summary>
-    private static Edge ToEdge(DerivedEdge edge, Route route) => new(
-        edge.Id,
-        edge.Kind,
-        edge.Source,
-        edge.Target,
-        route.Points,
-        route.Routed,
-        route.From,
-        route.To,
-        [],
-        edge.Member,
-        edge.Draw?.Path);
+    private static Edge ToEdge(DerivedEdge edge, Route route, LabelPlacer labels)
+    {
+        var (placed, qualifier) = labels.Place(edge, route.Points);
+        return new Edge(
+            edge.Id,
+            edge.Kind,
+            edge.Source,
+            edge.Target,
+            route.Points,
+            route.Routed,
+            route.From,
+            route.To,
+            placed,
+            edge.Member,
+            edge.Draw?.Path,
+            qualifier);
+    }
+
+    private static Rect Offset(Rect r, Rect box) => r with { X = box.X + r.X, Y = box.Y + r.Y };
+
+    /// <summary>The extent of everything drawn (diagram-contract 4); empty diagrams give an empty rectangle at the origin.</summary>
+    private static Rect Extent(IReadOnlyList<Box> boxes, List<Edge> edges, List<Note> notes, LabelPlacer labels)
+    {
+        var rects = boxes.Select(b => b.Bounds)
+            .Concat(notes.Select(n => n.Bounds))
+            .Concat(edges.SelectMany(e => e.Points.Select(p => new Rect(p.X, p.Y, 0, 0))))
+            .Concat(edges.SelectMany(e => e.Labels.Select(labels.Bounds)))
+            .Concat(edges.Where(e => e.Qualifier is not null).Select(e => e.Qualifier!.Bounds))
+            .ToList();
+        if (rects.Count == 0)
+        {
+            return new Rect(0, 0, 0, 0);
+        }
+
+        var (x0, y0) = (rects.Min(r => r.X), rects.Min(r => r.Y));
+        var (x1, y1) = (rects.Max(r => r.X + r.Width), rects.Max(r => r.Y + r.Height));
+        return new Rect(x0, y0, x1 - x0, y1 - y0);
+    }
 }

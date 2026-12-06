@@ -26,6 +26,7 @@ export function activate(context: vscode.ExtensionContext): void {
   let provider: DiagramEditorProvider | undefined;
   const restart = () => {
     client.reset();
+    runtime.reset();
     log("engine restart requested");
     provider?.renderAll();
   };

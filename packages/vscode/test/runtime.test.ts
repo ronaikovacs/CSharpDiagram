@@ -53,11 +53,14 @@ describe("RuntimeLocator", () => {
     expect(await new RuntimeLocator("x", p).locate()).toBeUndefined();
   });
 
-  it("failure without Retry → undefined, and a later call looks again", async () => {
+  it("a failure is remembered (no new download or message) until reset", async () => {
     const { p, calls } = ports({ findPath: [undefined, { dotnetPath: "/later" }], acquire: [undefined], errors: [undefined] });
     const locator = new RuntimeLocator("x", p);
     expect(await locator.locate()).toBeUndefined();
+    expect(await locator.locate()).toBeUndefined();
+    expect(calls.filter((c) => c === "dotnet.findPath")).toHaveLength(1);
+    expect(calls.filter((c) => c.startsWith("error:"))).toHaveLength(1);
+    locator.reset();
     expect(await locator.locate()).toBe("/later");
-    expect(calls.filter((c) => c === "dotnet.findPath")).toHaveLength(2);
   });
 });

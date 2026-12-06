@@ -8,4 +8,9 @@
     <InternalsVisibleTo Include="Csd.Core.Tests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Roslyn: Model, Editing and Conversion only (docs/architecture.md); checked by the architecture tests. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+  </ItemGroup>
+
 </Project>

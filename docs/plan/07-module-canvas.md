@@ -1,6 +1,6 @@
 # Phase 07 — Module: Canvas
 
-> Code: `packages/canvas` · Status: **in progress** (contract written 2026-12-07, overnight run).
+> Code: `packages/canvas` · Status: **ready for sign-off** (all tasks done 2026-12-07, PR #20).
 
 ## Goal
 

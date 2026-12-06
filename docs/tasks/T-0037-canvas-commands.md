@@ -3,7 +3,7 @@ id: T-0037
 type: task
 phase: 07-module-canvas
 module: canvas
-status: review
+status: done
 priority: high
 depends-on: [T-0034]
 ---

@@ -12,7 +12,7 @@
 | 04 | Module: Diagram | [04-module-diagram.md](04-module-diagram.md) | 03 | ready for sign-off |
 | 05 | Module: Editing | [05-module-editing.md](05-module-editing.md) | 03, 04 | ready for sign-off |
 | 06 | Module: Engine host | [06-module-engine-host.md](06-module-engine-host.md) | 02–05 | M2 Engine renders and edits fixtures over JSON-RPC — ready for sign-off |
-| 07 | Module: Canvas | [07-module-canvas.md](07-module-canvas.md) | 02 (runs in parallel with 03–06) | |
+| 07 | Module: Canvas | [07-module-canvas.md](07-module-canvas.md) | 02 (runs in parallel with 03–06) | ready for sign-off |
 | 08 | Module: VS Code extension | [08-module-vscode.md](08-module-vscode.md) | 06, 07 | M3 Diagram editor usable in VS Code |
 | 09 | Module: Conversion | [09-module-conversion.md](09-module-conversion.md) | 03, 06, 08 | M4 Create .csd, Add to Diagram, Update from code |
 | 10 | Module: Export | [10-module-export.md](10-module-export.md) | 02 (module); 06, 08 (wiring) | M5 v1 release candidate |

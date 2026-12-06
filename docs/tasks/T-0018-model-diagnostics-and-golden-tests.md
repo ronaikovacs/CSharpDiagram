@@ -3,7 +3,7 @@ id: T-0018
 type: task
 phase: 03-module-model
 module: Model
-status: review
+status: done
 priority: high
 depends-on: [T-0017]
 ---
@@ -30,3 +30,4 @@ Add the remaining Model diagnostics (CSD0003, CSD0007–CSD0013 in the contract 
 - Invalid colours and paths become `Invalid`; clamped anchors and parameter sources are corrected in the record.
 - Golden tests (`GoldenTests`): the example equals the fixture; 12 types; box and member-line ids, ranges and docs equal `AbstractFactory.model.json`; all 10 csd-syntax code blocks parse without diagnostics (`{ ... }` placeholders replaced).
 - `ModelDiagnosticTests`: one positive and one negative case per code CSD0001–CSD0013.
+- Review fixes: contract text for `Invalid` and `Version`; golden tests also check positions, sizes and member edges.

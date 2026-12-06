@@ -42,6 +42,15 @@ public partial class GoldenTests
         {
             var type = model.FindType(box.GetProperty("id").GetString()!)!;
             Assert.Equal(RangeOf(box), type.Source);
+            var bounds = box.GetProperty("bounds");
+            var position = type.Attributes.OfType<DiagramAttribute.Position>().SingleOrDefault();
+            Assert.Equal(box.GetProperty("positioned").GetBoolean(), position is not null);
+            if (position is not null)
+            {
+                Assert.Equal((bounds.GetProperty("x").GetDouble(), bounds.GetProperty("y").GetDouble()), ((double)position.X, (double)position.Y));
+            }
+
+            Assert.Equal(box.GetProperty("sized").GetBoolean(), type.Attributes.OfType<DiagramAttribute.Size>().Any());
             if (box.TryGetProperty("doc", out var doc))
             {
                 Assert.Equal(doc.GetString(), type.Doc);
@@ -69,6 +78,21 @@ public partial class GoldenTests
         }
     }
 
+    [Fact]
+    public void FixtureMemberEdgesMatchMembers()
+    {
+        var model = ParseFile(Fixtures.PathOf("AbstractFactory.csd"));
+        using var json = JsonDocument.Parse(File.ReadAllText(Fixtures.PathOf("AbstractFactory.model.json")));
+        var memberIds = model.Types.SelectMany(t => t.Members).Select(m => m.Id).ToHashSet();
+
+        var members = json.RootElement.GetProperty("model").GetProperty("edges").EnumerateArray()
+            .Where(e => e.TryGetProperty("member", out _))
+            .Select(e => e.GetProperty("member").GetString()!)
+            .ToList();
+        Assert.Equal(2, members.Count);
+        Assert.All(members, id => Assert.Contains(id, memberIds));
+    }
+
     public static TheoryData<int> SpecBlocks()
     {
         var data = new TheoryData<int>();
@@ -80,7 +104,7 @@ public partial class GoldenTests
         return data;
     }
 
-    /// <summary>Diagnostics expected in the code blocks of csd-syntax.md, by block index (all others: none).</summary>
+    /// <summary>Diagnostics expected in the code blocks of csd-syntax.md, by block index. Empty: every block is expected to be clean.</summary>
     private static readonly Dictionary<int, string[]> ExpectedInBlock = new()
     {
     };

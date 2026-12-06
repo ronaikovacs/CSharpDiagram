@@ -25,13 +25,15 @@ internal static class ModelBuilder
         collector.Visit(root);
 
         var diagnostics = new List<Diagnostic>(SyntaxErrors(tree, source));
+        var attributes = new AttributeReader(collector.Usings, source, diagnostics);
+        var file = FileSettingsReader.Read(root, attributes);
         var types = collector.Parts
             .GroupBy(p => p.Id)
-            .Select(g => MergeParts([.. g], source, diagnostics))
+            .Select(g => MergeParts([.. g], source, attributes, diagnostics))
             .ToList();
 
         var ordered = diagnostics.OrderBy(d => d.Range.Start.Line).ThenBy(d => d.Range.Start.Character).ToList();
-        return new CsdModel(tree, FileSettings.Empty, collector.Usings, types, ordered);
+        return new CsdModel(tree, file, collector.Usings, types, ordered);
     }
 
     /// <summary>Only the parser's errors; semantic diagnostics (CS0501, CS8968, …) are never computed (csd-syntax 3.2).</summary>
@@ -44,7 +46,7 @@ internal static class ModelBuilder
                 d.Id,
                 d.GetMessage(CultureInfo.InvariantCulture)));
 
-    private static TypeDecl MergeParts(IReadOnlyList<TypePart> parts, SourceText source, List<Diagnostic> diagnostics)
+    private static TypeDecl MergeParts(IReadOnlyList<TypePart> parts, SourceText source, AttributeReader attributes, List<Diagnostic> diagnostics)
     {
         var first = parts[0];
         var syntax = parts.Select(p => p.Syntax).ToList();
@@ -68,8 +70,8 @@ internal static class ModelBuilder
                 .Select(p => p.Identifier.ValueText).ToList() ?? [],
             Constraints(syntax),
             kind == TypeKind.Enum ? [] : BaseTypes(syntax),
-            new MemberReader(first.Id, name, kind, source, diagnostics).Read(syntax),
-            [],
+            new MemberReader(first.Id, name, first.Namespace, kind, source, attributes, diagnostics).Read(syntax),
+            [.. syntax.SelectMany(s => attributes.Read(s.AttributeLists, first.ContainingTypeId is null ? AttributePlacement.Type : AttributePlacement.NestedType, first.Namespace))],
             syntax.Select(DocComments.Summary).FirstOrDefault(d => d is not null),
             Text.ToRange(source, first.Syntax.Span),
             syntax);

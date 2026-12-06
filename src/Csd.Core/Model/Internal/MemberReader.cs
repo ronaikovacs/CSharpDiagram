@@ -10,7 +10,7 @@ using TypeKind = Csd.Core.Contracts.TypeKind;
 namespace Csd.Core.Model.Internal;
 
 /// <summary>Reads the members of one type (csd-syntax 3.2, 3.5; diagram-contract 3.2).</summary>
-internal sealed class MemberReader(string typeId, string typeName, TypeKind kind, SourceText source, List<Diagnostic> diagnostics)
+internal sealed class MemberReader(string typeId, string typeName, string @namespace, TypeKind kind, SourceText source, AttributeReader attributes, List<Diagnostic> diagnostics)
 {
     public const string ImplementationCode = "CSD0002";
 
@@ -72,10 +72,12 @@ internal sealed class MemberReader(string typeId, string typeName, TypeKind kind
 
     private IEnumerable<MemberDecl> Variables(BaseFieldDeclarationSyntax declaration, VariableDeclarationSyntax variables, MemberKind memberKind, IReadOnlyList<string> accessors)
     {
+        // Read once: every declarator shares the declaration's attributes.
+        var shared = attributes.Read(declaration.AttributeLists, PlacementOf(memberKind), @namespace);
         foreach (var variable in variables.Variables)
         {
             WarnIfPresent(variable.Initializer);
-            yield return Member(declaration, variable.Identifier.ValueText, memberKind, variables.Type, [], accessors) with { Syntax = variable };
+            yield return Member(declaration, variable.Identifier.ValueText, memberKind, variables.Type, [], accessors, readAttributes: shared) with { Syntax = variable };
         }
     }
 
@@ -91,7 +93,7 @@ internal sealed class MemberReader(string typeId, string typeName, TypeKind kind
         [],
         [],
         [],
-        [],
+        attributes.Read(literal.AttributeLists, AttributePlacement.OtherMember, @namespace),
         DocComments.Summary(literal),
         Text.ToRange(source, literal.Span),
         literal,
@@ -106,7 +108,8 @@ internal sealed class MemberReader(string typeId, string typeName, TypeKind kind
         IReadOnlyList<string> accessors,
         TypeParameterListSyntax? typeParameters = null,
         SyntaxList<TypeParameterConstraintClauseSyntax> constraints = default,
-        bool brackets = false)
+        bool brackets = false,
+        IReadOnlyList<DiagramAttribute>? readAttributes = null)
     {
         var modifiers = syntax.Modifiers;
         var parameterDecls = parameters.Select(Parameter).ToList();
@@ -123,7 +126,7 @@ internal sealed class MemberReader(string typeId, string typeName, TypeKind kind
             accessors,
             typeParameters?.Parameters.Select(p => p.Identifier.ValueText).ToList() ?? [],
             Declarations.Constraints(constraints),
-            [],
+            readAttributes ?? attributes.Read(syntax.AttributeLists, PlacementOf(memberKind), @namespace),
             DocComments.Summary(syntax),
             Text.ToRange(source, syntax.Span),
             syntax,
@@ -198,11 +201,18 @@ internal sealed class MemberReader(string typeId, string typeName, TypeKind kind
         accessors,
         [],
         [],
-        [],
+        attributes.ReadTarget(parameter.AttributeLists, "property", AttributePlacement.Member, @namespace),
         null,
         Text.ToRange(source, parameter.Span),
         null,
         true);
+
+    private static AttributePlacement PlacementOf(MemberKind memberKind) => memberKind switch
+    {
+        MemberKind.Field or MemberKind.Property => AttributePlacement.Member,
+        MemberKind.Event or MemberKind.EnumLiteral => AttributePlacement.OtherMember,
+        _ => AttributePlacement.Method,
+    };
 
     private string Id(string name, IReadOnlyList<ParameterDecl>? parameters, bool brackets)
     {
@@ -218,7 +228,7 @@ internal sealed class MemberReader(string typeId, string typeName, TypeKind kind
     private static string Name(ExplicitInterfaceSpecifierSyntax? explicitInterface, string name) =>
         explicitInterface is null ? name : $"{Text.Normalize(explicitInterface.Name.ToString())}.{name}";
 
-    private static ParameterDecl Parameter(ParameterSyntax parameter)
+    private ParameterDecl Parameter(ParameterSyntax parameter)
     {
         var modifiers = parameter.Modifiers.Where(m => !m.IsKind(SyntaxKind.ScopedKeyword)).Select(m => m.Text).ToList();
         return new ParameterDecl(
@@ -226,7 +236,7 @@ internal sealed class MemberReader(string typeId, string typeName, TypeKind kind
             Type(parameter),
             modifiers.Count == 0 ? null : string.Join(' ', modifiers),
             parameter.Default is not null,
-            []);
+            attributes.Read(parameter.AttributeLists, AttributePlacement.Parameter, @namespace));
     }
 
     private static TypeRef Type(ParameterSyntax parameter) =>

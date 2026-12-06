@@ -46,7 +46,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 |---|---|---|---|---|---|
 | [T-0015](T-0015-parser-and-types.md) | task | Parser, syntax diagnostics, types, usings and ids | done | high | — |
 | [T-0016](T-0016-members.md) | task | Members, type references, records and delegates | done | high | T-0015 |
-| [T-0017](T-0017-diagram-attributes.md) | task | Diagram attributes: recognition, arguments, placement, file settings | todo | high | T-0016 |
+| [T-0017](T-0017-diagram-attributes.md) | task | Diagram attributes: recognition, arguments, placement, file settings | review | high | T-0016 |
 | [T-0018](T-0018-model-diagnostics-and-golden-tests.md) | task | Remaining Model diagnostics and golden tests on the spec examples | todo | high | T-0017 |
 
 ## Phase 04 – 10 — Modules

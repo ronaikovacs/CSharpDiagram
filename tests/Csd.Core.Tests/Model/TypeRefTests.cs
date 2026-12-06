@@ -86,4 +86,25 @@ public class TypeRefTests
         Assert.Equal("global::Shop.IEntity", type.Name);
         Assert.Equal("global::Shop.IEntity<int>", type.Text);
     }
+
+    [Theory]
+    [InlineData("int", "int", 0, false, 0)]
+    [InlineData("string?", "string", 0, true, 0)]
+    [InlineData("int?", "int", 0, true, 0)]
+    [InlineData("T[]", "[]", 1, false, 1)]
+    [InlineData("int[,]", "[]", 1, false, 2)]
+    [InlineData("List<Order>", "List", 1, false, 0)]
+    [InlineData("Dictionary<string, List<OrderLine>>", "Dictionary", 2, false, 0)]
+    [InlineData("Shop.Data.IRepository<Order>", "Shop.Data.IRepository", 1, false, 0)]
+    [InlineData("(int, string)", "(,)", 2, false, 0)]
+    public void MemberAndParameterTypes(string written, string name, int arguments, bool nullable, int rank)
+    {
+        var member = Assert.Single(Assert.Single(CsdParser.Parse($"class A {{ {written} M({written} p); }}").Types).Members);
+
+        foreach (var type in new[] { member.Type!, Assert.Single(member.Parameters).Type })
+        {
+            Assert.Equal((name, arguments, nullable, rank), (type.Name, type.Arguments.Count, type.IsNullable, type.ArrayRank));
+            Assert.Equal(written.Replace(" ", "", StringComparison.Ordinal), type.Text);
+        }
+    }
 }

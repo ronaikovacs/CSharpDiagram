@@ -27,10 +27,11 @@ internal static class ModelBuilder
         var diagnostics = new List<Diagnostic>(SyntaxErrors(tree, source));
         var types = collector.Parts
             .GroupBy(p => p.Id)
-            .Select(g => MergeParts([.. g], source))
+            .Select(g => MergeParts([.. g], source, diagnostics))
             .ToList();
 
-        return new CsdModel(tree, FileSettings.Empty, collector.Usings, types, diagnostics);
+        var ordered = diagnostics.OrderBy(d => d.Range.Start.Line).ThenBy(d => d.Range.Start.Character).ToList();
+        return new CsdModel(tree, FileSettings.Empty, collector.Usings, types, ordered);
     }
 
     /// <summary>Only the parser's errors; semantic diagnostics (CS0501, CS8968, …) are never computed (csd-syntax 3.2).</summary>
@@ -43,17 +44,18 @@ internal static class ModelBuilder
                 d.Id,
                 d.GetMessage(CultureInfo.InvariantCulture)));
 
-    private static TypeDecl MergeParts(IReadOnlyList<TypePart> parts, SourceText source)
+    private static TypeDecl MergeParts(IReadOnlyList<TypePart> parts, SourceText source, List<Diagnostic> diagnostics)
     {
         var first = parts[0];
         var syntax = parts.Select(p => p.Syntax).ToList();
         var modifiers = syntax.Select(s => s.Modifiers).ToList();
         var visibility = modifiers.Select(Declarations.VisibilityOf).FirstOrDefault(v => v is not null) ?? first.DefaultVisibility;
         var kind = Declarations.KindOf(first.Syntax);
+        var name = Declarations.NameOf(first.Syntax);
 
         return new TypeDecl(
             first.Id,
-            Declarations.NameOf(first.Syntax),
+            name,
             first.Namespace,
             first.ContainingTypeId,
             kind,
@@ -66,7 +68,7 @@ internal static class ModelBuilder
                 .Select(p => p.Identifier.ValueText).ToList() ?? [],
             Constraints(syntax),
             kind == TypeKind.Enum ? [] : BaseTypes(syntax),
-            [],
+            new MemberReader(first.Id, name, kind, source, diagnostics).Read(syntax),
             [],
             syntax.Select(DocComments.Summary).FirstOrDefault(d => d is not null),
             Text.ToRange(source, first.Syntax.Span),

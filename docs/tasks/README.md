@@ -87,7 +87,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0035](T-0035-canvas-gestures.md) | task | Gesture controller: boxes, notes, anchors, labels; provisional feedback | done | high | T-0034 |
 | [T-0036](T-0036-canvas-route-editing.md) | task | Route editing gestures | done | high | T-0035 |
 | [T-0037](T-0037-canvas-commands.md) | task | Context menus and commands | done | high | T-0034 |
-| [T-0038](T-0038-generic-method-ids.md) | task | Generic arity in method ids; explicit interface names in boxes (D-14 change) | review | medium | — |
+| [T-0038](T-0038-generic-method-ids.md) | task | Generic arity in method ids; explicit interface names in boxes (D-14 change) | done | medium | — |
 
 ## Phase 08 – 10 — Modules
 

@@ -3,7 +3,7 @@ id: T-0038
 type: task
 phase: 03-module-model
 module: model
-status: review
+status: done
 priority: medium
 depends-on: []
 ---

@@ -16,7 +16,10 @@ export const CANVAS_CSS = `
 .csd-root.csd-theme-dark { --csd-bg: var(--vscode-editor-background, #1e1e1e); --csd-fg: var(--vscode-editor-foreground, #d4d4d4);
   --csd-line: var(--vscode-editorWidget-border, #a0a0a0); --csd-box: var(--vscode-editorWidget-background, #252526);
   --csd-note: var(--vscode-editorWarning-background, #4b4520); --csd-note-line: var(--vscode-editorWarning-border, #c8b95a); }
-.csd-root.csd-theme-highContrast { --csd-line: var(--vscode-contrastBorder, #ffffff); --csd-accent: var(--vscode-contrastActiveBorder, #f38518); }
+.csd-root.csd-theme-highContrast { --csd-bg: var(--vscode-editor-background, #000000); --csd-fg: var(--vscode-editor-foreground, #ffffff);
+  --csd-line: var(--vscode-contrastBorder, #ffffff); --csd-box: var(--vscode-editorWidget-background, #000000);
+  --csd-muted: var(--vscode-descriptionForeground, #ffffff); --csd-accent: var(--vscode-contrastActiveBorder, #f38518);
+  --csd-note: var(--vscode-editorWarning-background, #000000); --csd-note-line: var(--vscode-editorWarning-border, #ffd700); }
 .csd-diagram { display: block; width: 100%; height: 100%; }
 .csd-diagram text { fill: var(--csd-fg); white-space: pre; }
 .csd-greyed { opacity: 0.45; filter: grayscale(1); }
@@ -46,7 +49,7 @@ export const CANVAS_CSS = `
 .csd-box [data-part="box"], .csd-box [data-part="header"], .csd-note [data-part="note"] { cursor: move; }
 .csd-label[data-part="label"] { cursor: move; }
 .csd-status { position: absolute; left: 8px; bottom: 8px; padding: 4px 8px; font: 12px sans-serif;
-  background: var(--vscode-inputValidation-errorBackground, #f8d7da); color: var(--csd-fg);
+  background: var(--vscode-inputValidation-errorBackground, #f8d7da); color: var(--vscode-inputValidation-errorForeground, #222222);
   border: 1px solid var(--vscode-inputValidation-errorBorder, #d33); max-width: 80%; white-space: pre-wrap; }
 .csd-menu { position: absolute; min-width: 180px; padding: 4px 0; font: 13px sans-serif; z-index: 10;
   background: var(--vscode-menu-background, var(--csd-box)); color: var(--vscode-menu-foreground, var(--csd-fg));

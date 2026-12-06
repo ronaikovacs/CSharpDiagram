@@ -226,8 +226,9 @@ function renderNote(note: Note, metrics: TextMetrics, selected: boolean, provisi
   const dx = bounds.x - note.bounds.x;
   const dy = bounds.y - note.bounds.y;
   if (note.connector !== undefined && note.connector.length > 1) {
-    // While a note is dragged its connector's note end moves with it.
-    const connector = note.connector.map((p, i) => (i === 0 ? { x: p.x + dx, y: p.y + dy } : p));
+    // While a note is dragged its connector's note end (the last point, diagram-contract 4.4) moves with it.
+    const last = note.connector.length - 1;
+    const connector = note.connector.map((p, i) => (i === last ? { x: p.x + dx, y: p.y + dy } : p));
     children.push(h("path", { d: pathData(connector), class: "csd-note-connector" }));
   }
 

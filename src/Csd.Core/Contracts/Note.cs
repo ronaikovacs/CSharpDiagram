@@ -5,5 +5,5 @@ namespace Csd.Core.Contracts;
 /// <param name="Text">The note text; may contain line breaks.</param>
 /// <param name="Bounds">Absolute bounds.</param>
 /// <param name="Owner">"file", a box id or a member id.</param>
-/// <param name="Connector">Dashed line from the note to its owner; absent for file notes.</param>
+/// <param name="Connector">Dashed line from the owner's border (first point) to the note's border (last point); absent for file notes.</param>
 public sealed record Note(string Id, string Text, Rect Bounds, string Owner, IReadOnlyList<Point>? Connector = null);

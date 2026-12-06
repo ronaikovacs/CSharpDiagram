@@ -565,7 +565,7 @@ export interface Note {
   bounds: Rect;
   /** "file", a box id or a member id. */
   owner: string;
-  /** Dashed line from the note to its owner; absent for file notes. */
+  /** Dashed line from the owner's border (first point) to the note's border (last point); absent for file notes. */
   connector?: Point[];
 }
 

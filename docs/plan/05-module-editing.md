@@ -1,6 +1,6 @@
 # Phase 05 — Module: Editing
 
-> Code: `Csd.Core.Editing` · Status: **ready for sign-off** (all tasks done 2026-12-07, PRs #16–#18).
+> Code: `Csd.Core.Editing` · Status: **done** · Signed off by the user on 2026-12-07. (all tasks done 2026-12-07, PRs #16–#18.)
 
 ## Goal
 

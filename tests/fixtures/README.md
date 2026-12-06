@@ -21,9 +21,4 @@ Rules:
 
 `AbstractFactory.csd` is a copy of [examples/AbstractFactory](../../examples/AbstractFactory/AbstractFactory.csd).
 
-`AbstractFactory.model.json` was **written by hand** (task T-0008), with the geometry taken from the hand-drawn [AbstractFactory.svg](../../examples/AbstractFactory/AbstractFactory.svg):
-
-- **Contents:** 12 boxes, 12 edges (6 realizations, 4 dependencies, 1 association, 1 aggregation) with 4 labels, and 3 notes.
-- **Box sizes:** these come from the SVG, not from the text metrics. The engine will compute different widths (for example 197.5 instead of 214 for IGuiFactory), so expect the first generated version to differ in sizes and in everything that depends on them.
-- **Anchor positions** of automatically routed ends are computed from the SVG points and rounded to 4 decimals.
-- **The aggregation `_button`** keeps the end of its `Draw(20, 760)` path, `(930, 20)`, as a point even though the line runs straight on to `(1060, 20)` (diagram-contract 4.2).
+`AbstractFactory.model.json` is the **engine's output** for it (a golden file). It replaced the hand-written version of task T-0008 on 2026-12-07 (P-01; the old file is in git history). To regenerate it after an intended change, run `CSD_UPDATE_GOLDEN=1 dotnet test` and review the diff.

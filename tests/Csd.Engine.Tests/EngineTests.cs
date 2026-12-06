@@ -36,7 +36,7 @@ public sealed class EngineTests : IAsyncLifetime
     public async Task RenderGivesTheGoldenEngineModel()
     {
         var result = await engine.Call<RenderResult>("diagram/render", new RenderParams("file:///AbstractFactory.csd", 5, Fixture, TextMetrics.Default));
-        var golden = JsonSerializer.Deserialize<RenderResult>(File.ReadAllText(Path.Combine(Root, "tests", "fixtures", "AbstractFactory.engine.model.json")), ContractJson.Options)!;
+        var golden = JsonSerializer.Deserialize<RenderResult>(File.ReadAllText(Path.Combine(Root, "tests", "fixtures", "AbstractFactory.model.json")), ContractJson.Options)!;
 
         Assert.Equal(5, result.DocumentVersion);
         Assert.Empty(result.Diagnostics);
@@ -71,17 +71,9 @@ public sealed class EngineTests : IAsyncLifetime
     {
         var parameters = new EditParams("file:///a.csd", 1, text, TextMetrics.Default, new MoveBoxEdit("S.Nope", 1, 2), Settings);
 
-        var error = await Assert.ThrowsAnyAsync<RemoteRpcException>(() => engine.Call<EditResult>("diagram/edit", parameters));
-
-        // A StreamJsonRpc client reads -32003 as its own ResponseSerializationFailure (P-02); vscode-jsonrpc keeps the code.
-        if (code == ErrorCodes.InvalidEdit)
-        {
-            Assert.IsType<RemoteSerializationException>(error);
-        }
-        else
-        {
-            Assert.Equal(code, Assert.IsType<RemoteInvocationException>(error).ErrorCode);
-        }
+        // Our codes start at -32010, so a StreamJsonRpc client keeps them (P-02).
+        var error = await Assert.ThrowsAsync<RemoteInvocationException>(() => engine.Call<EditResult>("diagram/edit", parameters));
+        Assert.Equal(code, error.ErrorCode);
     }
 
     [Fact]
@@ -113,8 +105,8 @@ public sealed class EngineTests : IAsyncLifetime
     {
         var parameters = new { uri = "file:///a.csd", documentVersion = 1, text = Fixture, metrics = TextMetrics.Default, edit = JsonDocument.Parse(edit).RootElement, settings = Settings };
 
-        // -32003 arrives as RemoteSerializationException in a StreamJsonRpc client (P-02).
-        await Assert.ThrowsAsync<RemoteSerializationException>(() => engine.Call<object>("diagram/edit", parameters));
+        var error = await Assert.ThrowsAsync<RemoteInvocationException>(() => engine.Call<object>("diagram/edit", parameters));
+        Assert.Equal(ErrorCodes.InvalidEdit, error.ErrorCode);
     }
 
     [Fact]

@@ -423,14 +423,14 @@ export interface EditSettings {
   grid?: number;
 }
 
-/** JSON-RPC error codes of the engine (diagram-contract 9.2). */
+/** JSON-RPC error codes of the engine (diagram-contract 9.2). From -32010 on: StreamJsonRpc uses -32000..-32004 for its own errors, so a .NET host would misread lower codes (P-02). */
 export const ErrorCodes = {
   /** Protocol version mismatch (`initialize`). */
-  unsupportedProtocol: -32001,
+  unsupportedProtocol: -32010,
   /** `diagram/edit` on text that has no model (syntax errors break the tree). */
-  unreadableText: -32002,
+  unreadableText: -32011,
   /** Unknown id, or an edit that does not apply to the element (diagram-contract 5.2). */
-  invalidEdit: -32003,
+  invalidEdit: -32012,
   /** Cancelled with `$/cancelRequest`. */
   requestCancelled: -32800,
 } as const;

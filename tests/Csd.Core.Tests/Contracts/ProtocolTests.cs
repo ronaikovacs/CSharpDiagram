@@ -127,9 +127,9 @@ public class ProtocolTests
     [Fact]
     public void ErrorCodesAreThoseOfSection9()
     {
-        Assert.Equal(-32001, ErrorCodes.UnsupportedProtocol);
-        Assert.Equal(-32002, ErrorCodes.UnreadableText);
-        Assert.Equal(-32003, ErrorCodes.InvalidEdit);
+        Assert.Equal(-32010, ErrorCodes.UnsupportedProtocol);
+        Assert.Equal(-32011, ErrorCodes.UnreadableText);
+        Assert.Equal(-32012, ErrorCodes.InvalidEdit);
         Assert.Equal(-32800, ErrorCodes.RequestCancelled);
     }
 

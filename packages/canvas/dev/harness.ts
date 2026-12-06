@@ -1,7 +1,7 @@
 // Dev harness (diagram-contract 10): shows the AbstractFactory engine model and logs the canvas messages.
 // There is no engine here, so edits are logged and answered with `editRejected`.
 import type { CanvasMessage, RenderResult } from "@csd/contract";
-import fixture from "../../../tests/fixtures/AbstractFactory.engine.model.json";
+import fixture from "../../../tests/fixtures/AbstractFactory.model.json";
 import { createCanvas } from "../src/index";
 
 const log = document.getElementById("log")!;

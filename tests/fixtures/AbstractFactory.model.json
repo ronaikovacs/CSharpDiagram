@@ -1,11 +1,11 @@
 {
   "documentVersion": 1,
+  "diagnostics": [],
   "model": {
-    "title": "Abstract Factory",
     "bounds": {
       "x": 40,
       "y": 20,
-      "width": 1193,
+      "width": 1166.4,
       "height": 660
     },
     "boxes": [
@@ -13,16 +13,16 @@
         "id": "Examples.AbstractFactory.IGuiFactory",
         "kind": "interface",
         "header": {
-          "stereotype": "interface",
           "name": "IGuiFactory",
           "italic": false,
-          "underline": false
+          "underline": false,
+          "stereotype": "interface"
         },
         "bounds": {
           "x": 520,
           "y": 40,
-          "width": 214,
-          "height": 78
+          "width": 197.5,
+          "height": 80
         },
         "positioned": true,
         "sized": false,
@@ -30,14 +30,14 @@
         "compartments": [
           {
             "kind": "operations",
-            "top": 38,
+            "top": 40,
             "lines": [
               {
                 "id": "Examples.AbstractFactory.IGuiFactory::CreateButton()",
-                "text": "+ CreateButton() : IButton",
+                "text": "\u002B CreateButton() : IButton",
                 "italic": false,
                 "underline": false,
-                "baseline": 54,
+                "baseline": 56,
                 "source": {
                   "start": {
                     "line": 26,
@@ -51,10 +51,10 @@
               },
               {
                 "id": "Examples.AbstractFactory.IGuiFactory::CreateCheckbox()",
-                "text": "+ CreateCheckbox() : ICheckbox",
+                "text": "\u002B CreateCheckbox() : ICheckbox",
                 "italic": false,
                 "underline": false,
-                "baseline": 70,
+                "baseline": 72,
                 "source": {
                   "start": {
                     "line": 27,
@@ -69,7 +69,6 @@
             ]
           }
         ],
-        "doc": "The abstract factory interface declares a set of methods that return different abstract products. These products are called a family and are related by a high-level theme or concept. Products of one family are usually able to collaborate among themselves. A family of products may have several variants, but the products of one variant are incompatible with the products of another variant.",
         "source": {
           "start": {
             "line": 21,
@@ -79,7 +78,8 @@
             "line": 28,
             "character": 1
           }
-        }
+        },
+        "doc": "The abstract factory interface declares a set of methods that return different abstract products. These products are called a family and are related by a high-level theme or concept. Products of one family are usually able to collaborate among themselves. A family of products may have several variants, but the products of one variant are incompatible with the products of another variant."
       },
       {
         "id": "Examples.AbstractFactory.WinFactory",
@@ -92,24 +92,23 @@
         "bounds": {
           "x": 420,
           "y": 240,
-          "width": 214,
-          "height": 66
+          "width": 197.5,
+          "height": 64
         },
         "positioned": true,
         "sized": false,
         "collapsed": false,
-        "fill": "aliceblue",
         "compartments": [
           {
             "kind": "operations",
-            "top": 26,
+            "top": 24,
             "lines": [
               {
                 "id": "Examples.AbstractFactory.WinFactory::CreateButton()",
-                "text": "+ CreateButton() : IButton",
+                "text": "\u002B CreateButton() : IButton",
                 "italic": false,
                 "underline": false,
-                "baseline": 42,
+                "baseline": 40,
                 "source": {
                   "start": {
                     "line": 41,
@@ -123,10 +122,10 @@
               },
               {
                 "id": "Examples.AbstractFactory.WinFactory::CreateCheckbox()",
-                "text": "+ CreateCheckbox() : ICheckbox",
+                "text": "\u002B CreateCheckbox() : ICheckbox",
                 "italic": false,
                 "underline": false,
-                "baseline": 58,
+                "baseline": 56,
                 "source": {
                   "start": {
                     "line": 42,
@@ -141,7 +140,6 @@
             ]
           }
         ],
-        "doc": "Concrete factories produce a family of products that belong to a single variant. The factory guarantees that the resulting products are compatible. Signatures of the concrete factory's methods return an abstract product, while inside the method a concrete product is instantiated.",
         "source": {
           "start": {
             "line": 37,
@@ -151,7 +149,9 @@
             "line": 43,
             "character": 1
           }
-        }
+        },
+        "fill": "aliceblue",
+        "doc": "Concrete factories produce a family of products that belong to a single variant. The factory guarantees that the resulting products are compatible. Signatures of the concrete factory\u0027s methods return an abstract product, while inside the method a concrete product is instantiated."
       },
       {
         "id": "Examples.AbstractFactory.MacFactory",
@@ -164,24 +164,23 @@
         "bounds": {
           "x": 660,
           "y": 240,
-          "width": 214,
-          "height": 66
+          "width": 197.5,
+          "height": 64
         },
         "positioned": true,
         "sized": false,
         "collapsed": false,
-        "fill": "honeydew",
         "compartments": [
           {
             "kind": "operations",
-            "top": 26,
+            "top": 24,
             "lines": [
               {
                 "id": "Examples.AbstractFactory.MacFactory::CreateButton()",
-                "text": "+ CreateButton() : IButton",
+                "text": "\u002B CreateButton() : IButton",
                 "italic": false,
                 "underline": false,
-                "baseline": 42,
+                "baseline": 40,
                 "source": {
                   "start": {
                     "line": 52,
@@ -195,10 +194,10 @@
               },
               {
                 "id": "Examples.AbstractFactory.MacFactory::CreateCheckbox()",
-                "text": "+ CreateCheckbox() : ICheckbox",
+                "text": "\u002B CreateCheckbox() : ICheckbox",
                 "italic": false,
                 "underline": false,
-                "baseline": 58,
+                "baseline": 56,
                 "source": {
                   "start": {
                     "line": 53,
@@ -213,7 +212,6 @@
             ]
           }
         ],
-        "doc": "Each concrete factory has a corresponding product variant.",
         "source": {
           "start": {
             "line": 48,
@@ -223,22 +221,24 @@
             "line": 54,
             "character": 1
           }
-        }
+        },
+        "fill": "honeydew",
+        "doc": "Each concrete factory has a corresponding product variant."
       },
       {
         "id": "Examples.AbstractFactory.IButton",
         "kind": "interface",
         "header": {
-          "stereotype": "interface",
           "name": "IButton",
           "italic": false,
-          "underline": false
+          "underline": false,
+          "stereotype": "interface"
         },
         "bounds": {
           "x": 1000,
           "y": 40,
-          "width": 120,
-          "height": 62
+          "width": 82.55,
+          "height": 64
         },
         "positioned": true,
         "sized": false,
@@ -246,14 +246,14 @@
         "compartments": [
           {
             "kind": "operations",
-            "top": 38,
+            "top": 40,
             "lines": [
               {
                 "id": "Examples.AbstractFactory.IButton::Paint()",
-                "text": "+ Paint()",
+                "text": "\u002B Paint()",
                 "italic": false,
                 "underline": false,
-                "baseline": 54,
+                "baseline": 56,
                 "source": {
                   "start": {
                     "line": 65,
@@ -268,7 +268,6 @@
             ]
           }
         ],
-        "doc": "Each distinct product of a product family should have a base interface. All variants of the product must implement this interface.",
         "source": {
           "start": {
             "line": 62,
@@ -278,7 +277,8 @@
             "line": 66,
             "character": 1
           }
-        }
+        },
+        "doc": "Each distinct product of a product family should have a base interface. All variants of the product must implement this interface."
       },
       {
         "id": "Examples.AbstractFactory.WinButton",
@@ -291,25 +291,23 @@
         "bounds": {
           "x": 900,
           "y": 200,
-          "width": 120,
-          "height": 50
+          "width": 70.44999999999999,
+          "height": 48
         },
         "positioned": true,
         "sized": false,
         "collapsed": false,
-        "fill": "aliceblue",
         "compartments": [
           {
             "kind": "operations",
-            "top": 26,
+            "top": 24,
             "lines": [
               {
                 "id": "Examples.AbstractFactory.WinButton::Paint()",
-                "text": "+ Paint()",
+                "text": "\u002B Paint()",
                 "italic": false,
                 "underline": false,
-                "baseline": 42,
-                "doc": "Renders a button in Windows style.",
+                "baseline": 40,
                 "source": {
                   "start": {
                     "line": 75,
@@ -319,12 +317,12 @@
                     "line": 75,
                     "character": 24
                   }
-                }
+                },
+                "doc": "Renders a button in Windows style."
               }
             ]
           }
         ],
-        "doc": "Concrete products are created by corresponding concrete factories.",
         "source": {
           "start": {
             "line": 71,
@@ -334,7 +332,9 @@
             "line": 76,
             "character": 1
           }
-        }
+        },
+        "fill": "aliceblue",
+        "doc": "Concrete products are created by corresponding concrete factories."
       },
       {
         "id": "Examples.AbstractFactory.MacButton",
@@ -347,25 +347,23 @@
         "bounds": {
           "x": 1100,
           "y": 200,
-          "width": 120,
-          "height": 50
+          "width": 70.44999999999999,
+          "height": 48
         },
         "positioned": true,
         "sized": false,
         "collapsed": false,
-        "fill": "honeydew",
         "compartments": [
           {
             "kind": "operations",
-            "top": 26,
+            "top": 24,
             "lines": [
               {
                 "id": "Examples.AbstractFactory.MacButton::Paint()",
-                "text": "+ Paint()",
+                "text": "\u002B Paint()",
                 "italic": false,
                 "underline": false,
-                "baseline": 42,
-                "doc": "Renders a button in macOS style.",
+                "baseline": 40,
                 "source": {
                   "start": {
                     "line": 82,
@@ -375,7 +373,8 @@
                     "line": 82,
                     "character": 24
                   }
-                }
+                },
+                "doc": "Renders a button in macOS style."
               }
             ]
           }
@@ -389,22 +388,23 @@
             "line": 83,
             "character": 1
           }
-        }
+        },
+        "fill": "honeydew"
       },
       {
         "id": "Examples.AbstractFactory.ICheckbox",
         "kind": "interface",
         "header": {
-          "stereotype": "interface",
           "name": "ICheckbox",
           "italic": false,
-          "underline": false
+          "underline": false,
+          "stereotype": "interface"
         },
         "bounds": {
           "x": 1000,
           "y": 380,
-          "width": 120,
-          "height": 62
+          "width": 82.55,
+          "height": 64
         },
         "positioned": true,
         "sized": false,
@@ -412,14 +412,14 @@
         "compartments": [
           {
             "kind": "operations",
-            "top": 38,
+            "top": 40,
             "lines": [
               {
                 "id": "Examples.AbstractFactory.ICheckbox::Paint()",
-                "text": "+ Paint()",
+                "text": "\u002B Paint()",
                 "italic": false,
                 "underline": false,
-                "baseline": 54,
+                "baseline": 56,
                 "source": {
                   "start": {
                     "line": 93,
@@ -434,7 +434,6 @@
             ]
           }
         ],
-        "doc": "The base interface of another product. All products can interact with each other, but proper interaction is possible only between products of the same concrete variant.",
         "source": {
           "start": {
             "line": 90,
@@ -444,7 +443,8 @@
             "line": 94,
             "character": 1
           }
-        }
+        },
+        "doc": "The base interface of another product. All products can interact with each other, but proper interaction is possible only between products of the same concrete variant."
       },
       {
         "id": "Examples.AbstractFactory.WinCheckbox",
@@ -457,25 +457,23 @@
         "bounds": {
           "x": 900,
           "y": 540,
-          "width": 120,
-          "height": 50
+          "width": 82.55,
+          "height": 48
         },
         "positioned": true,
         "sized": false,
         "collapsed": false,
-        "fill": "aliceblue",
         "compartments": [
           {
             "kind": "operations",
-            "top": 26,
+            "top": 24,
             "lines": [
               {
                 "id": "Examples.AbstractFactory.WinCheckbox::Paint()",
-                "text": "+ Paint()",
+                "text": "\u002B Paint()",
                 "italic": false,
                 "underline": false,
-                "baseline": 42,
-                "doc": "Renders a checkbox in Windows style.",
+                "baseline": 40,
                 "source": {
                   "start": {
                     "line": 101,
@@ -485,7 +483,8 @@
                     "line": 101,
                     "character": 24
                   }
-                }
+                },
+                "doc": "Renders a checkbox in Windows style."
               }
             ]
           }
@@ -499,7 +498,8 @@
             "line": 102,
             "character": 1
           }
-        }
+        },
+        "fill": "aliceblue"
       },
       {
         "id": "Examples.AbstractFactory.MacCheckbox",
@@ -512,25 +512,23 @@
         "bounds": {
           "x": 1100,
           "y": 540,
-          "width": 120,
-          "height": 50
+          "width": 82.55,
+          "height": 48
         },
         "positioned": true,
         "sized": false,
         "collapsed": false,
-        "fill": "honeydew",
         "compartments": [
           {
             "kind": "operations",
-            "top": 26,
+            "top": 24,
             "lines": [
               {
                 "id": "Examples.AbstractFactory.MacCheckbox::Paint()",
-                "text": "+ Paint()",
+                "text": "\u002B Paint()",
                 "italic": false,
                 "underline": false,
-                "baseline": 42,
-                "doc": "Renders a checkbox in macOS style.",
+                "baseline": 40,
                 "source": {
                   "start": {
                     "line": 109,
@@ -540,7 +538,8 @@
                     "line": 109,
                     "character": 24
                   }
-                }
+                },
+                "doc": "Renders a checkbox in macOS style."
               }
             ]
           }
@@ -554,7 +553,8 @@
             "line": 110,
             "character": 1
           }
-        }
+        },
+        "fill": "honeydew"
       },
       {
         "id": "Examples.AbstractFactory.Application",
@@ -576,14 +576,14 @@
         "compartments": [
           {
             "kind": "operations",
-            "top": 26,
+            "top": 24,
             "lines": [
               {
                 "id": "Examples.AbstractFactory.Application::Application(IGuiFactory)",
-                "text": "+ Application(factory : IGuiFactory)",
+                "text": "\u002B Application(factory : IGuiFactory)",
                 "italic": false,
                 "underline": false,
-                "baseline": 42,
+                "baseline": 40,
                 "source": {
                   "start": {
                     "line": 130,
@@ -597,10 +597,10 @@
               },
               {
                 "id": "Examples.AbstractFactory.Application::CreateUI()",
-                "text": "+ CreateUI()",
+                "text": "\u002B CreateUI()",
                 "italic": false,
                 "underline": false,
-                "baseline": 58,
+                "baseline": 56,
                 "source": {
                   "start": {
                     "line": 131,
@@ -614,10 +614,10 @@
               },
               {
                 "id": "Examples.AbstractFactory.Application::Paint()",
-                "text": "+ Paint()",
+                "text": "\u002B Paint()",
                 "italic": false,
                 "underline": false,
-                "baseline": 74,
+                "baseline": 72,
                 "source": {
                   "start": {
                     "line": 132,
@@ -632,7 +632,6 @@
             ]
           }
         ],
-        "doc": "The client code works with factories and products only through abstract types: IGuiFactory, IButton and ICheckbox. This lets you pass any factory or product subclass to the client code without breaking it.",
         "source": {
           "start": {
             "line": 120,
@@ -642,28 +641,28 @@
             "line": 133,
             "character": 1
           }
-        }
+        },
+        "doc": "The client code works with factories and products only through abstract types: IGuiFactory, IButton and ICheckbox. This lets you pass any factory or product subclass to the client code without breaking it."
       },
       {
         "id": "Examples.AbstractFactory.AppConfig",
         "kind": "record",
         "header": {
-          "stereotype": "record",
           "name": "AppConfig",
           "italic": false,
-          "underline": false
+          "underline": false,
+          "stereotype": "record"
         },
         "bounds": {
           "x": 40,
           "y": 520,
-          "width": 120,
-          "height": 38
+          "width": 70.44999999999999,
+          "height": 40
         },
         "positioned": true,
         "sized": false,
         "collapsed": true,
         "compartments": [],
-        "doc": "Application settings read at startup.",
         "source": {
           "start": {
             "line": 136,
@@ -673,7 +672,8 @@
             "line": 142,
             "character": 1
           }
-        }
+        },
+        "doc": "Application settings read at startup."
       },
       {
         "id": "Examples.AbstractFactory.ApplicationConfigurator",
@@ -686,8 +686,8 @@
         "bounds": {
           "x": 40,
           "y": 300,
-          "width": 287,
-          "height": 66
+          "width": 264.04999999999995,
+          "height": 64
         },
         "positioned": true,
         "sized": false,
@@ -695,14 +695,14 @@
         "compartments": [
           {
             "kind": "operations",
-            "top": 26,
+            "top": 24,
             "lines": [
               {
                 "id": "Examples.AbstractFactory.ApplicationConfigurator::Main()",
-                "text": "+ Main() : Application",
+                "text": "\u002B Main() : Application",
                 "italic": false,
                 "underline": false,
-                "baseline": 42,
+                "baseline": 40,
                 "source": {
                   "start": {
                     "line": 154,
@@ -719,7 +719,7 @@
                 "text": "- ReadApplicationConfigFile() : AppConfig",
                 "italic": false,
                 "underline": true,
-                "baseline": 58,
+                "baseline": 56,
                 "source": {
                   "start": {
                     "line": 155,
@@ -734,7 +734,6 @@
             ]
           }
         ],
-        "doc": "The application picks the factory type depending on the current configuration or environment settings and creates it at runtime (usually at the initialization stage).",
         "source": {
           "start": {
             "line": 149,
@@ -744,37 +743,39 @@
             "line": 156,
             "character": 1
           }
-        }
+        },
+        "doc": "The application picks the factory type depending on the current configuration or environment settings and creates it at runtime (usually at the initialization stage)."
       }
     ],
     "edges": [
       {
-        "id": "realization:Examples.AbstractFactory.WinFactory->IGuiFactory",
+        "id": "realization:Examples.AbstractFactory.WinFactory-\u003EIGuiFactory",
         "kind": "realization",
         "source": "Examples.AbstractFactory.WinFactory",
         "target": "Examples.AbstractFactory.IGuiFactory",
         "points": [
           {
-            "x": 527,
+            "x": 518.75,
             "y": 240
           },
           {
-            "x": 527,
+            "x": 518.75,
             "y": 210
           },
           {
-            "x": 607,
-            "y": 210
+            "x": 518.75,
+            "y": 132
           },
           {
-            "x": 607,
-            "y": 118
+            "x": 618.75,
+            "y": 132
+          },
+          {
+            "x": 618.75,
+            "y": 120
           }
         ],
         "routed": 2,
-        "route": [
-          30
-        ],
         "from": {
           "side": "top",
           "position": 0.5,
@@ -782,38 +783,42 @@
         },
         "to": {
           "side": "bottom",
-          "position": 0.4065,
+          "position": 0.5,
           "fixed": false
         },
-        "labels": []
+        "labels": [],
+        "route": [
+          30
+        ]
       },
       {
-        "id": "realization:Examples.AbstractFactory.MacFactory->IGuiFactory",
+        "id": "realization:Examples.AbstractFactory.MacFactory-\u003EIGuiFactory",
         "kind": "realization",
         "source": "Examples.AbstractFactory.MacFactory",
         "target": "Examples.AbstractFactory.IGuiFactory",
         "points": [
           {
-            "x": 767,
+            "x": 758.75,
             "y": 240
           },
           {
-            "x": 767,
+            "x": 758.75,
             "y": 210
           },
           {
-            "x": 647,
-            "y": 210
+            "x": 758.75,
+            "y": 132
           },
           {
-            "x": 647,
-            "y": 118
+            "x": 618.75,
+            "y": 132
+          },
+          {
+            "x": 618.75,
+            "y": 120
           }
         ],
         "routed": 2,
-        "route": [
-          30
-        ],
         "from": {
           "side": "top",
           "position": 0.5,
@@ -821,32 +826,35 @@
         },
         "to": {
           "side": "bottom",
-          "position": 0.5935,
+          "position": 0.5,
           "fixed": false
         },
-        "labels": []
+        "labels": [],
+        "route": [
+          30
+        ]
       },
       {
-        "id": "realization:Examples.AbstractFactory.WinButton->IButton",
+        "id": "realization:Examples.AbstractFactory.WinButton-\u003EIButton",
         "kind": "realization",
         "source": "Examples.AbstractFactory.WinButton",
         "target": "Examples.AbstractFactory.IButton",
         "points": [
           {
-            "x": 960,
+            "x": 935.225,
             "y": 200
           },
           {
-            "x": 960,
-            "y": 160
+            "x": 935.225,
+            "y": 116
           },
           {
-            "x": 1040,
-            "y": 160
+            "x": 1041.275,
+            "y": 116
           },
           {
-            "x": 1040,
-            "y": 102
+            "x": 1041.275,
+            "y": 104
           }
         ],
         "routed": 0,
@@ -857,32 +865,32 @@
         },
         "to": {
           "side": "bottom",
-          "position": 0.3333,
+          "position": 0.5,
           "fixed": false
         },
         "labels": []
       },
       {
-        "id": "realization:Examples.AbstractFactory.MacButton->IButton",
+        "id": "realization:Examples.AbstractFactory.MacButton-\u003EIButton",
         "kind": "realization",
         "source": "Examples.AbstractFactory.MacButton",
         "target": "Examples.AbstractFactory.IButton",
         "points": [
           {
-            "x": 1160,
+            "x": 1135.225,
             "y": 200
           },
           {
-            "x": 1160,
-            "y": 160
+            "x": 1135.225,
+            "y": 116
           },
           {
-            "x": 1080,
-            "y": 160
+            "x": 1041.275,
+            "y": 116
           },
           {
-            "x": 1080,
-            "y": 102
+            "x": 1041.275,
+            "y": 104
           }
         ],
         "routed": 0,
@@ -893,32 +901,32 @@
         },
         "to": {
           "side": "bottom",
-          "position": 0.6667,
+          "position": 0.5,
           "fixed": false
         },
         "labels": []
       },
       {
-        "id": "realization:Examples.AbstractFactory.WinCheckbox->ICheckbox",
+        "id": "realization:Examples.AbstractFactory.WinCheckbox-\u003EICheckbox",
         "kind": "realization",
         "source": "Examples.AbstractFactory.WinCheckbox",
         "target": "Examples.AbstractFactory.ICheckbox",
         "points": [
           {
-            "x": 960,
+            "x": 941.275,
             "y": 540
           },
           {
-            "x": 960,
-            "y": 490
+            "x": 941.275,
+            "y": 456
           },
           {
-            "x": 1036,
-            "y": 490
+            "x": 1024.765,
+            "y": 456
           },
           {
-            "x": 1036,
-            "y": 442
+            "x": 1024.765,
+            "y": 444
           }
         ],
         "routed": 0,
@@ -935,26 +943,26 @@
         "labels": []
       },
       {
-        "id": "realization:Examples.AbstractFactory.MacCheckbox->ICheckbox",
+        "id": "realization:Examples.AbstractFactory.MacCheckbox-\u003EICheckbox",
         "kind": "realization",
         "source": "Examples.AbstractFactory.MacCheckbox",
         "target": "Examples.AbstractFactory.ICheckbox",
         "points": [
           {
-            "x": 1160,
+            "x": 1141.275,
             "y": 540
           },
           {
-            "x": 1160,
-            "y": 490
+            "x": 1141.275,
+            "y": 456
           },
           {
-            "x": 1084,
-            "y": 490
+            "x": 1057.785,
+            "y": 456
           },
           {
-            "x": 1084,
-            "y": 442
+            "x": 1057.785,
+            "y": 444
           }
         ],
         "routed": 0,
@@ -971,166 +979,37 @@
         "labels": []
       },
       {
-        "id": "dependency:Examples.AbstractFactory.IGuiFactory->IButton",
-        "kind": "dependency",
-        "source": "Examples.AbstractFactory.IGuiFactory",
-        "target": "Examples.AbstractFactory.IButton",
-        "points": [
-          {
-            "x": 734,
-            "y": 90
-          },
-          {
-            "x": 1000,
-            "y": 90
-          }
-        ],
-        "routed": 0,
-        "from": {
-          "side": "right",
-          "position": 0.641,
-          "fixed": false
-        },
-        "to": {
-          "side": "left",
-          "position": 0.8065,
-          "fixed": false
-        },
-        "labels": []
-      },
-      {
-        "id": "dependency:Examples.AbstractFactory.IGuiFactory->ICheckbox",
-        "kind": "dependency",
-        "source": "Examples.AbstractFactory.IGuiFactory",
-        "target": "Examples.AbstractFactory.ICheckbox",
-        "points": [
-          {
-            "x": 734,
-            "y": 110
-          },
-          {
-            "x": 880,
-            "y": 110
-          },
-          {
-            "x": 880,
-            "y": 411
-          },
-          {
-            "x": 1000,
-            "y": 411
-          }
-        ],
-        "routed": 0,
-        "from": {
-          "side": "right",
-          "position": 0.8974,
-          "fixed": false
-        },
-        "to": {
-          "side": "left",
-          "position": 0.5,
-          "fixed": false
-        },
-        "labels": []
-      },
-      {
-        "id": "dependency:Examples.AbstractFactory.ApplicationConfigurator->Application",
-        "kind": "dependency",
-        "source": "Examples.AbstractFactory.ApplicationConfigurator",
-        "target": "Examples.AbstractFactory.Application",
-        "points": [
-          {
-            "x": 327,
-            "y": 333
-          },
-          {
-            "x": 357,
-            "y": 333
-          },
-          {
-            "x": 357,
-            "y": 193
-          },
-          {
-            "x": 357,
-            "y": 170
-          },
-          {
-            "x": 300,
-            "y": 170
-          }
-        ],
-        "routed": 3,
-        "route": [
-          30,
-          -140
-        ],
-        "from": {
-          "side": "right",
-          "position": 0.5,
-          "fixed": true
-        },
-        "to": {
-          "side": "right",
-          "position": 0.8125,
-          "fixed": false
-        },
-        "labels": []
-      },
-      {
-        "id": "dependency:Examples.AbstractFactory.ApplicationConfigurator->AppConfig",
-        "kind": "dependency",
-        "source": "Examples.AbstractFactory.ApplicationConfigurator",
-        "target": "Examples.AbstractFactory.AppConfig",
-        "points": [
-          {
-            "x": 120,
-            "y": 366
-          },
-          {
-            "x": 120,
-            "y": 520
-          }
-        ],
-        "routed": 0,
-        "from": {
-          "side": "bottom",
-          "position": 0.2787,
-          "fixed": false
-        },
-        "to": {
-          "side": "top",
-          "position": 0.6667,
-          "fixed": false
-        },
-        "labels": []
-      },
-      {
         "id": "association:Examples.AbstractFactory.Application::_factory",
         "kind": "association",
         "source": "Examples.AbstractFactory.Application",
         "target": "Examples.AbstractFactory.IGuiFactory",
-        "member": "Examples.AbstractFactory.Application::_factory",
         "points": [
           {
             "x": 300,
-            "y": 70
+            "y": 93.28
+          },
+          {
+            "x": 508,
+            "y": 93.28
+          },
+          {
+            "x": 508,
+            "y": 80
           },
           {
             "x": 520,
-            "y": 70
+            "y": 80
           }
         ],
         "routed": 0,
         "from": {
           "side": "right",
-          "position": 0.1875,
+          "position": 0.333,
           "fixed": false
         },
         "to": {
           "side": "left",
-          "position": 0.3846,
+          "position": 0.5,
           "fixed": false
         },
         "labels": [
@@ -1138,8 +1017,8 @@
             "role": "roleName",
             "text": "factory",
             "position": {
-              "x": 390,
-              "y": 58
+              "x": 396.64,
+              "y": 81.28
             },
             "anchor": "start",
             "underline": false,
@@ -1150,20 +1029,20 @@
             "text": "1",
             "position": {
               "x": 514,
-              "y": 64
+              "y": 74
             },
             "anchor": "end",
             "underline": false,
             "moved": false
           }
-        ]
+        ],
+        "member": "Examples.AbstractFactory.Application::_factory"
       },
       {
         "id": "aggregation:Examples.AbstractFactory.Application::_button",
         "kind": "aggregation",
         "source": "Examples.AbstractFactory.Application",
         "target": "Examples.AbstractFactory.IButton",
-        "member": "Examples.AbstractFactory.Application::_button",
         "points": [
           {
             "x": 170,
@@ -1178,19 +1057,15 @@
             "y": 20
           },
           {
-            "x": 1060,
+            "x": 1041.275,
             "y": 20
           },
           {
-            "x": 1060,
+            "x": 1041.275,
             "y": 40
           }
         ],
         "routed": 3,
-        "route": [
-          20,
-          760
-        ],
         "from": {
           "side": "top",
           "position": 0.5,
@@ -1206,7 +1081,7 @@
             "role": "roleName",
             "text": "- _button",
             "position": {
-              "x": 1054,
+              "x": 1035.275,
               "y": 34
             },
             "anchor": "end",
@@ -1217,14 +1092,167 @@
             "role": "multiplicity",
             "text": "0..1",
             "position": {
-              "x": 1066,
+              "x": 1047.275,
               "y": 34
             },
             "anchor": "start",
             "underline": false,
             "moved": false
           }
+        ],
+        "member": "Examples.AbstractFactory.Application::_button",
+        "route": [
+          20,
+          760
         ]
+      },
+      {
+        "id": "dependency:Examples.AbstractFactory.IGuiFactory-\u003EIButton",
+        "kind": "dependency",
+        "source": "Examples.AbstractFactory.IGuiFactory",
+        "target": "Examples.AbstractFactory.IButton",
+        "points": [
+          {
+            "x": 717.5,
+            "y": 66.64
+          },
+          {
+            "x": 746,
+            "y": 66.64
+          },
+          {
+            "x": 746,
+            "y": 72
+          },
+          {
+            "x": 1000,
+            "y": 72
+          }
+        ],
+        "routed": 0,
+        "from": {
+          "side": "right",
+          "position": 0.333,
+          "fixed": false
+        },
+        "to": {
+          "side": "left",
+          "position": 0.5,
+          "fixed": false
+        },
+        "labels": []
+      },
+      {
+        "id": "dependency:Examples.AbstractFactory.IGuiFactory-\u003EICheckbox",
+        "kind": "dependency",
+        "source": "Examples.AbstractFactory.IGuiFactory",
+        "target": "Examples.AbstractFactory.ICheckbox",
+        "points": [
+          {
+            "x": 717.5,
+            "y": 93.36
+          },
+          {
+            "x": 988,
+            "y": 93.36
+          },
+          {
+            "x": 988,
+            "y": 412
+          },
+          {
+            "x": 1000,
+            "y": 412
+          }
+        ],
+        "routed": 0,
+        "from": {
+          "side": "right",
+          "position": 0.667,
+          "fixed": false
+        },
+        "to": {
+          "side": "left",
+          "position": 0.5,
+          "fixed": false
+        },
+        "labels": []
+      },
+      {
+        "id": "dependency:Examples.AbstractFactory.ApplicationConfigurator-\u003EApplication",
+        "kind": "dependency",
+        "source": "Examples.AbstractFactory.ApplicationConfigurator",
+        "target": "Examples.AbstractFactory.Application",
+        "points": [
+          {
+            "x": 304.05,
+            "y": 332
+          },
+          {
+            "x": 334.05,
+            "y": 332
+          },
+          {
+            "x": 334.05,
+            "y": 192
+          },
+          {
+            "x": 334.05,
+            "y": 146.72
+          },
+          {
+            "x": 300,
+            "y": 146.72
+          }
+        ],
+        "routed": 3,
+        "from": {
+          "side": "right",
+          "position": 0.5,
+          "fixed": true
+        },
+        "to": {
+          "side": "right",
+          "position": 0.667,
+          "fixed": false
+        },
+        "labels": [],
+        "route": [
+          30,
+          -140
+        ]
+      },
+      {
+        "id": "dependency:Examples.AbstractFactory.ApplicationConfigurator-\u003EAppConfig",
+        "kind": "dependency",
+        "source": "Examples.AbstractFactory.ApplicationConfigurator",
+        "target": "Examples.AbstractFactory.AppConfig",
+        "points": [
+          {
+            "x": 172.025,
+            "y": 364
+          },
+          {
+            "x": 172.025,
+            "y": 540
+          },
+          {
+            "x": 110.45,
+            "y": 540
+          }
+        ],
+        "routed": 0,
+        "from": {
+          "side": "bottom",
+          "position": 0.5,
+          "fixed": false
+        },
+        "to": {
+          "side": "right",
+          "position": 0.5,
+          "fixed": false
+        },
+        "labels": []
       }
     ],
     "notes": [
@@ -1234,13 +1262,13 @@
         "bounds": {
           "x": 750,
           "y": 40,
-          "width": 122,
+          "width": 112.8,
           "height": 24
         },
         "owner": "Examples.AbstractFactory.IGuiFactory",
         "connector": [
           {
-            "x": 734,
+            "x": 717.5,
             "y": 52
           },
           {
@@ -1255,17 +1283,17 @@
         "bounds": {
           "x": 40,
           "y": 220,
-          "width": 260,
+          "width": 239.85,
           "height": 24
         },
         "owner": "Examples.AbstractFactory.Application",
         "connector": [
           {
-            "x": 60,
+            "x": 159.925,
             "y": 200
           },
           {
-            "x": 60,
+            "x": 159.925,
             "y": 220
           }
         ]
@@ -1276,13 +1304,13 @@
         "bounds": {
           "x": 900,
           "y": 640,
-          "width": 333,
+          "width": 306.4,
           "height": 40
         },
         "owner": "file"
       }
     ],
-    "hidden": []
-  },
-  "diagnostics": []
+    "hidden": [],
+    "title": "Abstract Factory"
+  }
 }

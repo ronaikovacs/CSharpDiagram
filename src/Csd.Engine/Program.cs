@@ -6,6 +6,8 @@ using Microsoft.Extensions.Logging;
 using StreamJsonRpc;
 
 // The engine process (diagram-contract 6.1): JSON-RPC over stdin/stdout with Content-Length framing; logs on stderr only.
+// The host reads stderr as UTF-8, also on Windows.
+Console.OutputEncoding = System.Text.Encoding.UTF8;
 using var loggerFactory = LoggerFactory.Create(builder => builder
     .SetMinimumLevel(LogLevel.Information)
     .AddSimpleConsole(options => options.SingleLine = true)

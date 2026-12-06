@@ -6,8 +6,6 @@
     <!-- Framework-dependent: started as `dotnet Csd.Engine.dll` (ADR 0003, spike T-0006). -->
     <UseAppHost>false</UseAppHost>
     <InvariantGlobalization>true</InvariantGlobalization>
-    <!-- ADR 0003: the shipped engine has no .pdb files. -->
-    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
   </PropertyGroup>
 
   <ItemGroup>

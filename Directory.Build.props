@@ -12,4 +12,8 @@
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <Deterministic>true</Deterministic>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <!-- ADR 0003: the shipped engine has no .pdb files. -->
+    <DebugType>none</DebugType>
+  </PropertyGroup>
 </Project>

@@ -1,4 +1,6 @@
 using Csd.Core.Contracts;
+using Csd.Core.Diagram;
+using Csd.Core.Model;
 using static Csd.Core.Tests.Editing.EditTestKit;
 
 namespace Csd.Core.Tests.Editing;
@@ -58,6 +60,26 @@ public class NoteAndVisibilityEditTests
         var text = "using Csd;\n[diagram: Note(\"f\", 1, 2)]\nnamespace S;\nclass T { }";
 
         Assert.Equal("using Csd;\n[diagram: Note(\"f\", 30, 40)]\nnamespace S;\nclass T { }", Apply(text, new MoveNoteEdit("note:file#0", 30, 40)));
+    }
+
+    [Fact]
+    public void MoveKeepsTheTextAsWritten()
+    {
+        var text = "using Csd;\n[diagram: Note(@\"b\\c\", 1, 2)]\nnamespace S;\nclass T { }";
+
+        Assert.Equal("using Csd;\n[diagram: Note(@\"b\\c\", 30, 40)]\nnamespace S;\nclass T { }", Apply(text, new MoveNoteEdit("note:file#0", 30, 40)));
+    }
+
+    [Theory]
+    [InlineData("\u2028")]
+    [InlineData("\u2029")]
+    [InlineData("\u0085")]
+    public void UnicodeLineBreaksAreEscaped(string lineBreak)
+    {
+        var result = Apply(Head + "class T { }", new AddNoteEdit("file", $"d{lineBreak}e", 1, 1));
+
+        Assert.DoesNotContain(lineBreak, result, StringComparison.Ordinal);
+        Assert.Equal($"d{lineBreak}e", DiagramBuilder.Build(CsdParser.Parse(result), TextMetrics.Default).Model.Notes.Single().Text);
     }
 
     [Fact]

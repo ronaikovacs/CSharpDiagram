@@ -3,7 +3,7 @@ id: T-0026
 type: task
 phase: 05-module-editing
 module: editing
-status: doing
+status: review
 priority: high
 depends-on: [T-0025]
 ---
@@ -25,3 +25,6 @@ Handlers `addNote`, `moveNote`, `setNoteText`, `deleteNote` (file notes absolute
 ## Result
 
 `Elements`, `NoteHandlers`, `VisibilityHandlers` in `Editing.Internal`; tests in `NoteAndVisibilityEditTests.cs`.
+
+Review fixes: `moveNote` replaces only x and y (text argument kept as written); string literals escape U+0085, U+2028, U+2029.
+Follow-ups (non-blocking, not done): positional records (`record T(L L)`) cannot take member attributes yet (csd-syntax 3.5).

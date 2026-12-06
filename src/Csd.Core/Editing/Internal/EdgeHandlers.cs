@@ -65,18 +65,23 @@ internal static class EdgeHandlers
         }
 
         static bool Kind(A a) => a is A.EdgeKind;
+        var member = c.Model.FindType(((Owner.Member)e.Owner).TypeId)!.Members.Single(m => m.Id == ((Owner.Member)e.Owner).Id);
+        var existing = member.Attributes.LastOrDefault(Kind) as A.EdgeKind;
         switch (edit.EdgeKind)
         {
-            case MemberEdgeKind.Association:
-                return AttributeWriter.RemoveAll(c.Text, e.Owner, a => a is A.EdgeKind { Kind: not Model.AssociationKind.Association });
             case MemberEdgeKind.None:
-                return AttributeWriter.Add(c.Text, e.Owner, "NoEdge", null);
+                // At most one kind attribute per member (csd-syntax 4.3): NoEdge replaces it.
+                return AttributeWriter.Add(AttributeWriter.RemoveAll(c.Text, e.Owner, Kind), e.Owner, "NoEdge", null);
+            case MemberEdgeKind.Association when existing is { Syntax.ArgumentList.Arguments.Count: > 0 }:
+                // Multiplicities stay: Composition("1..*") → Association("1..*") (diagram-contract 5.2).
+                return AttributeWriter.Rename(c.Text, e.Owner, Kind, "Association");
+            case MemberEdgeKind.Association:
+                return AttributeWriter.RemoveAll(c.Text, e.Owner, Kind);
             default:
                 var name = edit.EdgeKind.ToString();
-                var member = c.Model.FindType(((Owner.Member)e.Owner).TypeId)!.Members.Single(m => m.Id == ((Owner.Member)e.Owner).Id);
-                return member.Attributes.Any(Kind)
-                    ? AttributeWriter.Rename(c.Text, e.Owner, Kind, name)
-                    : AttributeWriter.Add(c.Text, e.Owner, name, null);
+                return existing is not null
+                    ? AttributeWriter.Rename(AttributeWriter.RemoveAll(c.Text, e.Owner, a => a is A.NoEdge), e.Owner, Kind, name)
+                    : AttributeWriter.Add(AttributeWriter.RemoveAll(c.Text, e.Owner, a => a is A.NoEdge), e.Owner, name, null);
         }
     }
 

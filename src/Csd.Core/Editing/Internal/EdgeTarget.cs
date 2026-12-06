@@ -44,9 +44,13 @@ internal sealed record EdgeTarget(Edge Edge, EdgeOrigin Origin, Owner Owner, Typ
             return Target is null && written is null;
         }
 
-        return Normalize(written.Text) == Normalize(Target.Text)
-            || (Simple(written.Name) == Simple(Target.Name) && written.Arguments.Count == Target.Arguments.Count);
+        return Same(written, Target);
     }
+
+    /// <summary>Same text, or same simple name with the same type arguments, recursively (<c>N.IRepo&lt;Order&gt;</c> = <c>IRepo&lt;Order&gt;</c> ≠ <c>IRepo&lt;Customer&gt;</c>).</summary>
+    private static bool Same(TypeRef a, TypeRef b) =>
+        Normalize(a.Text) == Normalize(b.Text)
+        || (Simple(a.Name) == Simple(b.Name) && a.Arguments.Count == b.Arguments.Count && a.Arguments.Zip(b.Arguments).All(p => Same(p.First, p.Second)));
 
     private static TypeRef? TargetOf(A attribute) => attribute switch
     {

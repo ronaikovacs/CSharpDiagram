@@ -19,8 +19,10 @@ internal static class NoteHandlers
     {
         var (owner, ownerId, index) = Elements.Note(c, edit.Note);
         var origin = OwnerAndOrigin(c, ownerId).Origin;
-        var text = c.Diagram.Model.Notes.Single(n => n.Id == edit.Note).Text;
-        return AttributeWriter.ReplaceAt(c.Text, owner, a => a is A.Note, index, "Note", Arguments(text, edit.X - origin.X, edit.Y - origin.Y, c));
+        var (x, y) = (Coordinates.Whole(edit.X - origin.X, c.Settings.Grid), Coordinates.Whole(edit.Y - origin.Y, c.Settings.Grid));
+
+        // Only x and y change; the text argument stays as written (verbatim strings, constants).
+        return AttributeWriter.ReplaceAt(c.Text, owner, a => a is A.Note, index, "Note", current => $"{current[0]}, {Coordinates.Int(x)}, {Coordinates.Int(y)}");
     }
 
     public static string SetText(SetNoteTextEdit edit, EditContext c)

@@ -3,7 +3,7 @@ id: T-0027
 type: task
 phase: 05-module-editing
 module: editing
-status: doing
+status: review
 priority: high
 depends-on: [T-0025]
 ---
@@ -26,3 +26,6 @@ Decision D-41.
 ## Result
 
 `EdgeTarget`, `EdgeHandlers`, `AttributeWriter.Rename`; tests in `EdgeEditTests.cs`.
+
+Review fixes: generic targets compare type arguments (D-41 amended); `setEdgeKind none/association` per D-42; `Rename` keeps a `Csd.` qualifier.
+Follow-ups (non-blocking, not done): the string form rewrites `nameof(T)` to `"T"`; `moveLabel` writes the shown role-name text into `Label`.

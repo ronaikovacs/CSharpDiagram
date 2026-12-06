@@ -116,12 +116,35 @@ public class EdgeEditTests
     [InlineData("public L L { get; }", MemberEdgeKind.Composition, "[Composition] public L L { get; }")]
     [InlineData("[Aggregation, From(Side.Top)] public L L { get; }", MemberEdgeKind.Association, "[From(Side.Top)] public L L { get; }")]
     [InlineData("public L L { get; }", MemberEdgeKind.None, "[NoEdge] public L L { get; }")]
+    [InlineData("[Composition(\"1..*\", \"1\")] public L L { get; }", MemberEdgeKind.None, "[NoEdge] public L L { get; }")]
+    [InlineData("[Composition(\"1..*\", \"1\")] public L L { get; }", MemberEdgeKind.Association, "[Association(\"1..*\", \"1\")] public L L { get; }")]
     public void SetEdgeKind(string member, MemberEdgeKind kind, string expected)
     {
         var text = $"{Head}class T {{ {member} }} class L {{ }}";
         var id = DiagramBuilder.Build(CsdParser.Parse(text), TextMetrics.Default).Model.Edges.Single().Id;
 
         Assert.Equal($"{Head}class T {{ {expected} }} class L {{ }}", Apply(text, new SetEdgeKindEdit(id, kind)));
+    }
+
+    [Fact]
+    public void QualifiedKindsKeepTheirQualifier()
+    {
+        const string text = "namespace S;\nclass T { [Csd.Composition] public L L { get; } } class L { }";
+
+        Assert.Equal("namespace S;\nclass T { [Csd.Aggregation] public L L { get; } } class L { }", Apply(text, new SetEdgeKindEdit("composition:S.T::L", MemberEdgeKind.Aggregation)));
+    }
+
+    [Fact]
+    public void GenericTargetsWithDifferentArgumentsAreDifferentEdges()
+    {
+        var text = Head + "interface IRepo<T> { } class Order { } class Customer { }\n[From<IRepo<Customer>>(Side.Top)]\nclass R : IRepo<Order>, IRepo<Customer> { }";
+        var id = DiagramBuilder.Build(CsdParser.Parse(text), TextMetrics.Default).Model.Edges.Single(e => e.Id.Contains("Order", StringComparison.Ordinal)).Id;
+
+        var result = Apply(text, new SetAnchorEdit(id, AnchorEnd.From, Side.Left, 0.5));
+
+        Assert.Contains("From<IRepo<Customer>>(Side.Top)", result, StringComparison.Ordinal);
+        Assert.Contains("From<IRepo<Order>>(Side.Left)", result, StringComparison.Ordinal);
+        Assert.Contains("From<IRepo<Customer>>(Side.Top)", Apply(text, new ResetAnchorEdit(id, AnchorEnd.From)), StringComparison.Ordinal);
     }
 
     [Fact]

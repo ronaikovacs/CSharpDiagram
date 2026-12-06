@@ -92,7 +92,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0040](T-0040-note-line-box-drag.md) | bug | Note line follows a dragged class | done | high | — |
 | [T-0041](T-0041-signoff-and-parked.md) | chore | Sign-off 03–07; P-01 golden fixture, P-02 error codes, P-03 no-op rule | done | high | — |
 
-## Phase 08 — VS Code extension (ready for sign-off)
+## Phase 08 — VS Code extension (done, signed off 2026-12-07)
 
 | Id | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|

@@ -1,6 +1,6 @@
 # Phase 08 — Module: VS Code extension
 
-> Code: `packages/vscode` · Status: **ready for sign-off** (contract and tasks approved by the user 2026-12-07; all tasks done 2026-12-07, see [day report](../reports/2026-12-07-day.md)).
+> Code: `packages/vscode` · Status: **done** · Signed off by the user on 2026-12-07 after hand testing (contract and tasks approved by the user 2026-12-07; all tasks done 2026-12-07, see [day report](../reports/2026-12-07-day.md)).
 
 ## Goal
 

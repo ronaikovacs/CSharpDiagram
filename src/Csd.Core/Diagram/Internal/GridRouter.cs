@@ -21,7 +21,9 @@ internal sealed class GridRouter : IEdgeRouter
     public IReadOnlyList<Route> Route(IReadOnlyList<Box> boxes, IReadOnlyList<Rect> obstacles, IReadOnlyList<DerivedEdge> edges)
     {
         var byId = boxes.ToDictionary(b => b.Id, b => b.Bounds, StringComparer.Ordinal);
-        var all = boxes.Select(b => Inflate(b.Bounds, Margin)).Concat(obstacles.Select(r => Inflate(r, NoteMargin))).ToList();
+        var all = boxes.Select(b => new Obstacle(b.Bounds, Inflate(b.Bounds, Margin), true))
+            .Concat(obstacles.Select(r => new Obstacle(r, Inflate(r, NoteMargin), false)))
+            .ToList();
         var requests = edges.Select(e => Request.Of(e, byId[e.Source], byId[e.Target])).ToList();
 
         var paths = RouteAll(requests, all);
@@ -34,13 +36,17 @@ internal sealed class GridRouter : IEdgeRouter
         return [.. requests.Select((r, i) => Result(r, paths[i]))];
     }
 
-    private static List<Path> RouteAll(List<Request> requests, List<Rect> obstacles)
+    private static List<Path> RouteAll(List<Request> requests, List<Obstacle> obstacles)
     {
         var occupied = new Occupancy();
         var result = new List<Path>();
         foreach (var request in requests)
         {
-            var path = RouteOne(request, obstacles, occupied, Window) ?? RouteOne(request, obstacles, occupied, 0) ?? Fallback(request);
+            // Narrow window first, then the whole diagram, then without margins (gaps under 2 × margin), then a best-effort L.
+            var path = RouteOne(request, obstacles, occupied, Window, tight: false)
+                ?? RouteOne(request, obstacles, occupied, 0, tight: false)
+                ?? RouteOne(request, obstacles, occupied, 0, tight: true)
+                ?? Fallback(request, obstacles);
             occupied.Add(path.Points.Skip(path.Routed > 0 ? path.Routed - 1 : 0).ToList());
             result.Add(path);
         }
@@ -61,13 +67,13 @@ internal sealed class GridRouter : IEdgeRouter
             if (r.From is null && pts.Count > 1)
             {
                 var side = SideAt(r.Source, pts[0]);
-                ends.Add((i, false, r.Edge.Source, side, Along(side, pts[1])));
+                ends.Add((i, false, r.Edge.Source, side, Along(side, pts.Count > 2 ? pts[2] : pts[^1])));
             }
 
             if (r.To is null && !r.Tree && pts.Count > 1)
             {
                 var side = SideAt(r.Target, pts[^1]);
-                ends.Add((i, true, r.Edge.Target, side, Along(side, pts[^2])));
+                ends.Add((i, true, r.Edge.Target, side, Along(side, pts.Count > 2 ? pts[^3] : pts[0])));
             }
         }
 
@@ -94,10 +100,10 @@ internal sealed class GridRouter : IEdgeRouter
     {
         var pts = path.Points;
         var from = original.From is { } f
-            ? new Anchor(f.Side, f.At, true)
+            ? new Anchor(f.Side, f.At, original.FromFixed)
             : Free(original.Source, pts[0]);
         var to = original.To is { } t
-            ? new Anchor(t.Side, t.At, true)
+            ? new Anchor(t.Side, t.At, original.ToFixed)
             : Free(original.Target, pts[^1]);
         return new Route(pts, path.Routed, from, to);
 
@@ -111,21 +117,31 @@ internal sealed class GridRouter : IEdgeRouter
 
     // --- One edge ----------------------------------------------------------------------------
 
-    private static Path? RouteOne(Request r, List<Rect> all, Occupancy occupied, double window)
+    private static Path? RouteOne(Request r, List<Obstacle> all, Occupancy occupied, double window, bool tight)
     {
-        var (starts, goals) = Terminals(r);
-        var obstacles = all.Where(o => !starts.Any(s => Inside(o, s.Stub)) && !goals.Any(g => Inside(o, g.Stub))).ToList();
-        var terminals = starts.Select(s => s.Stub).Concat(goals.Select(g => g.Stub)).ToList();
+        var (starts, goals) = Terminals(r, all);
+        var stubs = starts.Select(s => s.Stub).Concat(goals.Select(g => g.Stub)).ToList();
+
+        // A box holding a stub (a Draw that ends inside it) is not an obstacle for this edge; a margin holding one shrinks.
+        var obstacles = all
+            .Where(o => !stubs.Any(p => Inside(o.Raw, p)))
+            .Select(o => tight || stubs.Any(p => Inside(o.Inflated, p)) ? o.Raw : o.Inflated)
+            .ToList();
+        var terminals = new List<Point>(stubs);
+        Rect? limit = null;
         if (window > 0)
         {
-            var (x0, x1) = (terminals.Min(p => p.X) - window, terminals.Max(p => p.X) + window);
-            var (y0, y1) = (terminals.Min(p => p.Y) - window, terminals.Max(p => p.Y) + window);
-            obstacles = [.. obstacles.Where(o => o.X + o.Width > x0 && o.X < x1 && o.Y + o.Height > y0 && o.Y < y1)];
-            terminals.Add(new Point(Math.Min(x0, obstacles.Select(o => o.X).DefaultIfEmpty(x0).Min()) - Margin, Math.Min(y0, obstacles.Select(o => o.Y).DefaultIfEmpty(y0).Min()) - Margin));
-            terminals.Add(new Point(Math.Max(x1, obstacles.Select(o => o.X + o.Width).DefaultIfEmpty(x1).Max()) + Margin, Math.Max(y1, obstacles.Select(o => o.Y + o.Height).DefaultIfEmpty(y1).Max()) + Margin));
+            // Obstacles are clipped to the window and overhang its frame, so the frame is only usable where it is free.
+            var frame = new Rect(stubs.Min(p => p.X) - window, stubs.Min(p => p.Y) - window, 0, 0);
+            frame = frame with { Width = stubs.Max(p => p.X) + window - frame.X, Height = stubs.Max(p => p.Y) + window - frame.Y };
+            var clip = Inflate(frame, 1);
+            obstacles = [.. obstacles.Select(o => Intersection(o, clip)).OfType<Rect>()];
+            terminals.Add(new Point(frame.X, frame.Y));
+            terminals.Add(new Point(frame.X + frame.Width, frame.Y + frame.Height));
+            limit = frame;
         }
 
-        var grid = new Grid(obstacles, terminals);
+        var grid = new Grid(obstacles, terminals, limit);
         var found = new Search(grid, occupied).Run(starts, goals);
         if (found is null)
         {
@@ -136,11 +152,24 @@ internal sealed class GridRouter : IEdgeRouter
         return Assemble(starts[start], goals[goal], nodes, r.Draw is null ? 0 : starts[start].Prefix.Count);
     }
 
-    private static Path Fallback(Request r)
+    /// <summary>No route exists (boxes overlap or enclose an end): the L-shape through the fewest boxes, then the shortest.</summary>
+    private static Path Fallback(Request r, List<Obstacle> all)
     {
-        var (starts, goals) = Terminals(r);
-        var (s, g) = (starts[0], goals[0]);
-        return Assemble(s, g, [s.Stub, new Point(s.Stub.X, g.Stub.Y), g.Stub], r.Draw is null ? 0 : s.Prefix.Count);
+        var (starts, goals) = Terminals(r, all);
+        var boxes = all.Where(o => o.IsBox).Select(o => o.Raw).ToList();
+        var routed = r.Draw is null ? 0 : starts[0].Prefix.Count;
+        return starts
+            .SelectMany(s => goals.SelectMany(g => new[] { new Point(s.Stub.X, g.Stub.Y), new Point(g.Stub.X, s.Stub.Y) }
+                .Select(corner => Assemble(s, g, [s.Stub, corner, g.Stub], routed))))
+            .Select((path, order) => (path, order, Crossings: Crossings(path, boxes), Length: PathLength(path.Points)))
+            .OrderBy(c => c.Crossings).ThenBy(c => c.Length).ThenBy(c => c.order)
+            .First().path;
+
+        static int Crossings(Path path, List<Rect> boxes)
+        {
+            var pts = path.Points.Skip(Math.Max(0, path.Routed - 1)).ToList();
+            return boxes.Count(b => pts.Zip(pts.Skip(1)).Any(seg => HitsInterior(b, seg.First, seg.Second)));
+        }
     }
 
     /// <summary>The written prefix stays as it is; the automatic part is simplified to its corners.</summary>
@@ -153,6 +182,24 @@ internal sealed class GridRouter : IEdgeRouter
         }
 
         return new Path(Simplify([.. start.Prefix, .. auto]), 0);
+    }
+
+    /// <summary>Start and goal candidates; free candidates whose stub lies inside a box are dropped while others remain.</summary>
+    private static (List<Terminal> Starts, List<Terminal> Goals) Terminals(Request r, List<Obstacle> all)
+    {
+        var (starts, goals) = Terminals(r);
+        bool Clear(Terminal t) => !all.Any(o => o.IsBox && Inside(o.Raw, t.Stub));
+        if (r.From is null && starts.Any(Clear))
+        {
+            starts = [.. starts.Where(Clear)];
+        }
+
+        if (r.To is null && goals.Any(Clear))
+        {
+            goals = [.. goals.Where(Clear)];
+        }
+
+        return (starts, goals);
     }
 
     private static (List<Terminal> Starts, List<Terminal> Goals) Terminals(Request r)
@@ -311,10 +358,13 @@ internal sealed class GridRouter : IEdgeRouter
         private readonly Dictionary<double, int> _xIndex;
         private readonly Dictionary<double, int> _yIndex;
 
-        public Grid(List<Rect> obstacles, List<Point> terminals)
+        /// <param name="obstacles">Rectangles whose interiors block.</param>
+        /// <param name="terminals">Points that must be grid nodes.</param>
+        /// <param name="limit">If set, no grid line lies outside it.</param>
+        public Grid(List<Rect> obstacles, List<Point> terminals, Rect? limit)
         {
-            _xs = Coordinates(obstacles.SelectMany(o => new[] { o.X, o.X + o.Width }).Concat(terminals.Select(p => p.X)));
-            _ys = Coordinates(obstacles.SelectMany(o => new[] { o.Y, o.Y + o.Height }).Concat(terminals.Select(p => p.Y)));
+            _xs = Coordinates(obstacles.SelectMany(o => new[] { o.X, o.X + o.Width }).Concat(terminals.Select(p => p.X)), limit?.X, limit?.X + limit?.Width);
+            _ys = Coordinates(obstacles.SelectMany(o => new[] { o.Y, o.Y + o.Height }).Concat(terminals.Select(p => p.Y)), limit?.Y, limit?.Y + limit?.Height);
             (Width, Height) = (_xs.Length, _ys.Length);
             _xIndex = _xs.Select((v, i) => (v, i)).ToDictionary(t => t.v, t => t.i);
             _yIndex = _ys.Select((v, i) => (v, i)).ToDictionary(t => t.v, t => t.i);
@@ -381,9 +431,9 @@ internal sealed class GridRouter : IEdgeRouter
             return i >= 0 ? i : ~i;
         }
 
-        private static double[] Coordinates(IEnumerable<double> raw)
+        private static double[] Coordinates(IEnumerable<double> raw, double? min, double? max)
         {
-            var sorted = raw.Select(Snap).Distinct().Order().ToList();
+            var sorted = raw.Where(v => v >= (min ?? double.MinValue) - Eps && v <= (max ?? double.MaxValue) + Eps).Select(Snap).Distinct().Order().ToList();
             var middles = sorted.Zip(sorted.Skip(1), (a, b) => Snap((a + b) / 2));
             return [.. sorted.Concat(middles).Distinct().Order()];
         }
@@ -430,6 +480,12 @@ internal sealed class GridRouter : IEdgeRouter
     /// <summary>An edge to route; <see cref="From"/> and <see cref="To"/> are null where the router chooses.</summary>
     private sealed record Request(DerivedEdge Edge, Rect Source, Rect Target, End? From, End? To, IReadOnlyList<int>? Draw, bool Tree)
     {
+        /// <summary>True if <c>From</c> was written (not a default chosen here).</summary>
+        public bool FromFixed => Edge.From is not null;
+
+        /// <summary>True if <c>To</c> was written.</summary>
+        public bool ToFixed => Edge.To is not null;
+
         public static Request Of(DerivedEdge e, Rect source, Rect target)
         {
             var from = e.From is { } f ? new End(f.Side, Math.Clamp(f.At, 0, 1)) : null;
@@ -449,6 +505,9 @@ internal sealed class GridRouter : IEdgeRouter
     }
 
     private sealed record End(Side Side, double At);
+
+    /// <summary>A box or note, as it is and with its clearance.</summary>
+    private sealed record Obstacle(Rect Raw, Rect Inflated, bool IsBox);
 
     /// <summary>Start: leave <see cref="Stub"/> moving in <see cref="Dir"/>; goal: arrive at it moving in <see cref="Dir"/>.</summary>
     private sealed record Terminal(Point Stub, Dir Dir, List<Point> Prefix, Point Anchor, double Penalty);
@@ -518,6 +577,21 @@ internal sealed class GridRouter : IEdgeRouter
     private static bool Inside(Rect r, Point p) => p.X > r.X + Eps && p.X < r.X + r.Width - Eps && p.Y > r.Y + Eps && p.Y < r.Y + r.Height - Eps;
 
     private static double Length(Point a, Point b) => Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y);
+
+    private static double PathLength(IReadOnlyList<Point> points) => points.Zip(points.Skip(1)).Sum(s => Length(s.First, s.Second));
+
+    private static Rect? Intersection(Rect a, Rect b)
+    {
+        var (x0, y0) = (Math.Max(a.X, b.X), Math.Max(a.Y, b.Y));
+        var (x1, y1) = (Math.Min(a.X + a.Width, b.X + b.Width), Math.Min(a.Y + a.Height, b.Y + b.Height));
+        return x1 > x0 && y1 > y0 ? new Rect(x0, y0, x1 - x0, y1 - y0) : null;
+    }
+
+    /// <summary>True if the axis-parallel segment a–b runs through the interior of <paramref name="r"/>.</summary>
+    private static bool HitsInterior(Rect r, Point a, Point b) =>
+        Math.Abs(a.Y - b.Y) < Eps
+            ? a.Y > r.Y + Eps && a.Y < r.Y + r.Height - Eps && Math.Min(a.X, b.X) < r.X + r.Width - Eps && Math.Max(a.X, b.X) > r.X + Eps
+            : a.X > r.X + Eps && a.X < r.X + r.Width - Eps && Math.Min(a.Y, b.Y) < r.Y + r.Height - Eps && Math.Max(a.Y, b.Y) > r.Y + Eps;
 
     private static double Snap(double v) => Math.Round(v, 3);
 

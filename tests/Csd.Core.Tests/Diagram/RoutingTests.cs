@@ -153,6 +153,45 @@ public class RoutingTests
         AssertSound(model);
     }
 
+    [Fact]
+    public void SelfAssociationDefaultsAreNotFixed()
+    {
+        var edge = Build("[Position(100, 100)] class Node { public Node? Next { get; } }").Model.Edges.Single();
+
+        Assert.False(edge.From.Fixed);
+        Assert.False(edge.To.Fixed);
+    }
+
+    [Fact]
+    public void CloseNeighboursStayObstacles()
+    {
+        AssertSound(Build("[Position(100, 100)] class A { public C C { get; } } [Position(130, 90)] class B {} [Position(600, 100)] class C {}").Model);
+    }
+
+    [Fact]
+    public void WideObstaclesDoNotHideOthersFromTheWindow()
+    {
+        var wide = string.Concat(Enumerable.Repeat("int a", 1)) + new string('x', 480);
+        AssertSound(Build($"[Position(100, 100)] class A {{ public C C {{ get; }} }} [Position(100, 400)] class C {{}} [Position(-2000, 250)] class W {{ int {wide}; }} [Position(800, 90)] class O2 {{}}").Model);
+    }
+
+    [Fact]
+    public void EnclosedBoxNeverRoutesThroughItself()
+    {
+        var model = Build("""
+            [Position(300, 300)] class X { public Far F { get; } }
+            [Position(250, 230), Size(200, 60)] class N1 {}
+            [Position(250, 340), Size(200, 60)] class S1 {}
+            [Position(230, 230), Size(15, 170)] class W1 {}
+            [Position(380, 230), Size(15, 170)] class E1 {}
+            [Position(900, 900)] class Far {}
+            """).Model;
+        var edge = model.Edges.Single();
+        var x = model.Boxes.Single(b => b.Id == "S.X").Bounds;
+
+        Assert.All(edge.Points.Zip(edge.Points.Skip(1)), s => Assert.False(HitsInterior(x, s.First, s.Second), $"{s} crosses X"));
+    }
+
     // --- Properties ----------------------------------------------------------------------------
 
     [Theory]
@@ -164,7 +203,11 @@ public class RoutingTests
     [InlineData(6)]
     [InlineData(7)]
     [InlineData(8)]
-    public void RandomLayoutsNeverCrossABox(int seed)
+    [InlineData(9, 140, 120)]
+    [InlineData(10, 140, 120)]
+    [InlineData(11, 140, 120)]
+    [InlineData(12, 140, 120)]
+    public void RandomLayoutsNeverCrossABox(int seed, int dx = 260, int dy = 220)
     {
         var random = new Random(seed);
         var sb = new StringBuilder();
@@ -173,7 +216,7 @@ public class RoutingTests
         {
             var refs = string.Concat(Enumerable.Range(0, random.Next(0, 3)).Select(_ => random.Next(n)).Distinct().Where(j => j != i).Select(j => $" public T{j} M{j} {{ get; }}"));
             var baseType = i > 0 && random.Next(3) == 0 ? $" : T{random.Next(i)}" : "";
-            sb.AppendLine($"[Position({(i % 4 * 260) + random.Next(0, 80)}, {(i / 4 * 220) + random.Next(0, 80)})] class T{i}{baseType} {{{refs} }}");
+            sb.AppendLine($"[Position({(i % 4 * dx) + random.Next(0, 80)}, {(i / 4 * dy) + random.Next(0, 80)})] class T{i}{baseType} {{{refs} }}");
         }
 
         var first = Build(sb.ToString()).Model;

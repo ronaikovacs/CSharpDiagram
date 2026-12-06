@@ -3,7 +3,7 @@ id: T-0030
 type: task
 phase: 06-module-engine-host
 module: service
-status: review
+status: done
 priority: high
 depends-on: []
 ---

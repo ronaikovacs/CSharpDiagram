@@ -1,6 +1,6 @@
 # Phase 06 — Module: Engine host
 
-> Code: `Csd.Core.Service` + `src/Csd.Engine` · Status: **in progress** (contract written 2026-12-06, overnight run).
+> Code: `Csd.Core.Service` + `src/Csd.Engine` · Status: **ready for sign-off** (all tasks done 2026-12-07, PR #19).
 
 ## Goal
 

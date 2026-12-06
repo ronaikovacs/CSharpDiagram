@@ -1,6 +1,6 @@
 # Phase 08 — Module: VS Code extension
 
-> Code: `packages/vscode` · Status: **in progress** (contract written 2026-12-07; waiting for the user's approval of contract and tasks).
+> Code: `packages/vscode` · Status: **in progress** (contract and tasks approved by the user 2026-12-07).
 
 ## Goal
 

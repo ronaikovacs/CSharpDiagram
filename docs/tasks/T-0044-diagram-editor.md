@@ -3,7 +3,7 @@ id: T-0044
 type: task
 phase: 08-module-vscode
 module: vscode
-status: review
+status: done
 priority: high
 depends-on: [T-0042, T-0043]
 ---

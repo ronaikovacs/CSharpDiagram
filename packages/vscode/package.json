@@ -15,7 +15,8 @@
   ],
   "main": "./dist/extension.js",
   "activationEvents": [
-    "onLanguage:csd"
+    "onLanguage:csd",
+    "workspaceContains:**/*.csd"
   ],
   "extensionDependencies": [
     "ms-dotnettools.vscode-dotnet-runtime"

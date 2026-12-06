@@ -2,6 +2,7 @@
 import type { EditParams, RenderParams } from "@csd/contract";
 import * as vscode from "vscode";
 import type { CancellationToken } from "vscode-jsonrpc/node";
+import { DiagnosticsPublisher } from "./diagnostics";
 import { DiagramEditorProvider, VIEW_TYPE, openAsCode } from "./diagramEditor";
 import type { SessionEngine } from "./diagramSession";
 import { EngineClient, EngineUnavailableError } from "./engineClient";
@@ -24,11 +25,16 @@ export function activate(context: vscode.ExtensionContext): void {
   engine = client;
 
   let provider: DiagramEditorProvider | undefined;
+  let diagnostics: DiagnosticsPublisher | undefined;
+  const renderAll = () => {
+    provider?.renderAll();
+    diagnostics?.refreshAll();
+  };
   const restart = () => {
     client.reset();
     runtime.reset();
     log("engine restart requested");
-    provider?.renderAll();
+    renderAll();
   };
 
   // D-55: when the restart limit is hit, one error message offers Restart Engine (not one per render).
@@ -53,11 +59,13 @@ export function activate(context: vscode.ExtensionContext): void {
   };
 
   provider = new DiagramEditorProvider(context.extensionUri, sessionEngine, log);
-  runtime.onRetry(() => provider?.renderAll());
+  diagnostics = new DiagnosticsPublisher(sessionEngine, log);
+  runtime.onRetry(renderAll);
 
   context.subscriptions.push(
     output,
     provider,
+    diagnostics,
     vscode.window.registerCustomEditorProvider(VIEW_TYPE, provider, { webviewOptions: { retainContextWhenHidden: true } }),
     vscode.commands.registerCommand("csd.openAsCode", (uri?: vscode.Uri) => {
       const target = uri ?? activeDiagramUri();

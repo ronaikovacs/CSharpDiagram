@@ -78,7 +78,17 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0031](T-0031-engine-jsonrpc-server.md) | task | `Csd.Engine` JSON-RPC server, logging, publish settings | review | high | T-0030 |
 | [T-0032](T-0032-engine-integration-tests.md) | task | Integration tests: process, initialize/render/edit, errors, cancellation | review | high | T-0031 |
 
-## Phase 07 – 10 — Modules
+## Phase 07 — Canvas
+
+| Id | Type | Title | Status | Priority | Depends on |
+|---|---|---|---|---|---|
+| [T-0033](T-0033-canvas-renderer.md) | task | `SvgNode`, renderer, styles | doing | high | — |
+| [T-0034](T-0034-canvas-shell.md) | task | Viewport, selection, metrics, message bridge, `createCanvas`, dev harness | todo | high | T-0033 |
+| [T-0035](T-0035-canvas-gestures.md) | task | Gesture controller: boxes, notes, anchors, labels; provisional feedback | todo | high | T-0034 |
+| [T-0036](T-0036-canvas-route-editing.md) | task | Route editing gestures | todo | high | T-0035 |
+| [T-0037](T-0037-canvas-commands.md) | task | Context menus and commands | todo | high | T-0034 |
+
+## Phase 08 – 10 — Modules
 
 Tasks are created at the start of each module phase (see [../plan/00-overview.md](../plan/00-overview.md)).
 

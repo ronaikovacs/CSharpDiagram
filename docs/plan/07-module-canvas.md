@@ -1,6 +1,6 @@
 # Phase 07 — Module: Canvas
 
-> Code: `packages/canvas` · Status: **outline** (detailed at the start of the phase with the module-phase skill).
+> Code: `packages/canvas` · Status: **in progress** (contract written 2026-12-07, overnight run).
 
 ## Goal
 
@@ -35,11 +35,54 @@ Draw a `DiagramModel` as SVG and turn the user's gestures into canvas edits, as 
 
 ## Contract
 
-*To be written at the start of the phase: public types, their responsibilities, and examples.*
+Written 2026-12-07 at the start of the phase (overnight run; decisions D-46..D-50 below and in the night report). Package `@csd/canvas`, no import from `vscode`; contract types only from `@csd/contract`.
+
+### Entry point
+
+```ts
+export interface Canvas {
+  receive(message: HostMessage): void;   // model, editRejected, select, theme (diagram-contract 7.1)
+  dispose(): void;
+}
+// Measures TextMetrics, sends `ready`, then draws every `model` it receives.
+export function createCanvas(element: HTMLElement, postMessage: (message: CanvasMessage) => void, options?: CanvasOptions): Canvas;
+```
+
+### Modules (`src/`)
+
+| File | Responsibility | Pure? |
+|---|---|---|
+| `svg.ts` | `SvgNode` (tag, attributes, children, text) with `toDom` and `toMarkup` | yes |
+| `render.ts` | `renderModel(model, view): SvgNode`: boxes (header, stereotype « », compartments, member lines), edges (polyline, markers, dashes), labels, qualifiers, notes and connectors; `data-id` / `data-part` on every hit target; selection classes | yes |
+| `styles.ts` | CSS for the canvas, using the host's theme variables (`--vscode-*`) with fallbacks; theme kind as a class | yes |
+| `metrics.ts` | `measureMetrics(document)`: `charWidth` of the monospace font with a 2D canvas context; defaults from diagram-contract 8 | DOM |
+| `viewport.ts` | Zoom and pan state; screen ↔ diagram coordinates; zoom to fit | yes |
+| `selection.ts` | Selected ids; kept across models when the ids still exist | yes |
+| `routeEditing.ts` | Orthogonal polyline operations of app-decisions *Route editing*: move segment, move corner, insert step, straighten corner, make the automatic tail explicit, slide an end along a side | yes |
+| `gestures.ts` | `GestureController`: pointer down / move / up in diagram coordinates on a hit target → provisional geometry while dragging (5.3) and one `CanvasEdit` at the end | yes |
+| `commands.ts` | Context-menu entries per target (collapse, colour, edge kind, hide / show, reset size / route / anchor, notes, open as code, export) → `CanvasEdit` or host message | yes |
+| `bridge.ts` | `MessageBridge`: current document version and model, provisional state dropped on `model` / `editRejected`, greyed-out last model when a `model` message has no model | yes |
+| `canvas.ts` | `createCanvas`: DOM wiring of all of the above | DOM |
+
+### Decisions
+
+| Id | Decision | Area |
+|---|---|---|
+| D-46 | The renderer builds a small virtual SVG tree (`SvgNode`) and only `canvas.ts` touches the DOM, so rendering and gestures are tested with Vitest without a DOM library (no jsdom dependency). | Canvas |
+| D-47 | Hit targets carry `data-id` (element id) and `data-part` (`box`, `header`, `member`, `resize`, `segment:<i>`, `corner:<i>`, `end:from|to`, `label`, `note`); the gesture controller works on these, not on DOM events. | Canvas |
+| D-48 | Provisional feedback while dragging a box: attached edges are drawn as a simple orthogonal path (straight if aligned, else one corner) between the moved anchors; while rerouting, the edited polyline itself. Dropped on the next `model` or `editRejected`. | Canvas |
+| D-49 | Context menus are drawn by the canvas (HTML overlay), so they are the same in VS Code and WebView2; colours come from a short fixed palette plus "none". | Canvas |
+| D-50 | A drag shorter than 3 screen pixels is a click (selection), not an edit. | Canvas |
 
 ## Tasks
 
-*Created at the start of the phase in [../tasks/](../tasks/README.md) and listed here.*
+| Task | Title | Depends on |
+|---|---|---|
+| [T-0033](../tasks/T-0033-canvas-renderer.md) | `SvgNode`, renderer, styles | — |
+| [T-0034](../tasks/T-0034-canvas-shell.md) | Viewport, selection, metrics, message bridge, `createCanvas`, dev harness | T-0033 |
+| [T-0035](../tasks/T-0035-canvas-gestures.md) | Gesture controller: boxes, notes, anchors, labels; provisional feedback | T-0034 |
+| [T-0036](../tasks/T-0036-canvas-route-editing.md) | Route editing gestures | T-0035 |
+| [T-0037](../tasks/T-0037-canvas-commands.md) | Context menus and commands | T-0034 |
 
 ## Agents and handoffs
 

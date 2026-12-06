@@ -31,7 +31,7 @@ public class GoldenEditTests
     [
         ("moveBox", new MoveBoxEdit(Factory, 540, 60), m => Assert.Equal((540d, 60d), (Box(m, Factory).Bounds.X, Box(m, Factory).Bounds.Y))),
         ("resizeBox", new ResizeBoxEdit(Factory, 260, 120), m => Assert.Equal((260d, 120d, true), (Box(m, Factory).Bounds.Width, Box(m, Factory).Bounds.Height, Box(m, Factory).Sized))),
-        ("resetSize", new BatchEdit([new ResizeBoxEdit(Factory, 260, 120), new ResetSizeEdit(Factory)]), m => Assert.False(Box(m, Factory).Sized)),
+        ("resetSize", new ResetSizeEdit(Application), m => Assert.False(Box(m, Application).Sized)),
         ("setCollapsed", new SetCollapsedEdit(Factory, true), m => Assert.True(Box(m, Factory).Collapsed)),
         ("setColor", new SetColorEdit(Factory, "#FFE4B5"), m => Assert.Equal("#ffe4b5", Box(m, Factory).Fill, ignoreCase: true)),
         ("setColor-remove", new SetColorEdit(Ns + "WinFactory"), m => Assert.Null(Box(m, Ns + "WinFactory").Fill)),

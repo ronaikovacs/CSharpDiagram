@@ -24,3 +24,4 @@ depends-on: [T-0026, T-0028]
 
 ## Result
 `batch` folds the edits in `Handlers.Apply` (D-36); one `TextDiff` from the original text. `tests/fixtures/AbstractFactory.edits.json`: 19 cases covering all 17 kinds (generated with `CSD_UPDATE_GOLDEN=1`; each diff reviewed). `GoldenEditTests`: golden text, round trip through Diagram per case, batch rules.
+Follow-ups (non-blocking): a jog in the middle of a detour can still keep one extra segment (router adds its own jog at the joint); the golden `show` case is a hide-then-show batch (the fixture has no hidden element).

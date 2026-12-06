@@ -75,8 +75,8 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | Id | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
 | [T-0030](T-0030-service-facade.md) | task | `CsdService` facade and `ServiceException` | review | high | — |
-| [T-0031](T-0031-engine-jsonrpc-server.md) | task | `Csd.Engine` JSON-RPC server, logging, publish settings | doing | high | T-0030 |
-| [T-0032](T-0032-engine-integration-tests.md) | task | Integration tests: process, initialize/render/edit, errors, cancellation | todo | high | T-0031 |
+| [T-0031](T-0031-engine-jsonrpc-server.md) | task | `Csd.Engine` JSON-RPC server, logging, publish settings | review | high | T-0030 |
+| [T-0032](T-0032-engine-integration-tests.md) | task | Integration tests: process, initialize/render/edit, errors, cancellation | review | high | T-0031 |
 
 ## Phase 07 – 10 — Modules
 

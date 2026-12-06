@@ -7,6 +7,11 @@
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Engine process (Csd.Engine): JSON-RPC (ADR 0004) and stderr logging (architecture.md) -->
+    <PackageVersion Include="StreamJsonRpc" Version="2.26.150" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Console" Version="10.0.15" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- Tests -->
     <PackageVersion Include="coverlet.collector" Version="6.0.4" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />

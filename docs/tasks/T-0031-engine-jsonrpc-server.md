@@ -3,7 +3,7 @@ id: T-0031
 type: task
 phase: 06-module-engine-host
 module: service
-status: doing
+status: review
 priority: high
 depends-on: [T-0030]
 ---
@@ -16,10 +16,11 @@ depends-on: [T-0030]
 
 ## Acceptance criteria
 
-- [ ] `Csd.Engine` references only Service and Contracts (architecture test).
-- [ ] Service errors map to JSON-RPC errors with the 9.2 codes.
-- [ ] Logs go to stderr only; stdout carries only JSON-RPC.
+- [x] `Csd.Engine` references only Service and Contracts (architecture test).
+- [x] Service errors map to JSON-RPC errors with the 9.2 codes.
+- [x] Logs go to stderr only; stdout carries only JSON-RPC.
 
 ## Notes
 
 ## Result
+`EngineServer` + `Program` in `src/Csd.Engine`; StreamJsonRpc 2.26.150 and Microsoft.Extensions.Logging.Console 10.0.15 in `Directory.Packages.props`; `UseAppHost=false`, `InvariantGlobalization=true`.

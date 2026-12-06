@@ -11,8 +11,12 @@ internal static class RouteCanonicalizer
 {
     private const double Eps = 1e-6;
 
-    /// <summary>The side of <paramref name="box"/> nearest to <paramref name="p"/> and the position along it (0–1).</summary>
-    public static (Side Side, double Position) Anchor(Rect box, Point p)
+    /// <summary>
+    /// The side the route leaves <paramref name="box"/> from and the position along it (0–1). Of the sides the point lies on
+    /// (within one unit), the one whose outward direction matches the first segment wins, so a corner start picks the side
+    /// the line actually leaves; a point on no side takes the nearest side.
+    /// </summary>
+    public static (Side Side, double Position) Anchor(Rect box, Point p, (double X, double Y)? direction = null)
     {
         var distances = new (Side Side, double Distance)[]
         {
@@ -21,10 +25,78 @@ internal static class RouteCanonicalizer
             (Side.Left, Math.Abs(p.X - box.X)),
             (Side.Right, Math.Abs(p.X - (box.X + box.Width))),
         };
-        var side = distances.OrderBy(d => d.Distance).First().Side;
+        var onSides = distances.Where(d => d.Distance <= 1).Select(d => d.Side).ToList();
+        var leaving = direction is { } dir ? onSides.Where(s => Outward(s) == (Math.Sign(dir.X), Math.Sign(dir.Y))).ToList() : [];
+        var side = leaving.Count > 0 ? leaving[0] : distances.OrderBy(d => d.Distance).First().Side;
         var position = side is Side.Top or Side.Bottom ? (p.X - box.X) / box.Width : (p.Y - box.Y) / box.Height;
         return (side, Math.Round(Math.Clamp(position, 0, 1), 3));
     }
+
+    /// <summary>The direction of the first segment with a length, or null.</summary>
+    public static (double X, double Y)? FirstDirection(IReadOnlyList<Point> points)
+    {
+        for (var i = 0; i + 1 < points.Count; i++)
+        {
+            var (dx, dy) = (points[i + 1].X - points[i].X, points[i + 1].Y - points[i].Y);
+            if (Math.Abs(dx) > Eps || Math.Abs(dy) > Eps)
+            {
+                return (dx, dy);
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>The point on <paramref name="side"/> of <paramref name="box"/> at <paramref name="position"/>.</summary>
+    public static Point Point(Rect box, Side side, double position) => side switch
+    {
+        Side.Top => new Point(box.X + (box.Width * position), box.Y),
+        Side.Bottom => new Point(box.X + (box.Width * position), box.Y + box.Height),
+        Side.Left => new Point(box.X, box.Y + (box.Height * position)),
+        _ => new Point(box.X + box.Width, box.Y + (box.Height * position)),
+    };
+
+    /// <summary>
+    /// The line a path describes from <paramref name="start"/>, then on to <paramref name="end"/>: straight when it is in
+    /// line with the last segment, otherwise with one corner that keeps the turns alternating. An end closer to the path's
+    /// tip than <paramref name="jogThreshold"/> on both axes is a tiny jog and is left out.
+    /// </summary>
+    public static List<Point> Polyline(Point start, Side side, IReadOnlyList<int> path, Point end, double jogThreshold)
+    {
+        var points = new List<Point> { start };
+        var horizontal = side is Side.Left or Side.Right;
+        var outward = side is Side.Right or Side.Bottom ? 1 : -1;
+        for (var i = 0; i < path.Count; i++)
+        {
+            var length = i == 0 ? path[i] * outward : path[i];
+            var last = points[^1];
+            points.Add(horizontal ? new Point(last.X + length, last.Y) : new Point(last.X, last.Y + length));
+            horizontal = !horizontal;
+        }
+
+        var tip = points[^1];
+        if (Math.Abs(tip.X - end.X) < jogThreshold && Math.Abs(tip.Y - end.Y) < jogThreshold)
+        {
+            return points;
+        }
+
+        if (Math.Abs(tip.X - end.X) > Eps && Math.Abs(tip.Y - end.Y) > Eps)
+        {
+            // horizontal now names the axis of the next (automatic) segment.
+            points.Add(horizontal ? new Point(end.X, tip.Y) : new Point(tip.X, end.Y));
+        }
+
+        points.Add(end);
+        return points;
+    }
+
+    private static (int X, int Y) Outward(Side side) => side switch
+    {
+        Side.Top => (0, -1),
+        Side.Bottom => (0, 1),
+        Side.Left => (-1, 0),
+        _ => (1, 0),
+    };
 
     /// <summary>The path numbers of <paramref name="points"/> leaving <paramref name="side"/>, in canonical form (without the tail rule).</summary>
     /// <param name="points">The drawn polyline; the first point is the anchor.</param>

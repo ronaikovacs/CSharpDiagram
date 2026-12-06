@@ -22,11 +22,14 @@ internal static class RerouteHandler
         }
 
         var source = c.Box(e.Edge.Source).Box;
-        var (side, position) = RouteCanonicalizer.Anchor(source.Bounds, points[0]);
+        var (side, position) = RouteCanonicalizer.Anchor(source.Bounds, points[0], RouteCanonicalizer.FirstDirection(points));
         var path = RouteCanonicalizer.Path(points, side, c.Settings);
         var (typeArgument, prefix) = e.Form(c.Settings);
         var tolerance = Math.Max(Math.Max(c.Settings.JogThreshold, (c.Settings.Grid ?? 0) / 2), 1);
-        var drawn = Simplify(points);
+
+        // Candidates are compared with the canonical line (jogs merged, stub and grid applied), ending at the drawn end.
+        var end = points[^1];
+        var drawn = Simplify(RouteCanonicalizer.Polyline(RouteCanonicalizer.Point(source.Bounds, side, position), side, path, end, c.Settings.JogThreshold));
 
         var from = $"{prefix}Side.{side}{(Math.Abs(position - 0.5) < 1e-9 ? "" : $", {Coordinates.Fraction(position)}")}";
         var text = AttributeWriter.Set(c.Text, e.Owner, "From", from, e.Is<A.From>, typeArgument);
@@ -35,10 +38,9 @@ internal static class RerouteHandler
             return fitting;
         }
 
-        // D-40: To only when the router would end elsewhere than the drawn end.
-        var end = points[^1];
+        // D-40: To only when the router would end elsewhere than the drawn end (more than half the jog threshold).
         var full = WithDraw(text, e, path, prefix, typeArgument);
-        if (Distance(Render(full, edit.Edge, c)[^1], end) <= tolerance / 2 || c.Diagram.Model.Boxes.FirstOrDefault(b => b.Id == e.Edge.Target) is not { } target)
+        if (Distance(Render(full, edit.Edge, c)[^1], end) <= c.Settings.JogThreshold / 2 || c.Diagram.Model.Boxes.FirstOrDefault(b => b.Id == e.Edge.Target) is not { } target)
         {
             return full;
         }

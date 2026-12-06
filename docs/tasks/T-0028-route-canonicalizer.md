@@ -23,3 +23,6 @@ depends-on: [T-0027]
 
 ## Result
 `RouteCanonicalizer` (anchor side, path numbers, canonical rules) and `RerouteHandler`. Tail rule: shortest prefix (0..n) whose re-rendered route matches the drawn line within max(jog threshold, grid/2, 1); `To` is added (D-40) only if no prefix fits and the router's end differs from the drawn end. Tests: `RerouteEditTests`.
+
+Review fixes: candidates are compared with the canonical polyline (jogs merged, stub and grid applied; a tiny end jog dropped), not the raw drawn points; `From` takes the side the first segment leaves (corner starts); the D-40 check uses half the jog threshold.
+Follow-up (non-blocking): each reroute renders the diagram up to n+2 times; fine for typical diagrams, revisit if it shows in profiles.

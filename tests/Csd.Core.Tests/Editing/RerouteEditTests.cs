@@ -142,6 +142,57 @@ public class RerouteEditTests
         Assert.Contains("Draw<IA>(60", result, StringComparison.Ordinal);
     }
 
+    // Boxes 100 x 60: T at (0, 0), L at (300, 0).
+    private const string Sized = Head + "[Position(0, 0), Size(100, 60)] class T { public L L { get; } } [Position(300, 0), Size(100, 60)] class L { }";
+
+    private static bool Passes(IReadOnlyList<Point> route, Point p) => route.Any(q => Math.Abs(q.X - p.X) < 1 && Math.Abs(q.Y - p.Y) < 1);
+
+    [Fact]
+    public void ATinyJogOnTheAutomaticRouteKeepsOnlyFrom()
+    {
+        var result = Apply(Sized, new RerouteEdgeEdit(Id, [new(100, 30), new(200, 30), new(200, 32), new(300, 32)]));
+
+        Assert.Equal(Sized.Replace("public L L", "[From(Side.Right)] public L L", StringComparison.Ordinal), result);
+        Assert.DoesNotContain("Draw", result, StringComparison.Ordinal);
+        Assert.DoesNotContain("To(", result, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheTailTheRouterDrawsItselfIsLeftOut()
+    {
+        var drawn = new List<Point> { new(100, 30), new(150, 30), new(150, 120), new(250, 120), new(250, 122), new(350, 122), new(350, 60) };
+
+        var result = Apply(Sized, new RerouteEdgeEdit(Id, drawn));
+
+        Assert.Contains("Draw(50, 90", result, StringComparison.Ordinal);
+        Assert.DoesNotContain("-62", result, StringComparison.Ordinal);
+        var route = EdgeOf(result).Points;
+        Assert.True(Passes(route, new Point(150, 120)) && Passes(route, new Point(350, 120)), string.Join(" ", route));
+    }
+
+    [Fact]
+    public void AShortFirstSegmentGetsTheMinimumStubWithoutTo()
+    {
+        var drawn = new List<Point> { new(100, 30), new(104, 30), new(104, 120), new(250, 120), new(250, 30), new(300, 30) };
+
+        var result = Apply(Sized, new RerouteEdgeEdit(Id, drawn));
+
+        Assert.Contains("Draw(10, 90", result, StringComparison.Ordinal);
+        Assert.DoesNotContain("To(", result, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ACornerStartLeavesTheSideOfTheFirstSegment()
+    {
+        var drawn = new List<Point> { new(100, 0), new(150, 0), new(150, -50), new(350, -50), new(350, 0) };
+
+        var result = Apply(Sized, new RerouteEdgeEdit(Id, drawn));
+
+        Assert.Contains("From(Side.Right, 0)", result, StringComparison.Ordinal);
+        var route = EdgeOf(result).Points;
+        Assert.True(Passes(route, new Point(150, -50)) && Passes(route, new Point(350, -50)), string.Join(" ", route));
+    }
+
     [Fact]
     public void DiagonalSegmentsAreInvalid()
     {

@@ -31,12 +31,24 @@ export function simplify(points: readonly Point[]): Point[] {
   return out;
 }
 
+/** The boxes at the two ends of a route, so an end segment can slide its end along the box side. */
+export interface RouteEnds {
+  from?: Rect;
+  to?: Rect;
+}
+
+/** Clamps a sideways shift so a point on `box`'s side stays on that side. */
+function clampShift(shift: number, value: number, low: number, high: number): number {
+  return Math.min(high - value, Math.max(low - value, shift));
+}
+
 /**
- * Drag segment `i` (points[i] → points[i+1]) sideways by `delta`. The moved copy is joined to the old points by steps
- * across; where a neighbouring segment runs across anyway, `simplify` merges the step into it, so neighbours stretch and
- * the two ends stay where they are.
+ * Drag segment `i` (points[i] → points[i+1]) sideways by `delta`. A middle segment's moved copy is joined to the old
+ * points by steps across; where a neighbouring segment runs across anyway, `simplify` merges the step into it, so
+ * neighbours stretch. A first or last segment slides its end along the box side instead (a new anchor), clamped to the
+ * side when the box is known; a step there would run along the box border.
  */
-export function moveSegment(points: readonly Point[], i: number, delta: Point): Point[] {
+export function moveSegment(points: readonly Point[], i: number, delta: Point, ends: RouteEnds = {}): Point[] {
   const a = points[i];
   const b = points[i + 1];
   if (a === undefined || b === undefined) {
@@ -44,8 +56,19 @@ export function moveSegment(points: readonly Point[], i: number, delta: Point): 
   }
 
   const horizontal = same(a.y, b.y);
-  const shift = (q: Point): Point => (horizontal ? { x: q.x, y: q.y + delta.y } : { x: q.x + delta.x, y: q.y });
-  return simplify([...points.slice(0, i + 1), shift(a), shift(b), ...points.slice(i + 1)]);
+  const first = i === 0;
+  const last = i + 1 === points.length - 1;
+  let d = horizontal ? delta.y : delta.x;
+  for (const [end, box] of [[first ? a : undefined, ends.from], [last ? b : undefined, ends.to]] as const) {
+    if (end !== undefined && box !== undefined) {
+      d = horizontal ? clampShift(d, end.y, box.y, box.y + box.height) : clampShift(d, end.x, box.x, box.x + box.width);
+    }
+  }
+
+  const shift = (q: Point): Point => (horizontal ? { x: q.x, y: q.y + d } : { x: q.x + d, y: q.y });
+  const head = first ? [] : points.slice(0, i + 1);
+  const tail = last ? [] : points.slice(i + 1);
+  return simplify([...head, shift(a), shift(b), ...tail]);
 }
 
 /** True if points[i] is a real corner (not an end and not a point on a straight run, diagram-contract 4.2). */
@@ -99,8 +122,12 @@ export function insertStep(points: readonly Point[], i: number, at: Point, delta
   return simplify([...points.slice(0, i + 1), split, shift(split), ...rest]);
 }
 
-/** Double-click on corner `i`: the segment after it is moved onto the line of the segment before it, removing a step. */
-export function straightenCorner(points: readonly Point[], i: number): Point[] {
+/**
+ * Double-click on corner `i` removes a step. Inside the route the segment after the corner moves onto the line of the
+ * segment before it. Next to an end, the end segment moves instead (its end slides along the box side), so nothing is
+ * drawn along a box border. Nothing changes if the box side is too short to reach the other line.
+ */
+export function straightenCorner(points: readonly Point[], i: number, ends: RouteEnds = {}): Point[] {
   const prev = points[i - 1];
   const corner = points[i];
   const next = points[i + 1];
@@ -108,14 +135,22 @@ export function straightenCorner(points: readonly Point[], i: number): Point[] {
     return [...points];
   }
 
-  const prevHorizontal = same(prev.y, corner.y);
-  // Moving the segment (corner → next) sideways onto prev's line removes the corner and the segment before it.
-  const delta = prevHorizontal ? { x: prev.x - corner.x, y: 0 } : { x: 0, y: prev.y - corner.y };
-  if (i + 1 === points.length - 1) {
-    return [...points];
+  // The segment (from → to) moves sideways onto `onto`'s line.
+  const move = (segment: number, from: Point, onto: Point): Point[] => {
+    const delta = same(from.y, corner.y) && !same(from.x, corner.x) ? { x: 0, y: onto.y - corner.y } : { x: onto.x - corner.x, y: 0 };
+    const moved = moveSegment(points, segment, delta, ends);
+    return moved.length < simplify(points).length ? moved : [...points];
+  };
+
+  if (i === 1) {
+    return move(0, prev, next);
   }
 
-  return moveSegment(points, i, delta);
+  if (i + 1 === points.length - 1) {
+    return move(i, next, prev);
+  }
+
+  return moveSegment(points, i, same(prev.y, corner.y) ? { x: prev.x - corner.x, y: 0 } : { x: 0, y: prev.y - corner.y });
 }
 
 /** The side of `box` nearest to `p` and the position along it (0–1), for dragging a line end. */

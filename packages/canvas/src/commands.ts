@@ -60,7 +60,7 @@ export function menuFor(model: DiagramModel, target: HitTarget | undefined, at: 
       { label: box.collapsed ? "Expand" : "Collapse", action: { kind: "edit", edit: { kind: "setCollapsed", box: box.id, collapsed: !box.collapsed } } },
       ...(box.sized ? [{ label: "Reset Size", action: { kind: "edit", edit: { kind: "resetSize", box: box.id } } } satisfies MenuEntry] : []),
       ...PALETTE.map((p): MenuEntry => ({
-        label: `Colour: ${p.name}${(box.fill ?? undefined) === p.color ? " ✓" : ""}`,
+        label: `Colour: ${p.name}${box.fill?.toLowerCase() === p.color ? " ✓" : ""}`,
         action: { kind: "edit", edit: p.color === undefined ? { kind: "setColor", box: box.id } : { kind: "setColor", box: box.id, color: p.color } },
       })),
       "separator",
@@ -89,7 +89,7 @@ export function menuFor(model: DiagramModel, target: HitTarget | undefined, at: 
       }
 
       for (const kind of EDGE_KINDS) {
-        const current = kind === edge.kind || (kind === "association" && edge.kind === "association");
+        const current = kind === edge.kind;
         entries.push({ label: `${kind === "none" ? "No Edge" : title(kind)}${current ? " ✓" : ""}`, action: { kind: "edit", edit: { kind: "setEdgeKind", edge: edge.id, edgeKind: kind } } });
       }
 

@@ -16,8 +16,8 @@ depends-on: [T-0034]
 
 ## Acceptance criteria
 
-- [ ] Each gesture yields the `CanvasEdit` of diagram-contract 5.1 (Vitest).
-- [ ] Feedback while dragging follows 5.3; it is dropped on `model` / `editRejected`.
+- [x] Each gesture yields the `CanvasEdit` of diagram-contract 5.1 (Vitest).
+- [x] Feedback while dragging follows 5.3; it is dropped on `model` / `editRejected`.
 
 ## Notes
 

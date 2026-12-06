@@ -224,7 +224,7 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
     const now = Date.now();
     const double = target !== undefined && target.id === lastClick.id && now - lastClick.time < 400;
     lastClick = { time: now, id: target?.id ?? "" };
-    gesture = new GestureController(bridge.model, 3 / viewport.zoom);
+    gesture = new GestureController(bridge.model, 3 / viewport.zoom, metrics.charWidth);
     const result = gesture.down(target, diagramPoint(e), { alt: e.altKey, shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey, double });
     if (result.kind === "edit") {
       gesture = undefined;
@@ -252,6 +252,14 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
         draw();
       }
     }
+  };
+
+  const onPointerCancel = () => {
+    panning = undefined;
+    gesture?.cancel();
+    gesture = undefined;
+    dragFeedback = undefined;
+    draw();
   };
 
   const onPointerUp = (e: PointerEvent) => {
@@ -303,13 +311,19 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
+    // Keys typed into the note prompt (or any other field) are not canvas commands.
+    const typing = e.target instanceof Element && (menu?.contains(e.target) === true || e.target.closest("textarea, input") !== null);
+    if (typing) {
+      return;
+    }
+
     if (e.key === "Escape") {
       closeMenu();
       gesture?.cancel();
       gesture = undefined;
       dragFeedback = undefined;
       draw();
-    } else if ((e.key === "Delete" || e.key === "Backspace") && bridge.model !== undefined) {
+    } else if ((e.key === "Delete" || e.key === "Backspace") && bridge.model !== undefined && !bridge.greyed) {
       // Delete removes selected notes; other elements are hidden via the menu, not deleted.
       const notes = bridge.model.notes.filter((n) => selection.has(n.id));
       if (notes.length === 1) {
@@ -332,6 +346,7 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
   root.addEventListener("pointerdown", onPointerDown);
   root.addEventListener("pointermove", onPointerMove);
   root.addEventListener("pointerup", onPointerUp);
+  root.addEventListener("pointercancel", onPointerCancel);
   root.addEventListener("contextmenu", onContextMenu);
   root.addEventListener("wheel", onWheel, { passive: false });
   root.addEventListener("keydown", onKeyDown);

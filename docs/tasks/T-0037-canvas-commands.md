@@ -16,8 +16,8 @@ depends-on: [T-0034]
 
 ## Acceptance criteria
 
-- [ ] Every non-gesture edit kind of 5.1 is reachable from a menu (collapse, colour, reset size, edge kind, reset route / anchor, add / edit / delete note, hide / show).
-- [ ] `openAsCode` carries the element range; `export` sends `{ format: "svg" }`.
+- [x] Every non-gesture edit kind of 5.1 is reachable from a menu (collapse, colour, reset size, edge kind, reset route / anchor, add / edit / delete note, hide / show).
+- [x] `openAsCode` carries the element range; `export` sends `{ format: "svg" }`.
 
 ## Notes
 

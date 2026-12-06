@@ -97,6 +97,12 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
 
 Parallelism only for tasks that touch separate files. **Final say:** the user. Stop and ask when the spec is ambiguous, when a change needs a new module dependency (ADR), or when the contract (diagram-contract.md) has to change.
 
+## Follow-ups (after review)
+
+- P-03 (night report): no-op edits leave provisional geometry until the next model; needs a contract rule, phase 08.
+- `metricsChanged` (7.2) is not sent yet; `select` does not scroll the element into view.
+- Member edges have no "Go to Code" menu entry.
+
 ## Exit criteria
 
 - All tasks of this phase `done`; acceptance criteria above met.

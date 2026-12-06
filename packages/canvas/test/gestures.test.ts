@@ -52,9 +52,17 @@ describe("GestureController", () => {
     expect(drag({ id: note.id, part: "note" }, { x: 0, y: 0 }, { x: 5, y: 7 }).result).toMatchObject({ edit: { kind: "moveNote", note: note.id, x: note.bounds.x + 5, y: note.bounds.y + 7 } });
   });
 
-  it("moving the role name → moveLabel", () => {
+  it("moving the role name → moveLabel with the text start, whatever the anchor", () => {
     const label = association.labels.find((l) => l.role === "roleName")!;
-    expect(drag({ id: association.id, part: "label" }, { x: 0, y: 0 }, { x: 4, y: -6 }).result).toMatchObject({ edit: { kind: "moveLabel", edge: association.id, x: label.position.x + 4, y: label.position.y - 6 } });
+    for (const anchor of ["start", "middle", "end"] as const) {
+      const edges = model.edges.map((e) => (e.id === association.id ? { ...e, labels: e.labels.map((l) => (l === label ? { ...l, anchor } : l)) } : e));
+      const c = new GestureController({ ...model, edges }, 3, 6);
+      c.down({ id: association.id, part: "label" }, { x: 0, y: 0 });
+      c.move({ x: 4, y: -6 });
+      const width = label.text.length * 6;
+      const start = label.position.x - (anchor === "end" ? width : anchor === "middle" ? width / 2 : 0);
+      expect(c.up({ x: 4, y: -6 })).toMatchObject({ edit: { kind: "moveLabel", edge: association.id, x: Math.round(start + 4), y: Math.round(label.position.y - 6) } });
+    }
   });
 
   it("dragging a line end along a side → setAnchor", () => {

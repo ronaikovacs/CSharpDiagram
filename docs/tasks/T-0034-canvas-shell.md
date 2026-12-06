@@ -16,9 +16,9 @@ depends-on: [T-0033]
 
 ## Acceptance criteria
 
-- [ ] `ready` is sent with measured metrics; `model` draws; a `model` without model greys the last one out (7.1).
-- [ ] Selection and viewport survive a model update when ids are unchanged.
-- [ ] The dev harness renders AbstractFactory (compared by eye with `examples/AbstractFactory/AbstractFactory.svg`).
+- [x] `ready` is sent with measured metrics; `model` draws; a `model` without model greys the last one out (7.1).
+- [x] Selection and viewport survive a model update when ids are unchanged.
+- [x] The dev harness renders AbstractFactory (compared by eye with `examples/AbstractFactory/AbstractFactory.svg`).
 
 ## Notes
 

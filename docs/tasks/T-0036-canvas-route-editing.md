@@ -16,8 +16,8 @@ depends-on: [T-0035]
 
 ## Acceptance criteria
 
-- [ ] Each operation keeps the polyline orthogonal and its ends on the boxes (Vitest).
-- [ ] Each gesture ends in one `rerouteEdge` edit.
+- [x] Each operation keeps the polyline orthogonal and its ends on the boxes (Vitest).
+- [x] Each gesture ends in one `rerouteEdge` edit.
 
 ## Notes
 

@@ -26,12 +26,20 @@ describe("route editing", () => {
     expect(moved).toEqual([P(100, 30), P(180, 30), P(180, 130), P(300, 130)]);
   });
 
-  it("moving an end segment keeps the end and adds a step", () => {
-    const moved = moveSegment(route, 0, P(0, -20));
+  it("moving an end segment slides its end along the box side", () => {
+    const moved = moveSegment(route, 0, P(0, 20), { from: { x: 0, y: 0, width: 100, height: 60 } });
     expectOrthogonal(moved);
-    expect(moved[0]).toEqual(P(100, 30));
-    expect(moved[moved.length - 1]).toEqual(P(300, 130));
-    expect(moved).toContainEqual(P(150, 10));
+    expect(moved).toEqual([P(100, 50), P(150, 50), P(150, 130), P(300, 130)]);
+  });
+
+  it("an end slid along the side stops at the box corner", () => {
+    const moved = moveSegment(route, 0, P(0, 100), { from: { x: 0, y: 0, width: 100, height: 60 } });
+    expect(moved[0]).toEqual(P(100, 60));
+  });
+
+  it("the reviewer's case: no stub along the border", () => {
+    const moved = moveSegment([P(100, 30), P(200, 30), P(200, 100), P(300, 100)], 0, P(0, 20), { from: { x: 0, y: 0, width: 100, height: 80 } });
+    expect(moved).toEqual([P(100, 50), P(200, 50), P(200, 100), P(300, 100)]);
   });
 
   it("moves a corner with both segments", () => {
@@ -65,6 +73,15 @@ describe("route editing", () => {
     const straight = straightenCorner(zig, 2);
     expectOrthogonal(straight);
     expect(straight).toEqual([P(0, 0), P(100, 0), P(100, 60)]);
+  });
+
+  it("straightening the first or last corner moves the end segment", () => {
+    const from = { x: 0, y: 0, width: 100, height: 60 };
+    const to = { x: 300, y: 100, width: 100, height: 60 };
+    expect(straightenCorner(route, 1, { from, to })).toEqual([P(100, 30), P(150, 30), P(150, 130), P(300, 130)]);
+    const z = [P(100, 30), P(200, 30), P(200, 50), P(300, 50)];
+    expect(straightenCorner(z, 1, { from, to: { x: 300, y: 0, width: 100, height: 60 } })).toEqual([P(100, 50), P(300, 50)]);
+    expect(straightenCorner(z, 2, { from, to: { x: 300, y: 0, width: 100, height: 60 } })).toEqual([P(100, 30), P(300, 30)]);
   });
 
   it("slides an end along the nearest side", () => {

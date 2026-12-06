@@ -2,7 +2,7 @@
 // Pure: points are diagram coordinates; the canvas feeds it from DOM events.
 import type { Box, CanvasEdit, DiagramModel, Edge, Point, Rect } from "@csd/contract";
 import type { Provisional } from "./render.js";
-import { insertStep, isCorner, moveCorner, moveSegment, simplePath, simplify, slideOnBox, straightenCorner } from "./routeEditing.js";
+import { type RouteEnds, insertStep, isCorner, moveCorner, moveSegment, simplePath, simplify, slideOnBox, straightenCorner } from "./routeEditing.js";
 
 export interface HitTarget {
   id: string;
@@ -30,7 +30,7 @@ type Drag =
   | { kind: "moveBox"; box: Box }
   | { kind: "resize"; box: Box }
   | { kind: "moveNote"; id: string; bounds: Rect }
-  | { kind: "label"; edge: Edge; position: Point }
+  | { kind: "label"; edge: Edge; position: Point; start: Point }
   | { kind: "end"; edge: Edge; end: "from" | "to" }
   | { kind: "segment"; edge: Edge; index: number; step: boolean }
   | { kind: "corner"; edge: Edge; index: number }
@@ -47,7 +47,18 @@ export class GestureController {
    * @param model The model on screen.
    * @param clickTolerance Diagram units below which a drag is a click (D-50: 3 screen pixels / zoom).
    */
-  constructor(private readonly model: DiagramModel, private readonly clickTolerance = 3) {}
+  /** `charWidth` turns a label's drawn anchor into its text start for `moveLabel`. */
+  constructor(
+    private readonly model: DiagramModel,
+    private readonly clickTolerance = 3,
+    private readonly charWidth = 6,
+  ) {}
+
+  private ends(edge: Edge): RouteEnds {
+    const from = this.model.boxes.find((b) => b.id === edge.source)?.bounds;
+    const to = this.model.boxes.find((b) => b.id === edge.target)?.bounds;
+    return { ...(from !== undefined ? { from } : {}), ...(to !== undefined ? { to } : {}) };
+  }
 
   get active(): boolean {
     return this.drag !== undefined;
@@ -66,7 +77,7 @@ export class GestureController {
       this.drag = undefined;
       const line = simplify(edge.points);
       const at = line.findIndex((p) => p.x === edge.points[index]!.x && p.y === edge.points[index]!.y);
-      return at > 0 ? this.reroute(edge, straightenCorner(line, at)) : { kind: "none" };
+      return at > 0 ? this.reroute(edge, straightenCorner(line, at, this.ends(edge))) : { kind: "none" };
     }
 
     return { kind: "none" };
@@ -140,7 +151,14 @@ export class GestureController {
 
     if (part === "label") {
       const label = edge.labels.find((l) => l.role === "roleName");
-      return label === undefined ? undefined : { kind: "label", edge, position: label.position };
+      if (label === undefined) {
+        return undefined;
+      }
+
+      // moveLabel takes the text start; the drawn position is where `anchor` puts the text (end / middle / start).
+      const width = label.text.length * this.charWidth;
+      const shift = label.anchor === "end" ? width : label.anchor === "middle" ? width / 2 : 0;
+      return { kind: "label", edge, position: label.position, start: { x: label.position.x - shift, y: label.position.y } };
     }
 
     if (part === "end:from" || part === "end:to") {
@@ -178,7 +196,10 @@ export class GestureController {
       }
       case "label": {
         const position = { x: drag.position.x + delta.x, y: drag.position.y + delta.y };
-        return { edit: { kind: "moveLabel", edge: drag.edge.id, x: position.x, y: position.y }, provisional: { labels: new Map([[drag.edge.id, position]]) } };
+        return {
+          edit: { kind: "moveLabel", edge: drag.edge.id, x: Math.round(drag.start.x + delta.x), y: Math.round(drag.start.y + delta.y) },
+          provisional: { labels: new Map([[drag.edge.id, position]]) },
+        };
       }
       case "end": {
         const box = this.model.boxes.find((b) => b.id === (drag.end === "from" ? drag.edge.source : drag.edge.target));
@@ -198,7 +219,7 @@ export class GestureController {
       }
       case "segment": {
         const { edge, index } = drag;
-        const points = drag.step ? insertStep(edge.points, index, this.start, delta) : moveSegment(edge.points, index, delta);
+        const points = drag.step ? insertStep(edge.points, index, this.start, delta) : moveSegment(edge.points, index, delta, this.ends(edge));
         return this.rerouteOutcome(edge, points);
       }
       case "corner": {

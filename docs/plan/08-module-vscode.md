@@ -1,6 +1,6 @@
 # Phase 08 — Module: VS Code extension
 
-> Code: `packages/vscode` · Status: **outline** (detailed at the start of the phase with the module-phase skill).
+> Code: `packages/vscode` · Status: **in progress** (contract and tasks approved by the user 2026-12-07).
 
 ## Goal
 
@@ -36,11 +36,140 @@ Host the diagram editor in VS Code: own the document, run the engine, bridge can
 
 ## Contract
 
-*To be written at the start of the phase: public types, their responsibilities, and examples.*
+Written 2026-12-07 at the start of the phase. Package `csd-vscode` (`packages/vscode`). Decisions D-53..D-60 below.
+
+**Layering (D-53).** As in the canvas (D-46), the logic lives in modules that do **not** import `vscode`, so Vitest tests them with fakes or the real engine process. Only thin adapters touch the VS Code API.
+
+```
+src/
+  extension.ts          activate / deactivate: composition root (vscode)
+  runtime.ts            RuntimeLocator (vscode: .NET Install Tool commands)
+  engineClient.ts       EngineClient (node only: child process + vscode-jsonrpc)
+  diagramSession.ts     DiagramSession (pure: flows 2.1–2.3)
+  settings.ts           readEditSettings (pure mapping) + a small vscode reader
+  reveal.ts             elementAt (pure: cursor → element id)
+  diagramEditor.ts      DiagramEditorProvider (vscode: custom editor, webview, commands)
+  diagnostics.ts        DiagnosticsPublisher (vscode: Problems panel)
+webview/main.ts         webview entry: createCanvas from @csd/canvas, wired to acquireVsCodeApi()
+engine/                 published Csd.Engine (Release, no .pdb), built by `npm run build:engine`
+```
+
+### Public types
+
+```ts
+// runtime.ts — spike T-0006
+interface RuntimeLocator {
+  /** dotnet.findPath (≥ 10.0, no previews), else dotnet.acquire with progress. undefined = no runtime (the Install Tool
+   *  has shown its error; we show one "CSD needs the .NET 10 runtime" message with Retry). Cached after success. */
+  locate(): Promise<string | undefined>;
+}
+
+// engineClient.ts — one engine process for the whole extension (ADR 0004: stateless, shared by all documents)
+interface EngineClientOptions {
+  dotnet: () => Promise<string | undefined>;   // RuntimeLocator.locate
+  engineDll: string;                           // <extension>/engine/Csd.Engine.dll
+  log: (line: string) => void;                 // engine stderr + client events → output channel "CSD"
+}
+class EngineClient {
+  render(params: RenderParams, token?: CancellationToken): Promise<RenderResult>;
+  edit(params: EditParams, token?: CancellationToken): Promise<EditResult>;
+  dispose(): Promise<void>;                    // shutdown + exit, kill after 2 s
+}
+class EngineUnavailableError extends Error {}  // no runtime, or restarts exhausted (D-55)
+// Engine errors surface as ResponseError with ErrorCodes (diagram-contract 9.2).
+
+// diagramSession.ts — Mediator between one canvas and the engine for one document (flows 2.1–2.3)
+interface SessionDocument {
+  uri: string;
+  version(): number;
+  text(): string;
+  applyEdits(edits: TextEdit[]): Promise<boolean>;   // one WorkspaceEdit = one undo step
+}
+interface SessionPorts {
+  document: SessionDocument;
+  engine: Pick<EngineClient, "render" | "edit">;
+  post(message: HostMessage): void;
+  settings(): EditSettings;
+  openAsCode(range?: Range): void;
+  export(format: "svg"): void;                       // phase 10; until then an information message
+}
+class DiagramSession {
+  constructor(ports: SessionPorts);
+  receive(message: CanvasMessage): Promise<void>;    // ready, metricsChanged, edit, openAsCode, export
+  documentChanged(): void;                           // debounced render (150 ms, D-59)
+  select(ids: string[]): void;                       // Reveal in Diagram
+  theme(kind: ThemeKind): void;
+  readonly model: DiagramModel | undefined;          // last good model (for Reveal)
+  dispose(): void;
+}
+
+// settings.ts
+function readEditSettings(get: (key: string) => unknown, changed: (key: string) => boolean): EditSettings;
+// csd.typeLevelEdgeForm → typeLevelEdgeForm; csd.routes.minStub → minStub; csd.grid > 0 → grid;
+// csd.routes.jogThreshold → jogThreshold, defaulting to the grid size when a grid is set and the setting is unchanged.
+
+// reveal.ts
+function elementAt(model: DiagramModel, position: Position): string | undefined;   // innermost box / member line / note by source range
+
+// diagramEditor.ts
+class DiagramEditorProvider implements vscode.CustomTextEditorProvider { /* one DiagramSession per panel */ }
+// diagnostics.ts
+class DiagnosticsPublisher implements vscode.Disposable { /* every open `csd` document, debounced render → Problems */ }
+```
+
+### Messages and flows
+
+- **Consumed from the canvas (7.2):** `ready` (store metrics, render, send `model`), `metricsChanged` (re-render), `edit` (2.3), `openAsCode` (reopen with the text editor, at the range), `export` (phase 10).
+- **Sent to the canvas (7.1):** `model`, `editRejected`, `select`, `theme`.
+- **Edit (2.3):** stale version → `editRejected stale` + current `model`. Engine `invalidEdit` / `unreadableText` → `editRejected invalid` with the message. Edits applied as one `WorkspaceEdit` (one undo step); the document change triggers the render. **No edits → re-send the current model at once (P-03, step 7).**
+- **Render:** an older result than the latest request is dropped (only the newest document version is sent).
+
+### Owned data
+
+Per open diagram: the webview panel, its `DiagramSession` (metrics, last model and its document version). Per extension: one `EngineClient`, the runtime path, the output channel, the diagnostics collection.
+
+### Error handling
+
+| Situation | Behaviour |
+|---|---|
+| No .NET runtime | Each diagram shows an error state (status line in the canvas) with the message; *Retry* in the notification restarts the lookup. |
+| Engine process exits | Connection disposed; the next request starts a new process (D-55). |
+| Text unreadable | `model` without `model` → canvas greys the last model (7.1). |
+| Edit rejected by the engine | `editRejected invalid` with the engine's message. |
+| Unexpected host error | Logged to the output channel; the canvas gets `editRejected invalid` (for edits) or keeps its model. |
+
+### Patterns
+
+- **Mediator** (`DiagramSession`): canvas and engine never talk directly; one place owns version checks and the edit flow.
+- **Adapter** (`SessionDocument`, `EngineClient`): VS Code's `TextDocument` and the JSON-RPC process behind small interfaces, so the session is testable.
+- **Facade** (`EngineClient`): process start, runtime lookup, restart and JSON-RPC behind `render` / `edit`.
+
+### Decisions
+
+| Id | Decision | Affects |
+|---|---|---|
+| D-53 | Host logic (session, engine client, settings mapping, reveal lookup) does not import `vscode`; Vitest tests it with fakes and the real engine. Thin adapters touch the API. | VS Code |
+| D-54 | `DiagnosticsPublisher` renders every open `csd` text document itself (debounced), independent of open diagrams; a second render while a diagram is open is accepted (warm render ≈ 10 ms). | VS Code |
+| D-55 | Engine restart: after an exit, the next request starts a new process. More than 3 exits within 60 s → `EngineUnavailableError` and an error message with *Restart Engine*. | VS Code |
+| D-56 | New command `csd.revealInDiagram` (editor context menu of `csd` documents): opens the diagram and selects the innermost element at the cursor. | VS Code |
+| D-57 | The webview loads one bundle `dist/webview.js` (esbuild, browser, from `@csd/canvas`). CSP: `default-src 'none'`, scripts by nonce, `style-src ${cspSource} 'unsafe-inline'` (the canvas injects its stylesheet and positions menus with inline styles), `font-src ${cspSource}`. | VS Code |
+| D-58 | `retainContextWhenHidden: true`, so switching tabs keeps zoom, pan and selection. | VS Code |
+| D-59 | Renders after a text change are debounced by 150 ms (diagram-contract 2.2); the first render and the P-03 re-send are immediate. | VS Code |
+| D-60 | The engine is published into `packages/vscode/engine/` by `npm run build:engine` (`dotnet publish -c Release`); `npm run build` of the extension does not run it, tests do when the folder is missing. | VS Code |
 
 ## Tasks
 
-*Created at the start of the phase in [../tasks/](../tasks/README.md) and listed here.*
+| Task | Title | Depends on |
+|---|---|---|
+| [T-0042](../tasks/T-0042-engine-client.md) | Engine publish, `RuntimeLocator`, `EngineClient` (start, restart, logs) | — |
+| [T-0043](../tasks/T-0043-diagram-session.md) | `DiagramSession` (flows 2.1–2.3, P-03), settings mapping, `elementAt` | — |
+| [T-0044](../tasks/T-0044-diagram-editor.md) | `DiagramEditorProvider`, webview bundle and CSP, theme, *Open as Code*, *Reveal in Diagram* | T-0042, T-0043 |
+| [T-0045](../tasks/T-0045-diagnostics.md) | `DiagnosticsPublisher` (Problems for `csd` documents) | T-0042 |
+| [T-0046](../tasks/T-0046-open-from-command-line.md) | A `.csd` opened from the command line or at startup opens as a diagram | T-0044 |
+| [T-0047](../tasks/T-0047-extension-integration-tests.md) | `@vscode/test-electron` tests: open, edit, undo, engine restart | T-0044, T-0045 |
+| [T-0048](../tasks/T-0048-spike-explorer-drop.md) | Spike (timeboxed): drops from the Explorer into the diagram webview | — |
+
+T-0042 and T-0043 touch separate files and may run in parallel.
 
 ## Agents and handoffs
 

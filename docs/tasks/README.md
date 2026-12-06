@@ -40,7 +40,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0013](T-0013-canvas-edit-records.md) | task | Canvas edit union | done | high | T-0011 |
 | [T-0014](T-0014-protocol-and-message-records.md) | task | JSON-RPC, message, metrics and error types | done | high | T-0012, T-0013 |
 
-## Phase 03 — Module: Model (ready for sign-off)
+## Phase 03 — Module: Model (done, signed off 2026-12-07)
 
 | Task | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
@@ -49,7 +49,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0017](T-0017-diagram-attributes.md) | task | Diagram attributes: recognition, arguments, placement, file settings | done | high | T-0016 |
 | [T-0018](T-0018-model-diagnostics-and-golden-tests.md) | task | Remaining Model diagnostics and golden tests on the spec examples | done | high | T-0017 |
 
-## Phase 04 — Module: Diagram (ready for sign-off)
+## Phase 04 — Module: Diagram (done, signed off 2026-12-07)
 
 | Task | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
@@ -60,7 +60,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0023](T-0023-edge-routing.md) | task | Anchors and orthogonal edge routing | done | high | T-0022 |
 | [T-0024](T-0024-labels-and-golden.md) | task | Labels, qualifiers, bounds and the fixture golden test | done | high | T-0023 |
 
-## Phase 05 — Module: Editing
+## Phase 05 — Module: Editing (done, signed off 2026-12-07)
 
 | Task | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
@@ -70,7 +70,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0028](T-0028-route-canonicalizer.md) | task | Route canonical form and `rerouteEdge` | done | high | T-0027 |
 | [T-0029](T-0029-batch-golden-roundtrip.md) | task | `batch`, golden edit fixtures, round trip through Diagram | done | high | T-0026, T-0028 |
 
-## Phase 06 — Engine host
+## Phase 06 — Engine host (done, signed off 2026-12-07)
 
 | Id | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
@@ -78,7 +78,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0031](T-0031-engine-jsonrpc-server.md) | task | `Csd.Engine` JSON-RPC server, logging, publish settings | done | high | T-0030 |
 | [T-0032](T-0032-engine-integration-tests.md) | task | Integration tests: process, initialize/render/edit, errors, cancellation | done | high | T-0031 |
 
-## Phase 07 — Canvas
+## Phase 07 — Canvas (done, signed off 2026-12-07)
 
 | Id | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
@@ -92,7 +92,19 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0040](T-0040-note-line-box-drag.md) | bug | Note line follows a dragged class | done | high | — |
 | [T-0041](T-0041-signoff-and-parked.md) | chore | Sign-off 03–07; P-01 golden fixture, P-02 error codes, P-03 no-op rule | done | high | — |
 
-## Phase 08 – 10 — Modules
+## Phase 08 — VS Code extension
+
+| Id | Type | Title | Status | Priority | Depends on |
+|---|---|---|---|---|---|
+| [T-0042](T-0042-engine-client.md) | task | Engine publish, `RuntimeLocator`, `EngineClient` | todo | high | — |
+| [T-0043](T-0043-diagram-session.md) | task | `DiagramSession`, settings mapping, `elementAt` | todo | high | — |
+| [T-0044](T-0044-diagram-editor.md) | task | `DiagramEditorProvider`, webview, commands | todo | high | T-0042, T-0043 |
+| [T-0045](T-0045-diagnostics.md) | task | `DiagnosticsPublisher` | todo | medium | T-0042 |
+| [T-0046](T-0046-open-from-command-line.md) | bug | A `.csd` opened from the command line opens as a diagram | todo | medium | T-0044 |
+| [T-0047](T-0047-extension-integration-tests.md) | task | `@vscode/test-electron` integration tests | todo | high | T-0044, T-0045 |
+| [T-0048](T-0048-spike-explorer-drop.md) | spike | Spike: drops from the Explorer into the diagram webview | todo | low | — |
+
+## Phase 09 – 10 — Modules
 
 Tasks are created at the start of each module phase (see [../plan/00-overview.md](../plan/00-overview.md)).
 

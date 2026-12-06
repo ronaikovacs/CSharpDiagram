@@ -19,3 +19,8 @@ Decision review 2026-12-07 changed D-14: a generic method's id carries its arity
 - [x] diagram-contract 3.2 and csd-syntax 3.6 describe the new ids and display.
 - [x] `Get(int)`, `Get<T>(int)`, `Get<T1,T2>(int)` get distinct ids (Model test).
 - [x] `void ILogger.Log(string m)` is drawn `- Log(m : string)` in both member styles (Diagram test).
+- [x] The "Show …" menu names hidden members the same short way; methods add type parameters and parameter types (`Cart.Get<T>(int)`).
+
+## Notes
+
+- Known, older and rare: an explicitly implemented interface operator (`IAdd<Money>.operator +`) and a plain `operator +` with the same parameters share an id. Left as is.

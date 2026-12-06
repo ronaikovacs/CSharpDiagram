@@ -103,6 +103,14 @@ public class VisibilityTests
     }
 
     [Fact]
+    public void HiddenMembersAreNamedShortWithOverloadsApart()
+    {
+        var result = DiagramBuilder.Build(CsdParser.Parse("using Csd;\nnamespace Shop;\nclass Cart { [Hide] void Get(int id); [Hide] T Get<T>(int id); [Hide] void ILogger.Log(string m); }"), TextMetrics.Default);
+
+        Assert.Equal(["Cart.Get(int)", "Cart.Get<T>(int)", "Cart.Log(string)"], result.Model.Hidden.Select(h => h.Name));
+    }
+
+    [Fact]
     public void HiddenListHasTypesAndMembersOfVisibleTypes()
     {
         var result = DiagramBuilder.Build(CsdParser.Parse("using Csd;\nnamespace Shop;\n[Hide] class Order { int a; class Snapshot {} }\nclass Cart { [Hide] int Total; }"), TextMetrics.Default);

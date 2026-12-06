@@ -100,7 +100,7 @@ Ids are stable strings built from the model, so they survive re-rendering and ar
 | Type-level edge | `<kind>:<sourceTypeId>-><target as written, normalized>` | `realization:Shop.Orders.Order->IAggregateRoot` |
 | Note | `note:<ownerId>#<index>`, `file` for file-level notes, index in file order | `note:file#0`, `note:Shop.Orders.Order#0` |
 
-Parameter types in member ids are written as in the declaration with whitespace removed. Ids are opaque to the canvas: it compares them but never parses them.
+Parameter types in member ids are written as in the declaration with whitespace removed, without parameter modifiers (`ref`, `out`, `in`, `params`, `this`). Names of the other member kinds: constructors use the type name (`Shop.Orders.Order::Order(Guid)`), indexers `this` (`…::this[int]`), operators `operator` plus the symbol (`…::operator+(Money,Money)`), conversion operators `implicit operator T` / `explicit operator T` (`…::implicit operator decimal(Money)`), and a delegate's signature `Invoke` (`Shop.OrderHandler::Invoke(Order)`). Fields and events with several declarators give one member each. Ids are opaque to the canvas: it compares them but never parses them.
 
 ---
 
@@ -352,7 +352,7 @@ interface EditResult {
 interface Diagnostic {
   range: Range;
   severity: "error" | "warning" | "info";
-  code: string;                  // "CSD0001", …; Roslyn syntax errors keep their own code, e.g. "CS1002"
+  code: string;                  // "CSD0001", … (CSD0001–0099 Model, CSD0100–0199 Diagram); Roslyn syntax errors keep their own code, e.g. "CS1002"
   message: string;
 }
 ```

@@ -126,7 +126,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 
 | Id | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
-| [T-0057](T-0057-release-vsix.md) | chore | Release workflow: VSIX on GitHub Releases | review | medium | — |
+| [T-0057](T-0057-release-vsix.md) | chore | Release workflow: VSIX on GitHub Releases | done | medium | — |
 
 ## Bugs
 

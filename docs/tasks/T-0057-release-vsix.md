@@ -3,7 +3,7 @@ id: T-0057
 type: chore
 phase: 99-maintenance
 module: vscode
-status: review
+status: done
 priority: medium
 depends-on: []
 ---
@@ -25,4 +25,4 @@ A GitHub Actions workflow that builds the VSIX and attaches it to a GitHub relea
 - Requested by the user on 2026-12-07 (release option 2).
 - D-83: tag-driven, pre-release for versions with `-`; the engine is published with English resources only, which drops Roslyn's 13 satellite folders from the VSIX; engine XML docs left out via `.vscodeignore`.
 - The CI workflow got a `workflow_call` trigger so the release reuses it.
-- Not run yet: the tag path (creating a real release) — the first `v*` tag is the user's step. The manual run was checked on the PR branch.
+- Not run yet: the tag path (creating a real release) — the first `v*` tag is the user's step. The manual run was checked on main after the merge.

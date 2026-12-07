@@ -18,13 +18,50 @@ internal static class Syntax
     public static SyntaxToken OwnStart(MemberDeclarationSyntax declaration) =>
         declaration.AttributeLists.FirstOrDefault(l => l.Target?.Identifier.ValueText != "diagram") is { } list ? list.GetFirstToken() : AfterAttributes(declaration);
 
-    /// <summary>From the start of the line after the previous token (blank lines, comments, doc) to the end of the declaration's last line.</summary>
+    /// <summary>
+    /// From the start of the line after the previous token (blank lines, comments, doc) to the end of the declaration's
+    /// last line; only the declaration itself (and the spaces after it) when it shares a line with other text.
+    /// </summary>
     public static TextSpan RemovalSpan(SourceText source, MemberDeclarationSyntax declaration)
     {
-        var start = OwnStart(declaration).FullSpan.Start;
+        var own = OwnStart(declaration);
+        var first = source.Lines.GetLineFromPosition(own.SpanStart);
         var last = source.Lines.GetLineFromPosition(declaration.Span.End);
-        return TextSpan.FromBounds(start, last.EndIncludingLineBreak);
+        var alone = source.ToString(TextSpan.FromBounds(first.Start, own.SpanStart)).Trim().Length == 0
+            && source.ToString(TextSpan.FromBounds(declaration.Span.End, last.End)).Trim().Length == 0;
+        if (alone)
+        {
+            return TextSpan.FromBounds(own.FullSpan.Start, last.EndIncludingLineBreak);
+        }
+
+        var end = declaration.Span.End;
+        while (end < last.End && source[end] is ' ' or '\t')
+        {
+            end++;
+        }
+
+        return TextSpan.FromBounds(own.SpanStart, end);
     }
+
+    /// <summary>Whether <paramref name="position"/> is the first non-blank text on its line.</summary>
+    public static bool StartsLine(SourceText source, int position) =>
+        source.ToString(TextSpan.FromBounds(LineStart(source, position), position)).Trim().Length == 0;
+
+    /// <summary>The token whose leading trivia holds the declaration's doc comment (before or after its attribute lists).</summary>
+    public static SyntaxToken DocToken(MemberDeclarationSyntax declaration)
+    {
+        foreach (var token in declaration.AttributeLists.Select(l => l.GetFirstToken()).Append(AfterAttributes(declaration)))
+        {
+            if (token.LeadingTrivia.Any(IsDoc))
+            {
+                return token;
+            }
+        }
+
+        return OwnStart(declaration);
+    }
+
+    private static bool IsDoc(SyntaxTrivia t) => t.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) || t.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia);
 
     /// <summary>The whitespace at the start of the line that holds <paramref name="position"/>.</summary>
     public static string Indent(SourceText source, int position)
@@ -39,7 +76,7 @@ internal static class Syntax
     /// <summary>Replaces the doc comment before <paramref name="token"/> with <paramref name="doc"/> (removes it when empty).</summary>
     public static void ReplaceDoc(Splice splice, SourceText source, SyntaxToken token, IReadOnlyList<string> doc, string indent)
     {
-        var docs = token.LeadingTrivia.Where(t => t.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) || t.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia)).ToList();
+        var docs = token.LeadingTrivia.Where(IsDoc).ToList();
         var text = string.Concat(doc.Select(l => $"{indent}{l}\n"));
         if (docs.Count == 0)
         {
@@ -56,8 +93,21 @@ internal static class Syntax
         var endLine = source.Lines.GetLineFromPosition(end);
         if (end > endLine.Start)
         {
-            // A /** */ comment, or a /// comment without its line break: take the rest of the line.
-            end = endLine.EndIncludingLineBreak;
+            if (source.ToString(TextSpan.FromBounds(end, endLine.End)).Trim().Length == 0)
+            {
+                // A /** */ comment, or a /// comment without its line break, alone on its line: take the rest of the line.
+                end = endLine.EndIncludingLineBreak;
+            }
+            else
+            {
+                // Code follows on the same line (/** Doc */ public class A): it moves to its own line.
+                while (end < endLine.End && source[end] is ' ' or '\t')
+                {
+                    end++;
+                }
+
+                text += indent;
+            }
         }
 
         if (source.ToString(TextSpan.FromBounds(start, end)).ReplaceLineEndings("\n") != text)

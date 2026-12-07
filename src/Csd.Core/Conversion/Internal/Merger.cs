@@ -23,14 +23,20 @@ internal sealed class Merger
         source = csd.Tree.GetText();
     }
 
-    /// <summary>The updated text (types added by the caller) and the ids of the removed types.</summary>
-    public static (string Text, IReadOnlyList<CodeType> NewTypes) Update(string text, CsdModel csd, CodeModel code)
+    /// <summary>The updated text, the types the caller adds (Placement) and notes about types that were kept.</summary>
+    public static (string Text, IReadOnlyList<CodeType> NewTypes, IReadOnlyList<Contracts.Diagnostic> Diagnostics) Update(string text, CsdModel csd, CodeModel code)
     {
         var merger = new Merger(csd);
         var top = csd.Types.Where(t => t.ContainingTypeId is null).ToList();
         var ids = top.Select(t => t.Id).ToHashSet(StringComparer.Ordinal);
         bool InScope(string id) => csd.File.Include.Count > 0 ? TypeFilter.InScope(id, csd.File.Include, csd.File.Exclude) : ids.Contains(id);
         var byId = code.Types.ToDictionary(t => t.Id, StringComparer.Ordinal);
+        var added = code.Types.Where(t => InScope(t.Id) && !ids.Contains(t.Id)).ToList();
+
+        // Without Include nothing says which code the diagram follows, so types not found are kept (D-71).
+        var gone = csd.File.Include.Count > 0 ? top.Where(t => InScope(t.Id) && !byId.ContainsKey(t.Id)).ToList() : [];
+        var goneParts = gone.SelectMany(t => t.Parts).ToHashSet();
+        var diagnostics = new List<Contracts.Diagnostic>();
         foreach (var type in top.Where(t => InScope(t.Id)))
         {
             if (byId.TryGetValue(type.Id, out var codeType))
@@ -38,16 +44,35 @@ internal sealed class Merger
                 var mini = CodeSide(codeType);
                 merger.UpdateType(type, mini.FindType(type.Id)!, mini);
             }
-            else if (csd.File.Include.Count > 0)
+            else if (goneParts.Contains(type.Parts[0]))
             {
-                // Without Include nothing says which code the diagram follows, so types not found are kept (D-71).
+                if (added.Count == 0 && type.Parts.Any(p => CarriesFileAttributes(p) && !FollowedByKeptDeclaration(p, goneParts)))
+                {
+                    // Its [diagram: ...] lists need a declaration after them; nothing would be left.
+                    diagnostics.Add(ConversionDiagnostics.KeptForFileAttributes(type.Id));
+                    continue;
+                }
+
                 merger.RemoveType(type);
             }
         }
 
         merger.RemoveEdgesToRemovedTypes();
-        var added = code.Types.Where(t => InScope(t.Id) && !ids.Contains(t.Id)).ToList();
-        return (merger.splice.Apply(text), added);
+        return (merger.splice.Apply(text), added, diagnostics);
+    }
+
+    private static bool CarriesFileAttributes(MemberDeclarationSyntax part) =>
+        part.AttributeLists.Any(l => l.Target?.Identifier.ValueText == "diagram");
+
+    private static bool FollowedByKeptDeclaration(MemberDeclarationSyntax part, HashSet<MemberDeclarationSyntax> gone)
+    {
+        var siblings = part.Parent switch
+        {
+            CompilationUnitSyntax unit => unit.Members,
+            BaseNamespaceDeclarationSyntax ns => ns.Members,
+            _ => default,
+        };
+        return siblings.SkipWhile(m => m != part).Skip(1).Any(m => !gone.Contains(m));
     }
 
     /// <summary>The code type as a <c>.csd</c> would have it, parsed on its own.</summary>
@@ -78,7 +103,8 @@ internal sealed class Merger
         var codeText = mini.Tree.GetText();
         var codePart = code.Parts[0];
         var first = type.Parts[0];
-        Syntax.ReplaceDoc(splice, source, Syntax.OwnStart(first), TypeWriter.DocLines(codePart), Syntax.Indent(source, Syntax.OwnStart(first).SpanStart));
+        var docToken = Syntax.DocToken(first);
+        Syntax.ReplaceDoc(splice, source, docToken, TypeWriter.DocLines(codePart), Syntax.Indent(source, docToken.SpanStart));
         switch (first)
         {
             case DelegateDeclarationSyntax:
@@ -121,13 +147,15 @@ internal sealed class Merger
                 }
                 else
                 {
-                    Syntax.ReplaceDoc(splice, source, Syntax.OwnStart(member), TypeWriter.DocLines(match.Value.Syntax), Syntax.Indent(source, Syntax.OwnStart(member).SpanStart));
+                    var memberDoc = Syntax.DocToken(member);
+                    Syntax.ReplaceDoc(splice, source, memberDoc, TypeWriter.DocLines(match.Value.Syntax), Syntax.Indent(source, memberDoc.SpanStart));
                     ReplaceRegion(member, match.Value.Syntax, codeText);
                 }
             }
         }
 
-        AddNewMembers((TypeDeclarationSyntax)first, codeMembers.Where(m => !used.Contains(m.Syntax)).Select(m => m.Syntax).ToList(), codeText);
+        var kept = ((TypeDeclarationSyntax)first).Members.Count(m => Match(type, m, codeMembers) is not null);
+        AddNewMembers((TypeDeclarationSyntax)first, codeMembers.Where(m => !used.Contains(m.Syntax)).Select(m => m.Syntax).ToList(), codeText, kept);
     }
 
     /// <summary>The code type's member declarations with their ids; nested types with their <see cref="TypeDecl"/>.</summary>
@@ -198,7 +226,8 @@ internal sealed class Merger
     /// <summary>Enum literals from the code; a literal kept by name keeps its attribute lists.</summary>
     private void ReplaceEnumBody(EnumDeclarationSyntax e, EnumDeclarationSyntax code, SourceText codeText)
     {
-        var indent = e.Members.Count > 0 ? Syntax.Indent(source, e.Members[0].SpanStart) : Syntax.Indent(source, e.SpanStart) + "    ";
+        var typeIndent = Syntax.Indent(source, e.SpanStart);
+        var indent = MemberIndent(e, e.Members.Count > 0 ? e.Members[0] : null, typeIndent);
         var lines = new List<string>();
         for (var i = 0; i < code.Members.Count; i++)
         {
@@ -209,27 +238,56 @@ internal sealed class Merger
             lines.Add(indent + codeText.ToString(literal.Span) + (i < code.Members.Count - 1 ? "," : ""));
         }
 
+        var body = string.Concat(lines.Select(l => l + "\n"));
         var start = source.Lines.GetLineFromPosition(e.OpenBraceToken.SpanStart).EndIncludingLineBreak;
         var end = Syntax.LineStart(source, e.CloseBraceToken.SpanStart);
-        var body = string.Concat(lines.Select(l => l + "\n"));
-        if (start <= end && source.ToString(TextSpan.FromBounds(start, end)).ReplaceLineEndings("\n") != body)
+        if (start > end || !Syntax.StartsLine(source, e.CloseBraceToken.SpanStart))
+        {
+            // { A, B } on one line: the literals get lines of their own.
+            splice.Replace(e.OpenBraceToken.Span.End, e.CloseBraceToken.SpanStart, "\n" + body + typeIndent);
+            return;
+        }
+
+        if (source.ToString(TextSpan.FromBounds(start, end)).ReplaceLineEndings("\n") != body)
         {
             splice.Replace(start, end, body);
         }
     }
 
+    /// <summary>The indentation of the members: that of the first member on a line of its own, else the type's plus four spaces.</summary>
+    private string MemberIndent(BaseTypeDeclarationSyntax type, SyntaxNode? firstMember, string typeIndent) =>
+        firstMember is not null && Syntax.StartsLine(source, firstMember.SpanStart) && source.Lines.GetLineFromPosition(firstMember.SpanStart).LineNumber != source.Lines.GetLineFromPosition(type.OpenBraceToken.SpanStart).LineNumber
+            ? Syntax.Indent(source, firstMember.SpanStart)
+            : typeIndent + "    ";
+
     /// <summary>New members (and nested types) at the end of the first part, before its closing brace.</summary>
-    private void AddNewMembers(TypeDeclarationSyntax part, List<MemberDeclarationSyntax> members, SourceText codeText)
+    private void AddNewMembers(TypeDeclarationSyntax part, List<MemberDeclarationSyntax> members, SourceText codeText, int kept)
     {
         if (members.Count == 0)
         {
             return;
         }
 
-        var indent = part.Members.Count > 0 ? Syntax.Indent(source, part.Members[0].SpanStart) : Syntax.Indent(source, part.SpanStart) + "    ";
-        var text = string.Concat(members.Select(m =>
+        var typeIndent = Syntax.Indent(source, part.SpanStart);
+        var indent = MemberIndent(part, part.Members.Count > 0 ? part.Members[0] : null, typeIndent);
+        var text = (kept > 0 ? "\n" : "") + string.Concat(members.Select(m =>
             string.Concat(TypeWriter.DocLines(m).Select(l => $"{indent}{l}\n")) + indent + Region(m, codeText, indent) + "\n"));
-        splice.Insert(Syntax.LineStart(source, part.CloseBraceToken.SpanStart), (part.Members.Count > 0 ? "\n" : "") + text);
+        var brace = part.CloseBraceToken.SpanStart;
+        if (Syntax.StartsLine(source, brace))
+        {
+            splice.Insert(Syntax.LineStart(source, brace), text);
+        }
+        else
+        {
+            // A body on one line ({ } or { int X; }): the new members go on lines of their own, the brace too.
+            var at = brace;
+            while (at > 0 && source[at - 1] is ' ' or '\t')
+            {
+                at--;
+            }
+
+            splice.Replace(at, brace, "\n" + text + typeIndent);
+        }
     }
 
     /// <summary>Type-level <c>Draw</c>, <c>From</c> and <c>To</c> whose target is a removed type (csd-syntax 6.2).</summary>
@@ -242,15 +300,15 @@ internal sealed class Merger
 
         var gone = csd.Types
             .Where(t => !removed.Contains(t.Id))
-            .SelectMany(t => t.Attributes)
-            .Where(a => a switch
+            .SelectMany(t => t.Attributes.Select(a => (Owner: t, Attribute: a)))
+            .Where(x => x.Attribute switch
             {
                 DiagramAttribute.Draw d => d.Target,
                 DiagramAttribute.From f => f.Target,
                 DiagramAttribute.To t => t.Target,
                 _ => null,
-            } is { } target && removed.Any(id => Refers(target, id)))
-            .Select(a => a.Syntax)
+            } is { } target && Resolve(target, x.Owner.Namespace) is { } id && removed.Contains(id))
+            .Select(x => x.Attribute.Syntax)
             .ToHashSet();
         foreach (var list in gone.Select(a => (AttributeListSyntax)a.Parent!).Distinct())
         {
@@ -258,12 +316,35 @@ internal sealed class Merger
         }
     }
 
-    private static bool Refers(TypeRef target, string id)
+    /// <summary>
+    /// The diagram type an edge target names: the written name qualified by the owner's namespace or one of its enclosing
+    /// namespaces (innermost first), else as written, else the only type with that simple name. Usings are not followed.
+    /// </summary>
+    private string? Resolve(TypeRef target, string ownerNamespace)
+    {
+        var candidates = csd.Types.Where(t => Arity(t.Id) == target.Arguments.Count).Select(t => t.Id).ToList();
+        for (var ns = ownerNamespace; ; ns = ns.Contains('.', StringComparison.Ordinal) ? ns[..ns.LastIndexOf('.')] : "")
+        {
+            var qualified = ns.Length == 0 ? target.Name : $"{ns}.{target.Name}";
+            if (candidates.FirstOrDefault(id => TypeFilter.Plain(id) == qualified) is { } match)
+            {
+                return match;
+            }
+
+            if (ns.Length == 0)
+            {
+                break;
+            }
+        }
+
+        var bySuffix = candidates.Where(id => TypeFilter.Plain(id).EndsWith("." + target.Name, StringComparison.Ordinal)).ToList();
+        return bySuffix.Count == 1 ? bySuffix[0] : null;
+    }
+
+    private static int Arity(string id)
     {
         var tick = id.LastIndexOf('`');
-        var arity = tick > id.LastIndexOf('.') && tick >= 0 ? int.Parse(id[(tick + 1)..], System.Globalization.CultureInfo.InvariantCulture) : 0;
-        var plain = TypeFilter.Plain(id);
-        return target.Arguments.Count == arity && (plain == target.Name || plain.EndsWith("." + target.Name, StringComparison.Ordinal));
+        return tick > id.LastIndexOf('.') ? int.Parse(id[(tick + 1)..], System.Globalization.CultureInfo.InvariantCulture) : 0;
     }
 
     /// <summary>Removes the attributes of <paramref name="list"/> that are in <paramref name="gone"/>; the whole list (and its line, if it stands alone) when none is left.</summary>

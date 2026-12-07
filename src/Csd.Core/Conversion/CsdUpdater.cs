@@ -60,7 +60,7 @@ public static class CsdUpdater
         }
 
         var code = CodeReader.Read(sources, cancellationToken);
-        var (merged, added) = Merger.Update(csdText, csd, code);
+        var (merged, added, kept) = Merger.Update(csdText, csd, code);
         var text = Placement.AddTypes(merged, added);
         if (added.Count > 0 || text != csdText)
         {
@@ -68,7 +68,7 @@ public static class CsdUpdater
         }
 
         var edits = TextDiff.Edits(csdText, text);
-        var diagnostics = code.Diagnostics.ToList();
+        var diagnostics = code.Diagnostics.Concat(kept).ToList();
         if (edits.Count == 0)
         {
             diagnostics.Add(ConversionDiagnostics.UpToDate());

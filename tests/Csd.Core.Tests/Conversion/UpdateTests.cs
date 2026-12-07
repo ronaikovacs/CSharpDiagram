@@ -179,4 +179,75 @@ public class UpdateTests
 
         Assert.Equal("\nnamespace N\n{\n    public class A\n    {\n    }\n}\n", text);
     }
+
+    [Fact]
+    public void NewMembersInOneLineBodiesGetTheirOwnLines()
+    {
+        Assert.Equal(
+            "namespace N;\n\npublic class A {\n    public int Y;\n}\n",
+            Updated("namespace N;\n\npublic class A { }\n", "namespace N; public class A { public int Y; }"));
+        Assert.Equal(
+            "namespace N;\n\npublic class A { public int X;\n\n    public int Y;\n}\n",
+            Updated("namespace N;\n\npublic class A { public int X; }\n", "namespace N; public class A { public int X; public int Y; }"));
+    }
+
+    [Fact]
+    public void RemovingAMemberThatSharesALineKeepsTheRest()
+    {
+        Assert.Equal(
+            "namespace N;\n\npublic class A { public int X; }\n",
+            Updated("namespace N;\n\npublic class A { public int X; public int Y; }\n", "namespace N; public class A { public int X; }"));
+    }
+
+    [Fact]
+    public void ADocCommentOnTheTypesLineMovesToItsOwnLine()
+    {
+        Assert.Equal(
+            "namespace N;\n\n/// <summary>New.</summary>\npublic class A\n{\n}\n",
+            Updated("namespace N;\n\n/** Old. */ public class A\n{\n}\n", "namespace N; /// <summary>New.</summary>\npublic class A { }"));
+    }
+
+    [Fact]
+    public void ADocCommentAfterTheAttributesIsReplacedInPlace()
+    {
+        Assert.Equal(
+            "namespace N;\n\npublic class A\n{\n    [Note(\"n\", 0, 0)]\n    /// <summary>New.</summary>\n    public int X;\n}\n",
+            Updated("namespace N;\n\npublic class A\n{\n    [Note(\"n\", 0, 0)]\n    /// <summary>Old.</summary>\n    public int X;\n}\n", "namespace N; public class A { /// <summary>New.</summary>\npublic int X; }"));
+    }
+
+    [Fact]
+    public void AOneLineEnumIsUpdated()
+    {
+        Assert.Equal(
+            "namespace N;\n\npublic enum E {\n    A,\n    C\n}\n",
+            Updated("namespace N;\n\npublic enum E { A, B }\n", "namespace N; public enum E { A, C }"));
+    }
+
+    [Fact]
+    public void EdgesToAKeptTypeOfTheSameNameStay()
+    {
+        var csd = "using Csd;\n[diagram: Include(\"N.*\", \"M.*\")]\nnamespace N\n{\n    [Draw<B>(1, 2)]\n    public class A : B\n    {\n    }\n\n    public class B\n    {\n    }\n}\n\nnamespace M\n{\n    public class B\n    {\n    }\n}\n";
+        var text = Updated(csd, "namespace N { public class A : B { } public class B { } }");
+
+        Assert.Contains("[Draw<B>(1, 2)]", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("namespace M\n{\n    public class B", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ATypeCarryingTheFileAttributesIsKeptWhenNothingWouldFollowIt()
+    {
+        var csd = "using Csd;\n[diagram: Include(\"A\")]\n[Position(1, 1)]\npublic class A\n{\n}\n";
+        var outcome = Update(csd, "class C { }");
+
+        Assert.Empty(outcome.Edits);
+        Assert.Contains(outcome.Diagnostics, d => d.Code == "CSD0205");
+    }
+
+    [Fact]
+    public void ReplacingEveryMemberLeavesNoBlankLineAfterTheBrace()
+    {
+        Assert.Equal(
+            "namespace N;\n\npublic class A\n{\n    public void M(int a);\n}\n",
+            Updated("namespace N;\n\npublic class A\n{\n    public void M();\n}\n", "namespace N; public class A { public void M(int a) { } }"));
+    }
 }

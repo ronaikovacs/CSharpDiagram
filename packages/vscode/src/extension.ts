@@ -101,7 +101,12 @@ export function activate(context: vscode.ExtensionContext): CsdTestApi | undefin
       activeDiagramUri,
       log,
     ),
-    registerExportCommand({ export: (params) => offerRestart(client.export(params)) }, activeDiagramUri, (uri) => provider.metricsOf(uri), log),
+    registerExportCommand(
+      { export: (params) => offerRestart(client.export(params)) },
+      activeDiagramUri,
+      (uri) => provider.metricsOf(uri),
+      log,
+    ),
   );
 
   const editor = provider;

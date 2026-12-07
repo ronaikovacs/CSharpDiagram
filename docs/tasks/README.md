@@ -114,13 +114,13 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0052](T-0052-conversion-engine.md) | task | Service methods and engine requests | done | high | T-0051 |
 | [T-0053](T-0053-conversion-commands.md) | task | VS Code commands: Create .csd, Add to Diagram, Update from Code | done | high | T-0052 |
 
-## Phase 10 — Export (in progress)
+## Phase 10 — Export (ready for sign-off)
 
 | Id | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
 | [T-0054](T-0054-svg-exporter.md) | task | `SvgExporter` with golden test | done | high | — |
-| [T-0055](T-0055-export-engine.md) | task | `CsdService.Export` and `diagram/export` | review | high | T-0054 |
-| [T-0056](T-0056-export-command.md) | task | VS Code: *Export as SVG* | review | high | T-0055 |
+| [T-0055](T-0055-export-engine.md) | task | `CsdService.Export` and `diagram/export` | done | high | T-0054 |
+| [T-0056](T-0056-export-command.md) | task | VS Code: *Export as SVG* | done | high | T-0055 |
 
 ## Bugs
 

@@ -42,7 +42,9 @@ async function until<T>(
 }
 
 /** Opens the diagram and waits until its canvas has a model (the webview is up and the engine answered). */
-async function openDiagram(uri: vscode.Uri): Promise<{
+async function openDiagram(
+  uri: vscode.Uri,
+): Promise<{
   session: DiagramSession;
   model: DiagramModel;
   document: vscode.TextDocument;

@@ -4,7 +4,7 @@ import type { ConvertParams, ConvertResult, CreateParams, CreateResult, Diagnost
 import * as vscode from "vscode";
 import { chooseTarget, limitFiles, MAX_SOURCE_FILES, messagesOf, SKIPPED_GLOB, suggestedName } from "./conversion";
 import { VIEW_TYPE } from "./diagramEditor";
-import { EngineUnavailableError } from "./engineClient";
+import { activeCsdText, failureHandler } from "./commandSupport";
 
 export interface ConversionEngine {
   create(params: CreateParams): Promise<CreateResult>;
@@ -13,14 +13,7 @@ export interface ConversionEngine {
 }
 
 export function registerConversionCommands(engine: ConversionEngine, activeDiagram: () => vscode.Uri | undefined, log: (line: string) => void): vscode.Disposable[] {
-  const fail = (what: string) => (error: unknown) => {
-    const message = error instanceof Error ? error.message : String(error);
-    log(`${what} failed: ${message}`);
-    // The restart limit has its own message with Restart Engine (D-55); the runtime lookup shows its own too.
-    if (!(error instanceof EngineUnavailableError && error.reason !== "stopped")) {
-      void vscode.window.showErrorMessage(`CSD: ${what} failed: ${message}`);
-    }
-  };
+  const fail = (what: string) => failureHandler(what, log);
 
   return [
     // Explorer passes (clicked item, selection); tests pass a third argument, the file to write (no save dialog).
@@ -48,11 +41,6 @@ function selection(uri: vscode.Uri | undefined, uris: vscode.Uri[] | undefined):
 
   const editor = vscode.window.activeTextEditor;
   return editor !== undefined && editor.document.uri.path.toLowerCase().endsWith(".cs") ? [editor.document.uri] : [];
-}
-
-function activeCsdText(): vscode.Uri | undefined {
-  const uri = vscode.window.activeTextEditor?.document.uri;
-  return uri !== undefined && uri.path.toLowerCase().endsWith(".csd") ? uri : undefined;
 }
 
 async function createCsd(engine: ConversionEngine, items: vscode.Uri[], saveAs: vscode.Uri | undefined): Promise<void> {

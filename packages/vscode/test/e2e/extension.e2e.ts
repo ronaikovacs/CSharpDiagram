@@ -139,6 +139,47 @@ export const cases: [string, () => Promise<void>][] = [
     },
   ],
   [
+    "Create .csd writes the diagram of the code and opens it (T-0053)",
+    async () => {
+      await closeAll();
+      const target = file("Created.csd");
+      await vscode.commands.executeCommand("csd.createCsd", file("code/AbstractFactory.cs"), [file("code/AbstractFactory.cs")], target);
+      const text = new TextDecoder().decode(await vscode.workspace.fs.readFile(target));
+      assert.match(text, /\[diagram: Version\("0\.1"\), Include\("Examples\.AbstractFactory\.\*"\)\]/);
+      assert.match(text, /public record AppConfig\n\{\n {4}public string OS \{ get; init; \}/);
+      await until(() => {
+        const input = vscode.window.tabGroups.activeTabGroup.activeTab?.input;
+        return input instanceof vscode.TabInputCustom && input.viewType === VIEW_TYPE && input.uri.toString() === target.toString();
+      }, "the new diagram");
+      await vscode.workspace.fs.delete(target);
+    },
+  ],
+  [
+    "Add to Diagram and Update from Code edit the diagram; undo restores it (T-0053)",
+    async () => {
+      await closeAll();
+      const extra = file("code/Extra.cs");
+      await vscode.workspace.fs.writeFile(extra, new TextEncoder().encode("namespace Examples.AbstractFactory;\npublic class Extra { public void Run() { } }\n"));
+      try {
+        const uri = file("AbstractFactory.csd");
+        const { document } = await openDiagram(uri);
+        const before = document.getText();
+        await vscode.commands.executeCommand("csd.addToDiagram", extra, [extra]);
+        await until(() => document.getText().includes("public class Extra"), "Extra in the diagram");
+        assert.match(document.getText(), /public class Extra\r?\n\{\r?\n {4}public void Run\(\);/);
+        await vscode.commands.executeCommand("undo");
+        await until(() => document.getText() === before, "undo of Add to Diagram");
+
+        await vscode.commands.executeCommand("csd.updateFromCode", uri);
+        await until(() => document.getText().includes("public class Extra"), "Extra from Update from Code");
+        await vscode.commands.executeCommand("undo");
+        await until(() => document.getText() === before, "undo of Update from Code");
+      } finally {
+        await vscode.workspace.fs.delete(extra);
+      }
+    },
+  ],
+  [
     "a killed engine recovers on the next edit",
     async () => {
       const testApi = await api();

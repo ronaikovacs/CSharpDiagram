@@ -4,6 +4,10 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { createInterface } from "node:readline";
 import {
   ProtocolVersion,
+  type ConvertParams,
+  type ConvertResult,
+  type CreateParams,
+  type CreateResult,
   type EditParams,
   type EditResult,
   type InitializeParams,
@@ -73,6 +77,21 @@ export class EngineClient {
 
   edit(params: EditParams, token?: CancellationToken): Promise<EditResult> {
     return this.request<EditResult>("diagram/edit", params, token);
+  }
+
+  /** `csd/create`: a new `.csd` from C# sources (D-69). */
+  create(params: CreateParams): Promise<CreateResult> {
+    return this.request<CreateResult>("csd/create", params, undefined);
+  }
+
+  /** `csd/addTypes`: text edits adding the sources' types to the diagram (D-72). */
+  addTypes(params: ConvertParams): Promise<ConvertResult> {
+    return this.request<ConvertResult>("csd/addTypes", params, undefined);
+  }
+
+  /** `csd/update`: text edits updating the diagram from code (csd-syntax 6.2). */
+  update(params: ConvertParams): Promise<ConvertResult> {
+    return this.request<ConvertResult>("csd/update", params, undefined);
   }
 
   /** The running engine's process id, if any (diagnostics and tests). */

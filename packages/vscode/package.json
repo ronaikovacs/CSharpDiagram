@@ -100,7 +100,7 @@
         },
         {
           "command": "csd.addToDiagram",
-          "when": "(resourceExtname == .cs || explorerResourceIsFolder) && activeCustomEditorId == csd.diagram",
+          "when": "resourceExtname == .cs || explorerResourceIsFolder",
           "group": "csd@2"
         }
       ],
@@ -113,6 +113,11 @@
       ],
       "editor/title": [
         {
+          "command": "csd.updateFromCode",
+          "when": "activeCustomEditorId == csd.diagram",
+          "group": "1_csd@1"
+        },
+        {
           "command": "csd.openAsCode",
           "when": "activeCustomEditorId == csd.diagram",
           "group": "navigation@1"
@@ -124,6 +129,14 @@
         }
       ],
       "commandPalette": [
+        {
+          "command": "csd.updateFromCode",
+          "when": "activeCustomEditorId == csd.diagram || resourceExtname == .csd"
+        },
+        {
+          "command": "csd.addToDiagram",
+          "when": "false"
+        },
         {
           "command": "csd.openAsCode",
           "when": "activeCustomEditorId == csd.diagram"

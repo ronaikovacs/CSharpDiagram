@@ -53,8 +53,11 @@ export function renderModel(model: DiagramModel, view: RenderView): SvgNode {
   const { metrics } = view;
   const selection = view.selection ?? new Set<string>();
   const b = model.bounds;
-  const width = Math.max(model.canvas?.width ?? 0, b.x + b.width) + MARGIN;
-  const height = Math.max(model.canvas?.height ?? 0, b.y + b.height) + MARGIN;
+  const minX = Math.min(0, b.x - MARGIN);
+  const minY = Math.min(0, b.y - MARGIN);
+  // The view box spans from the top-left margin (or 0) to the bottom-right margin, so both sides keep their margin.
+  const width = Math.max(model.canvas?.width ?? 0, b.x + b.width) + MARGIN - minX;
+  const height = Math.max(model.canvas?.height ?? 0, b.y + b.height) + MARGIN - minY;
   const boxes = model.boxes.map((box) => ({ ...box, bounds: view.provisional?.boxes?.get(box.id) ?? box.bounds }));
 
   return h(
@@ -62,7 +65,7 @@ export function renderModel(model: DiagramModel, view: RenderView): SvgNode {
     {
       xmlns: "http://www.w3.org/2000/svg",
       class: `csd-diagram${view.greyed ? " csd-greyed" : ""}`,
-      viewBox: `${num(Math.min(0, b.x - MARGIN))} ${num(Math.min(0, b.y - MARGIN))} ${num(width)} ${num(height)}`,
+      viewBox: `${num(minX)} ${num(minY)} ${num(width)} ${num(height)}`,
       "font-family": metrics.fontFamily,
       "font-size": metrics.fontSize,
     },

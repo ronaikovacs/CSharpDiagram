@@ -150,7 +150,7 @@ public class SvgExporterTests
     {
         var root = Export(Model());
 
-        Assert.Equal("-20 -20 220 120", (string?)root.Attribute("viewBox"));
+        Assert.Equal("-20 -20 240 140", (string?)root.Attribute("viewBox"));
         Assert.Null(root.Element(Svg + "title"));
         Assert.Empty(All(root, "text"));
     }
@@ -160,7 +160,7 @@ public class SvgExporterTests
     {
         var model = new DiagramModel(new Rect(-50, 10, 100, 100), [], [], [], [], Canvas: new CanvasSize(400, 300));
 
-        Assert.Equal("-70 -10 420 320", (string?)Export(model).Attribute("viewBox"));
+        Assert.Equal("-70 -10 490 330", (string?)Export(model).Attribute("viewBox"));
     }
 
     [Fact]

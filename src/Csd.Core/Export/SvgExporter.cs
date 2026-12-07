@@ -69,8 +69,8 @@ public static class SvgExporter
         var b = model.Bounds;
         var minX = Math.Min(0, b.X - Margin);
         var minY = Math.Min(0, b.Y - Margin);
-        var width = Math.Max(model.Canvas?.Width ?? 0, b.X + b.Width) + Margin;
-        var height = Math.Max(model.Canvas?.Height ?? 0, b.Y + b.Height) + Margin;
+        var width = Math.Max(model.Canvas?.Width ?? 0, b.X + b.Width) + Margin - minX;
+        var height = Math.Max(model.Canvas?.Height ?? 0, b.Y + b.Height) + Margin - minY;
 
         var root = El("svg",
             Attr("class", "csd-diagram"),
@@ -81,7 +81,7 @@ public static class SvgExporter
             Attr("font-size", Num(metrics.FontSize)),
             model.Title is null ? null : El("title", model.Title),
             El("defs", MarkerDefs(), El("style", new XCData(Css))),
-            El("rect", Attr("x", Num(minX)), Attr("y", Num(minY)), Attr("width", Num(width)), Attr("height", Num(height)), Attr("fill", "#ffffff")),
+            El("rect", Attr("x", Num(minX)), Attr("y", Num(minY)), Attr("width", Num(width)), Attr("height", Num(height)), Attr("class", "csd-background"), Attr("fill", "#ffffff")),
             El("g", Attr("class", "csd-content"),
                 El("g", Attr("class", "csd-edges"), model.Edges.Select(RenderEdge)),
                 El("g", Attr("class", "csd-boxes"), model.Boxes.Select(box => RenderBox(box, metrics))),

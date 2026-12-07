@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_METRICS, renderModel } from "../src/render";
+import { CANVAS_CSS } from "../src/styles";
 import { toMarkup } from "../src/svg";
 import { abstractFactory } from "./fixture";
 
@@ -47,5 +48,17 @@ describe("export parity", () => {
 
     expect(canvas.length).toBeGreaterThan(50);
     expect(exported).toEqual(canvas);
+  });
+
+  it("the export's colours are the canvas's light-theme fallbacks", () => {
+    const light = CANVAS_CSS.slice(CANVAS_CSS.indexOf(".csd-root {"), CANVAS_CSS.indexOf(".csd-root.csd-theme-dark"));
+    const fallbacks = new Set([...light.matchAll(/#[0-9a-f]{6}/gi)].map((m) => m[0].toLowerCase()));
+    const svg = readFileSync(golden, "utf8");
+    const style = svg.slice(svg.indexOf("<style>"), svg.indexOf("</style>"));
+    const used = [...style.matchAll(/#[0-9a-f]{6}/gi)].map((m) => m[0].toLowerCase());
+
+    expect(used.length).toBeGreaterThan(5);
+    // #555555 is the canvas's fixed stereotype colour on user fills (.csd-filled .csd-stereotype).
+    expect(used.filter((c) => !fallbacks.has(c) && c !== "#555555")).toEqual([]);
   });
 });

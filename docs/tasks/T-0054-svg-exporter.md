@@ -25,4 +25,4 @@ depends-on: []
 - 2026-12-07: `SvgExporter` builds the document with `System.Xml.Linq` (escaping), mirrors `render.ts` without the interactive parts (D-79). Golden file `tests/fixtures/export/AbstractFactory.svg` (regenerate with `CSD_UPDATE_GOLDEN=1`), 11 unit tests.
 - Parity: `packages/canvas/test/exportParity.test.ts` checks that the golden file draws exactly the canvas's shapes, text and positions for the same model, so the two renderers cannot drift apart unnoticed.
 - Checked in a browser: the golden file renders like `examples/AbstractFactory/AbstractFactory.svg` (canvas colours, not the example's hand-picked fills).
-- The view box copies the canvas formula: a diagram starting left of x = 20 gets its margin on the left only (same on screen).
+- Review: the view box lost its right/bottom margin when the diagram started left of x = 20 or above y = 20; fixed in the exporter and in `render.ts` (the canvas drops the view box on screen, so nothing changes there). The parity test also checks that the export's colours are the canvas's light fallbacks.

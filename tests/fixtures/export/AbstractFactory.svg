@@ -41,7 +41,7 @@
 .csd-note-connector { fill: none; stroke: #a89a3c; stroke-dasharray: 3 3; }
 ]]></style>
   </defs>
-  <rect x="0" y="0" width="1226.4" height="700" fill="#ffffff" />
+  <rect x="0" y="0" width="1226.4" height="700" class="csd-background" fill="#ffffff" />
   <g class="csd-content">
     <g class="csd-edges">
       <g class="csd-edge csd-edge-realization">

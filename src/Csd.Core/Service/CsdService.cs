@@ -1,4 +1,5 @@
 using Csd.Core.Contracts;
+using Csd.Core.Conversion;
 using Csd.Core.Diagram;
 using Csd.Core.Editing;
 using Csd.Core.Model;
@@ -55,6 +56,37 @@ public static class CsdService
             ? throw new ServiceException(error.Code, error.Message)
             : new EditResult(parameters.DocumentVersion, outcome.Edits);
     }
+
+    /// <summary><c>csd/create</c>: a new <c>.csd</c> from C# code (csd-syntax 6.1).</summary>
+    /// <exception cref="OperationCanceledException">The request was cancelled.</exception>
+    public static CreateResult Create(CreateParams parameters, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(parameters);
+        return CsdGenerator.Create(parameters.Sources, cancellationToken);
+    }
+
+    /// <summary><c>csd/addTypes</c>: text edits adding the sources' types that the diagram does not have yet (D-72).</summary>
+    /// <exception cref="ServiceException"><see cref="ErrorCodes.UnreadableText"/>.</exception>
+    /// <exception cref="OperationCanceledException">The request was cancelled.</exception>
+    public static ConvertResult AddTypes(ConvertParams parameters, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(parameters);
+        return Converted(parameters, CsdUpdater.AddTypes(parameters.Text, parameters.Sources, cancellationToken));
+    }
+
+    /// <summary><c>csd/update</c>: text edits updating the diagram from code (csd-syntax 6.2).</summary>
+    /// <exception cref="ServiceException"><see cref="ErrorCodes.UnreadableText"/>.</exception>
+    /// <exception cref="OperationCanceledException">The request was cancelled.</exception>
+    public static ConvertResult Update(ConvertParams parameters, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(parameters);
+        return Converted(parameters, CsdUpdater.Update(parameters.Text, parameters.Sources, cancellationToken));
+    }
+
+    private static ConvertResult Converted(ConvertParams parameters, ConversionOutcome outcome) =>
+        outcome.Unreadable
+            ? throw new ServiceException(ErrorCodes.UnreadableText, "The text cannot be read; fix the syntax errors first.")
+            : new ConvertResult(parameters.DocumentVersion, outcome.Edits, outcome.Diagnostics);
 
     /// <summary>Parses and renders a small text once, so Roslyn is loaded and compiled before the first real request (D-45).</summary>
     public static void WarmUp() => Render(new RenderParams("warmup:", 0, WarmUpText, TextMetrics.Default));

@@ -5,7 +5,7 @@ import type { Diagnostic } from "@csd/contract";
 /** At most this many `.cs` files are sent to the engine (D-70). */
 export const MAX_SOURCE_FILES = 5000;
 
-/** Folders never searched for `.cs` files (D-70); `files.exclude` applies too. */
+/** Folders never searched for `.cs` files (D-70). `files.exclude` does not apply (findFiles ignores it when given an exclude). */
 export const SKIPPED_FOLDERS = ["bin", "obj", "node_modules", ".git"];
 
 /** The glob of the skipped folders, for `workspace.findFiles`. */

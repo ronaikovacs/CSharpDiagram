@@ -3,7 +3,7 @@ id: T-0052
 type: task
 phase: 09-module-conversion
 module: conversion
-status: review
+status: done
 priority: high
 depends-on: [T-0051]
 ---

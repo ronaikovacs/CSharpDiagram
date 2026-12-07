@@ -4,6 +4,7 @@ import type { ConvertParams, ConvertResult, CreateParams, CreateResult, Diagnost
 import * as vscode from "vscode";
 import { chooseTarget, limitFiles, MAX_SOURCE_FILES, messagesOf, SKIPPED_GLOB, suggestedName } from "./conversion";
 import { VIEW_TYPE } from "./diagramEditor";
+import { EngineUnavailableError } from "./engineClient";
 
 export interface ConversionEngine {
   create(params: CreateParams): Promise<CreateResult>;
@@ -15,7 +16,10 @@ export function registerConversionCommands(engine: ConversionEngine, activeDiagr
   const fail = (what: string) => (error: unknown) => {
     const message = error instanceof Error ? error.message : String(error);
     log(`${what} failed: ${message}`);
-    void vscode.window.showErrorMessage(`CSD: ${what} failed: ${message}`);
+    // The restart limit has its own message with Restart Engine (D-55); the runtime lookup shows its own too.
+    if (!(error instanceof EngineUnavailableError && error.reason !== "stopped")) {
+      void vscode.window.showErrorMessage(`CSD: ${what} failed: ${message}`);
+    }
   };
 
   return [
@@ -34,7 +38,8 @@ export function registerConversionCommands(engine: ConversionEngine, activeDiagr
 
 function selection(uri: vscode.Uri | undefined, uris: vscode.Uri[] | undefined): vscode.Uri[] {
   if (uris !== undefined && uris.length > 0) {
-    return uris;
+    // The clicked item first: it names the new file and its folder.
+    return uri === undefined ? uris : [uri, ...uris.filter((u) => u.toString() !== uri.toString())];
   }
 
   if (uri !== undefined) {
@@ -145,7 +150,9 @@ async function convert(uri: vscode.Uri, sources: SourceFile[], request: (params:
   if (result.edits.length > 0) {
     const edit = new vscode.WorkspaceEdit();
     edit.set(uri, result.edits.map(toVsCode));
-    await vscode.workspace.applyEdit(edit);
+    if (!(await vscode.workspace.applyEdit(edit))) {
+      throw new Error("VS Code did not apply the edits (is the file read-only?)");
+    }
   }
 
   show(result.diagnostics);

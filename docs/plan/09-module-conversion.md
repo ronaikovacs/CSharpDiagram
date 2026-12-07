@@ -1,6 +1,6 @@
 # Phase 09 — Module: Conversion
 
-> Code: `Csd.Core.Conversion` + commands in `packages/vscode` · Status: **in progress** (contract written 2026-12-07 in an unattended run; decisions D-69..D-78 are the user's to review, see the [night report](../reports/2026-12-08-night.md)).
+> Code: `Csd.Core.Conversion` + commands in `packages/vscode` · Status: **ready for sign-off** (all tasks done; contract written 2026-12-07 in an unattended run; decisions D-69..D-78 are the user's to review, see the [night report](../reports/2026-12-08-night.md)).
 
 ## Goal
 

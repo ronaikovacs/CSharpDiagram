@@ -1,6 +1,6 @@
 # Plan — Overview
 
-> Status: **Plan signed off 2026-12-05 (M0)** · Phase 02 Contracts signed off 2026-12-06 (M1) · Phases 03–07 signed off 2026-12-07 (M2) · Phase 08 VS Code extension signed off 2026-12-07 (M3) · Phase 09 Conversion in progress · Phases for v1 of the VS Code extension. Scope: [vision.md](../vision.md). Structure: [architecture.md](../architecture.md).
+> Status: **Plan signed off 2026-12-05 (M0)** · Phase 02 Contracts signed off 2026-12-06 (M1) · Phases 03–07 signed off 2026-12-07 (M2) · Phase 08 VS Code extension signed off 2026-12-07 (M3) · Phase 09 Conversion ready for sign-off · Phases for v1 of the VS Code extension. Scope: [vision.md](../vision.md). Structure: [architecture.md](../architecture.md).
 
 ## Phases
 

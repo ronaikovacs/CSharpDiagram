@@ -5,6 +5,7 @@ import type { CancellationToken } from "vscode-jsonrpc/node";
 import { DiagnosticsPublisher } from "./diagnostics";
 import { DiagramEditorProvider, VIEW_TYPE, openAsCode } from "./diagramEditor";
 import type { DiagramSession, SessionEngine } from "./diagramSession";
+import { registerConversionCommands } from "./conversionCommands";
 import { EngineClient, EngineUnavailableError } from "./engineClient";
 import { RuntimeLocator } from "./runtime";
 
@@ -90,9 +91,15 @@ export function activate(context: vscode.ExtensionContext): CsdTestApi | undefin
       return provider.reveal(editor.document, { line, character });
     }),
     vscode.commands.registerCommand("csd.restartEngine", restart),
-    vscode.commands.registerCommand("csd.createCsd", notYet("Create .csd")),
-    vscode.commands.registerCommand("csd.addToDiagram", notYet("Add to Diagram")),
-    vscode.commands.registerCommand("csd.updateFromCode", notYet("Update from Code")),
+    ...registerConversionCommands(
+      {
+        create: (params) => offerRestart(client.create(params)),
+        addTypes: (params) => offerRestart(client.addTypes(params)),
+        update: (params) => offerRestart(client.update(params)),
+      },
+      activeDiagramUri,
+      log,
+    ),
     vscode.commands.registerCommand("csd.exportSvg", notYet("Export as SVG")),
   );
 

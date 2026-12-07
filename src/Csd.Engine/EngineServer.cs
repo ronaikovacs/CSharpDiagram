@@ -56,6 +56,21 @@ public sealed partial class EngineServer
     public Task<EditResult> EditAsync(JsonElement parameters, CancellationToken cancellationToken) =>
         Task.Run(() => Serve(() => CsdService.Edit(Read<EditParams>(parameters, "diagram/edit"), cancellationToken)), cancellationToken);
 
+    /// <summary><c>csd/create</c>.</summary>
+    [JsonRpcMethod("csd/create", UseSingleObjectParameterDeserialization = true)]
+    public Task<CreateResult> CreateAsync(JsonElement parameters, CancellationToken cancellationToken) =>
+        Task.Run(() => Serve(() => CsdService.Create(Read<CreateParams>(parameters, "csd/create"), cancellationToken)), cancellationToken);
+
+    /// <summary><c>csd/addTypes</c>.</summary>
+    [JsonRpcMethod("csd/addTypes", UseSingleObjectParameterDeserialization = true)]
+    public Task<ConvertResult> AddTypesAsync(JsonElement parameters, CancellationToken cancellationToken) =>
+        Task.Run(() => Serve(() => CsdService.AddTypes(Read<ConvertParams>(parameters, "csd/addTypes"), cancellationToken)), cancellationToken);
+
+    /// <summary><c>csd/update</c>.</summary>
+    [JsonRpcMethod("csd/update", UseSingleObjectParameterDeserialization = true)]
+    public Task<ConvertResult> UpdateAsync(JsonElement parameters, CancellationToken cancellationToken) =>
+        Task.Run(() => Serve(() => CsdService.Update(Read<ConvertParams>(parameters, "csd/update"), cancellationToken)), cancellationToken);
+
     /// <summary><c>shutdown</c>: later requests fail with -32600 (D-43).</summary>
     [JsonRpcMethod("shutdown")]
     public void Shutdown()

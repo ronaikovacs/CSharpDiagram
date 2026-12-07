@@ -1,6 +1,6 @@
 # Phase 09 — Module: Conversion
 
-> Code: `Csd.Core.Conversion` + commands in `packages/vscode` · Status: **in progress** (contract written 2026-12-07 in an unattended run; decisions D-69..D-77 are the user's to review, see the [night report](../reports/2026-12-08-night.md)).
+> Code: `Csd.Core.Conversion` + commands in `packages/vscode` · Status: **ready for sign-off** (all tasks done; contract written 2026-12-07 in an unattended run; decisions D-69..D-78 are the user's to review, see the [night report](../reports/2026-12-08-night.md)).
 
 ## Goal
 
@@ -34,7 +34,7 @@ Create and update `.csd` files from C# code: *Create .csd*, *Add to Diagram* (co
 
 ## Contract
 
-Written 2026-12-07 at the start of the phase, during an unattended run: the user has not approved it yet. Decisions D-69..D-77 below; each can be overturned.
+Written 2026-12-07 at the start of the phase, during an unattended run: the user has not approved it yet. Decisions D-69..D-78 below; each can be overturned.
 
 **Flow.** The host collects `.cs` files and reads them; the engine (stateless, D-69) gets their texts, never paths to read. Three engine requests, one per command:
 
@@ -90,6 +90,7 @@ Internals (`Csd.Core.Conversion.Internal`): `CodeReader` (parse the sources, mer
 | D-75 | Layout of a created file: `using Csd;`, then the sources' usings (deduplicated, sorted, `System` first), `[diagram: Version("0.1"), Include(...)]` with one `Ns.*` per namespace (types of the global namespace by name), then one file-scoped namespace if there is exactly one namespace and no global types, else block namespaces; types in source order (files sorted by path); 4-space indents; a blank line between types, and before a member that has a doc comment or is of another kind than the previous one. | Conversion |
 | D-76 | Stripping details beyond 6.1: `const` fields and enum members keep their values (a `const` without a value is a syntax error); default parameter values are kept; `async`, `partial` (on methods) and `extern` are dropped; preprocessor directives and non-doc comments, static constructors and destructors are dropped; a property with an expression body becomes `{ get; }`; an event with accessors becomes a field-like event (an explicit interface event keeps `add; remove;` without bodies). | Conversion |
 | D-77 | A `const` value is not implementation: the Model no longer warns about it (csd-syntax 3.2 updated). Found in the T-0050 review. | Model, Conversion |
+| D-78 | *Update from Code* sits in the diagram title bar's `...` menu and the palette, not as a title-bar button (keeps the title bar to *Open as Code*). | VS Code |
 
 ## Tasks
 

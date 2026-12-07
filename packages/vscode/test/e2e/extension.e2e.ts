@@ -13,14 +13,19 @@ function file(name: string): vscode.Uri {
 }
 
 async function api(): Promise<CsdTestApi> {
-  const extension = vscode.extensions.getExtension<CsdTestApi>("csd.csd-vscode");
+  const extension =
+    vscode.extensions.getExtension<CsdTestApi>("csd.csd-vscode");
   assert.ok(extension, "extension csd.csd-vscode not found");
   const result = await extension.activate();
   assert.ok(result, "no test API (extension not in test mode)");
   return result;
 }
 
-async function until<T>(probe: () => T | undefined | false | null, what: string, ms = 30_000): Promise<T> {
+async function until<T>(
+  probe: () => T | undefined | false | null,
+  what: string,
+  ms = 30_000,
+): Promise<T> {
   const end = Date.now() + ms;
   for (;;) {
     const value = probe();
@@ -37,17 +42,36 @@ async function until<T>(probe: () => T | undefined | false | null, what: string,
 }
 
 /** Opens the diagram and waits until its canvas has a model (the webview is up and the engine answered). */
-async function openDiagram(uri: vscode.Uri): Promise<{ session: DiagramSession; model: DiagramModel; document: vscode.TextDocument }> {
+async function openDiagram(
+  uri: vscode.Uri,
+): Promise<{
+  session: DiagramSession;
+  model: DiagramModel;
+  document: vscode.TextDocument;
+}> {
   const testApi = await api();
   await vscode.commands.executeCommand("vscode.openWith", uri, VIEW_TYPE);
-  const session = await until(() => testApi.sessions(uri).find((s) => s.model !== undefined), "a diagram model");
+  const session = await until(
+    () => testApi.sessions(uri).find((s) => s.model !== undefined),
+    "a diagram model",
+  );
   const document = await vscode.workspace.openTextDocument(uri);
   return { session, model: session.model!, document };
 }
 
-async function moveBox(session: DiagramSession, document: vscode.TextDocument, box: string, x: number, y: number): Promise<void> {
+async function moveBox(
+  session: DiagramSession,
+  document: vscode.TextDocument,
+  box: string,
+  x: number,
+  y: number,
+): Promise<void> {
   const before = document.getText();
-  await session.receive({ type: "edit", documentVersion: document.version, edit: { kind: "moveBox", box, x, y } });
+  await session.receive({
+    type: "edit",
+    documentVersion: document.version,
+    edit: { kind: "moveBox", box, x, y },
+  });
   await until(() => document.getText() !== before, "the edit in the text");
 }
 
@@ -60,10 +84,15 @@ export const cases: [string, () => Promise<void>][] = [
     "a .csd opens in the diagram editor by default (T-0046)",
     async () => {
       await closeAll();
-      await vscode.commands.executeCommand("vscode.open", file("AbstractFactory.csd"));
+      await vscode.commands.executeCommand(
+        "vscode.open",
+        file("AbstractFactory.csd"),
+      );
       await until(() => {
         const input = vscode.window.tabGroups.activeTabGroup.activeTab?.input;
-        return input instanceof vscode.TabInputCustom && input.viewType === VIEW_TYPE;
+        return (
+          input instanceof vscode.TabInputCustom && input.viewType === VIEW_TYPE
+        );
       }, "the diagram tab");
     },
   ],
@@ -79,7 +108,10 @@ export const cases: [string, () => Promise<void>][] = [
       await moveBox(session, document, box.id, 600, 300);
       assert.match(document.getText(), /Position\(600, 300\)/);
       await vscode.commands.executeCommand("undo");
-      await until(() => document.getText() === before, "undo to restore the text");
+      await until(
+        () => document.getText() === before,
+        "undo to restore the text",
+      );
     },
   ],
   [
@@ -92,15 +124,34 @@ export const cases: [string, () => Promise<void>][] = [
       const previous = config.get<string>("colorTheme");
       try {
         // Only messages sent after each change count (earlier cases may have recorded theme messages).
-        const themeSince = (from: number, kind: string) => testApi.sent(uri).slice(from).some((m) => m.type === "theme" && m.kind === kind);
+        const themeSince = (from: number, kind: string) =>
+          testApi
+            .sent(uri)
+            .slice(from)
+            .some((m) => m.type === "theme" && m.kind === kind);
         let from = testApi.sent(uri).length;
-        await config.update("colorTheme", "Default High Contrast", vscode.ConfigurationTarget.Global);
-        await until(() => themeSince(from, "highContrast"), "a highContrast theme message");
+        await config.update(
+          "colorTheme",
+          "Default High Contrast",
+          vscode.ConfigurationTarget.Global,
+        );
+        await until(
+          () => themeSince(from, "highContrast"),
+          "a highContrast theme message",
+        );
         from = testApi.sent(uri).length;
-        await config.update("colorTheme", "Default Light Modern", vscode.ConfigurationTarget.Global);
+        await config.update(
+          "colorTheme",
+          "Default Light Modern",
+          vscode.ConfigurationTarget.Global,
+        );
         await until(() => themeSince(from, "light"), "a light theme message");
       } finally {
-        await config.update("colorTheme", previous, vscode.ConfigurationTarget.Global);
+        await config.update(
+          "colorTheme",
+          previous,
+          vscode.ConfigurationTarget.Global,
+        );
       }
     },
   ],
@@ -110,7 +161,9 @@ export const cases: [string, () => Promise<void>][] = [
       await closeAll();
       const uri = file("AbstractFactory.csd");
       const { session, model } = await openDiagram(uri);
-      const line = model.boxes.flatMap((b) => b.compartments.flatMap((c) => c.lines))[0];
+      const line = model.boxes.flatMap((b) =>
+        b.compartments.flatMap((c) => c.lines),
+      )[0];
       assert.ok(line);
       const range: Range = line.source;
       await session.receive({ type: "openAsCode", range });
@@ -118,7 +171,12 @@ export const cases: [string, () => Promise<void>][] = [
         const e = vscode.window.activeTextEditor;
         return e?.document.uri.toString() === uri.toString() ? e : undefined;
       }, "the text editor");
-      await until(() => editor.selection.start.line === range.start.line && editor.selection.end.character === range.end.character, "the selection");
+      await until(
+        () =>
+          editor.selection.start.line === range.start.line &&
+          editor.selection.end.character === range.end.character,
+        "the selection",
+      );
     },
   ],
   [
@@ -127,9 +185,22 @@ export const cases: [string, () => Promise<void>][] = [
       await closeAll();
       const uri = file("Broken.csd");
       const document = await vscode.workspace.openTextDocument(uri);
-      const csdErrors = () => vscode.languages.getDiagnostics(uri).filter((d) => d.source === "csd" && d.severity === vscode.DiagnosticSeverity.Error);
-      const errors = await until(() => csdErrors().length > 0 && csdErrors(), "csd errors");
-      const brokenLine = document.getText().split("\n").findIndex((l) => l.includes("IGuiFactory ("));
+      const csdErrors = () =>
+        vscode.languages
+          .getDiagnostics(uri)
+          .filter(
+            (d) =>
+              d.source === "csd" &&
+              d.severity === vscode.DiagnosticSeverity.Error,
+          );
+      const errors = await until(
+        () => csdErrors().length > 0 && csdErrors(),
+        "csd errors",
+      );
+      const brokenLine = document
+        .getText()
+        .split("\n")
+        .findIndex((l) => l.includes("IGuiFactory ("));
       assert.equal(errors[0]!.range.start.line, brokenLine);
       const edit = new vscode.WorkspaceEdit();
       const at = document.lineAt(brokenLine).text.indexOf(" (");
@@ -139,15 +210,110 @@ export const cases: [string, () => Promise<void>][] = [
     },
   ],
   [
+    "Create .csd writes the diagram of the code and opens it (T-0053)",
+    async () => {
+      await closeAll();
+      const target = file("Created.csd");
+      try {
+        await vscode.commands.executeCommand(
+          "csd.createCsd",
+          file("code/AbstractFactory.cs"),
+          [file("code/AbstractFactory.cs")],
+          target,
+        );
+        const text = new TextDecoder().decode(
+          await vscode.workspace.fs.readFile(target),
+        );
+        assert.match(
+          text,
+          /\[diagram: Version\("0\.1"\), Include\("Examples\.AbstractFactory\.\*"\)\]/,
+        );
+        assert.match(
+          text,
+          /public record AppConfig\n\{\n {4}public string OS \{ get; init; \}/,
+        );
+        await until(() => {
+          const input = vscode.window.tabGroups.activeTabGroup.activeTab?.input;
+          return (
+            input instanceof vscode.TabInputCustom &&
+            input.viewType === VIEW_TYPE &&
+            input.uri.toString() === target.toString()
+          );
+        }, "the new diagram");
+      } finally {
+        await closeAll();
+        await vscode.workspace.fs
+          .delete(target)
+          .then(undefined, () => undefined);
+      }
+    },
+  ],
+  [
+    "Add to Diagram and Update from Code edit the diagram; undo restores it (T-0053)",
+    async () => {
+      await closeAll();
+      const extra = file("code/Extra.cs");
+      await vscode.workspace.fs.writeFile(
+        extra,
+        new TextEncoder().encode(
+          "namespace Examples.AbstractFactory;\npublic class Extra { public void Run() { } }\n",
+        ),
+      );
+      try {
+        const uri = file("AbstractFactory.csd");
+        const { document } = await openDiagram(uri);
+        const before = document.getText();
+        await vscode.commands.executeCommand("csd.addToDiagram", extra, [
+          extra,
+        ]);
+        await until(
+          () => document.getText().includes("public class Extra"),
+          "Extra in the diagram",
+        );
+        assert.match(
+          document.getText(),
+          /public class Extra\r?\n\{\r?\n {4}public void Run\(\);/,
+        );
+        await vscode.commands.executeCommand("undo");
+        await until(
+          () => document.getText() === before,
+          "undo of Add to Diagram",
+        );
+
+        await vscode.commands.executeCommand("csd.updateFromCode", uri);
+        await until(
+          () => document.getText().includes("public class Extra"),
+          "Extra from Update from Code",
+        );
+        await vscode.commands.executeCommand("undo");
+        await until(
+          () => document.getText() === before,
+          "undo of Update from Code",
+        );
+      } finally {
+        await vscode.commands.executeCommand(
+          "workbench.action.revertAndCloseActiveEditor",
+        );
+        await vscode.workspace.fs.delete(extra);
+      }
+    },
+  ],
+  [
     "a killed engine recovers on the next edit",
     async () => {
       const testApi = await api();
       await closeAll();
       const uri = file("AbstractFactory.csd");
       const { session, model, document } = await openDiagram(uri);
-      const pid = await until(() => testApi.engineProcessId(), "an engine process");
+      const pid = await until(
+        () => testApi.engineProcessId(),
+        "an engine process",
+      );
       process.kill(pid);
-      await until(() => testApi.engineProcessId() !== pid, "the engine to exit");
+      await until(
+        () => testApi.engineProcessId() !== pid,
+        "the engine to exit",
+      );
       const box = model.boxes.find((b) => b.id.endsWith("MacFactory"));
       assert.ok(box);
       await moveBox(session, document, box.id, 640, 320);

@@ -110,6 +110,43 @@ public sealed class EngineTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task CreateGivesTheGoldenCsd()
+    {
+        var code = File.ReadAllText(Path.Combine(Root, "examples", "AbstractFactory", "AbstractFactory.cs"));
+
+        var result = await engine.Call<CreateResult>("csd/create", new CreateParams([new SourceFile("AbstractFactory.cs", code)]));
+
+        Assert.Empty(result.Diagnostics);
+        Assert.Equal(File.ReadAllText(Path.Combine(Root, "tests", "fixtures", "conversion", "AbstractFactory.created.csd")).ReplaceLineEndings("\n"), result.Text);
+    }
+
+    [Fact]
+    public async Task AddTypesAndUpdateGiveTextEdits()
+    {
+        const string Csd = "using Csd;\nnamespace S;\n\n[Position(1, 2)]\npublic class A\n{\n}\n";
+        SourceFile[] code = [new("a.cs", "namespace S; public class A { public void M() { } } public class B { }")];
+
+        var added = await engine.Call<ConvertResult>("csd/addTypes", new ConvertParams("file:///a.csd", 3, Csd, code));
+        var updated = await engine.Call<ConvertResult>("csd/update", new ConvertParams("file:///a.csd", 4, Csd, code));
+
+        Assert.Equal(3, added.DocumentVersion);
+        Assert.Equal(Csd + "\npublic class B\n{\n}\n", Apply(Csd, added.Edits));
+        Assert.Equal(4, updated.DocumentVersion);
+        Assert.Equal("using Csd;\nnamespace S;\n\n[Position(1, 2)]\npublic class A\n{\n    public void M();\n}\n", Apply(Csd, updated.Edits));
+    }
+
+    [Theory]
+    [InlineData("csd/addTypes")]
+    [InlineData("csd/update")]
+    public async Task ConversionOfUnreadableTextIsUnreadableText(string method)
+    {
+        var parameters = new ConvertParams("file:///a.csd", 1, "using Csd; namespace S; )))", [new SourceFile("a.cs", "class A { }")]);
+
+        var error = await Assert.ThrowsAsync<RemoteInvocationException>(() => engine.Call<ConvertResult>(method, parameters));
+        Assert.Equal(ErrorCodes.UnreadableText, error.ErrorCode);
+    }
+
+    [Fact]
     public async Task UnreadableTextRendersWithoutAModel()
     {
         var result = await engine.Call<RenderResult>("diagram/render", new RenderParams("file:///a.csd", 1, "using Csd; namespace S; )))", TextMetrics.Default));

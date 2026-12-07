@@ -20,6 +20,9 @@ internal static class ConversionDiagnostics
     public static Diagnostic NothingToAdd() =>
         new(None, DiagnosticSeverity.Info, "CSD0203", "All types of the selected files are already in the diagram.");
 
+    public static Diagnostic KeptForFileAttributes(string id) =>
+        new(None, DiagnosticSeverity.Warning, "CSD0205", $"'{id}' is no longer in the code but was kept: it carries the file's [diagram: ...] attributes. Move them, then remove the type by hand.");
+
     public static Diagnostic UpToDate() =>
         new(None, DiagnosticSeverity.Info, "CSD0204", "The diagram is already up to date with the code.");
 }

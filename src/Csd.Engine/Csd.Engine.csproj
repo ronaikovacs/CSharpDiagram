@@ -6,6 +6,8 @@
     <!-- Framework-dependent: started as `dotnet Csd.Engine.dll` (ADR 0003, spike T-0006). -->
     <UseAppHost>false</UseAppHost>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Only English resources in the VSIX (D-83): the engine shows no localised text. -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 
   <ItemGroup>

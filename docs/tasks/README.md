@@ -122,6 +122,12 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0055](T-0055-export-engine.md) | task | `CsdService.Export` and `diagram/export` | done | high | T-0054 |
 | [T-0056](T-0056-export-command.md) | task | VS Code: *Export as SVG* | done | high | T-0055 |
 
+## Phase 99 — Maintenance
+
+| Id | Type | Title | Status | Priority | Depends on |
+|---|---|---|---|---|---|
+| [T-0057](T-0057-release-vsix.md) | chore | Release workflow: VSIX on GitHub Releases | review | medium | — |
+
 ## Bugs
 
 None yet.

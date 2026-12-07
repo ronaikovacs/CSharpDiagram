@@ -1,6 +1,6 @@
 # Phase 10 — Module: Export
 
-> Code: `Csd.Core.Export` + command in `packages/vscode` · Status: **outline** (detailed at the start of the phase with the module-phase skill).
+> Code: `Csd.Core.Export` + command in `packages/vscode` · Status: **in progress** (contract written 2026-12-07; decisions D-79..D-82 are the user's to review).
 
 ## Goal
 
@@ -33,11 +33,44 @@ Export a diagram as a standalone SVG file.
 
 ## Contract
 
-*To be written at the start of the phase: public types, their responsibilities, and examples.*
+| Command (host) | Engine request | Result |
+|---|---|---|
+| *Export as SVG* (canvas context menu, diagram title bar `...` menu, palette) | `diagram/export` | the SVG text; the host asks where to save it |
+
+The records `ExportParams(Uri, Text, Metrics, Format)` and `ExportResult(Content)` exist since phase 02 (diagram-contract 6.2); the canvas already sends `export` (7.2).
+
+### Public types (`Csd.Core.Export`)
+
+```csharp
+public static class SvgExporter
+{
+    /// A standalone SVG of the model, drawn as the canvas draws it in the light theme (D-79).
+    public static string Export(DiagramModel model, TextMetrics metrics);
+}
+```
+
+`CsdService.Export(ExportParams, CancellationToken)` parses and renders the text (as `Render`) and passes the model to `SvgExporter`. A text with nothing to draw (no model) gives `UnreadableText` (-32011) (D-81).
+
+Internals: none needed; the exporter builds the document with `System.Xml.Linq`, which escapes text and attributes. It mirrors `packages/canvas/src/render.ts` (same element order, class names, markers and text positions) without the interactive parts. No GoF pattern is needed: one function from model to text.
+
+**Depends on:** Contracts (as in architecture.md).
+
+### Decisions
+
+| Id | Decision | Where |
+|---|---|---|
+| D-79 | The SVG looks like the canvas in the light theme: the canvas's fallback colours, fixed (no theme variables), in an embedded `<style>` with the canvas's class names; a white background. Left out: selection, handles, hit paths, `data-*` attributes. Kept: doc comments as `<title>` tooltips. `width`/`height` equal the view box, so it opens at 100 %. | Export |
+| D-80 | The host sends the canvas's last metrics, so the file has the same box sizes as the screen; the defaults when no canvas has reported. The font is named, not embedded (no external references; it falls back to `monospace`). | VS Code |
+| D-81 | A text with syntax errors that still draws exports what the canvas shows; a text with nothing to draw gives `UnreadableText`. | Service |
+| D-82 | Save dialog: `<name>.svg` next to the `.csd`; the file is written with `workspace.fs` (UTF-8). A short message names the file afterwards. | VS Code |
 
 ## Tasks
 
-*Created at the start of the phase in [../tasks/](../tasks/README.md) and listed here.*
+| Id | Title | Depends on |
+|---|---|---|
+| [T-0054](../tasks/T-0054-svg-exporter.md) | `SvgExporter` with golden test | — |
+| [T-0055](../tasks/T-0055-export-engine.md) | `CsdService.Export` and `diagram/export` | T-0054 |
+| [T-0056](../tasks/T-0056-export-command.md) | VS Code: *Export as SVG* | T-0055 |
 
 ## Agents and handoffs
 

@@ -3,7 +3,7 @@ id: T-0056
 type: task
 phase: 10-module-export
 module: export
-status: todo
+status: review
 priority: high
 depends-on: [T-0055]
 ---
@@ -16,8 +16,12 @@ depends-on: [T-0055]
 
 ## Acceptance criteria
 
-- [ ] The canvas menu item and the command (title bar `...` menu, palette) export the active diagram.
-- [ ] An integration test exports the fixture and checks the written file.
+- [x] The canvas menu item and the command (title bar `...` menu, palette) export the active diagram.
+- [x] An integration test exports the fixture and checks the written file.
 
 ## Notes
 
+- 2026-12-07: pure `src/svgExport.ts` (suggested name, metrics choice; 2 unit tests) and adapter `src/exportCommand.ts`; `EngineClient.export`; `DiagramSession.textMetrics`; `DiagramEditorProvider.metricsOf`. The canvas `export` message runs `csd.exportSvg` with the panel's document.
+- *Export as SVG* is in the diagram title bar `...` menu (after *Update from Code*), the palette and the canvas context menu. The open document's text is exported, so unsaved changes are included.
+- 1 integration test (9 in all): exports the open fixture with a target file (second argument skips the save dialog), checks the XML header, a type name and the canvas's font.
+- Not checked by hand: the save dialog and the canvas menu item in a real window.

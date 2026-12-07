@@ -6,6 +6,7 @@ import { DiagnosticsPublisher } from "./diagnostics";
 import { DiagramEditorProvider, VIEW_TYPE, openAsCode } from "./diagramEditor";
 import type { DiagramSession, SessionEngine } from "./diagramSession";
 import { registerConversionCommands } from "./conversionCommands";
+import { registerExportCommand } from "./exportCommand";
 import { EngineClient, EngineUnavailableError } from "./engineClient";
 import { RuntimeLocator } from "./runtime";
 
@@ -100,7 +101,7 @@ export function activate(context: vscode.ExtensionContext): CsdTestApi | undefin
       activeDiagramUri,
       log,
     ),
-    vscode.commands.registerCommand("csd.exportSvg", notYet("Export as SVG")),
+    registerExportCommand({ export: (params) => offerRestart(client.export(params)) }, activeDiagramUri, (uri) => provider.metricsOf(uri), log),
   );
 
   const editor = provider;
@@ -116,8 +117,4 @@ export function deactivate(): Promise<void> | undefined {
 function activeDiagramUri(): vscode.Uri | undefined {
   const input = vscode.window.tabGroups.activeTabGroup.activeTab?.input;
   return input instanceof vscode.TabInputCustom && input.viewType === VIEW_TYPE ? input.uri : undefined;
-}
-
-function notYet(feature: string): () => Thenable<string | undefined> {
-  return () => vscode.window.showInformationMessage(`CSD: ${feature} comes in a later version.`);
 }

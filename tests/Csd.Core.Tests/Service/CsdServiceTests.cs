@@ -79,6 +79,16 @@ public class CsdServiceTests
     }
 
     [Fact]
+    public void ExportDrawsTextWithErrorsAndRejectsNothingToDraw()
+    {
+        var drawable = CsdService.Export(new ExportParams("file:///a.csd", "using Csd;\nnamespace S;\nclass T { int }\n", TextMetrics.Default, ExportFormat.Svg));
+
+        Assert.Contains(">T</text>", drawable.Content, StringComparison.Ordinal);
+        var error = Assert.Throws<ServiceException>(() => CsdService.Export(new ExportParams("file:///a.csd", "using Csd; namespace S; )))", TextMetrics.Default, ExportFormat.Svg)));
+        Assert.Equal(ErrorCodes.UnreadableText, error.Code);
+    }
+
+    [Fact]
     public void WarmUpRuns()
     {
         CsdService.WarmUp();

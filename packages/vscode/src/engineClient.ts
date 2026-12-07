@@ -6,6 +6,8 @@ import {
   ProtocolVersion,
   type ConvertParams,
   type ConvertResult,
+  type ExportParams,
+  type ExportResult,
   type CreateParams,
   type CreateResult,
   type EditParams,
@@ -77,6 +79,11 @@ export class EngineClient {
 
   edit(params: EditParams, token?: CancellationToken): Promise<EditResult> {
     return this.request<EditResult>("diagram/edit", params, token);
+  }
+
+  /** `diagram/export`: the diagram as a standalone SVG file (D-79). */
+  export(params: ExportParams): Promise<ExportResult> {
+    return this.request<ExportResult>("diagram/export", params, undefined);
   }
 
   /** `csd/create`: a new `.csd` from C# sources (D-69). */

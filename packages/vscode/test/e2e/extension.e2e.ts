@@ -42,9 +42,7 @@ async function until<T>(
 }
 
 /** Opens the diagram and waits until its canvas has a model (the webview is up and the engine answered). */
-async function openDiagram(
-  uri: vscode.Uri,
-): Promise<{
+async function openDiagram(uri: vscode.Uri): Promise<{
   session: DiagramSession;
   model: DiagramModel;
   document: vscode.TextDocument;
@@ -320,6 +318,42 @@ export const cases: [string, () => Promise<void>][] = [
       assert.match(document.getText(), /Position\(640, 320\)/);
       assert.notEqual(testApi.engineProcessId(), pid);
       await vscode.commands.executeCommand("undo");
+    },
+  ],
+  [
+    "Export as SVG writes the open diagram with its canvas's metrics (T-0056)",
+    async () => {
+      await closeAll();
+      const { session } = await openDiagram(file("AbstractFactory.csd"));
+      const target = file("Exported.svg");
+      try {
+        await vscode.commands.executeCommand(
+          "csd.exportSvg",
+          file("AbstractFactory.csd"),
+          target,
+        );
+        const svg = new TextDecoder().decode(
+          await vscode.workspace.fs.readFile(target),
+        );
+        assert.ok(
+          svg.startsWith('<?xml version="1.0" encoding="UTF-8"?>'),
+          svg.slice(0, 80),
+        );
+        assert.match(svg, />IGuiFactory<\/text>/);
+        const metrics = session.textMetrics;
+        assert.ok(metrics, "the canvas reported its metrics");
+        assert.ok(
+          svg.includes(
+            `font-family="${metrics.fontFamily.replace(/"/g, "&quot;")}"`,
+          ),
+          "the canvas's font",
+        );
+      } finally {
+        await closeAll();
+        await vscode.workspace.fs
+          .delete(target)
+          .then(undefined, () => undefined);
+      }
     },
   ],
 ];

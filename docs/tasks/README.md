@@ -118,9 +118,9 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 
 | Id | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
-| [T-0054](T-0054-svg-exporter.md) | task | `SvgExporter` with golden test | review | high | — |
-| [T-0055](T-0055-export-engine.md) | task | `CsdService.Export` and `diagram/export` | todo | high | T-0054 |
-| [T-0056](T-0056-export-command.md) | task | VS Code: *Export as SVG* | todo | high | T-0055 |
+| [T-0054](T-0054-svg-exporter.md) | task | `SvgExporter` with golden test | done | high | — |
+| [T-0055](T-0055-export-engine.md) | task | `CsdService.Export` and `diagram/export` | review | high | T-0054 |
+| [T-0056](T-0056-export-command.md) | task | VS Code: *Export as SVG* | review | high | T-0055 |
 
 ## Bugs
 

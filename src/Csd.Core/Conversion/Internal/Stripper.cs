@@ -7,8 +7,8 @@ namespace Csd.Core.Conversion.Internal;
 
 /// <summary>
 /// Removes what a <c>.csd</c> does not keep (csd-syntax 6.1 step 3, D-76): bodies, initializers (not of <c>const</c>
-/// fields or enum members), real attributes, all trivia, the modifiers <c>async</c>, <c>partial</c> and <c>extern</c>, and
-/// destructors. Type declarations are not visited here; <see cref="TypeWriter"/> handles them.
+/// fields or enum members), real attributes, all trivia, the modifiers <c>async</c>, <c>partial</c> and <c>extern</c>,
+/// destructors and static constructors. Type declarations are not visited here; <see cref="TypeWriter"/> handles them.
 /// </summary>
 internal sealed class Stripper : CSharpSyntaxRewriter
 {
@@ -32,16 +32,22 @@ internal sealed class Stripper : CSharpSyntaxRewriter
 
     public override SyntaxNode? VisitDestructorDeclaration(DestructorDeclarationSyntax node) => null;
 
+    public override SyntaxNode? VisitConstructorDeclaration(ConstructorDeclarationSyntax node)
+    {
+        if (node.Modifiers.Any(SyntaxKind.StaticKeyword))
+        {
+            // A static constructor is not part of the class's interface (and would share the instance constructor's id).
+            return null;
+        }
+
+        var c = (ConstructorDeclarationSyntax)base.VisitConstructorDeclaration(node)!;
+        return c.WithInitializer(null).WithBody(null).WithExpressionBody(null).WithSemicolonToken(Semicolon()).WithModifiers(Modifiers(c.Modifiers));
+    }
+
     public override SyntaxNode? VisitMethodDeclaration(MethodDeclarationSyntax node)
     {
         var m = (MethodDeclarationSyntax)base.VisitMethodDeclaration(node)!;
         return m.WithBody(null).WithExpressionBody(null).WithSemicolonToken(Semicolon()).WithModifiers(Modifiers(m.Modifiers));
-    }
-
-    public override SyntaxNode? VisitConstructorDeclaration(ConstructorDeclarationSyntax node)
-    {
-        var c = (ConstructorDeclarationSyntax)base.VisitConstructorDeclaration(node)!;
-        return c.WithInitializer(null).WithBody(null).WithExpressionBody(null).WithSemicolonToken(Semicolon()).WithModifiers(Modifiers(c.Modifiers));
     }
 
     public override SyntaxNode? VisitOperatorDeclaration(OperatorDeclarationSyntax node)
@@ -86,8 +92,14 @@ internal sealed class Stripper : CSharpSyntaxRewriter
 
     public override SyntaxNode? VisitEventDeclaration(EventDeclarationSyntax node)
     {
-        // An event with add/remove accessors becomes a field-like event (D-76).
+        // An event with add/remove accessors becomes a field-like event (D-76); an explicit interface event keeps its
+        // interface, with bodiless accessors.
         var e = (EventDeclarationSyntax)base.VisitEventDeclaration(node)!;
+        if (e.ExplicitInterfaceSpecifier is not null)
+        {
+            return e.WithModifiers(Modifiers(e.Modifiers));
+        }
+
         return EventFieldDeclaration(
             default,
             Modifiers(e.Modifiers),

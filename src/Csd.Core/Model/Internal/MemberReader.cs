@@ -76,7 +76,12 @@ internal sealed class MemberReader(string typeId, string typeName, string @names
         var shared = Attributes(declaration.AttributeLists, PlacementOf(memberKind));
         foreach (var variable in variables.Variables)
         {
-            WarnIfPresent(variable.Initializer);
+            if (!declaration.Modifiers.Any(SyntaxKind.ConstKeyword))
+            {
+                // A const needs its value (without one it is a syntax error), so it is not implementation.
+                WarnIfPresent(variable.Initializer);
+            }
+
             yield return Member(declaration, variable.Identifier.ValueText, memberKind, variables.Type, [], accessors, readAttributes: shared) with { Syntax = variable };
         }
     }

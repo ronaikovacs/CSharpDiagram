@@ -63,7 +63,10 @@ internal static class CsdWriter
         return [Csd, .. usings.Where(u => u != Csd).Distinct(StringComparer.Ordinal).OrderBy(Rank).ThenBy(u => u.TrimEnd(';'), StringComparer.Ordinal)];
     }
 
-    /// <summary>One <c>Ns.*</c> per namespace, in order; types of the global namespace by name.</summary>
-    public static IReadOnlyList<string> IncludePatterns(IEnumerable<CodeType> types) =>
-        [.. types.Select(t => t.Namespace.Length > 0 ? $"{t.Namespace}.*" : TypeFilter.Plain(t.Id)).Distinct(StringComparer.Ordinal)];
+    /// <summary>One <c>Ns.*</c> per namespace, in order, without namespaces already covered (<c>N.*</c> covers <c>N.M</c>); types of the global namespace by name.</summary>
+    public static IReadOnlyList<string> IncludePatterns(IEnumerable<CodeType> types)
+    {
+        var patterns = types.Select(t => t.Namespace.Length > 0 ? $"{t.Namespace}.*" : TypeFilter.Plain(t.Id)).Distinct(StringComparer.Ordinal).ToList();
+        return [.. patterns.Where(p => !patterns.Any(q => q != p && q.EndsWith(".*", StringComparison.Ordinal) && p.StartsWith(q[..^1], StringComparison.Ordinal)))];
+    }
 }

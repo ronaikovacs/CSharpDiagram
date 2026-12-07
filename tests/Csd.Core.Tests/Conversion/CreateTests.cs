@@ -90,6 +90,8 @@ public class CreateTests
                 public static C operator +(C a, C b) => a;
                 public static implicit operator int(C c) => c._a;
                 public int this[int i] => i;
+                event EventHandler IFoo.Changed { add { } remove { } }
+                static C() { }
                 ~C() { }
                 #region Hidden
                 extern void Native();
@@ -116,12 +118,20 @@ public class CreateTests
                 public static implicit operator int (C c);
 
                 public int this[int i] { get; }
+                event EventHandler IFoo.Changed { add; remove; }
 
                 void Native();
             }
 
             """,
             Body(text)[15..]);
+        Assert.Empty(CsdParser.Parse(text).Diagnostics);
+    }
+
+    [Fact]
+    public void IncludeLeavesOutNamespacesAlreadyCovered()
+    {
+        Assert.Contains("Include(\"N.*\")]", Create("namespace N { class A { } namespace M { class B { } } }"), StringComparison.Ordinal);
     }
 
     [Fact]

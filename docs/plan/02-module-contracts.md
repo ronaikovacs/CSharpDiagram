@@ -57,6 +57,7 @@ Written 2026-12-05 at the start of the phase. The types below are the public con
 | 4.3 | `Note`, `HiddenElement` | `owner` is `string` |
 | 5.1 | `CanvasEdit` (abstract, discriminator `kind`) with 18 cases: `MoveBoxEdit`, `ResizeBoxEdit`, `ResetSizeEdit`, `SetCollapsedEdit`, `SetColorEdit`, `RerouteEdgeEdit`, `ResetRouteEdit`, `SetAnchorEdit`, `ResetAnchorEdit`, `MoveLabelEdit`, `SetEdgeKindEdit`, `AddNoteEdit`, `MoveNoteEdit`, `SetNoteTextEdit`, `DeleteNoteEdit`, `HideEdit`, `ShowEdit`, `BatchEdit`; enums `AnchorEnd` (`from`, `to`) and `MemberEdgeKind` (`association`, `aggregation`, `composition`, `none`) | `SetColorEdit.Color` is optional (absent removes the colour) |
 | 6.2 | `InitializeParams`, `InitializeResult`, `RenderParams`, `RenderResult`, `EditParams`, `EditSettings` (`settings`), `TypeLevelEdgeForm` (enum), `EditResult`, `ExportParams`, `ExportFormat` (enum, `svg` only), `ExportResult` | `ExportParams` / `ExportResult` are defined here; phase 10 adds the method |
+| 6.2 (conversion) | `SourceFile`, `CreateParams`, `CreateResult`, `ConvertParams`, `ConvertResult` | Added in phase 09 (T-0049) |
 | 6.3 | `Diagnostic`, `DiagnosticSeverity` (enum) | |
 | 7.1 | `HostMessage` (abstract, discriminator `type`): `ModelMessage`, `EditRejectedMessage`, `SelectMessage`, `ThemeMessage`; enums `RejectReason`, `ThemeKind` (`light`, `dark`, `highContrast`) | |
 | 7.2 | `CanvasMessage` (abstract, discriminator `type`): `ReadyMessage`, `MetricsChangedMessage`, `EditMessage`, `OpenAsCodeMessage`, `ExportMessage` | |

@@ -345,6 +345,33 @@ interface EditResult {
 { content: string }
 ```
 
+**`csd/create`**, **`csd/addTypes`**, **`csd/update`** (conversion, csd-syntax 6.1-6.2)
+
+The host collects and reads the `.cs` files; the engine only gets their texts.
+
+```ts
+interface SourceFile { path: string; text: string }   // path: for messages only
+
+// csd/create: a new .csd from code (6.1)
+// params
+{ sources: SourceFile[] }
+// result
+{ text: string; diagnostics: Diagnostic[] }
+
+// csd/addTypes: add the sources' types that the diagram does not have yet
+// csd/update: update the diagram from code (6.2)
+// params
+interface ConvertParams { uri: string; documentVersion: number; text: string; sources: SourceFile[] }
+// result
+interface ConvertResult {
+  documentVersion: number;       // echoed; the edits apply to this version's text
+  edits: TextEdit[];             // non-overlapping, sorted; empty when nothing changes
+  diagnostics: Diagnostic[];     // about the sources (empty range, the message names the file) or notes ("nothing to add")
+}
+```
+
+`csd/addTypes` and `csd/update` on a text whose syntax errors break the tree fail with `unreadableText` (9.2).
+
 **`shutdown`** (request) and **`exit`** (notification), as in LSP.
 
 ### 6.3 Diagnostics
@@ -353,7 +380,7 @@ interface EditResult {
 interface Diagnostic {
   range: Range;
   severity: "error" | "warning" | "info";
-  code: string;                  // "CSD0001", … (CSD0001–0099 Model, CSD0100–0199 Diagram); Roslyn syntax errors keep their own code, e.g. "CS1002"
+  code: string;                  // "CSD0001", … (CSD0001–0099 Model, CSD0100–0199 Diagram, CSD0200–0299 Conversion); Roslyn syntax errors keep their own code, e.g. "CS1002"
   message: string;
 }
 ```
@@ -420,7 +447,7 @@ interface TextMetrics {
 | Code | Name | When |
 |---|---|---|
 | -32010 | `unsupportedProtocol` | Protocol version mismatch (`initialize`) |
-| -32011 | `unreadableText` | `diagram/edit` on text that has no model (syntax errors break the tree) |
+| -32011 | `unreadableText` | `diagram/edit`, `csd/addTypes` or `csd/update` on text that has no model (syntax errors break the tree) |
 | -32012 | `invalidEdit` | Unknown id, or an edit that does not apply to the element (5.2) |
 | -32800 | `requestCancelled` | Cancelled with `$/cancelRequest` |
 

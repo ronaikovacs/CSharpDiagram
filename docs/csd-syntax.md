@@ -88,7 +88,7 @@ public class Order { ... }
 
 | Member | Form in `.csd` |
 |---|---|
-| Field | `private int _count;` (no initializer) |
+| Field | `private int _count;` (no initializer; a `const` keeps its value: `public const int Max = 10;`) |
 | Property | `public string Name { get; set; }` (accessors kept, no bodies or initializers) |
 | Method | `public void Foo(int x);` (no body) |
 | Constructor | `public Order(Guid id);` |
@@ -98,7 +98,7 @@ public class Order { ... }
 | Delegate | `public delegate void OrderHandler(Order order);` (a type, see 3.1) |
 
 - **Expected diagnostics.** Bodiless members raise Roslyn diagnostics (e.g. CS0501). These are expected and ignored. Only **syntax** errors that break the tree are reported to the user.
-- **Implementation.** A method or accessor body, an expression body, or a field or property initializer in a `.csd` produces a **warning** and is ignored by the diagram. The text is left as it is, so pasting real code into a `.csd` works. Skeleton generation (6.3) keeps such bodies as written.
+- **Implementation.** A method or accessor body, an expression body, or a field or property initializer (not the value of a `const`) in a `.csd` produces a **warning** and is ignored by the diagram. The text is left as it is, so pasting real code into a `.csd` works. Skeleton generation (6.3) keeps such bodies as written.
 - **Doc comments.** XML doc comments (`///`) are part of the model. They are kept in the `.csd` and shown as tooltips on the canvas.
 
 ### 3.3 Modifiers → UML
@@ -621,7 +621,7 @@ public class Order
 
 1. Parse the source files with Roslyn and merge `partial` declarations.
 2. Filter types using `Include` and `Exclude`.
-3. Remove method, accessor and constructor bodies, field and property initializers, and real attributes. XML doc comments are kept.
+3. Remove method, accessor and constructor bodies, field and property initializers (`const` values stay), static constructors, destructors and real attributes. XML doc comments are kept.
 4. Expand records and primary constructors (3.5).
 5. Write the declarations with `using Csd;`, `[diagram: Version("…")]` and an `Include` for the namespaces found, but without layout attributes. Layout comes from auto-layout on first open.
 

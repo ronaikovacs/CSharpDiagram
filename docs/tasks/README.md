@@ -104,9 +104,19 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0047](T-0047-extension-integration-tests.md) | task | `@vscode/test-electron` integration tests | done | high | T-0044, T-0045 |
 | [T-0048](T-0048-spike-explorer-drop.md) | spike | Spike: drops from the Explorer into the diagram webview | done | low | — |
 
-## Phase 09 – 10 — Modules
+## Phase 09 — Conversion (in progress)
 
-Tasks are created at the start of each module phase (see [../plan/00-overview.md](../plan/00-overview.md)).
+| Id | Type | Title | Status | Priority | Depends on |
+|---|---|---|---|---|---|
+| [T-0049](T-0049-conversion-contract.md) | task | Contract records, diagram-contract 6.2, generated TypeScript | review | high | — |
+| [T-0050](T-0050-create-csd.md) | task | `CsdGenerator`: create a `.csd` from code (6.1) | review | high | T-0049 |
+| [T-0051](T-0051-update-and-add.md) | task | `CsdUpdater`: add types and update from code (6.2) | todo | high | T-0050 |
+| [T-0052](T-0052-conversion-engine.md) | task | Service methods and engine requests | todo | high | T-0051 |
+| [T-0053](T-0053-conversion-commands.md) | task | VS Code commands: Create .csd, Add to Diagram, Update from Code | todo | high | T-0052 |
+
+## Phase 10 — Module
+
+Tasks are created at the start of the module phase (see [../plan/00-overview.md](../plan/00-overview.md)).
 
 ## Bugs
 

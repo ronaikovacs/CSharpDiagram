@@ -307,6 +307,42 @@ export interface Compartment {
 /** What a compartment lists (diagram-contract 4.1). */
 export type CompartmentKind = "attributes" | "operations" | "literals";
 
+/** Parameters of `csd/addTypes` and `csd/update` (diagram-contract 6.2). */
+export interface ConvertParams {
+  /** The `.csd` document's URI. */
+  uri: string;
+  /** The document version the text belongs to. */
+  documentVersion: number;
+  /** The full `.csd` text. */
+  text: string;
+  /** The C# files to take types from. */
+  sources: SourceFile[];
+}
+
+/** Result of `csd/addTypes` and `csd/update` (diagram-contract 6.2). */
+export interface ConvertResult {
+  /** Echoed; the edits apply to this version's text. */
+  documentVersion: number;
+  /** Non-overlapping text edits, sorted by position; empty when nothing changes. */
+  edits: TextEdit[];
+  /** Problems in the sources (warnings) and notes such as "nothing to add" (information). */
+  diagnostics: Diagnostic[];
+}
+
+/** Parameters of `csd/create` (diagram-contract 6.2). */
+export interface CreateParams {
+  /** The C# files to convert. */
+  sources: SourceFile[];
+}
+
+/** Result of `csd/create` (diagram-contract 6.2). */
+export interface CreateResult {
+  /** The text of the new `.csd` file. */
+  text: string;
+  /** Problems in the sources (warnings) and notes such as "no types found" (information). */
+  diagnostics: Diagnostic[];
+}
+
 /** A problem in the document text (diagram-contract 6.3). */
 export interface Diagnostic {
   /** Where the problem is. */
@@ -427,7 +463,7 @@ export interface EditSettings {
 export const ErrorCodes = {
   /** Protocol version mismatch (`initialize`). */
   unsupportedProtocol: -32010,
-  /** `diagram/edit` on text that has no model (syntax errors break the tree). */
+  /** `diagram/edit`, `csd/addTypes` or `csd/update` on text that has no model (syntax errors break the tree). */
   unreadableText: -32011,
   /** Unknown id, or an edit that does not apply to the element (diagram-contract 5.2). */
   invalidEdit: -32012,
@@ -646,6 +682,14 @@ export interface RenderResult {
 
 /** A side of a box, for edge anchors (diagram-contract 3.1, csd-syntax 4.6). */
 export type Side = "top" | "right" | "bottom" | "left";
+
+/** A C# source file sent by the host for conversion (diagram-contract 6.2, csd-syntax 6). */
+export interface SourceFile {
+  /** The file's path or URI; used in messages only, the engine never reads it. */
+  path: string;
+  /** The file's full text. */
+  text: string;
+}
 
 /** Horizontal text alignment at a point, as SVG `text-anchor` (diagram-contract 4.2). */
 export type TextAnchor = "start" | "middle" | "end";

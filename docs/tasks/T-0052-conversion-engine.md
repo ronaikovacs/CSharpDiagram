@@ -3,7 +3,7 @@ id: T-0052
 type: task
 phase: 09-module-conversion
 module: conversion
-status: todo
+status: review
 priority: high
 depends-on: [T-0051]
 ---
@@ -16,7 +16,9 @@ depends-on: [T-0051]
 
 ## Acceptance criteria
 
-- [ ] Engine tests call the three methods over JSON-RPC.
-- [ ] An unreadable `.csd` gives `UnreadableText`.
+- [x] Engine tests call the three methods over JSON-RPC.
+- [x] An unreadable `.csd` gives `UnreadableText`.
 
 ## Notes
+
+- 2026-12-07: `CsdService.Create` / `AddTypes` / `Update` (unreadable → `UnreadableText`), engine methods in `EngineServer`. 4 engine tests (create = golden file; addTypes and update edits; unreadable for both).

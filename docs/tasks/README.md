@@ -110,9 +110,9 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 |---|---|---|---|---|---|
 | [T-0049](T-0049-conversion-contract.md) | task | Contract records, diagram-contract 6.2, generated TypeScript | done | high | — |
 | [T-0050](T-0050-create-csd.md) | task | `CsdGenerator`: create a `.csd` from code (6.1) | done | high | T-0049 |
-| [T-0051](T-0051-update-and-add.md) | task | `CsdUpdater`: add types and update from code (6.2) | review | high | T-0050 |
-| [T-0052](T-0052-conversion-engine.md) | task | Service methods and engine requests | todo | high | T-0051 |
-| [T-0053](T-0053-conversion-commands.md) | task | VS Code commands: Create .csd, Add to Diagram, Update from Code | todo | high | T-0052 |
+| [T-0051](T-0051-update-and-add.md) | task | `CsdUpdater`: add types and update from code (6.2) | done | high | T-0050 |
+| [T-0052](T-0052-conversion-engine.md) | task | Service methods and engine requests | review | high | T-0051 |
+| [T-0053](T-0053-conversion-commands.md) | task | VS Code commands: Create .csd, Add to Diagram, Update from Code | review | high | T-0052 |
 
 ## Phase 10 — Module
 

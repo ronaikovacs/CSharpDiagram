@@ -25,7 +25,8 @@ Later features (Mermaid export, language server, attribute library, Visual Studi
 `.github/workflows/release.yml`:
 
 - **Tag `v<version>`** (must equal `packages/vscode/package.json`, else the run fails): runs the CI workflow, builds the extension and the engine, packages `csd-vscode-<version>.vsix`, and creates a GitHub release with the VSIX and generated notes. A tag with `-` (e.g. `v0.2.0-rc.1`) makes a pre-release.
-- **Manual run** (*Actions → Release → Run workflow*): the same build; the VSIX is only a workflow artifact, no release.
+- **Manual run** (*Actions → Release → Run workflow* on a branch): the same build; the VSIX is only a workflow artifact, no release.
+- A release that already exists is not replaced: delete it (or use a new tag) before re-running.
 - The engine is published with English resources only (`SatelliteResourceLanguages=en`); its XML docs are left out of the VSIX.
 
 To release: bump the version, commit, then

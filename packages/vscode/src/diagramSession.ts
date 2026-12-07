@@ -63,6 +63,11 @@ export class DiagramSession {
 
   constructor(private readonly ports: SessionPorts) {}
 
+  /** The metrics the canvas reported, if it has (Export as SVG uses them, D-80). */
+  get textMetrics(): TextMetrics | undefined {
+    return this.metrics;
+  }
+
   /** The last model the engine could build (Reveal in Diagram looks things up in it). */
   get model(): DiagramModel | undefined {
     return this.lastModel;

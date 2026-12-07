@@ -2,6 +2,7 @@ using Csd.Core.Contracts;
 using Csd.Core.Conversion;
 using Csd.Core.Diagram;
 using Csd.Core.Editing;
+using Csd.Core.Export;
 using Csd.Core.Model;
 
 namespace Csd.Core.Service;
@@ -55,6 +56,19 @@ public static class CsdService
         return outcome.Error is { } error
             ? throw new ServiceException(error.Code, error.Message)
             : new EditResult(parameters.DocumentVersion, outcome.Edits);
+    }
+
+    /// <summary><c>diagram/export</c>: the diagram as a standalone SVG file (D-79, D-81).</summary>
+    /// <remarks>A text with syntax errors that still draws exports what the canvas shows.</remarks>
+    /// <exception cref="ServiceException"><see cref="ErrorCodes.UnreadableText"/> when there is nothing to draw.</exception>
+    /// <exception cref="OperationCanceledException">The request was cancelled.</exception>
+    public static ExportResult Export(ExportParams parameters, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(parameters);
+        var rendered = Render(new RenderParams(parameters.Uri, 0, parameters.Text, parameters.Metrics), cancellationToken);
+        return rendered.Model is { } model
+            ? new ExportResult(SvgExporter.Export(model, parameters.Metrics))
+            : throw new ServiceException(ErrorCodes.UnreadableText, "The text cannot be read; fix the syntax errors first.");
     }
 
     /// <summary><c>csd/create</c>: a new <c>.csd</c> from C# code (csd-syntax 6.1).</summary>

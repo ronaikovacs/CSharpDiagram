@@ -342,8 +342,10 @@ interface EditResult {
 // params
 { uri: string; text: string; metrics: TextMetrics; format: "svg" }   // "mermaid" is reserved for after v1
 // result
-{ content: string }
+{ content: string }   // a standalone SVG file: drawn as the canvas draws it in the light theme, no external references
 ```
+
+A text with syntax errors that still draws exports what the canvas shows; a text with nothing to draw gives `UnreadableText`.
 
 **`csd/create`**, **`csd/addTypes`**, **`csd/update`** (conversion, csd-syntax 6.1-6.2)
 

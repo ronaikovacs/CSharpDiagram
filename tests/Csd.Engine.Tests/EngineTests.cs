@@ -110,6 +110,23 @@ public sealed class EngineTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ExportGivesTheGoldenSvg()
+    {
+        var result = await engine.Call<ExportResult>("diagram/export", new ExportParams("file:///AbstractFactory.csd", Fixture, TextMetrics.Default, ExportFormat.Svg));
+
+        Assert.Equal(File.ReadAllText(Path.Combine(Root, "tests", "fixtures", "export", "AbstractFactory.svg")).ReplaceLineEndings("\n"), result.Content);
+    }
+
+    [Fact]
+    public async Task ExportOfNothingToDrawIsUnreadableText()
+    {
+        var error = await Assert.ThrowsAsync<RemoteInvocationException>(() =>
+            engine.Call<ExportResult>("diagram/export", new ExportParams("file:///a.csd", "using Csd; namespace S; )))", TextMetrics.Default, ExportFormat.Svg)));
+
+        Assert.Equal(ErrorCodes.UnreadableText, error.ErrorCode);
+    }
+
+    [Fact]
     public async Task CreateGivesTheGoldenCsd()
     {
         var code = File.ReadAllText(Path.Combine(Root, "examples", "AbstractFactory", "AbstractFactory.cs"));

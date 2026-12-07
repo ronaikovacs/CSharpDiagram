@@ -1,7 +1,7 @@
 // DiagramEditorProvider: the custom text editor `csd.diagram`. One DiagramSession per panel; this file is the thin VS Code
 // adapter around it (D-53): webview HTML and CSP (D-57), document events, theme, Open as Code, Reveal in Diagram.
 import { randomBytes } from "node:crypto";
-import type { CanvasMessage, HostMessage, Position, Range, TextEdit, ThemeKind } from "@csd/contract";
+import type { CanvasMessage, HostMessage, Position, Range, TextEdit, TextMetrics, ThemeKind } from "@csd/contract";
 import * as vscode from "vscode";
 import { DiagramSession, type SessionEngine } from "./diagramSession";
 import { LOOKUP_METRICS } from "./problems";
@@ -25,6 +25,11 @@ export class DiagramEditorProvider implements vscode.CustomTextEditorProvider, v
   /** The open sessions of a document (integration tests). */
   sessionsOf(uri: vscode.Uri): DiagramSession[] {
     return [...(this.sessions.get(uri.toString()) ?? [])];
+  }
+
+  /** The metrics each open canvas of a document reported (Export as SVG, D-80). */
+  metricsOf(uri: vscode.Uri): (TextMetrics | undefined)[] {
+    return this.sessionsOf(uri).map((s) => s.textMetrics);
   }
 
   /** Messages sent to the canvas of a document, if recording is on (integration tests). */
@@ -72,7 +77,7 @@ export class DiagramEditorProvider implements vscode.CustomTextEditorProvider, v
         );
       },
       openAsCode: (range) => void openAsCode(document.uri, range),
-      export: () => void vscode.window.showInformationMessage("CSD: Export as SVG comes in a later version."),
+      export: () => void vscode.commands.executeCommand("csd.exportSvg", document.uri),
       log: this.log,
     });
     session.theme(themeKind(vscode.window.activeColorTheme.kind));

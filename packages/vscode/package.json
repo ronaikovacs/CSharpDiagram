@@ -118,6 +118,11 @@
           "group": "1_csd@1"
         },
         {
+          "command": "csd.exportSvg",
+          "when": "activeCustomEditorId == csd.diagram",
+          "group": "1_csd@2"
+        },
+        {
           "command": "csd.openAsCode",
           "when": "activeCustomEditorId == csd.diagram",
           "group": "navigation@1"
@@ -136,6 +141,10 @@
         {
           "command": "csd.addToDiagram",
           "when": "false"
+        },
+        {
+          "command": "csd.exportSvg",
+          "when": "activeCustomEditorId == csd.diagram || resourceExtname == .csd"
         },
         {
           "command": "csd.openAsCode",

@@ -56,6 +56,11 @@ public sealed partial class EngineServer
     public Task<EditResult> EditAsync(JsonElement parameters, CancellationToken cancellationToken) =>
         Task.Run(() => Serve(() => CsdService.Edit(Read<EditParams>(parameters, "diagram/edit"), cancellationToken)), cancellationToken);
 
+    /// <summary><c>diagram/export</c>.</summary>
+    [JsonRpcMethod("diagram/export", UseSingleObjectParameterDeserialization = true)]
+    public Task<ExportResult> ExportAsync(JsonElement parameters, CancellationToken cancellationToken) =>
+        Task.Run(() => Serve(() => CsdService.Export(Read<ExportParams>(parameters, "diagram/export"), cancellationToken)), cancellationToken);
+
     /// <summary><c>csd/create</c>.</summary>
     [JsonRpcMethod("csd/create", UseSingleObjectParameterDeserialization = true)]
     public Task<CreateResult> CreateAsync(JsonElement parameters, CancellationToken cancellationToken) =>

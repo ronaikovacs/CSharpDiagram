@@ -14,11 +14,27 @@ Keep the released extension healthy: fix bugs, update dependencies, ship release
 |---|---|---|
 | Bug triage | On new bugs | `B-NNNN` files in [../tasks/](../tasks/README.md), priority and module set |
 | Dependency updates | Monthly | NuGet (`Directory.Packages.props`), npm (`package-lock.json`), .NET SDK (`global.json`), VS Code engine version |
-| Releases | When fixes or features are ready | Version bump (SemVer) in `packages/vscode/package.json`, changelog, `vsce package`, Marketplace publish (needs a publisher account; user does the publishing) |
+| Releases | When fixes or features are ready | Version bump (SemVer) in `packages/vscode/package.json`, changelog, then push the tag `v<version>`: the *Release* workflow runs CI, builds the VSIX and creates a GitHub release with it (D-83). Marketplace publish later (needs a publisher account; user does the publishing) |
 | Refactoring | As needed | Behaviour unchanged; architecture tests must pass |
 | Docs | With every change | Specs, contract, ADRs, task index |
 
 Later features (Mermaid export, language server, attribute library, Visual Studio extension, skeleton generation, project loading) are planned as new module phases, not as maintenance.
+
+## Release workflow (D-83, T-0057)
+
+`.github/workflows/release.yml`:
+
+- **Tag `v<version>`** (must equal `packages/vscode/package.json`, else the run fails): runs the CI workflow, builds the extension and the engine, packages `csd-vscode-<version>.vsix`, and creates a GitHub release with the VSIX and generated notes. A tag with `-` (e.g. `v0.2.0-rc.1`) makes a pre-release.
+- **Manual run** (*Actions → Release → Run workflow* on a branch): the same build; the VSIX is only a workflow artifact, no release.
+- A release that already exists is not replaced: delete it (or use a new tag) before re-running.
+- The engine is published with English resources only (`SatelliteResourceLanguages=en`); its XML docs are left out of the VSIX.
+
+To release: bump the version, commit, then
+
+```powershell
+git tag v0.1.0
+git push origin v0.1.0
+```
 
 ## Agents and handoffs
 

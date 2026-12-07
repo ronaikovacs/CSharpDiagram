@@ -7,3 +7,4 @@ webview/**
 tsconfig.*.json
 dist-test/**
 .vscode-test/**
+engine/*.xml

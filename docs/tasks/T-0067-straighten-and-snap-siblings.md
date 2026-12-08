@@ -3,7 +3,7 @@ id: T-0067
 type: task
 phase: 99-maintenance
 module: canvas
-status: review
+status: done
 priority: medium
 depends-on: [T-0066]
 ---

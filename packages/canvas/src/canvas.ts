@@ -1,7 +1,7 @@
 // createCanvas: the DOM side of the canvas. Everything else (rendering, gestures, menus, messages) is pure.
 import type { CanvasMessage, HostMessage, Point, TextMetrics, ThemeKind } from "@csd/contract";
 import { MessageBridge } from "./bridge.js";
-import { menuFor, type MenuAction, type MenuEntry } from "./commands.js";
+import { menuFor, type MenuAction, type MenuEntry, type Swatch } from "./commands.js";
 import { GestureController, type HitTarget } from "./gestures.js";
 import { measureMetrics } from "./metrics.js";
 import { renderModel, type Provisional } from "./render.js";
@@ -104,6 +104,45 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
   function closeMenu(): void {
     menu?.remove();
     menu = undefined;
+    closeFlyout();
+  }
+
+  let flyout: HTMLDivElement | undefined;
+
+  /** Inside the open menu or its colour submenu. */
+  function inMenu(target: EventTarget | null): boolean {
+    return target instanceof Node && (menu?.contains(target) === true || flyout?.contains(target) === true);
+  }
+
+  function closeFlyout(): void {
+    flyout?.remove();
+    flyout = undefined;
+  }
+
+  /** D-99: the colour submenu, a grid of swatches beside its entry (in the root, so the menu's scrolling does not clip it). */
+  function showSwatches(swatches: readonly Swatch[], item: HTMLElement): void {
+    closeFlyout();
+    flyout = document.createElement("div");
+    flyout.className = "csd-menu csd-swatches";
+    for (const swatch of swatches) {
+      const cell = document.createElement("div");
+      cell.className = `csd-swatch${swatch.color === undefined ? " csd-swatch-none" : ""}${swatch.checked ? " csd-swatch-checked" : ""}`;
+      cell.title = swatch.name;
+      if (swatch.color !== undefined) {
+        cell.style.background = swatch.color;
+      }
+
+      cell.addEventListener("click", () => run(swatch.action));
+      flyout.appendChild(cell);
+    }
+
+    root.appendChild(flyout);
+    const r = item.getBoundingClientRect();
+    const base = root.getBoundingClientRect();
+    const right = r.right - base.left;
+    const left = right + flyout.offsetWidth <= root.clientWidth ? right : r.left - base.left - flyout.offsetWidth;
+    flyout.style.left = `${Math.max(0, left)}px`;
+    flyout.style.top = `${Math.max(0, Math.min(r.top - base.top - 4, root.clientHeight - flyout.offsetHeight))}px`;
   }
 
   function run(action: MenuAction): void {
@@ -142,9 +181,16 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
       const item = document.createElement("div");
       if (entry === "separator") {
         item.className = "csd-menu-separator";
+      } else if ("swatches" in entry) {
+        item.className = "csd-menu-item csd-menu-submenu";
+        item.textContent = entry.label;
+        const swatches = entry.swatches;
+        item.addEventListener("mouseenter", () => showSwatches(swatches, item));
+        item.addEventListener("click", () => showSwatches(swatches, item));
       } else {
         item.className = "csd-menu-item";
         item.textContent = entry.label;
+        item.addEventListener("mouseenter", closeFlyout);
         item.addEventListener("click", () => run(entry.action));
       }
 
@@ -198,11 +244,11 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
   }
 
   const onPointerDown = (e: PointerEvent) => {
-    if (menu !== undefined && !menu.contains(e.target as Node)) {
+    if (menu !== undefined && !inMenu(e.target)) {
       closeMenu();
     }
 
-    if (menu?.contains(e.target as Node) || bridge.model === undefined) {
+    if (inMenu(e.target) || bridge.model === undefined) {
       return;
     }
 
@@ -228,7 +274,8 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
 
     const now = Date.now();
     const double = target !== undefined && target.id === lastClick.id && now - lastClick.time < 400;
-    lastClick = { time: now, id: target?.id ?? "" };
+    // A third click starts over, so a triple-click is not two double-clicks.
+    lastClick = double ? { time: 0, id: "" } : { time: now, id: target?.id ?? "" };
     gesture = new GestureController(bridge.model, 3 / viewport.zoom, metrics.charWidth);
     const result = gesture.down(target, diagramPoint(e), { alt: e.altKey, shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey, double });
     if (result.kind === "edit") {
@@ -326,7 +373,7 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
 
   const onKeyDown = (e: KeyboardEvent) => {
     // Keys typed into the note prompt (or any other field) are not canvas commands.
-    const typing = e.target instanceof Element && (menu?.contains(e.target) === true || e.target.closest("textarea, input") !== null);
+    const typing = e.target instanceof Element && (inMenu(e.target) || e.target.closest("textarea, input") !== null);
     if (typing) {
       return;
     }

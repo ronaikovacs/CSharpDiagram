@@ -2,7 +2,7 @@
 // Pure: points are diagram coordinates; the canvas feeds it from DOM events.
 import type { Box, CanvasEdit, DiagramModel, Edge, Point, Rect } from "@csd/contract";
 import { markerLength, type Provisional } from "./render.js";
-import { type RouteEnds, followBox, insertStep, isCorner, moveCorner, moveSegment, opposite, sideOf, simplePath, simplify, slideOnBox, snapOnSide, straightLine, straightenCorner } from "./routeEditing.js";
+import { type RouteEnds, followBox, insertStep, isCorner, moveCorner, moveSegment, simplePath, simplify, slideOnBox, snapOnSide, straightBetween, straightenCorner } from "./routeEditing.js";
 
 export interface HitTarget {
   id: string;
@@ -127,6 +127,10 @@ export class GestureController {
     // Whole diagram units: the edits are written into the .csd text.
     const delta = { x: Math.round(point.x - this.start.x), y: Math.round(point.y - this.start.y) };
     if (!this.moved && Math.hypot(delta.x, delta.y) < this.clickTolerance) {
+      if (drag.kind === "segment" && this.modifiers.double && !this.modifiers.alt) {
+        return this.straightenOrReset(drag.edge);
+      }
+
       return { kind: "click", target: this.target, additive: Boolean(this.modifiers.ctrl || this.modifiers.shift) };
     }
 
@@ -231,21 +235,6 @@ export class GestureController {
         }
 
         const slid = snapOnSide(box.bounds, slideOnBox(box.bounds, point, CORNER_GAP), this.otherEnds(box.id, drag.edge.id), this.snapTolerance, CORNER_GAP);
-        // D-97: an end dragged to where a straight line reaches the other end's side, facing it, makes the line straight.
-        const other = this.model.boxes.find((b) => b.id === (drag.end === "from" ? drag.edge.target : drag.edge.source));
-        const otherEnd = drag.end === "from" ? drag.edge.points[drag.edge.points.length - 1] : drag.edge.points[0];
-        if (other !== undefined && other.id !== box.id && otherEnd !== undefined && sideOf(other.bounds, otherEnd) === opposite(slid.side)) {
-          const at = slid.side === "left" || slid.side === "right" ? slid.point.y : slid.point.x;
-          const obstacles = this.obstacles(box.id, other.id);
-          const line =
-            drag.end === "from"
-              ? straightLine(box.bounds, slid.side, other.bounds, opposite(slid.side), at, CORNER_GAP, obstacles, true)
-              : straightLine(other.bounds, opposite(slid.side), box.bounds, slid.side, at, CORNER_GAP, obstacles, true);
-          if (line !== undefined) {
-            return this.rerouteOutcome(drag.edge, line);
-          }
-        }
-
         const points = drag.end === "from" ? [slid.point, ...drag.edge.points.slice(1)] : [...drag.edge.points.slice(0, -1), slid.point];
         const from = points[0]!;
         const to = points[points.length - 1]!;
@@ -272,6 +261,30 @@ export class GestureController {
       default:
         return undefined;
     }
+  }
+
+  /**
+   * D-97: a double-clicked line between boxes that overlap across it (and with nothing in the way) becomes straight, at
+   * its start's height (or x) where possible; any other line goes back to automatic routing.
+   */
+  private straightenOrReset(edge: Edge): GestureResult {
+    const ends = this.ends(edge);
+    const start = edge.points[0];
+    if (ends.from !== undefined && ends.to !== undefined && start !== undefined && edge.source !== edge.target) {
+      const line = straightBetween(ends.from, ends.to, { x: Math.round(start.x), y: Math.round(start.y) }, CORNER_GAP, this.obstacles(edge.source, edge.target));
+      if (line !== undefined) {
+        const now = simplify(edge.points);
+        const same = now.length === 2 && line.every((p, i) => Math.abs(p.x - now[i]!.x) < 0.5 && Math.abs(p.y - now[i]!.y) < 0.5);
+        return same ? { kind: "none" } : this.reroute(edge, line);
+      }
+    }
+
+    const resets: CanvasEdit[] = [
+      ...(edge.route !== undefined ? [{ kind: "resetRoute", edge: edge.id } as const] : []),
+      ...(edge.from.fixed ? [{ kind: "resetAnchor", edge: edge.id, end: "from" } as const] : []),
+      ...(edge.to.fixed ? [{ kind: "resetAnchor", edge: edge.id, end: "to" } as const] : []),
+    ];
+    return resets.length === 0 ? { kind: "none" } : { kind: "edit", edit: resets.length === 1 ? resets[0]! : { kind: "batch", edits: resets }, provisional: {} };
   }
 
   /** Every box's bounds except the two given (the line's own boxes). */
@@ -372,23 +385,6 @@ export class GestureController {
     return { edit: { kind: "rerouteEdge", edge: edge.id, points: route }, provisional: { edges: new Map([[edge.id, route]]) } };
   }
 
-  /** D-97: the straight line for `edge` after box `moved` went to `bounds`, at the other end's height (or x), if possible. */
-  private straightened(edge: Edge, moved: string, bounds: Rect): Point[] | undefined {
-    const rect = (id: string) => (id === moved ? bounds : this.model.boxes.find((b) => b.id === id)?.bounds);
-    const [source, target] = [rect(edge.source), rect(edge.target)];
-    const [first, last] = [edge.points[0], edge.points[edge.points.length - 1]];
-    if (source === undefined || target === undefined || first === undefined || last === undefined || edge.source === edge.target) {
-      return undefined;
-    }
-
-    // The sides as they are now; the end at the other box stays where it is when it can.
-    const original = (id: string) => this.model.boxes.find((b) => b.id === id)!.bounds;
-    const [fromSide, toSide] = [sideOf(original(edge.source), first), sideOf(original(edge.target), last)];
-    const stay = edge.source === moved ? last : first;
-    const at = Math.round(fromSide === "left" || fromSide === "right" ? stay.y : stay.x);
-    return straightLine(source, fromSide, target, toSide, at, CORNER_GAP, this.obstacles(edge.source, edge.target));
-  }
-
   /** D-48: the moved box, its notes, and its edges as simple paths between the moved anchors. */
   private boxFeedback(box: Box, bounds: Rect, delta: Point): Provisional & { adapted: Set<string> } {
     const edges = new Map<string, Point[]>();
@@ -406,21 +402,9 @@ export class GestureController {
       const to = toMoves ? { x: last.x + delta.x, y: last.y + delta.y } : last;
       if (fromMoves && toMoves) {
         edges.set(edge.id, edge.points.map((p) => ({ x: p.x + delta.x, y: p.y + delta.y })));
-        continue;
-      }
-
-      // D-97: a line that would have two corners between boxes overlapping across it becomes straight. Without a drawn
-      // route it is the line as it is now; a straight one counts only when the box moves across it.
-      const followed = edge.route === undefined ? undefined : followBox(edge.points, fromMoves, delta, this.obstacles(box.id), markerLength(edge.kind, fromMoves ? "from" : "to") + STEP_GAP);
-      const now = simplify(edge.points);
-      const across = now.length === 2 && (now[0]!.y === now[1]!.y ? delta.y !== 0 : delta.x !== 0);
-      const straight = simplify(followed ?? now).length === 4 || (followed === undefined && across) ? this.straightened(edge, box.id, bounds) : undefined;
-      if (straight !== undefined) {
-        edges.set(edge.id, straight);
-        adapted.add(edge.id);
-      } else if (followed !== undefined) {
+      } else if (edge.route !== undefined) {
         // Every box but the moved one; the line's other end box counts too (its border alone never counts).
-        edges.set(edge.id, followed);
+        edges.set(edge.id, followBox(edge.points, fromMoves, delta, this.obstacles(box.id), markerLength(edge.kind, fromMoves ? "from" : "to") + STEP_GAP));
         adapted.add(edge.id);
       } else {
         edges.set(edge.id, simplePath(from, edge.from.side, to));

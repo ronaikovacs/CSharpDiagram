@@ -50,8 +50,7 @@ describe("GestureController", () => {
     const drawn = model.edges.filter((e) => e.route !== undefined && (e.source === factory.id || e.target === factory.id) && e.source !== e.target);
     const { result, provisional } = drag({ id: factory.id, part: "header" }, { x: 600, y: 50 }, { x: 640, y: 80 });
     const edits = (result as { edit: { edits: { kind: string; edge?: string; points?: unknown }[] } }).edit.edits;
-    // Drawn routes, plus straight lines kept straight (D-97).
-    expect(edits.slice(1).map((e) => e.edge)).toEqual(expect.arrayContaining(drawn.map((e) => e.id)));
+    expect(edits.slice(1).map((e) => e.edge).sort()).toEqual(drawn.map((e) => e.id).sort());
     for (const e of edits.slice(1)) {
       expect(e.kind).toBe("rerouteEdge");
       expect(e.points).toEqual(provisional?.edges?.get(e.edge!));
@@ -171,7 +170,7 @@ describe("GestureController", () => {
     expect(c.active).toBe(false);
   });
 
-  describe("straight lines between overlapping boxes (D-97)", () => {
+  describe("double-click on a line (D-97)", () => {
     // A (0..100, 200..300) and B (300..400, 250..400) overlap vertically in 250..300.
     const boxA: Box = { ...factory, id: "A", bounds: { x: 0, y: 200, width: 100, height: 100 } };
     const boxB: Box = { ...factory, id: "B", bounds: { x: 300, y: 250, width: 100, height: 150 } };
@@ -179,53 +178,47 @@ describe("GestureController", () => {
       const { route: _drop, ...rest } = association;
       return { ...rest, id: "e", source: "A", target: "B", points, ...(route ? { route: [10] } : {}) };
     };
-    const run = (edge: Edge, target: { id: string; part: string }, from: { x: number; y: number }, to: { x: number; y: number }) => {
-      const c = new GestureController({ ...model, boxes: [boxA, boxB], edges: [edge], notes: [] });
-      c.down(target, from);
-      c.move(to);
-      return c.up(to) as { kind: string; edit: { kind: string; points?: { x: number; y: number }[]; edits?: { kind: string; points?: { x: number; y: number }[] }[] } };
+
+    const dbl = (edge: Edge, boxes: Box[] = [boxA, boxB]) => {
+      const c = new GestureController({ ...model, boxes, edges: [edge], notes: [] });
+      const at = { x: (edge.points[1]!.x + edge.points[2]!.x) / 2, y: (edge.points[1]!.y + edge.points[2]!.y) / 2 };
+      c.down({ id: "e", part: "segment:1" }, at, { double: true });
+      return c.up(at);
     };
+    const z = line([P(100, 220), P(200, 220), P(200, 380), P(300, 380)]);
 
-    it("a Z line becomes straight when a box moves, at the other end's height", () => {
-      const z = line([P(100, 220), P(200, 220), P(200, 380), P(300, 380)]);
-      // B moves to 310..410 × 150..300: 220 lies in the overlap.
-      const result = run(z, { id: "B", part: "header" }, P(350, 260), P(360, 160));
-      expect(result.edit.edits?.[1]).toEqual({ kind: "rerouteEdge", edge: "e", points: [P(100, 220), P(310, 220)] });
+    it("a double-clicked line between overlapping boxes becomes straight, clear of the corners", () => {
+      // The start (220) lies above the overlap 250..300, so the line goes 12 units below its top.
+      expect(dbl(z)).toMatchObject({ kind: "edit", edit: { kind: "rerouteEdge", edge: "e", points: [P(100, 250 + CORNER_GAP), P(300, 250 + CORNER_GAP)] } });
+      const inside = line([P(100, 270), P(200, 270), P(200, 380), P(300, 380)]);
+      expect(dbl(inside)).toMatchObject({ edit: { points: [P(100, 270), P(300, 270)] } });
     });
 
-    it("the straight line is clamped into the overlap, clear of the corners", () => {
-      const z = line([P(100, 220), P(200, 220), P(200, 380), P(300, 380)]);
-      const result = run(z, { id: "A", part: "header" }, P(50, 210), P(50, 230));
-      // A moves to 220..320: B's end (380) is clamped to the overlap's bottom (A's), 320 - CORNER_GAP.
-      expect(result.edit.edits?.[1]?.points).toEqual([P(100, 320 - CORNER_GAP), P(300, 320 - CORNER_GAP)]);
+    it("without overlap, or with a box in the way, a double-click resets the route and fixed ends", () => {
+      const fixed = { ...z, from: { ...z.from, fixed: true }, to: { ...z.to, fixed: true } };
+      const apart: Box = { ...boxB, bounds: { x: 300, y: 330, width: 100, height: 150 } };
+      expect(dbl(fixed, [boxA, apart])).toMatchObject({
+        kind: "edit",
+        edit: { kind: "batch", edits: [{ kind: "resetRoute", edge: "e" }, { kind: "resetAnchor", end: "from" }, { kind: "resetAnchor", end: "to" }] },
+      });
+      const blocker: Box = { ...factory, id: "C", bounds: { x: 180, y: 240, width: 40, height: 80 } };
+      expect(dbl({ ...z, from: { ...z.from, fixed: false }, to: { ...z.to, fixed: false } }, [boxA, boxB, blocker])).toMatchObject({ edit: { kind: "resetRoute", edge: "e" } });
     });
 
-    it("an automatic straight line moved across stays straight; without overlap it is left to the engine", () => {
-      const straight = line([P(100, 280), P(300, 280)], false);
-      expect(run(straight, { id: "B", part: "header" }, P(350, 260), P(350, 250)).edit.edits?.[1]?.points).toEqual([P(100, 280), P(300, 280)]);
-      expect(run(straight, { id: "B", part: "header" }, P(350, 260), P(350, 400)).edit).toMatchObject({ kind: "moveBox" });
+    it("an already straight line, or an automatic line with nothing fixed, gives no edit", () => {
+      const straight = line([P(100, 270), P(150, 270), P(200, 270), P(300, 270)]);
+      expect(dbl(straight)).toEqual({ kind: "none" });
+      const apart: Box = { ...boxB, bounds: { x: 300, y: 330, width: 100, height: 150 } };
+      const free = { ...line([P(100, 220), P(200, 220), P(200, 380), P(300, 380)], false), from: { ...z.from, fixed: false }, to: { ...z.to, fixed: false } };
+      expect(dbl(free, [boxA, apart])).toEqual({ kind: "none" });
     });
 
-    it("an end dragged to where the line can run straight makes it straight", () => {
-      const z = line([P(100, 220), P(200, 220), P(200, 380), P(300, 380)]);
-      expect(run(z, { id: "e", part: "end:from" }, P(100, 220), P(100, 270)).edit).toEqual({ kind: "rerouteEdge", edge: "e", points: [P(100, 270), P(300, 270)] });
-      // Outside the overlap the end only moves.
-      expect(run(z, { id: "e", part: "end:from" }, P(100, 220), P(100, 230)).edit).toMatchObject({ kind: "setAnchor", end: "from" });
-    });
-
-    it("a box in the way keeps the drawn route (D-94)", () => {
-      const z = line([P(100, 220), P(200, 220), P(200, 380), P(300, 380)]);
-      const blocker: Box = { ...factory, id: "C", bounds: { x: 180, y: 260, width: 40, height: 40 } };
-      const c = new GestureController({ ...model, boxes: [boxA, boxB, blocker], edges: [z], notes: [] });
+    it("moving a box no longer straightens a line (D-94 only)", () => {
+      const c = new GestureController({ ...model, boxes: [boxA, boxB], edges: [z], notes: [] });
       c.down({ id: "B", part: "header" }, P(350, 260));
       c.move(P(360, 160));
       const edits = (c.up(P(360, 160)) as { edit: { edits: { points: unknown[] }[] } }).edit.edits;
       expect(edits[1]!.points.length).toBeGreaterThan(2);
-    });
-
-    it("an end whose other end is not on the facing side only moves", () => {
-      const l = line([P(100, 220), P(350, 220), P(350, 250)]);
-      expect(run(l, { id: "e", part: "end:from" }, P(100, 220), P(100, 270)).edit).toMatchObject({ kind: "setAnchor", end: "from" });
     });
   });
 

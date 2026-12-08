@@ -291,9 +291,9 @@ export function simplePath(from: Point, side: Side, to: Point): Point[] {
 /**
  * D-97: the straight line between the facing sides of two boxes, at `at` across it, or undefined when the boxes do not
  * overlap across the line by more than `2 × gap`, the sides do not face each other, or another box is in the way. `at` is
- * clamped into the overlap (kept `gap` clear of the corners) unless `exact` is set, in which case it must already lie in it.
+ * clamped into the overlap (kept `gap` clear of the corners).
  */
-export function straightLine(source: Rect, fromSide: Side, target: Rect, toSide: Side, at: number, gap: number, obstacles: readonly Rect[], exact = false): Point[] | undefined {
+export function straightLine(source: Rect, fromSide: Side, target: Rect, toSide: Side, at: number, gap: number, obstacles: readonly Rect[]): Point[] | undefined {
   const horizontal = fromSide === "left" || fromSide === "right";
   const facing =
     (fromSide === "right" && toSide === "left" && source.x + source.width <= target.x) ||
@@ -307,7 +307,7 @@ export function straightLine(source: Rect, fromSide: Side, target: Rect, toSide:
   const [low, high] = horizontal
     ? [Math.max(source.y, target.y) + gap, Math.min(source.y + source.height, target.y + target.height) - gap]
     : [Math.max(source.x, target.x) + gap, Math.min(source.x + source.width, target.x + target.width) - gap];
-  if (low > high || (exact && (at < low - EPS || at > high + EPS))) {
+  if (low > high) {
     return undefined;
   }
 
@@ -319,18 +319,12 @@ export function straightLine(source: Rect, fromSide: Side, target: Rect, toSide:
   return obstacles.some((o) => crossesInterior(o, line[0]!, line[1]!)) ? undefined : line;
 }
 
-/** The side of `box` a point on its border lies on (the nearest one). */
-export function sideOf(box: Rect, p: Point): Side {
-  const d: [Side, number][] = [
-    ["left", Math.abs(p.x - box.x)],
-    ["right", Math.abs(p.x - box.x - box.width)],
-    ["top", Math.abs(p.y - box.y)],
-    ["bottom", Math.abs(p.y - box.y - box.height)],
-  ];
-  return d.reduce((a, b) => (b[1] < a[1] ? b : a))[0];
-}
-
-/** The side facing `side` on the other box. */
-export function opposite(side: Side): Side {
-  return side === "left" ? "right" : side === "right" ? "left" : side === "top" ? "bottom" : "top";
+/**
+ * D-97: the straight line between two boxes that overlap across it: horizontal between their facing left / right sides
+ * when they overlap vertically, else vertical between top / bottom; at `at`'s y (or x), clamped into the overlap.
+ */
+export function straightBetween(source: Rect, target: Rect, at: Point, gap: number, obstacles: readonly Rect[]): Point[] | undefined {
+  const [l, r] = source.x + source.width <= target.x ? (["right", "left"] as const) : (["left", "right"] as const);
+  const [t, b] = source.y + source.height <= target.y ? (["bottom", "top"] as const) : (["top", "bottom"] as const);
+  return straightLine(source, l, target, r, at.y, gap, obstacles) ?? straightLine(source, t, target, b, at.x, gap, obstacles);
 }

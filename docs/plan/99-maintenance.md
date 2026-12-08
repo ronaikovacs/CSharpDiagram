@@ -47,7 +47,7 @@ git push origin v0.1.0
 | D-88 | A dragged line end goes to the side the pointer is furthest beyond when it is outside the box (the nearest side when inside), so moving past a corner switches sides; it stays 12 units (the router's margin) from the corners, or in the middle of a shorter side. An end exactly on a corner made a small hook under the arrow head. | Canvas |
 | D-89 | A box's context menu has *Show …* entries for its hidden members, besides the background menu's list of all hidden elements. | Canvas |
 | D-90 | A member listed only because of `NoEdge` carries `noEdge` on its `MemberLine`; its context menu offers *Show as Association / Aggregation / Composition*, sent as `setEdgeKind` with the member id (diagram-contract 4.1, 5.1). Before, *No Edge* could only be undone in the text. | Contracts, Diagram, Editing, Canvas |
-| D-91 | The ends of unselected edges have invisible drag targets above the boxes (radius 5 units), so a line end can be dragged without selecting the line first; a click there selects the line. | Canvas |
+| D-91 | Both ends of every edge have invisible drag targets above the boxes: a circle of radius 5 units on the end point and, where the end has a marker (arrow head, triangle, diamond, ⊕), a band over the whole marker, 2 units wider on each side. A line end can be dragged without selecting the line first; a click there selects the line. | Canvas |
 
 ## Agents and handoffs
 

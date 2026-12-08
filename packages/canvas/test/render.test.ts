@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_METRICS, headerHeight, renderModel } from "../src/render";
 import { isCorner } from "../src/routeEditing";
-import { findAll, h, toMarkup, type SvgNode } from "../src/svg";
+import { findAll, h, pathData, toMarkup, type SvgNode } from "../src/svg";
 import { abstractFactory, NS } from "./fixture";
 
 const model = abstractFactory();
@@ -88,9 +88,22 @@ describe("renderModel", () => {
 
   it("unselected edges have invisible end targets above the boxes (D-91)", () => {
     const top = byClass(renderModel(model, { metrics: DEFAULT_METRICS }), "csd-content")[0]!.children.at(-1)!;
-    const ends = findAll(top, (n) => n.attrs.class === "csd-end-hit");
+    const ends = findAll(top, (n) => n.attrs.class === "csd-end-hit" && n.tag === "circle");
     expect(ends).toHaveLength(2 * model.edges.length);
     expect(ends.filter((n) => n.attrs["data-part"] === "end:to")).toHaveLength(model.edges.length);
+  });
+
+  it("an end target covers the whole marker (D-91)", () => {
+    const edge = model.edges.find((e) => e.kind === "realization")!;
+    const top = byClass(renderModel(model, { metrics: DEFAULT_METRICS }), "csd-content")[0]!.children.at(-1)!;
+    const bands = findAll(top, (n) => n.tag === "path" && n.attrs.class === "csd-end-hit" && n.attrs["data-id"] === edge.id);
+    expect(bands).toHaveLength(1);
+    expect(bands[0]!.attrs["data-part"]).toBe("end:to");
+    expect(bands[0]!.attrs["stroke-width"]).toBe(16);
+    const [end, before] = [edge.points.at(-1)!, edge.points.at(-2)!];
+    const length = Math.hypot(before.x - end.x, before.y - end.y);
+    const tip = { x: end.x + ((before.x - end.x) / length) * 12, y: end.y + ((before.y - end.y) / length) * 12 };
+    expect(bands[0]!.attrs.d).toBe(pathData([end, tip]));
   });
 
   it("draws edge handles above boxes and notes, so a line end on a box border can be grabbed", () => {
@@ -98,7 +111,7 @@ describe("renderModel", () => {
     const content = byClass(renderModel(model, { metrics: DEFAULT_METRICS, selection: new Set([edge.id]) }), "csd-content")[0]!;
     const top = content.children.at(-1)!;
     expect(top.attrs.class).toBe("csd-handles");
-    expect(findAll(top, (n) => n.attrs["data-id"] === edge.id && (n.attrs["data-part"] === "end:from" || n.attrs["data-part"] === "end:to"))).toHaveLength(2);
+    expect(findAll(top, (n) => n.attrs.class === "csd-handle csd-end" && n.attrs["data-id"] === edge.id)).toHaveLength(2);
   });
 
   it("draws provisional geometry instead of the model's", () => {

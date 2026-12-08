@@ -2,7 +2,7 @@
 // Pure: points are diagram coordinates; the canvas feeds it from DOM events.
 import type { Box, CanvasEdit, DiagramModel, Edge, Point, Rect } from "@csd/contract";
 import { markerLength, type Provisional } from "./render.js";
-import { type RouteEnds, followBox, insertStep, isCorner, moveCorner, moveSegment, simplePath, simplify, slideOnBox, snapOnSide, straightenCorner } from "./routeEditing.js";
+import { type RouteEnds, followBox, insertStep, isCorner, moveCorner, moveSegment, opposite, sideOf, simplePath, simplify, slideOnBox, snapOnSide, straightLine, straightenCorner } from "./routeEditing.js";
 
 export interface HitTarget {
   id: string;
@@ -231,6 +231,21 @@ export class GestureController {
         }
 
         const slid = snapOnSide(box.bounds, slideOnBox(box.bounds, point, CORNER_GAP), this.otherEnds(box.id, drag.edge.id), this.snapTolerance, CORNER_GAP);
+        // D-97: an end dragged to where a straight line reaches the other end's side, facing it, makes the line straight.
+        const other = this.model.boxes.find((b) => b.id === (drag.end === "from" ? drag.edge.target : drag.edge.source));
+        const otherEnd = drag.end === "from" ? drag.edge.points[drag.edge.points.length - 1] : drag.edge.points[0];
+        if (other !== undefined && other.id !== box.id && otherEnd !== undefined && sideOf(other.bounds, otherEnd) === opposite(slid.side)) {
+          const at = slid.side === "left" || slid.side === "right" ? slid.point.y : slid.point.x;
+          const obstacles = this.obstacles(box.id, other.id);
+          const line =
+            drag.end === "from"
+              ? straightLine(box.bounds, slid.side, other.bounds, opposite(slid.side), at, CORNER_GAP, obstacles, true)
+              : straightLine(other.bounds, opposite(slid.side), box.bounds, slid.side, at, CORNER_GAP, obstacles, true);
+          if (line !== undefined) {
+            return this.rerouteOutcome(drag.edge, line);
+          }
+        }
+
         const points = drag.end === "from" ? [slid.point, ...drag.edge.points.slice(1)] : [...drag.edge.points.slice(0, -1), slid.point];
         const from = points[0]!;
         const to = points[points.length - 1]!;
@@ -249,7 +264,7 @@ export class GestureController {
         // Corners are found on the simplified line; a point on a straight run (the end of a Draw path) starts a step.
         const { edge, index } = drag;
         const corner = edge.points[index]!;
-        const to = { x: corner.x + delta.x, y: corner.y + delta.y };
+        const to = { x: this.snapLine(edge, false, corner.x + delta.x) ?? corner.x + delta.x, y: this.snapLine(edge, true, corner.y + delta.y) ?? corner.y + delta.y };
         const line = simplify(edge.points);
         const at = line.findIndex((p) => p.x === corner.x && p.y === corner.y);
         return this.rerouteOutcome(edge, at > 0 && isCorner(line, at) ? moveCorner(line, at, to) : insertStep(edge.points, index, corner, delta));
@@ -259,9 +274,41 @@ export class GestureController {
     }
   }
 
+  /** Every box's bounds except the two given (the line's own boxes). */
+  private obstacles(...except: string[]): Rect[] {
+    return this.model.boxes.filter((b) => !except.includes(b.id)).map((b) => b.bounds);
+  }
+
+  /**
+   * D-98: the nearest horizontal (or vertical) line within the snap tolerance of `moved` among the segments of the lines
+   * sharing `edge`'s start or end box (start with start, end with end), or undefined.
+   */
+  private snapLine(edge: Edge, horizontal: boolean, moved: number): number | undefined {
+    let best: number | undefined;
+    for (const e of this.model.edges) {
+      if (e.id === edge.id || (e.source !== edge.source && e.target !== edge.target)) {
+        continue;
+      }
+
+      for (let j = 0; j + 1 < e.points.length; j++) {
+        const [p, q] = [e.points[j]!, e.points[j + 1]!];
+        if ((horizontal ? p.y !== q.y : p.x !== q.x) || (p.x === q.x && p.y === q.y)) {
+          continue;
+        }
+
+        const line = horizontal ? p.y : p.x;
+        if (Math.abs(line - moved) <= this.snapTolerance && (best === undefined || Math.abs(line - moved) < Math.abs(best - moved))) {
+          best = line;
+        }
+      }
+    }
+
+    return best;
+  }
+
   /**
    * D-93: a dragged middle segment snaps onto the line of another parallel segment of the same route within the snap
-   * tolerance, so the two collapse into one exactly.
+   * tolerance, so the two collapse into one exactly; failing that, onto a segment of a line sharing an end box (D-98).
    */
   private collapse(edge: Edge, index: number, delta: Point): Point {
     const a = edge.points[index];
@@ -285,6 +332,7 @@ export class GestureController {
       }
     }
 
+    best ??= this.snapLine(edge, horizontal, moved);
     return best === undefined ? delta : horizontal ? { x: delta.x, y: best - a.y } : { x: best - a.x, y: delta.y };
   }
 
@@ -324,6 +372,23 @@ export class GestureController {
     return { edit: { kind: "rerouteEdge", edge: edge.id, points: route }, provisional: { edges: new Map([[edge.id, route]]) } };
   }
 
+  /** D-97: the straight line for `edge` after box `moved` went to `bounds`, at the other end's height (or x), if possible. */
+  private straightened(edge: Edge, moved: string, bounds: Rect): Point[] | undefined {
+    const rect = (id: string) => (id === moved ? bounds : this.model.boxes.find((b) => b.id === id)?.bounds);
+    const [source, target] = [rect(edge.source), rect(edge.target)];
+    const [first, last] = [edge.points[0], edge.points[edge.points.length - 1]];
+    if (source === undefined || target === undefined || first === undefined || last === undefined || edge.source === edge.target) {
+      return undefined;
+    }
+
+    // The sides as they are now; the end at the other box stays where it is when it can.
+    const original = (id: string) => this.model.boxes.find((b) => b.id === id)!.bounds;
+    const [fromSide, toSide] = [sideOf(original(edge.source), first), sideOf(original(edge.target), last)];
+    const stay = edge.source === moved ? last : first;
+    const at = Math.round(fromSide === "left" || fromSide === "right" ? stay.y : stay.x);
+    return straightLine(source, fromSide, target, toSide, at, CORNER_GAP, this.obstacles(edge.source, edge.target));
+  }
+
   /** D-48: the moved box, its notes, and its edges as simple paths between the moved anchors. */
   private boxFeedback(box: Box, bounds: Rect, delta: Point): Provisional & { adapted: Set<string> } {
     const edges = new Map<string, Point[]>();
@@ -341,11 +406,21 @@ export class GestureController {
       const to = toMoves ? { x: last.x + delta.x, y: last.y + delta.y } : last;
       if (fromMoves && toMoves) {
         edges.set(edge.id, edge.points.map((p) => ({ x: p.x + delta.x, y: p.y + delta.y })));
-      } else if (edge.route !== undefined) {
+        continue;
+      }
+
+      // D-97: a line that would have two corners between boxes overlapping across it becomes straight. Without a drawn
+      // route it is the line as it is now; a straight one counts only when the box moves across it.
+      const followed = edge.route === undefined ? undefined : followBox(edge.points, fromMoves, delta, this.obstacles(box.id), markerLength(edge.kind, fromMoves ? "from" : "to") + STEP_GAP);
+      const now = simplify(edge.points);
+      const across = now.length === 2 && (now[0]!.y === now[1]!.y ? delta.y !== 0 : delta.x !== 0);
+      const straight = simplify(followed ?? now).length === 4 || (followed === undefined && across) ? this.straightened(edge, box.id, bounds) : undefined;
+      if (straight !== undefined) {
+        edges.set(edge.id, straight);
+        adapted.add(edge.id);
+      } else if (followed !== undefined) {
         // Every box but the moved one; the line's other end box counts too (its border alone never counts).
-        const obstacles = this.model.boxes.filter((b) => b.id !== box.id).map((b) => b.bounds);
-        const end = fromMoves ? "from" : "to";
-        edges.set(edge.id, followBox(edge.points, fromMoves, delta, obstacles, markerLength(edge.kind, end) + STEP_GAP));
+        edges.set(edge.id, followed);
         adapted.add(edge.id);
       } else {
         edges.set(edge.id, simplePath(from, edge.from.side, to));

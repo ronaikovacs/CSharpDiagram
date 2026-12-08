@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CORNER_GAP, GestureController, MIN_SIZE } from "../src/gestures";
 import { isCorner, simplify } from "../src/routeEditing";
+import type { Box, Edge } from "@csd/contract";
 import { abstractFactory, NS } from "./fixture";
 
 const model = abstractFactory();
@@ -49,7 +50,8 @@ describe("GestureController", () => {
     const drawn = model.edges.filter((e) => e.route !== undefined && (e.source === factory.id || e.target === factory.id) && e.source !== e.target);
     const { result, provisional } = drag({ id: factory.id, part: "header" }, { x: 600, y: 50 }, { x: 640, y: 80 });
     const edits = (result as { edit: { edits: { kind: string; edge?: string; points?: unknown }[] } }).edit.edits;
-    expect(edits.slice(1).map((e) => e.edge).sort()).toEqual(drawn.map((e) => e.id).sort());
+    // Drawn routes, plus straight lines kept straight (D-97).
+    expect(edits.slice(1).map((e) => e.edge)).toEqual(expect.arrayContaining(drawn.map((e) => e.id)));
     for (const e of edits.slice(1)) {
       expect(e.kind).toBe("rerouteEdge");
       expect(e.points).toEqual(provisional?.edges?.get(e.edge!));
@@ -167,5 +169,93 @@ describe("GestureController", () => {
     const result = c.down({ id: bent.id, part: `corner:${corner}` }, bent.points[corner]!, { double: true });
     expect(result).toMatchObject({ kind: "edit", edit: { kind: "rerouteEdge", edge: bent.id } });
     expect(c.active).toBe(false);
+  });
+
+  describe("straight lines between overlapping boxes (D-97)", () => {
+    // A (0..100, 200..300) and B (300..400, 250..400) overlap vertically in 250..300.
+    const boxA: Box = { ...factory, id: "A", bounds: { x: 0, y: 200, width: 100, height: 100 } };
+    const boxB: Box = { ...factory, id: "B", bounds: { x: 300, y: 250, width: 100, height: 150 } };
+    const line = (points: { x: number; y: number }[], route = true): Edge => {
+      const { route: _drop, ...rest } = association;
+      return { ...rest, id: "e", source: "A", target: "B", points, ...(route ? { route: [10] } : {}) };
+    };
+    const run = (edge: Edge, target: { id: string; part: string }, from: { x: number; y: number }, to: { x: number; y: number }) => {
+      const c = new GestureController({ ...model, boxes: [boxA, boxB], edges: [edge], notes: [] });
+      c.down(target, from);
+      c.move(to);
+      return c.up(to) as { kind: string; edit: { kind: string; points?: { x: number; y: number }[]; edits?: { kind: string; points?: { x: number; y: number }[] }[] } };
+    };
+
+    it("a Z line becomes straight when a box moves, at the other end's height", () => {
+      const z = line([P(100, 220), P(200, 220), P(200, 380), P(300, 380)]);
+      // B moves to 310..410 × 150..300: 220 lies in the overlap.
+      const result = run(z, { id: "B", part: "header" }, P(350, 260), P(360, 160));
+      expect(result.edit.edits?.[1]).toEqual({ kind: "rerouteEdge", edge: "e", points: [P(100, 220), P(310, 220)] });
+    });
+
+    it("the straight line is clamped into the overlap, clear of the corners", () => {
+      const z = line([P(100, 220), P(200, 220), P(200, 380), P(300, 380)]);
+      const result = run(z, { id: "A", part: "header" }, P(50, 210), P(50, 230));
+      // A moves to 220..320: B's end (380) is clamped to the overlap's bottom (A's), 320 - CORNER_GAP.
+      expect(result.edit.edits?.[1]?.points).toEqual([P(100, 320 - CORNER_GAP), P(300, 320 - CORNER_GAP)]);
+    });
+
+    it("an automatic straight line moved across stays straight; without overlap it is left to the engine", () => {
+      const straight = line([P(100, 280), P(300, 280)], false);
+      expect(run(straight, { id: "B", part: "header" }, P(350, 260), P(350, 250)).edit.edits?.[1]?.points).toEqual([P(100, 280), P(300, 280)]);
+      expect(run(straight, { id: "B", part: "header" }, P(350, 260), P(350, 400)).edit).toMatchObject({ kind: "moveBox" });
+    });
+
+    it("an end dragged to where the line can run straight makes it straight", () => {
+      const z = line([P(100, 220), P(200, 220), P(200, 380), P(300, 380)]);
+      expect(run(z, { id: "e", part: "end:from" }, P(100, 220), P(100, 270)).edit).toEqual({ kind: "rerouteEdge", edge: "e", points: [P(100, 270), P(300, 270)] });
+      // Outside the overlap the end only moves.
+      expect(run(z, { id: "e", part: "end:from" }, P(100, 220), P(100, 230)).edit).toMatchObject({ kind: "setAnchor", end: "from" });
+    });
+
+    it("a box in the way keeps the drawn route (D-94)", () => {
+      const z = line([P(100, 220), P(200, 220), P(200, 380), P(300, 380)]);
+      const blocker: Box = { ...factory, id: "C", bounds: { x: 180, y: 260, width: 40, height: 40 } };
+      const c = new GestureController({ ...model, boxes: [boxA, boxB, blocker], edges: [z], notes: [] });
+      c.down({ id: "B", part: "header" }, P(350, 260));
+      c.move(P(360, 160));
+      const edits = (c.up(P(360, 160)) as { edit: { edits: { points: unknown[] }[] } }).edit.edits;
+      expect(edits[1]!.points.length).toBeGreaterThan(2);
+    });
+
+    it("an end whose other end is not on the facing side only moves", () => {
+      const l = line([P(100, 220), P(350, 220), P(350, 250)]);
+      expect(run(l, { id: "e", part: "end:from" }, P(100, 220), P(100, 270)).edit).toMatchObject({ kind: "setAnchor", end: "from" });
+    });
+  });
+
+  it("a dragged corner or segment snaps onto a line sharing its start or end box (D-98)", () => {
+    const sibling = { ...bent, id: "sib", points: [P(0, 0), P(0, 150), P(500, 150)] };
+    const other = { ...bent, id: "other", source: "X", target: "Y", points: [P(0, 0), P(0, 120), P(500, 120)] };
+    const mine = { ...bent, points: [P(200, 100), P(260, 100), P(260, 200), P(240, 200), P(240, 300)] };
+    const c = new GestureController({ ...model, edges: [mine, sibling, other] });
+    c.down({ id: mine.id, part: "segment:2" }, P(250, 200));
+    c.move(P(250, 155));
+    const points = (c.up(P(250, 155)) as { edit: { points: { x: number; y: number }[] } }).edit.points;
+    expect(points.some((p) => p.y === 150)).toBe(true);
+
+    const d = new GestureController({ ...model, edges: [mine, other] });
+    d.down({ id: mine.id, part: "segment:2" }, P(250, 200));
+    d.move(P(250, 125));
+    expect((d.up(P(250, 125)) as { edit: { points: { x: number; y: number }[] } }).edit.points.some((p) => p.y === 125)).toBe(true);
+
+    // A line whose start is this line's end does not count.
+    const chained = { ...bent, id: "chained", source: bent.target, target: "Z", points: [P(0, 0), P(0, 150), P(500, 150)] };
+    const e = new GestureController({ ...model, edges: [mine, chained] });
+    e.down({ id: mine.id, part: "segment:2" }, P(250, 200));
+    e.move(P(250, 155));
+    expect((e.up(P(250, 155)) as { edit: { points: { x: number; y: number }[] } }).edit.points.some((p) => p.y === 155)).toBe(true);
+
+    // A dragged corner snaps on both axes.
+    const f = new GestureController({ ...model, edges: [mine, sibling, { ...sibling, id: "sib2", points: [P(0, 0), P(253, 0), P(253, 500)] }] });
+    f.down({ id: mine.id, part: "corner:2" }, P(260, 200));
+    f.move(P(257, 154));
+    const cornered = (f.up(P(257, 154)) as { edit: { points: { x: number; y: number }[] } }).edit.points;
+    expect(cornered).toContainEqual(P(253, 150));
   });
 });

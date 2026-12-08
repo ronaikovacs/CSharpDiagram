@@ -135,7 +135,8 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0063](T-0063-reroute-through-box.md) | bug | Collapsing segments: start side follows the line, exact collapse | done | high | T-0062 |
 | [T-0064](T-0064-routes-follow-moved-box.md) | bug | Drawn routes follow a moved box | done | high | T-0063 |
 | [T-0065](T-0065-draw-ending-inside-box.md) | bug | Drawn route ending inside the box | done | high | T-0064 |
-| [T-0066](T-0066-draw-touching-fixed-side.md) | bug | Drawn route touching a fixed side off its position | review | high | T-0065 |
+| [T-0066](T-0066-draw-touching-fixed-side.md) | bug | Drawn route touching a fixed side off its position | done | high | T-0065 |
+| [T-0067](T-0067-straighten-and-snap-siblings.md) | task | Straighten lines between overlapping boxes; snap to sibling lines | review | medium | T-0066 |
 
 ## Bugs
 

@@ -104,7 +104,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0047](T-0047-extension-integration-tests.md) | task | `@vscode/test-electron` integration tests | done | high | T-0044, T-0045 |
 | [T-0048](T-0048-spike-explorer-drop.md) | spike | Spike: drops from the Explorer into the diagram webview | done | low | — |
 
-## Phase 09 — Conversion (ready for sign-off)
+## Phase 09 — Conversion (done, signed off 2026-12-08)
 
 | Id | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
@@ -114,7 +114,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0052](T-0052-conversion-engine.md) | task | Service methods and engine requests | done | high | T-0051 |
 | [T-0053](T-0053-conversion-commands.md) | task | VS Code commands: Create .csd, Add to Diagram, Update from Code | done | high | T-0052 |
 
-## Phase 10 — Export (ready for sign-off)
+## Phase 10 — Export (done, signed off 2026-12-08)
 
 | Id | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|

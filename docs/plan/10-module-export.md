@@ -1,6 +1,6 @@
 # Phase 10 — Module: Export
 
-> Code: `Csd.Core.Export` + command in `packages/vscode` · Status: **ready for sign-off** (all tasks done; contract written 2026-12-07; decisions D-79..D-82 are the user's to review).
+> Code: `Csd.Core.Export` + command in `packages/vscode` · Status: **done** · Signed off by the user on 2026-12-08 (all tasks done; contract written 2026-12-07; decisions D-79..D-82 are the user's to review).
 
 ## Goal
 

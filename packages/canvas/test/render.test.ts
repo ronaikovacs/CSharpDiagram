@@ -86,11 +86,14 @@ describe("renderModel", () => {
     expect(byPart(selected, "end:from").filter((n) => n.attrs.class === "csd-handle csd-end")).toHaveLength(1);
   });
 
-  it("unselected edges have invisible end targets above the boxes (D-91)", () => {
+  it("every edge has invisible end targets above the boxes, under the visible handles (D-91)", () => {
     const top = byClass(renderModel(model, { metrics: DEFAULT_METRICS }), "csd-content")[0]!.children.at(-1)!;
     const ends = findAll(top, (n) => n.attrs.class === "csd-end-hit" && n.tag === "circle");
     expect(ends).toHaveLength(2 * model.edges.length);
     expect(ends.filter((n) => n.attrs["data-part"] === "end:to")).toHaveLength(model.edges.length);
+    const selected = byClass(renderModel(model, { metrics: DEFAULT_METRICS, selection: new Set([model.edges.at(-1)!.id]) }), "csd-content")[0]!.children.at(-1)!;
+    const classes = selected.children.map((n) => n.attrs.class);
+    expect(classes.lastIndexOf("csd-end-hit")).toBeLessThan(classes.indexOf("csd-handle csd-end"));
   });
 
   it("an end target covers the whole marker (D-91)", () => {
@@ -104,6 +107,15 @@ describe("renderModel", () => {
     const length = Math.hypot(before.x - end.x, before.y - end.y);
     const tip = { x: end.x + ((before.x - end.x) / length) * 12, y: end.y + ((before.y - end.y) / length) * 12 };
     expect(bands[0]!.attrs.d).toBe(pathData([end, tip]));
+
+    // A source marker (diamond, 16 × 10) runs from the first point towards the second.
+    const aggregation = model.edges.find((e) => e.kind === "aggregation")!;
+    const diamond = findAll(top, (n) => n.tag === "path" && n.attrs.class === "csd-end-hit" && n.attrs["data-id"] === aggregation.id)[0]!;
+    const [a, b] = [aggregation.points[0]!, aggregation.points[1]!];
+    const ab = Math.hypot(b.x - a.x, b.y - a.y);
+    expect(diamond.attrs["data-part"]).toBe("end:from");
+    expect(diamond.attrs["stroke-width"]).toBe(14);
+    expect(diamond.attrs.d).toBe(pathData([a, { x: a.x + ((b.x - a.x) / ab) * 16, y: a.y + ((b.y - a.y) / ab) * 16 }]));
   });
 
   it("draws edge handles above boxes and notes, so a line end on a box border can be grabbed", () => {

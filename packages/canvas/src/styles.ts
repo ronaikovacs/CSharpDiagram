@@ -45,7 +45,7 @@ export const CANVAS_CSS = `
 .csd-selected > .csd-box-shape, .csd-selected > .csd-note-shape { stroke: var(--csd-accent); stroke-width: 2; }
 .csd-edge.csd-selected > .csd-line { stroke: var(--csd-accent); stroke-width: 2; }
 .csd-member.csd-selected { fill: var(--csd-accent); }
-/* D-91: ends of unselected edges, draggable without selecting first. */
+/* D-91: invisible targets on line ends and their markers, draggable without selecting first. */
 .csd-end-hit { fill: transparent; stroke: transparent; stroke-linecap: butt; cursor: move; }
 .csd-handle { fill: var(--csd-bg); stroke: var(--csd-accent); stroke-width: 1.5; cursor: move; }
 .csd-resize { cursor: nwse-resize; }

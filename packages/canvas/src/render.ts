@@ -86,7 +86,11 @@ export function renderModel(model: DiagramModel, view: RenderView): SvgNode {
         h("g", { class: "csd-boxes" }, boxes.map((box) => renderBox(box, metrics, selection.has(box.id), selection))),
         h("g", { class: "csd-notes" }, model.notes.map((n) => renderNote(n, metrics, selection.has(n.id), view.provisional))),
         // Edge handles on top: a line end lies on a box border, so under the boxes it could not be grabbed.
-        h("g", { class: "csd-handles" }, model.edges.flatMap((e) => [...endTargets(e, view.provisional), ...(selection.has(e.id) ? edgeHandles(e, view.provisional) : [])])),
+        // All end targets first, so no edge's invisible targets cover a selected edge's visible handles.
+        h("g", { class: "csd-handles" }, [
+          ...model.edges.flatMap((e) => endTargets(e, view.provisional)),
+          ...model.edges.filter((e) => selection.has(e.id)).flatMap((e) => edgeHandles(e, view.provisional)),
+        ]),
       ]),
     ],
   );

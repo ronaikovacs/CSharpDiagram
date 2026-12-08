@@ -204,7 +204,8 @@ export class GestureController {
         const provisional = this.boxFeedback(drag.box, bounds, delta);
         const move: CanvasEdit = { kind: "moveBox", box: drag.box.id, x: bounds.x, y: bounds.y };
         // D-94: lines with a drawn route keep it, adapted near the box; one undo step.
-        const reroutes = [...(provisional.adapted ?? [])].map((id): CanvasEdit => ({ kind: "rerouteEdge", edge: id, points: [...provisional.edges!.get(id)!] }));
+        const unmoved = delta.x === 0 && delta.y === 0;
+        const reroutes = [...(unmoved ? [] : provisional.adapted)].map((id): CanvasEdit => ({ kind: "rerouteEdge", edge: id, points: [...provisional.edges!.get(id)!] }));
         return { edit: reroutes.length === 0 ? move : { kind: "batch", edits: [move, ...reroutes] }, provisional };
       }
       case "resize": {
@@ -324,7 +325,7 @@ export class GestureController {
   }
 
   /** D-48: the moved box, its notes, and its edges as simple paths between the moved anchors. */
-  private boxFeedback(box: Box, bounds: Rect, delta: Point): Provisional & { adapted?: Set<string> } {
+  private boxFeedback(box: Box, bounds: Rect, delta: Point): Provisional & { adapted: Set<string> } {
     const edges = new Map<string, Point[]>();
     const adapted = new Set<string>();
     for (const edge of this.model.edges) {
@@ -341,7 +342,8 @@ export class GestureController {
       if (fromMoves && toMoves) {
         edges.set(edge.id, edge.points.map((p) => ({ x: p.x + delta.x, y: p.y + delta.y })));
       } else if (edge.route !== undefined) {
-        const obstacles = this.model.boxes.filter((b) => b.id !== edge.source && b.id !== edge.target).map((b) => b.bounds);
+        // Every box but the moved one; the line's other end box counts too (its border alone never counts).
+        const obstacles = this.model.boxes.filter((b) => b.id !== box.id).map((b) => b.bounds);
         const end = fromMoves ? "from" : "to";
         edges.set(edge.id, followBox(edge.points, fromMoves, delta, obstacles, markerLength(edge.kind, end) + STEP_GAP));
         adapted.add(edge.id);

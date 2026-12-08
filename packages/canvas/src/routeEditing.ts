@@ -244,7 +244,8 @@ export function followBox(points: readonly Point[], atStart: boolean, delta: Poi
   const moved = { x: e.x + delta.x, y: e.y + delta.y };
   const before = horizontal ? n.x - e.x : n.y - e.y;
   const after = horizontal ? n.x - moved.x : n.y - moved.y;
-  if (route.length > 3 && (Math.sign(after) !== Math.sign(before) || Math.abs(after) < stepAt)) {
+  // Needs a segment after the moved corner that can stretch without reaching the far anchor.
+  if (route.length > 4 && (Math.sign(after) !== Math.sign(before) || Math.abs(after) < stepAt)) {
     const by = horizontal ? delta.x : delta.y;
     for (const i of [1, 2]) {
       const p = route[i]!;

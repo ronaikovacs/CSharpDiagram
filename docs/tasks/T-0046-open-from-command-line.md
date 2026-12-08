@@ -25,3 +25,8 @@ Seen in T-0005 / T-0007: a `.csd` passed on the command line (or restored at sta
 - **Likely cause of the earlier sightings (T-0005, T-0007):** not proven. Those runs used a placeholder/spike extension and reused windows; VS Code restores an editor with the editor type it last had, so a file once opened as text comes back as text. No code change made.
 - **Workaround if it happens:** *Reopen Editor With… → CSD Diagram*, or the title-bar action of the text editor (*Reveal in Diagram*).
 - If it shows up again with a packaged VSIX (phase 10), reopen this as a bug with the exact steps.
+
+## Seen again with the v0.1.0 VSIX (2026-12-08, T-0058 test)
+
+- A clean profile, VSIX installed with `code --install-extension`, then `code -n <folder> <file>.csd`: the **first start** opens the file as text (twice, trusted and untrusted). A **second start** of the same profile with another `.csd` opens the diagram directly.
+- So only the first window after installing; most likely the extension is not yet registered when the editor is restored. Left as it is; workaround as above (*Reveal in Diagram*).

@@ -21,6 +21,11 @@
   "extensionDependencies": [
     "ms-dotnettools.vscode-dotnet-runtime"
   ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
   "contributes": {
     "languages": [
       {

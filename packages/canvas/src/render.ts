@@ -48,6 +48,15 @@ const MARKERS: Record<EdgeKind, [string | undefined, string | undefined]> = {
   nesting: ["csd-nesting", undefined],
 };
 
+/** Marker sizes along and across the line, as in `markerDefs` (for the end targets, D-91). */
+const MARKER_SIZE: Record<string, [number, number]> = {
+  "csd-triangle": [12, 12],
+  "csd-arrow": [10, 10],
+  "csd-diamond": [16, 10],
+  "csd-diamond-filled": [16, 10],
+  "csd-nesting": [12, 12],
+};
+
 /** The whole drawing: defs, then edges, boxes, notes on top (boxes cover edge ends, notes cover both). */
 export function renderModel(model: DiagramModel, view: RenderView): SvgNode {
   const { metrics } = view;
@@ -77,7 +86,11 @@ export function renderModel(model: DiagramModel, view: RenderView): SvgNode {
         h("g", { class: "csd-boxes" }, boxes.map((box) => renderBox(box, metrics, selection.has(box.id), selection))),
         h("g", { class: "csd-notes" }, model.notes.map((n) => renderNote(n, metrics, selection.has(n.id), view.provisional))),
         // Edge handles on top: a line end lies on a box border, so under the boxes it could not be grabbed.
-        h("g", { class: "csd-handles" }, model.edges.flatMap((e) => (selection.has(e.id) ? edgeHandles(e, view.provisional) : endTargets(e, view.provisional)))),
+        // All end targets first, so no edge's invisible targets cover a selected edge's visible handles.
+        h("g", { class: "csd-handles" }, [
+          ...model.edges.flatMap((e) => endTargets(e, view.provisional)),
+          ...model.edges.filter((e) => selection.has(e.id)).flatMap((e) => edgeHandles(e, view.provisional)),
+        ]),
       ]),
     ],
   );
@@ -186,19 +199,30 @@ function renderEdge(edge: Edge, selection: ReadonlySet<string>, provisional: Pro
   return h("g", { class: `csd-edge csd-edge-${edge.kind}${selected ? " csd-selected" : ""}`, "data-id": edge.id }, children);
 }
 
-/** D-91: invisible targets on the ends of unselected edges, above the boxes, so an end can be dragged at once. */
+/**
+ * D-91: invisible targets on both ends of every edge, above the boxes, so an end can be dragged at once: a circle on
+ * the end point and, where the end has a marker, a band over the whole marker (2 units wider on each side).
+ */
 function endTargets(edge: Edge, provisional: Provisional | undefined): SvgNode[] {
   const points = provisional?.edges?.get(edge.id) ?? edge.points;
-  const first = points[0];
-  const last = points[points.length - 1];
-  if (first === undefined || last === undefined) {
-    return [];
-  }
+  const [fromMarker, toMarker] = MARKERS[edge.kind];
+  const target = (end: Point | undefined, next: Point | undefined, marker: string | undefined, part: string): SvgNode[] => {
+    if (end === undefined) {
+      return [];
+    }
 
-  return [
-    h("circle", { cx: num(first.x), cy: num(first.y), r: 5, class: "csd-end-hit", "data-id": edge.id, "data-part": "end:from" }),
-    h("circle", { cx: num(last.x), cy: num(last.y), r: 5, class: "csd-end-hit", "data-id": edge.id, "data-part": "end:to" }),
-  ];
+    const nodes = [h("circle", { cx: num(end.x), cy: num(end.y), r: 5, class: "csd-end-hit", "data-id": edge.id, "data-part": part })];
+    const size = marker === undefined ? undefined : MARKER_SIZE[marker];
+    const length = next === undefined ? 0 : Math.hypot(next.x - end.x, next.y - end.y);
+    if (size !== undefined && next !== undefined && length > 0) {
+      const tip = { x: end.x + ((next.x - end.x) / length) * size[0], y: end.y + ((next.y - end.y) / length) * size[0] };
+      nodes.push(h("path", { d: pathData([end, tip]), "stroke-width": size[1] + 4, class: "csd-end-hit", "data-id": edge.id, "data-part": part }));
+    }
+
+    return nodes;
+  };
+
+  return [...target(points[0], points[1], fromMarker, "end:from"), ...target(points.at(-1), points.at(-2), toMarker, "end:to")];
 }
 
 /** A selected edge's corner and end handles, drawn in the top layer. */

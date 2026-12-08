@@ -23,6 +23,17 @@ describe("menuFor", () => {
     expect(edits(menu)).toContainEqual({ kind: "addNote", owner: app.id, text: "text", x: 10, y: 20 });
   });
 
+  it("a box offers Show for its own hidden members only", () => {
+    const hidden = [
+      { id: `${NS}Application::_button`, name: "Application._button" },
+      { id: `${NS}ApplicationConfigurator::Main()`, name: "ApplicationConfigurator.Main()" },
+      { id: `${NS}Secret`, name: "Secret" },
+    ];
+    const menu = menuFor({ ...model, hidden }, { id: `${NS}Application`, part: "box" }, at);
+    expect(labels(menu).slice(-2)).toEqual(["Show Application._button", "Hide"]);
+    expect(edits(menu)).toContainEqual({ kind: "show", element: `${NS}Application::_button` });
+  });
+
   it("a collapsed box offers Expand", () => {
     const config = model.boxes.find((b) => b.id === `${NS}AppConfig`)!;
     expect(labels(menuFor(model, { id: config.id, part: "box" }, at))).toContain("Expand");

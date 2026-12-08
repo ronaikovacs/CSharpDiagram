@@ -1,6 +1,6 @@
 import type { Point } from "@csd/contract";
 import { describe, expect, it } from "vitest";
-import { insertStep, moveCorner, moveSegment, simplePath, simplify, slideOnBox, straightenCorner } from "../src/routeEditing";
+import { insertStep, moveCorner, moveSegment, simplePath, simplify, slideOnBox, snapOnSide, straightenCorner } from "../src/routeEditing";
 
 const P = (x: number, y: number): Point => ({ x, y });
 
@@ -9,7 +9,7 @@ function expectOrthogonal(points: Point[]): void {
   for (let i = 0; i + 1 < points.length; i++) {
     const a = points[i]!;
     const b = points[i + 1]!;
-    expect(a.x === b.x || a.y === b.y, `segment ${i}: ${JSON.stringify(a)} → ${JSON.stringify(b)}`).toBe(true);
+    expect(a.x === b.x || a.y === b.y, `segment ${i}: ${JSON.stringify(a)} â†’ ${JSON.stringify(b)}`).toBe(true);
   }
 }
 
@@ -87,6 +87,32 @@ describe("route editing", () => {
   it("slides an end along the nearest side", () => {
     expect(slideOnBox({ x: 0, y: 0, width: 100, height: 50 }, P(25, -3))).toEqual({ side: "top", position: 0.25, point: P(25, 0) });
     expect(slideOnBox({ x: 0, y: 0, width: 100, height: 50 }, P(104, 40))).toEqual({ side: "right", position: 0.8, point: P(100, 40) });
+  });
+
+  it("outside the box, the side the pointer is furthest beyond wins (D-88)", () => {
+    const box = { x: 0, y: 0, width: 100, height: 50 };
+    // Above the top line but further left of the box: the left side, not the top-left corner.
+    expect(slideOnBox(box, P(-20, -5)).side).toBe("left");
+    expect(slideOnBox(box, P(-5, -20)).side).toBe("top");
+    // Far right at the top's height: the right side (the top's line is nearer, but the pointer is beyond the right).
+    expect(slideOnBox(box, P(130, 0)).side).toBe("right");
+  });
+
+  it("does not snap onto an end inside the corner gap (D-88)", () => {
+    const box = { x: 0, y: 0, width: 100, height: 50 };
+    const slid = slideOnBox(box, P(14, -10), 12);
+    expect(snapOnSide(box, slid, [P(0, 0)], 20, 12)).toEqual(slid);
+    expect(snapOnSide(box, slid, [P(20, 0)], 20, 12).point).toEqual(P(20, 0));
+  });
+
+  it("keeps a dragged end away from the corners (D-88)", () => {
+    const box = { x: 0, y: 0, width: 100, height: 50 };
+    expect(slideOnBox(box, P(-20, -5), 12)).toEqual({ side: "left", position: 0.24, point: P(0, 12) });
+    expect(slideOnBox(box, P(99, -10), 12)).toEqual({ side: "top", position: 0.88, point: P(88, 0) });
+    // Rounded inward: 12 / 70 is 0.1714…, so 0.172, never short of the gap.
+    expect(slideOnBox({ x: 0, y: 0, width: 70, height: 50 }, P(0, -10), 12).position).toBe(0.172);
+    // A side shorter than two gaps: the middle.
+    expect(slideOnBox({ x: 0, y: 0, width: 100, height: 20 }, P(-20, 0), 12)).toEqual({ side: "left", position: 0.5, point: P(0, 10) });
   });
 
   it("simple paths are straight or have one corner", () => {

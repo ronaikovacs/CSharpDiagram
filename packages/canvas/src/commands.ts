@@ -53,6 +53,8 @@ export function menuFor(model: DiagramModel, target: HitTarget | undefined, at: 
   }
 
   if (box !== undefined) {
+    // D-89: the box's hidden members can be shown from the box itself (also from the background menu).
+    const hiddenMembers = model.hidden.filter((h) => h.id.startsWith(`${box.id}::`));
     return [
       { label: "Go to Code", action: { kind: "message", message: { type: "openAsCode", range: box.source } } },
       addNote(box.id),
@@ -64,6 +66,7 @@ export function menuFor(model: DiagramModel, target: HitTarget | undefined, at: 
         action: { kind: "edit", edit: p.color === undefined ? { kind: "setColor", box: box.id } : { kind: "setColor", box: box.id, color: p.color } },
       })),
       "separator",
+      ...hiddenMembers.map((hidden): MenuEntry => ({ label: `Show ${hidden.name}`, action: { kind: "edit", edit: { kind: "show", element: hidden.id } } })),
       { label: "Hide", action: { kind: "edit", edit: { kind: "hide", element: box.id } } },
     ];
   }

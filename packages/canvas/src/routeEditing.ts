@@ -153,19 +153,32 @@ export function straightenCorner(points: readonly Point[], i: number, ends: Rout
   return moveSegment(points, i, same(prev.y, corner.y) ? { x: prev.x - corner.x, y: 0 } : { x: 0, y: prev.y - corner.y });
 }
 
-/** The side of `box` nearest to `p` and the position along it (0–1), for dragging a line end. */
-export function slideOnBox(box: Rect, p: Point): { side: Side; position: number; point: Point } {
-  const sides: [Side, number][] = [
-    ["top", Math.abs(p.y - box.y)],
-    ["bottom", Math.abs(p.y - (box.y + box.height))],
-    ["left", Math.abs(p.x - box.x)],
-    ["right", Math.abs(p.x - (box.x + box.width))],
+/**
+ * The side of `box` for a dragged line end at `p` and the position along it (0–1). Outside the box the side `p` is
+ * furthest beyond wins, so moving the pointer past a corner switches sides (D-88); inside, the nearest side. `gap` keeps
+ * the end that far (diagram units) from the corners, or in the middle of a shorter side.
+ */
+export function slideOnBox(box: Rect, p: Point, gap = 0): { side: Side; position: number; point: Point } {
+  const beyond: [Side, number][] = [
+    ["top", box.y - p.y],
+    ["bottom", p.y - (box.y + box.height)],
+    ["left", box.x - p.x],
+    ["right", p.x - (box.x + box.width)],
   ];
-  sides.sort((x, y) => x[1] - y[1]);
-  const side = sides[0]![0];
+  beyond.sort((x, y) => y[1] - x[1]);
+  const outside = beyond[0]![1] > 0;
+  if (!outside) {
+    // Inside (or on the border): the nearest side is the one p is least far inside of.
+    beyond.sort((x, y) => Math.abs(x[1]) - Math.abs(y[1]));
+  }
+
+  const side = beyond[0]![0];
   const horizontal = side === "top" || side === "bottom";
-  const position = Math.min(1, Math.max(0, horizontal ? (p.x - box.x) / box.width : (p.y - box.y) / box.height));
-  const rounded = Math.round(position * 1000) / 1000;
+  const length = horizontal ? box.width : box.height;
+  const margin = Math.min(0.5, gap / length);
+  const position = horizontal ? (p.x - box.x) / box.width : (p.y - box.y) / box.height;
+  // Rounded first, then clamped inward, so the gap is never short.
+  const rounded = Math.min(Math.floor((1 - margin) * 1000) / 1000, Math.max(Math.ceil(margin * 1000) / 1000, Math.round(position * 1000) / 1000));
   const point =
     side === "top" ? { x: box.x + box.width * rounded, y: box.y }
     : side === "bottom" ? { x: box.x + box.width * rounded, y: box.y + box.height }
@@ -176,14 +189,17 @@ export function slideOnBox(box: Rect, p: Point): { side: Side; position: number;
 
 /**
  * D-86: a line end on `side` of `box` snaps to the side's middle or to another line end on that side (so ends join) when
- * one is within `tolerance` along the side; otherwise it stays where it is.
+ * one is within `tolerance` along the side; otherwise it stays where it is. Ends closer than `gap` to a corner are not
+ * snapped to (D-88).
  */
-export function snapOnSide(box: Rect, slid: { side: Side; position: number; point: Point }, others: readonly Point[], tolerance: number): { side: Side; position: number; point: Point } {
+export function snapOnSide(box: Rect, slid: { side: Side; position: number; point: Point }, others: readonly Point[], tolerance: number, gap = 0): { side: Side; position: number; point: Point } {
   const horizontal = slid.side === "top" || slid.side === "bottom";
   const along = (p: Point) => (horizontal ? p.x : p.y);
+  const [low, high] = horizontal ? [box.x, box.x + box.width] : [box.y, box.y + box.height];
+  const clear = (p: Point) => along(p) >= low + gap - EPS && along(p) <= high - gap + EPS;
   const onSide = (p: Point) => (slid.side === "top" ? same(p.y, box.y) : slid.side === "bottom" ? same(p.y, box.y + box.height) : slid.side === "left" ? same(p.x, box.x) : same(p.x, box.x + box.width));
   const middle = horizontal ? { x: box.x + box.width / 2, y: slid.point.y } : { x: slid.point.x, y: box.y + box.height / 2 };
-  const candidates = [middle, ...others.filter(onSide)];
+  const candidates = [middle, ...others.filter((p) => onSide(p) && clear(p))];
   let best: Point | undefined;
   for (const c of candidates) {
     const d = Math.abs(along(c) - along(slid.point));

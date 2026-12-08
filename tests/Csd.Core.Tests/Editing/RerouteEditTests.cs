@@ -204,6 +204,51 @@ public class RerouteEditTests
 
     private const string Offset = Head + "[Position(0, 0)] class T { public L L { get; } } [Position(400, 100)] class L { }";
 
+    private const string Stacked = Head + "[Position(100, 0)] class T { [From(Side.Top)] public L L { get; } } [Position(100, 200)] class L { }";
+
+    [Fact]
+    public void APathRunningBackThroughItsSourceStartsWhereItLeavesIt()
+    {
+        var t = BoundsOf(Stacked, "S.T");
+        var l = BoundsOf(Stacked, "S.L");
+        var x = t.X + (t.Width / 2);
+
+        // Up out of the top, a tiny step, then straight down through T to L: the user collapsed a loop (D-92).
+        var drawn = new List<Point> { new(x, t.Y), new(x, t.Y - 40), new(x + 3, t.Y - 40), new(x + 3, l.Y) };
+        var text = Apply(Stacked, new RerouteEdgeEdit(Id, drawn));
+        var points = EdgeOf(text).Points;
+
+        Assert.Contains("From(Side.Bottom", text, StringComparison.Ordinal);
+        Assert.Equal(t.Y + t.Height, points[0].Y, 3);
+        Assert.Equal(l.Y, points[^1].Y, 3);
+        Assert.Equal(2, points.Count);
+    }
+
+    [Fact]
+    public void APathEnteringItsTargetEarlyEndsWhereItEntersIt()
+    {
+        var t = BoundsOf(Stacked, "S.T");
+        var l = BoundsOf(Stacked, "S.L");
+        var x = t.X + (t.Width / 2);
+        var below = l.Y + l.Height + 30;
+
+        // From T's bottom down through L, round and back into L's right side: it ends on L's top (D-92).
+        var drawn = new List<Point> { new(x, t.Y + t.Height), new(x, below), new(l.X + l.Width + 20, below), new(l.X + l.Width + 20, l.Y + (l.Height / 2)), new(l.X + l.Width, l.Y + (l.Height / 2)) };
+        var points = EdgeOf(Apply(Stacked, new RerouteEdgeEdit(Id, drawn))).Points;
+
+        Assert.Equal(new Point(x, t.Y + t.Height), points[0]);
+        Assert.Equal(l.Y, points[^1].Y, 3);
+        Assert.Equal(x, points[^1].X, 3);
+    }
+
+    [Fact]
+    public void ClippingLeavesAnOrdinaryPathAlone()
+    {
+        var drawn = new List<Point> { new(50, 0), new(50, -20), new(200, -20), new(200, 100) };
+
+        Assert.Equal(drawn, RouteCanonicalizer.ClipToBoxes(drawn, new Rect(0, 0, 100, 50), new Rect(150, 100, 100, 50)));
+    }
+
     [Fact]
     public void AShortLastSegmentEndsStraightInsteadOfAHook()
     {

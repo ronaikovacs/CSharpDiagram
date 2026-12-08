@@ -48,6 +48,8 @@ git push origin v0.1.0
 | D-89 | A box's context menu has *Show …* entries for its hidden members, besides the background menu's list of all hidden elements. | Canvas |
 | D-90 | A member listed only because of `NoEdge` carries `noEdge` on its `MemberLine`; its context menu offers *Show as Association / Aggregation / Composition*, sent as `setEdgeKind` with the member id (diagram-contract 4.1, 5.1). Before, *No Edge* could only be undone in the text. | Contracts, Diagram, Editing, Canvas |
 | D-91 | Both ends of every edge have invisible drag targets above the boxes: a circle of radius 5 units on the end point and, where the end has a marker (arrow head, triangle, diamond, ⊕), a band over the whole marker, 2 units wider on each side. A line end can be dragged without selecting the line first; a click there selects the line. | Canvas |
+| D-92 | `rerouteEdge`: a drawn polyline that runs back through its source box starts where it last leaves that box, and one that enters its target box early ends where it first enters it (more than one unit inside counts); `From` / `To` then follow from those points (diagram-contract 5.1). Before, collapsing a loop so the line ran back through its own box kept the old `From` side and the router drew a longer loop. | Editing |
+| D-93 | A dragged middle segment snaps onto the line of another parallel segment of the same route within the snap tolerance (D-86), so collapsing two segments is exact. | Canvas |
 
 ## Agents and handoffs
 

@@ -22,6 +22,8 @@ internal static class RerouteHandler
         }
 
         var source = c.Box(e.Edge.Source).Box;
+        var targetBounds = e.Edge.Target == e.Edge.Source ? null : c.Diagram.Model.Boxes.FirstOrDefault(b => b.Id == e.Edge.Target)?.Bounds;
+        points = RouteCanonicalizer.ClipToBoxes(points, source.Bounds, targetBounds);
         var (side, position) = RouteCanonicalizer.Anchor(source.Bounds, points[0], RouteCanonicalizer.FirstDirection(points));
         var path = RouteCanonicalizer.Path(points, side, c.Settings);
         var (typeArgument, prefix) = e.Form(c.Settings);

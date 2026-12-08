@@ -32,6 +32,69 @@ internal static class RouteCanonicalizer
         return (side, Math.Round(Math.Clamp(position, 0, 1), 3));
     }
 
+    /// <summary>
+    /// D-92: a drawn polyline that runs back through its <paramref name="source"/> box starts where it last leaves it; one
+    /// that enters its <paramref name="target"/> box before its end ends where it first enters it. A path counts as passing
+    /// through a box only when it goes more than one unit inside (as <see cref="Anchor"/> allows one unit). Returns the points
+    /// unchanged when clipping would leave no route (for example when the boxes overlap).
+    /// </summary>
+    public static IReadOnlyList<Point> ClipToBoxes(IReadOnlyList<Point> points, Rect source, Rect? target)
+    {
+        // Only a path that goes more than one unit into a box counts; one along its border does not.
+        static Rect Inner(Rect r) => new(r.X + 1 + Eps, r.Y + 1 + Eps, Math.Max(0, r.Width - 2 - (2 * Eps)), Math.Max(0, r.Height - 2 - (2 * Eps)));
+        var clipped = points.ToList();
+        var last = Enumerable.Range(0, clipped.Count - 1).LastOrDefault(i => Clip(clipped[i], clipped[i + 1], Inner(source)) is not null, -1);
+        if (last >= 0 && Clip(clipped[last], clipped[last + 1], source) is { } exit && !(last == clipped.Count - 2 && exit.T1 >= 1 - Eps))
+        {
+            clipped = [Lerp(clipped[last], clipped[last + 1], exit.T1), .. clipped.Skip(last + 1)];
+        }
+
+        if (target is { } t)
+        {
+            var first = Enumerable.Range(0, clipped.Count - 1).FirstOrDefault(i => Clip(clipped[i], clipped[i + 1], Inner(t)) is not null, -1);
+            if (first >= 0 && Clip(clipped[first], clipped[first + 1], t) is { } entry && !(first == 0 && entry.T0 <= Eps))
+            {
+                clipped = [.. clipped.Take(first + 1), Lerp(clipped[first], clipped[first + 1], entry.T0)];
+            }
+        }
+
+        clipped = clipped.Where((p, i) => i == 0 || Math.Abs(p.X - clipped[i - 1].X) > Eps || Math.Abs(p.Y - clipped[i - 1].Y) > Eps).ToList();
+        return clipped.Count >= 2 ? clipped : points;
+    }
+
+    /// <summary>The part of segment a → b inside the closed <paramref name="box"/>, as parameters 0–1 (Liang–Barsky), or null.</summary>
+    private static (double T0, double T1)? Clip(Point a, Point b, Rect box)
+    {
+        var (t0, t1) = (0.0, 1.0);
+        var (dx, dy) = (b.X - a.X, b.Y - a.Y);
+        foreach (var (p, q) in new[] { (-dx, a.X - box.X), (dx, box.X + box.Width - a.X), (-dy, a.Y - box.Y), (dy, box.Y + box.Height - a.Y) })
+        {
+            if (Math.Abs(p) < Eps)
+            {
+                if (q < -Eps)
+                {
+                    return null;
+                }
+
+                continue;
+            }
+
+            var r = q / p;
+            if (p < 0)
+            {
+                t0 = Math.Max(t0, r);
+            }
+            else
+            {
+                t1 = Math.Min(t1, r);
+            }
+        }
+
+        return t0 <= t1 + Eps ? (t0, t1) : null;
+    }
+
+    private static Point Lerp(Point a, Point b, double t) => new(a.X + ((b.X - a.X) * t), a.Y + ((b.Y - a.Y) * t));
+
     /// <summary>The direction of the first segment with a length, or null.</summary>
     public static (double X, double Y)? FirstDirection(IReadOnlyList<Point> points)
     {

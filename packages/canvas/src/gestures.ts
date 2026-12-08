@@ -251,8 +251,38 @@ export class GestureController {
     }
   }
 
-  /** Moves segment `index`; a first or last segment's end snaps along its box side (D-86). */
-  private snapEnds(edge: Edge, index: number, delta: Point): Point[] {
+  /**
+   * D-93: a dragged middle segment snaps onto the line of another parallel segment of the same route within the snap
+   * tolerance, so the two collapse into one exactly.
+   */
+  private collapse(edge: Edge, index: number, delta: Point): Point {
+    const a = edge.points[index];
+    const b = edge.points[index + 1];
+    if (a === undefined || b === undefined || index === 0 || index + 1 === edge.points.length - 1) {
+      return delta;
+    }
+
+    const horizontal = a.y === b.y;
+    const moved = horizontal ? a.y + delta.y : a.x + delta.x;
+    let best: number | undefined;
+    for (let j = 0; j + 1 < edge.points.length; j++) {
+      const [p, q] = [edge.points[j]!, edge.points[j + 1]!];
+      if (j === index || (horizontal ? p.y !== q.y : p.x !== q.x) || (p.x === q.x && p.y === q.y)) {
+        continue;
+      }
+
+      const line = horizontal ? p.y : p.x;
+      if (Math.abs(line - moved) <= this.snapTolerance && (best === undefined || Math.abs(line - moved) < Math.abs(best - moved))) {
+        best = line;
+      }
+    }
+
+    return best === undefined ? delta : horizontal ? { x: delta.x, y: best - a.y } : { x: best - a.x, y: delta.y };
+  }
+
+  /** Moves segment `index`; a first or last segment's end snaps along its box side (D-86), a middle one onto parallel ones (D-93). */
+  private snapEnds(edge: Edge, index: number, dragged: Point): Point[] {
+    const delta = this.collapse(edge, index, dragged);
     const ends = this.ends(edge);
     const moved = moveSegment(edge.points, index, delta, ends);
     const last = index + 1 === edge.points.length - 1;

@@ -7,8 +7,9 @@ const model = abstractFactory();
 const at = { x: 10, y: 20 };
 
 const labels = (entries: MenuEntry[]) => entries.map((e) => (e === "separator" ? "-" : e.label));
+const actions = (entries: MenuEntry[]) => entries.flatMap((e) => (e === "separator" ? [] : "swatches" in e ? e.swatches.map((s) => s.action) : [e.action]));
 const edits = (entries: MenuEntry[]): CanvasEdit[] =>
-  entries.flatMap((e) => (e === "separator" ? [] : e.action.kind === "edit" ? [e.action.edit] : e.action.kind === "prompt" ? [e.action.edit("text")] : []));
+  actions(entries).flatMap((a) => (a.kind === "edit" ? [a.edit] : a.kind === "prompt" ? [a.edit("text")] : []));
 
 describe("menuFor", () => {
   it("boxes: go to code, note, collapse, size, colours, hide", () => {
@@ -21,6 +22,17 @@ describe("menuFor", () => {
     expect(kinds).toEqual(expect.arrayContaining(["addNote", "setCollapsed", "resetSize", "setColor", "hide"]));
     expect(edits(menu)).toContainEqual({ kind: "setColor", box: app.id });
     expect(edits(menu)).toContainEqual({ kind: "addNote", owner: app.id, text: "text", x: 10, y: 20 });
+  });
+
+  it("box colours sit in one submenu, a grid of 8 swatches with the current one checked (D-99)", () => {
+    const button = model.boxes.find((b) => b.fill?.toLowerCase() === "aliceblue")!;
+    const menu = menuFor(model, { id: button.id, part: "box" }, at);
+    const colour = menu.filter((e) => e !== "separator" && "swatches" in e);
+    expect(colour).toHaveLength(1);
+    expect(labels(menu).filter((l) => l.startsWith("Colour"))).toEqual(["Colour"]);
+    const swatches = (colour[0] as { swatches: { name: string; checked: boolean }[] }).swatches;
+    expect(swatches).toHaveLength(8);
+    expect(swatches.filter((s) => s.checked).map((s) => s.name)).toEqual(["Blue"]);
   });
 
   it("a box offers Show for its own hidden members only", () => {

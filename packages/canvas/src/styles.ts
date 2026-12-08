@@ -59,5 +59,11 @@ export const CANVAS_CSS = `
   border: 1px solid var(--vscode-menu-border, var(--csd-line)); box-shadow: 0 2px 8px rgba(0,0,0,0.25); }
 .csd-menu-item { padding: 4px 16px; cursor: default; }
 .csd-menu-item:hover { background: var(--vscode-menu-selectionBackground, var(--csd-accent)); color: var(--vscode-menu-selectionForeground, #fff); }
+.csd-menu-submenu::after { content: "\\25B8"; float: right; margin-left: 16px; }
+.csd-swatches { min-width: 0; display: grid; grid-template-columns: repeat(4, 22px); gap: 6px; padding: 8px; }
+.csd-swatch { width: 22px; height: 22px; box-sizing: border-box; border: 1px solid var(--csd-line); border-radius: 3px; cursor: pointer; }
+.csd-swatch:hover { outline: 2px solid var(--vscode-focusBorder, var(--csd-accent)); outline-offset: 1px; }
+.csd-swatch-checked { border: 2px solid var(--vscode-focusBorder, var(--csd-accent)); }
+.csd-swatch-none { background: linear-gradient(to top right, transparent 46%, var(--csd-line) 46%, var(--csd-line) 54%, transparent 54%); }
 .csd-menu-separator { height: 1px; margin: 4px 0; background: var(--vscode-menu-separatorBackground, var(--csd-line)); }
 `;

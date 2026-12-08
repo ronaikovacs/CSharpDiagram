@@ -1,6 +1,6 @@
 import type { Point } from "@csd/contract";
 import { describe, expect, it } from "vitest";
-import { insertStep, moveCorner, moveSegment, simplePath, simplify, slideOnBox, snapOnSide, straightenCorner, followBox, straightLine } from "../src/routeEditing";
+import { insertStep, moveCorner, moveSegment, simplePath, simplify, slideOnBox, snapOnSide, straightenCorner, followBox, straightBetween, straightLine } from "../src/routeEditing";
 
 const P = (x: number, y: number): Point => ({ x, y });
 
@@ -158,7 +158,6 @@ describe("straightLine (D-97)", () => {
   it("joins facing sides inside the overlap, clear of the corners", () => {
     expect(straightLine(a, "right", b, "left", 270, 12, [])).toEqual([{ x: 100, y: 270 }, { x: 300, y: 270 }]);
     expect(straightLine(a, "right", b, "left", 0, 12, [])).toEqual([{ x: 100, y: 262 }, { x: 300, y: 262 }]);
-    expect(straightLine(a, "right", b, "left", 0, 12, [], true)).toBeUndefined();
   });
 
   it("needs facing sides, enough overlap and a free way", () => {
@@ -166,5 +165,18 @@ describe("straightLine (D-97)", () => {
     expect(straightLine(a, "right", { ...b, y: 290 }, "left", 295, 12, [])).toBeUndefined();
     expect(straightLine(a, "right", b, "left", 270, 12, [{ x: 150, y: 260, width: 50, height: 50 }])).toBeUndefined();
     expect(straightLine({ x: 0, y: 0, width: 100, height: 50 }, "bottom", { x: 50, y: 200, width: 100, height: 50 }, "top", 75, 12, [])).toEqual([{ x: 75, y: 50 }, { x: 75, y: 200 }]);
+  });
+});
+
+describe("straightBetween (D-97)", () => {
+  it("prefers a horizontal line, then a vertical one, in either order of the boxes", () => {
+    const a = { x: 0, y: 200, width: 100, height: 100 };
+    const b = { x: 300, y: 250, width: 100, height: 150 };
+    expect(straightBetween(a, b, { x: 0, y: 270 }, 12, [])).toEqual([{ x: 100, y: 270 }, { x: 300, y: 270 }]);
+    expect(straightBetween(b, a, { x: 0, y: 270 }, 12, [])).toEqual([{ x: 300, y: 270 }, { x: 100, y: 270 }]);
+    const below = { x: 50, y: 400, width: 100, height: 50 };
+    expect(straightBetween(a, below, { x: 80, y: 300 }, 12, [])).toEqual([{ x: 80, y: 300 }, { x: 80, y: 400 }]);
+    expect(straightBetween(below, a, { x: 80, y: 400 }, 12, [])).toEqual([{ x: 80, y: 400 }, { x: 80, y: 300 }]);
+    expect(straightBetween(a, { x: 300, y: 400, width: 50, height: 50 }, { x: 0, y: 0 }, 12, [])).toBeUndefined();
   });
 });

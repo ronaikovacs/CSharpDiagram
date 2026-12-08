@@ -8,9 +8,18 @@ export type MenuAction =
   | { kind: "prompt"; title: string; initial: string; edit: (text: string) => CanvasEdit }
   | { kind: "fit" };
 
-export type MenuEntry = { label: string; action: MenuAction } | "separator";
+/** One colour of a swatch grid (D-99). */
+export interface Swatch {
+  name: string;
+  color: string | undefined;
+  checked: boolean;
+  action: MenuAction;
+}
 
-/** A short fixed palette (D-49); `undefined` removes the colour. */
+/** A plain entry, a submenu holding a grid of colour swatches (D-99), or a separator. */
+export type MenuEntry = { label: string; action: MenuAction } | { label: string; swatches: Swatch[] } | "separator";
+
+/** A short fixed palette (D-49), shown as a 4 × 2 grid (D-99); `undefined` removes the colour. */
 export const PALETTE: readonly { name: string; color: string | undefined }[] = [
   { name: "None", color: undefined },
   { name: "Blue", color: "aliceblue" },
@@ -19,6 +28,7 @@ export const PALETTE: readonly { name: string; color: string | undefined }[] = [
   { name: "Orange", color: "moccasin" },
   { name: "Red", color: "mistyrose" },
   { name: "Purple", color: "lavender" },
+  { name: "Cyan", color: "lightcyan" },
 ];
 
 const EDGE_KINDS: readonly MemberEdgeKind[] = ["association", "aggregation", "composition", "none"];
@@ -66,10 +76,15 @@ export function menuFor(model: DiagramModel, target: HitTarget | undefined, at: 
       "separator",
       { label: box.collapsed ? "Expand" : "Collapse", action: { kind: "edit", edit: { kind: "setCollapsed", box: box.id, collapsed: !box.collapsed } } },
       ...(box.sized ? [{ label: "Reset Size", action: { kind: "edit", edit: { kind: "resetSize", box: box.id } } } satisfies MenuEntry] : []),
-      ...PALETTE.map((p): MenuEntry => ({
-        label: `Colour: ${p.name}${box.fill?.toLowerCase() === p.color ? " ✓" : ""}`,
-        action: { kind: "edit", edit: p.color === undefined ? { kind: "setColor", box: box.id } : { kind: "setColor", box: box.id, color: p.color } },
-      })),
+      {
+        label: "Colour",
+        swatches: PALETTE.map((p) => ({
+          name: p.name,
+          color: p.color,
+          checked: box.fill?.toLowerCase() === p.color,
+          action: { kind: "edit", edit: p.color === undefined ? { kind: "setColor", box: box.id } : { kind: "setColor", box: box.id, color: p.color } },
+        })),
+      },
       "separator",
       ...hiddenMembers.map((hidden): MenuEntry => ({ label: `Show ${hidden.name}`, action: { kind: "edit", edit: { kind: "show", element: hidden.id } } })),
       { label: "Hide", action: { kind: "edit", edit: { kind: "hide", element: box.id } } },

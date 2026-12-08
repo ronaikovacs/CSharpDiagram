@@ -44,10 +44,15 @@ export function menuFor(model: DiagramModel, target: HitTarget | undefined, at: 
   }
 
   if (member !== undefined) {
+    // D-90: a member listed because of NoEdge can be drawn as an edge again.
+    const asEdge = member.noEdge
+      ? EDGE_KINDS.filter((k) => k !== "none").map((k): MenuEntry => ({ label: `Show as ${title(k)}`, action: { kind: "edit", edit: { kind: "setEdgeKind", edge: member.id, edgeKind: k } } }))
+      : [];
     return [
       { label: "Go to Code", action: { kind: "message", message: { type: "openAsCode", range: member.source } } },
       addNote(member.id),
       "separator",
+      ...asEdge,
       { label: "Hide Member", action: { kind: "edit", edit: { kind: "hide", element: member.id } } },
     ];
   }

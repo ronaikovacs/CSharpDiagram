@@ -30,7 +30,7 @@ function drawn(markup: string): string[] {
       .map(([, k, v]) => [k!, decode(v!)] as const)
       .filter(([k]) => !k.startsWith("data-"));
     const cls = attrs.find(([k]) => k === "class")?.[1] ?? "";
-    if (cls.includes("csd-hit") || cls.includes("csd-handle")) {
+    if (cls.includes("csd-hit") || cls.includes("csd-handle") || cls.includes("csd-end-hit")) {
       continue;
     }
 

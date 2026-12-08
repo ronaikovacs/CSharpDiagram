@@ -64,6 +64,16 @@ internal static class EdgeHandlers
     /// </summary>
     public static string SetEdgeKind(SetEdgeKindEdit edit, EditContext c)
     {
+        if (NoEdgeLine(c, edit.Edge) is { } line)
+        {
+            // D-90: a member listed because of NoEdge becomes an edge again.
+            var owner = new Owner.Member(line.Id[..line.Id.IndexOf("::", StringComparison.Ordinal)], line.Id);
+            var text = edit.EdgeKind == MemberEdgeKind.None ? c.Text : AttributeWriter.RemoveAll(c.Text, owner, a => a is A.NoEdge);
+            return edit.EdgeKind is MemberEdgeKind.Aggregation or MemberEdgeKind.Composition
+                ? AttributeWriter.Add(text, owner, edit.EdgeKind.ToString(), null)
+                : text;
+        }
+
         var e = EdgeTarget.Of(c, edit.Edge);
         if (!e.IsMemberEdge)
         {
@@ -90,6 +100,9 @@ internal static class EdgeHandlers
                     : AttributeWriter.Add(AttributeWriter.RemoveAll(c.Text, e.Owner, a => a is A.NoEdge), e.Owner, name, null);
         }
     }
+
+    private static MemberLine? NoEdgeLine(EditContext c, string id) =>
+        c.Diagram.Model.Boxes.SelectMany(b => b.Compartments).SelectMany(k => k.Lines).FirstOrDefault(l => l.Id == id && l.NoEdge == true);
 
     private static Point Midpoint(IReadOnlyList<Point> points)
     {

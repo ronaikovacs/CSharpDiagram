@@ -45,7 +45,9 @@ git push origin v0.1.0
 | D-86 | A dragged line end (end handle, or a first or last segment dragged sideways) snaps to the side's middle and to the other line ends on that side, within two click tolerances (6 screen pixels). | Canvas |
 | D-87 | A `Draw` path that ends in front of the target anchor and in line with it goes straight in when nothing is in the way (csd-syntax 4.7 *End*); before, a short last segment got a hook from the router's 12-unit approach stub, and the writer kept the segment into the box. The end stays on the target side; a fixed `To` is tried first, then free sides by the router's preference, so a tree edge lined up with a side's middle may enter that side. | Diagram |
 | D-88 | A dragged line end goes to the side the pointer is furthest beyond when it is outside the box (the nearest side when inside), so moving past a corner switches sides; it stays 12 units (the router's margin) from the corners, or in the middle of a shorter side. An end exactly on a corner made a small hook under the arrow head. | Canvas |
-| D-89 | A box's context menu has *Show …* entries for its hidden members, besides the background menu's list of all hidden elements. | Canvas |
+| D-89 | A box's context menu has *Show â€¦* entries for its hidden members, besides the background menu's list of all hidden elements. | Canvas |
+| D-90 | A member listed only because of `NoEdge` carries `noEdge` on its `MemberLine`; its context menu offers *Show as Association / Aggregation / Composition*, sent as `setEdgeKind` with the member id (diagram-contract 4.1, 5.1). Before, *No Edge* could only be undone in the text. | Contracts, Diagram, Editing, Canvas |
+| D-91 | The ends of unselected edges have invisible drag targets above the boxes (radius 5 units), so a line end can be dragged without selecting the line first; a click there selects the line. | Canvas |
 
 ## Agents and handoffs
 

@@ -157,6 +157,7 @@ interface MemberLine {
   baseline: number;             // y offset of the text baseline, relative to bounds.y
   doc?: string;
   source: Range;
+  noEdge?: true;                // listed only because of NoEdge: without it the member would be drawn as an edge (D-90)
 }
 ```
 
@@ -264,7 +265,7 @@ Coordinates are rounded to whole units. The engine may snap them to a grid if th
 ### 5.2 Rules
 
 - An edit that names an unknown id, or one that does not apply (e.g. `moveLabel` on a generalization), returns an `invalidEdit` error (9.2) and no text edits.
-- `setEdgeKind` with `"association"` removes `Aggregation` / `Composition`; it does not add `Association`, except that a kind attribute with multiplicity arguments becomes `Association(…)` with the same arguments. `"none"` replaces the kind attribute with `NoEdge`.
+- `setEdgeKind` with `"association"` removes `Aggregation` / `Composition`; it does not add `Association`, except that a kind attribute with multiplicity arguments becomes `Association(…)` with the same arguments. `"none"` replaces the kind attribute with `NoEdge`. `edge` may also be the id of a member line with `noEdge` (D-90): `"association"` removes `NoEdge`, `"aggregation"` / `"composition"` replace it with that attribute, `"none"` changes nothing.
 - `hide` on a member edge's member hides the member, and with it the edge.
 - `batch` is applied in order, each edit to the text left by the previous one (ids are resolved again after each); the engine returns one non-overlapping `TextEdit[]` from the original text to the final text. If one edit fails, the whole batch fails with no edits.
 

@@ -129,7 +129,8 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0057](T-0057-release-vsix.md) | chore | Release workflow: VSIX on GitHub Releases | done | medium | — |
 | [T-0058](T-0058-untrusted-workspaces.md) | bug | Extension inactive in untrusted folders | done | high | — |
 | [T-0059](T-0059-line-end-editing.md) | bug | Line ends: change side, end segments, snapping | done | high | — |
-| [T-0060](T-0060-line-end-follow-up.md) | bug | Line ends on corners, side switching, showing hidden members | review | high | T-0059 |
+| [T-0060](T-0060-line-end-follow-up.md) | bug | Line ends on corners, side switching, showing hidden members | done | high | T-0059 |
+| [T-0061](T-0061-drag-ends-and-no-edge.md) | bug | Drag line ends without selecting; undo No Edge from the diagram | review | high | T-0060 |
 
 ## Bugs
 

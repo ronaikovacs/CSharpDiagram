@@ -83,7 +83,14 @@ describe("renderModel", () => {
     expect(byPart(root, "resize")).toHaveLength(0);
     expect(byPart(selected, "resize")).toHaveLength(1);
     expect(findAll(selected, (n) => String(n.attrs["data-part"] ?? "").startsWith("corner:"))).toHaveLength(edge.points.filter((_, i) => isCorner(edge.points, i)).length);
-    expect(byPart(selected, "end:from")).toHaveLength(1);
+    expect(byPart(selected, "end:from").filter((n) => n.attrs.class === "csd-handle csd-end")).toHaveLength(1);
+  });
+
+  it("unselected edges have invisible end targets above the boxes (D-91)", () => {
+    const top = byClass(renderModel(model, { metrics: DEFAULT_METRICS }), "csd-content")[0]!.children.at(-1)!;
+    const ends = findAll(top, (n) => n.attrs.class === "csd-end-hit");
+    expect(ends).toHaveLength(2 * model.edges.length);
+    expect(ends.filter((n) => n.attrs["data-part"] === "end:to")).toHaveLength(model.edges.length);
   });
 
   it("draws edge handles above boxes and notes, so a line end on a box border can be grabbed", () => {
@@ -91,7 +98,7 @@ describe("renderModel", () => {
     const content = byClass(renderModel(model, { metrics: DEFAULT_METRICS, selection: new Set([edge.id]) }), "csd-content")[0]!;
     const top = content.children.at(-1)!;
     expect(top.attrs.class).toBe("csd-handles");
-    expect(findAll(top, (n) => n.attrs["data-part"] === "end:from" || n.attrs["data-part"] === "end:to")).toHaveLength(2);
+    expect(findAll(top, (n) => n.attrs["data-id"] === edge.id && (n.attrs["data-part"] === "end:from" || n.attrs["data-part"] === "end:to"))).toHaveLength(2);
   });
 
   it("draws provisional geometry instead of the model's", () => {

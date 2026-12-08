@@ -287,3 +287,50 @@ export function simplePath(from: Point, side: Side, to: Point): Point[] {
   const corner = side === "left" || side === "right" ? { x: to.x, y: from.y } : { x: from.x, y: to.y };
   return [from, corner, to];
 }
+
+/**
+ * D-97: the straight line between the facing sides of two boxes, at `at` across it, or undefined when the boxes do not
+ * overlap across the line by more than `2 × gap`, the sides do not face each other, or another box is in the way. `at` is
+ * clamped into the overlap (kept `gap` clear of the corners) unless `exact` is set, in which case it must already lie in it.
+ */
+export function straightLine(source: Rect, fromSide: Side, target: Rect, toSide: Side, at: number, gap: number, obstacles: readonly Rect[], exact = false): Point[] | undefined {
+  const horizontal = fromSide === "left" || fromSide === "right";
+  const facing =
+    (fromSide === "right" && toSide === "left" && source.x + source.width <= target.x) ||
+    (fromSide === "left" && toSide === "right" && target.x + target.width <= source.x) ||
+    (fromSide === "bottom" && toSide === "top" && source.y + source.height <= target.y) ||
+    (fromSide === "top" && toSide === "bottom" && target.y + target.height <= source.y);
+  if (!facing) {
+    return undefined;
+  }
+
+  const [low, high] = horizontal
+    ? [Math.max(source.y, target.y) + gap, Math.min(source.y + source.height, target.y + target.height) - gap]
+    : [Math.max(source.x, target.x) + gap, Math.min(source.x + source.width, target.x + target.width) - gap];
+  if (low > high || (exact && (at < low - EPS || at > high + EPS))) {
+    return undefined;
+  }
+
+  const c = Math.min(high, Math.max(low, at));
+  const sideAt = (box: Rect, side: Side) => (side === "left" ? box.x : side === "right" ? box.x + box.width : side === "top" ? box.y : box.y + box.height);
+  const line = horizontal
+    ? [{ x: sideAt(source, fromSide), y: c }, { x: sideAt(target, toSide), y: c }]
+    : [{ x: c, y: sideAt(source, fromSide) }, { x: c, y: sideAt(target, toSide) }];
+  return obstacles.some((o) => crossesInterior(o, line[0]!, line[1]!)) ? undefined : line;
+}
+
+/** The side of `box` a point on its border lies on (the nearest one). */
+export function sideOf(box: Rect, p: Point): Side {
+  const d: [Side, number][] = [
+    ["left", Math.abs(p.x - box.x)],
+    ["right", Math.abs(p.x - box.x - box.width)],
+    ["top", Math.abs(p.y - box.y)],
+    ["bottom", Math.abs(p.y - box.y - box.height)],
+  ];
+  return d.reduce((a, b) => (b[1] < a[1] ? b : a))[0];
+}
+
+/** The side facing `side` on the other box. */
+export function opposite(side: Side): Side {
+  return side === "left" ? "right" : side === "right" ? "left" : side === "top" ? "bottom" : "top";
+}

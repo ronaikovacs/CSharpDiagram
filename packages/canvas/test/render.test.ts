@@ -86,6 +86,14 @@ describe("renderModel", () => {
     expect(byPart(selected, "end:from")).toHaveLength(1);
   });
 
+  it("draws edge handles above boxes and notes, so a line end on a box border can be grabbed", () => {
+    const edge = model.edges[0]!;
+    const content = byClass(renderModel(model, { metrics: DEFAULT_METRICS, selection: new Set([edge.id]) }), "csd-content")[0]!;
+    const top = content.children.at(-1)!;
+    expect(top.attrs.class).toBe("csd-handles");
+    expect(findAll(top, (n) => n.attrs["data-part"] === "end:from" || n.attrs["data-part"] === "end:to")).toHaveLength(2);
+  });
+
   it("draws provisional geometry instead of the model's", () => {
     const id = `${NS}IGuiFactory`;
     const moved = renderModel(model, { metrics: DEFAULT_METRICS, provisional: { boxes: new Map([[id, { x: 1, y: 2, width: 3, height: 4 }]]) } });

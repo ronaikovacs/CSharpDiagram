@@ -76,6 +76,8 @@ export function renderModel(model: DiagramModel, view: RenderView): SvgNode {
         h("g", { class: "csd-edges" }, model.edges.map((e) => renderEdge(e, selection, view.provisional))),
         h("g", { class: "csd-boxes" }, boxes.map((box) => renderBox(box, metrics, selection.has(box.id), selection))),
         h("g", { class: "csd-notes" }, model.notes.map((n) => renderNote(n, metrics, selection.has(n.id), view.provisional))),
+        // Edge handles on top: a line end lies on a box border, so under the boxes it could not be grabbed.
+        h("g", { class: "csd-handles" }, model.edges.filter((e) => selection.has(e.id)).flatMap((e) => edgeHandles(e, view.provisional))),
       ]),
     ],
   );
@@ -181,24 +183,30 @@ function renderEdge(edge: Edge, selection: ReadonlySet<string>, provisional: Pro
     children.push(renderLabel(edge, label, provisional));
   }
 
-  if (selected && points.length > 0) {
-    for (let i = 1; i + 1 < points.length; i++) {
-      if (!isCorner(points, i)) {
-        continue;
-      }
+  return h("g", { class: `csd-edge csd-edge-${edge.kind}${selected ? " csd-selected" : ""}`, "data-id": edge.id }, children);
+}
 
-      children.push(h("circle", { cx: num(points[i]!.x), cy: num(points[i]!.y), r: 3.5, class: "csd-handle", "data-id": edge.id, "data-part": `corner:${i}` }));
-    }
-
-    const first = points[0]!;
-    const last = points[points.length - 1]!;
-    children.push(
-      h("circle", { cx: num(first.x), cy: num(first.y), r: 4, class: "csd-handle csd-end", "data-id": edge.id, "data-part": "end:from" }),
-      h("circle", { cx: num(last.x), cy: num(last.y), r: 4, class: "csd-handle csd-end", "data-id": edge.id, "data-part": "end:to" }),
-    );
+/** A selected edge's corner and end handles, drawn in the top layer. */
+function edgeHandles(edge: Edge, provisional: Provisional | undefined): SvgNode[] {
+  const points = provisional?.edges?.get(edge.id) ?? edge.points;
+  if (points.length === 0) {
+    return [];
   }
 
-  return h("g", { class: `csd-edge csd-edge-${edge.kind}${selected ? " csd-selected" : ""}`, "data-id": edge.id }, children);
+  const handles: SvgNode[] = [];
+  for (let i = 1; i + 1 < points.length; i++) {
+    if (isCorner(points, i)) {
+      handles.push(h("circle", { cx: num(points[i]!.x), cy: num(points[i]!.y), r: 3.5, class: "csd-handle", "data-id": edge.id, "data-part": `corner:${i}` }));
+    }
+  }
+
+  const first = points[0]!;
+  const last = points[points.length - 1]!;
+  handles.push(
+    h("circle", { cx: num(first.x), cy: num(first.y), r: 4, class: "csd-handle csd-end", "data-id": edge.id, "data-part": "end:from" }),
+    h("circle", { cx: num(last.x), cy: num(last.y), r: 4, class: "csd-handle csd-end", "data-id": edge.id, "data-part": "end:to" }),
+  );
+  return handles;
 }
 
 function renderLabel(edge: Edge, label: EdgeLabel, provisional: Provisional | undefined): SvgNode {

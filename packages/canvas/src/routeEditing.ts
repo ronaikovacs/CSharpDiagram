@@ -174,6 +174,33 @@ export function slideOnBox(box: Rect, p: Point): { side: Side; position: number;
   return { side, position: rounded, point };
 }
 
+/**
+ * D-86: a line end on `side` of `box` snaps to the side's middle or to another line end on that side (so ends join) when
+ * one is within `tolerance` along the side; otherwise it stays where it is.
+ */
+export function snapOnSide(box: Rect, slid: { side: Side; position: number; point: Point }, others: readonly Point[], tolerance: number): { side: Side; position: number; point: Point } {
+  const horizontal = slid.side === "top" || slid.side === "bottom";
+  const along = (p: Point) => (horizontal ? p.x : p.y);
+  const onSide = (p: Point) => (slid.side === "top" ? same(p.y, box.y) : slid.side === "bottom" ? same(p.y, box.y + box.height) : slid.side === "left" ? same(p.x, box.x) : same(p.x, box.x + box.width));
+  const middle = horizontal ? { x: box.x + box.width / 2, y: slid.point.y } : { x: slid.point.x, y: box.y + box.height / 2 };
+  const candidates = [middle, ...others.filter(onSide)];
+  let best: Point | undefined;
+  for (const c of candidates) {
+    const d = Math.abs(along(c) - along(slid.point));
+    if (d <= tolerance && (best === undefined || d < Math.abs(along(best) - along(slid.point)))) {
+      best = c;
+    }
+  }
+
+  if (best === undefined) {
+    return slid;
+  }
+
+  const point = horizontal ? { x: best.x, y: slid.point.y } : { x: slid.point.x, y: best.y };
+  const position = Math.round(((horizontal ? point.x - box.x : point.y - box.y) / (horizontal ? box.width : box.height)) * 1000) / 1000;
+  return { side: slid.side, position: Math.min(1, Math.max(0, position)), point };
+}
+
 /** A simple orthogonal path from `from` (leaving `side`) to `to`: straight when aligned, else one corner (D-48). */
 export function simplePath(from: Point, side: Side, to: Point): Point[] {
   if (same(from.x, to.x) || same(from.y, to.y)) {

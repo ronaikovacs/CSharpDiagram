@@ -26,6 +26,28 @@ public class EdgeEditTests
     }
 
     [Fact]
+    public void MovingFromToAnotherSideDropsTheDrawnRoute()
+    {
+        var text = Head + "[Position(0, 0)] class T { [From(Side.Right), Draw(40, 200)] public L L { get; } } [Position(400, 0)] class L { }";
+
+        Assert.Equal(Head + "[Position(0, 0)] class T { [From(Side.Top)] public L L { get; } } [Position(400, 0)] class L { }",
+            Apply(text, new SetAnchorEdit("association:S.T::L", AnchorEnd.From, Side.Top, 0.5)));
+        Assert.Equal(Head + "[Position(0, 0)] class T { [From(Side.Right, 0.25), Draw(40, 200)] public L L { get; } } [Position(400, 0)] class L { }",
+            Apply(text, new SetAnchorEdit("association:S.T::L", AnchorEnd.From, Side.Right, 0.25)));
+        Assert.Equal(Head + "[Position(0, 0)] class T { [From(Side.Right), Draw(40, 200), To(Side.Bottom)] public L L { get; } } [Position(400, 0)] class L { }",
+            Apply(text, new SetAnchorEdit("association:S.T::L", AnchorEnd.To, Side.Bottom, 0.5)));
+    }
+
+    [Fact]
+    public void MovingATypeLevelFromToAnotherSideDropsOnlyItsOwnDraw()
+    {
+        var text = Head + "interface IA { }\ninterface IB { }\n[From<IA>(Side.Top), Draw<IA>(30), From<IB>(Side.Top), Draw<IB>(30)]\nclass T : IA, IB { }";
+
+        Assert.Equal(Head + "interface IA { }\ninterface IB { }\n[From<IA>(Side.Left), From<IB>(Side.Top), Draw<IB>(30)]\nclass T : IA, IB { }",
+            Apply(text, new SetAnchorEdit("realization:S.T->IA", AnchorEnd.From, Side.Left, 0.5)));
+    }
+
+    [Fact]
     public void SetAnchorReplacesInPlaceAndClamps()
     {
         var text = Head + "class T { [Composition, From(Side.Top)] public List<L> L { get; } } class L { }";

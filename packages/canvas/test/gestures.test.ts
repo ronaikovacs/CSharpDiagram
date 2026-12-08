@@ -75,6 +75,37 @@ describe("GestureController", () => {
     expect(provisional?.edges?.get(association.id)?.at(-1)).toEqual({ x: bottom.x, y: target.bounds.y + target.bounds.height });
   });
 
+  it("a dragged line end snaps to another line end on the same side, and to the middle (D-86)", () => {
+    const win = model.edges.find((e) => e.id === `realization:${NS}WinButton->IButton`)!;
+    const mac = model.edges.find((e) => e.id === `realization:${NS}MacButton->IButton`)!;
+    const target = model.boxes.find((b) => b.id === win.target)!.bounds;
+    const other = mac.points.at(-1)!;
+    const near = { x: other.x + 4, y: other.y + 1 };
+    const joined = drag({ id: win.id, part: "end:to" }, win.points.at(-1)!, near).result;
+    expect(joined).toMatchObject({ edit: { kind: "setAnchor", end: "to", position: Math.round(((other.x - target.x) / target.width) * 1000) / 1000 } });
+
+    const middle = { x: target.x + target.width / 2 - 4, y: target.y + target.height };
+    expect(drag({ id: win.id, part: "end:to" }, win.points.at(-1)!, middle).result).toMatchObject({ edit: { kind: "setAnchor", position: 0.5 } });
+
+    const free = { x: target.x + 2, y: target.y + target.height };
+    expect(drag({ id: win.id, part: "end:to" }, win.points.at(-1)!, free).result).toMatchObject({ edit: { kind: "setAnchor", position: Math.round((2 / target.width) * 1000) / 1000 } });
+  });
+
+  it("dragging a last segment sideways snaps its end to another line end (D-86)", () => {
+    const win = model.edges.find((e) => e.id === `realization:${NS}WinButton->IButton`)!;
+    const mac = model.edges.find((e) => e.id === `realization:${NS}MacButton->IButton`)!;
+    const last = win.points.length - 2;
+    const [a, b] = [win.points[last]!, win.points[last + 1]!];
+    const other = mac.points.at(-1)!;
+    expect(a.x).toBe(b.x); // the last segment is vertical, so it slides along x
+    const result = drag({ id: win.id, part: `segment:${last}` }, a, { x: a.x + (other.x - b.x) - 4, y: a.y }).result;
+    if (result.kind !== "edit" || result.edit.kind !== "rerouteEdge") {
+      throw new Error("expected rerouteEdge");
+    }
+
+    expect(result.edit.points.at(-1)).toEqual(other);
+  });
+
   it("dragging a segment or a corner → rerouteEdge with an orthogonal polyline", () => {
     for (const target of [{ id: bent.id, part: "segment:1" }, { id: bent.id, part: "corner:1" }]) {
       const { result } = drag(target, bent.points[1]!, { x: bent.points[1]!.x + 15, y: bent.points[1]!.y + 15 });

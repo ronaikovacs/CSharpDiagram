@@ -36,6 +36,15 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
+## Decisions
+
+| Id | Decision | Where |
+|---|---|---|
+| D-83 | Release workflow: see above. | CI |
+| D-85 | `setAnchor` that moves `From` to another side also removes the edge's `Draw` (diagram-contract 5.1). | Editing |
+| D-86 | A dragged line end (end handle, or a first or last segment dragged sideways) snaps to the side's middle and to the other line ends on that side, within two click tolerances (6 screen pixels). | Canvas |
+| D-87 | A `Draw` path that ends in front of the target anchor and in line with it goes straight in when nothing is in the way (csd-syntax 4.7 *End*); before, a short last segment got a hook from the router's 12-unit approach stub, and the writer kept the segment into the box. The end stays on the target side; a fixed `To` is tried first, then free sides by the router's preference, so a tree edge lined up with a side's middle may enter that side. | Diagram |
+
 ## Agents and handoffs
 
 | Step | Role | Input | Output |

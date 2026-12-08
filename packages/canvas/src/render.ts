@@ -77,7 +77,7 @@ export function renderModel(model: DiagramModel, view: RenderView): SvgNode {
         h("g", { class: "csd-boxes" }, boxes.map((box) => renderBox(box, metrics, selection.has(box.id), selection))),
         h("g", { class: "csd-notes" }, model.notes.map((n) => renderNote(n, metrics, selection.has(n.id), view.provisional))),
         // Edge handles on top: a line end lies on a box border, so under the boxes it could not be grabbed.
-        h("g", { class: "csd-handles" }, model.edges.filter((e) => selection.has(e.id)).flatMap((e) => edgeHandles(e, view.provisional))),
+        h("g", { class: "csd-handles" }, model.edges.flatMap((e) => (selection.has(e.id) ? edgeHandles(e, view.provisional) : endTargets(e, view.provisional)))),
       ]),
     ],
   );
@@ -184,6 +184,21 @@ function renderEdge(edge: Edge, selection: ReadonlySet<string>, provisional: Pro
   }
 
   return h("g", { class: `csd-edge csd-edge-${edge.kind}${selected ? " csd-selected" : ""}`, "data-id": edge.id }, children);
+}
+
+/** D-91: invisible targets on the ends of unselected edges, above the boxes, so an end can be dragged at once. */
+function endTargets(edge: Edge, provisional: Provisional | undefined): SvgNode[] {
+  const points = provisional?.edges?.get(edge.id) ?? edge.points;
+  const first = points[0];
+  const last = points[points.length - 1];
+  if (first === undefined || last === undefined) {
+    return [];
+  }
+
+  return [
+    h("circle", { cx: num(first.x), cy: num(first.y), r: 5, class: "csd-end-hit", "data-id": edge.id, "data-part": "end:from" }),
+    h("circle", { cx: num(last.x), cy: num(last.y), r: 5, class: "csd-end-hit", "data-id": edge.id, "data-part": "end:to" }),
+  ];
 }
 
 /** A selected edge's corner and end handles, drawn in the top layer. */

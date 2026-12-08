@@ -589,6 +589,8 @@ export interface MemberLine {
   source: Range;
   /** Doc comment summary as plain text, for tooltips. */
   doc?: string;
+  /** True if the member is listed only because of `NoEdge`; without it the member would be an edge (D-90). */
+  noEdge?: boolean;
 }
 
 /** A note (diagram-contract 4.3). */

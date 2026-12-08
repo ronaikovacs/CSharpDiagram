@@ -149,6 +149,38 @@ public class EdgeEditTests
     }
 
     [Fact]
+    public void ANoEdgeMemberWithAnOlderKindKeepsOneKind()
+    {
+        var text = $"{Head}class T {{ [Composition, NoEdge] public L L {{ get; }} }} class L {{ }}";
+
+        Assert.Equal($"{Head}class T {{ [Aggregation] public L L {{ get; }} }} class L {{ }}", Apply(text, new SetEdgeKindEdit("S.T::L", MemberEdgeKind.Aggregation)));
+        Assert.Equal($"{Head}class T {{ public L L {{ get; }} }} class L {{ }}", Apply(text, new SetEdgeKindEdit("S.T::L", MemberEdgeKind.Association)));
+    }
+
+    [Theory]
+    [InlineData(MemberEdgeKind.Association, "public L L { get; }")]
+    [InlineData(MemberEdgeKind.Composition, "[Composition] public L L { get; }")]
+    [InlineData(MemberEdgeKind.None, "[NoEdge] public L L { get; }")]
+    public void ANoEdgeMemberBecomesAnEdgeAgain(MemberEdgeKind kind, string expected)
+    {
+        var text = $"{Head}class T {{ [NoEdge] public L L {{ get; }} }} class L {{ }}";
+
+        Assert.Equal($"{Head}class T {{ {expected} }} class L {{ }}", Apply(text, new SetEdgeKindEdit("S.T::L", kind)));
+    }
+
+    [Fact]
+    public void OnlyNoEdgeMembersThatWouldBeEdgesAreFlagged()
+    {
+        var text = $"{Head}class T {{ [NoEdge] public L L {{ get; }} [NoEdge] public int N {{ get; }} public string S {{ get; }} }} class L {{ }}";
+        var lines = DiagramBuilder.Build(CsdParser.Parse(text), TextMetrics.Default).Model.Boxes.Single(b => b.Id == "S.T").Compartments.SelectMany(c => c.Lines).ToDictionary(l => l.Id, l => l.NoEdge);
+
+        Assert.Equal(true, lines["S.T::L"]);
+        Assert.Null(lines["S.T::N"]);
+        Assert.Null(lines["S.T::S"]);
+        Assert.Equal(ErrorCodes.InvalidEdit, Fail(text, new SetEdgeKindEdit("S.T::N", MemberEdgeKind.Association)).Code);
+    }
+
+    [Fact]
     public void QualifiedKindsKeepTheirQualifier()
     {
         const string text = "namespace S;\nclass T { [Csd.Composition] public L L { get; } } class L { }";

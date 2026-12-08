@@ -116,13 +116,19 @@ internal sealed class EdgeDeriver(CsdModel model, TypeResolver resolver, Visibil
     }
 
     /// <summary>The declared, visible target of a field or property drawn as an edge; null if the member is listed in the box (3.6).</summary>
-    public (TypeDecl Target, Unwrapped Unwrapped)? AssociationTarget(TypeDecl type, MemberDecl member)
+    public (TypeDecl Target, Unwrapped Unwrapped)? AssociationTarget(TypeDecl type, MemberDecl member) => AssociationTarget(type, member, ignoreNoEdge: false);
+
+    /// <summary>True if the member is listed in the box only because of <c>NoEdge</c> (D-90).</summary>
+    public bool ListedForNoEdge(TypeDecl type, MemberDecl member) =>
+        AssociationTarget(type, member) is null && AssociationTarget(type, member, ignoreNoEdge: true) is not null;
+
+    private (TypeDecl Target, Unwrapped Unwrapped)? AssociationTarget(TypeDecl type, MemberDecl member, bool ignoreNoEdge)
     {
         if (member.Kind is not (MemberKind.Field or MemberKind.Property)
             || member.Type is null
             || visibility.IsHidden(type)
             || visibility.IsHidden(member)
-            || member.Attributes.LastOrDefault(a => a is A.EdgeKind or A.NoEdge) is A.NoEdge)
+            || (!ignoreNoEdge && member.Attributes.LastOrDefault(a => a is A.EdgeKind or A.NoEdge) is A.NoEdge))
         {
             return null;
         }

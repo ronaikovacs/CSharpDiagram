@@ -8,6 +8,7 @@ namespace Csd.Core.Contracts;
 /// <param name="Baseline">Y offset of the text baseline, relative to the box's top.</param>
 /// <param name="Source">The declaration, for "Go to Code".</param>
 /// <param name="Doc">Doc comment summary as plain text, for tooltips.</param>
+/// <param name="NoEdge">True if the member is listed only because of <c>NoEdge</c>; without it the member would be an edge (D-90).</param>
 public sealed record MemberLine(
     string Id,
     string Text,
@@ -15,4 +16,5 @@ public sealed record MemberLine(
     bool Underline,
     double Baseline,
     Range Source,
-    string? Doc = null);
+    string? Doc = null,
+    bool? NoEdge = null);

@@ -34,6 +34,15 @@ describe("menuFor", () => {
     expect(edits(menu)).toContainEqual({ kind: "show", element: `${NS}Application::_button` });
   });
 
+  it("a member listed because of NoEdge offers Show as … (D-90)", () => {
+    const box = model.boxes[0]!;
+    const line = { ...box.compartments[0]!.lines[0]!, noEdge: true as const };
+    const withLine = { ...model, boxes: [{ ...box, compartments: [{ ...box.compartments[0]!, lines: [line] }] }, ...model.boxes.slice(1)] };
+    const menu = menuFor(withLine, { id: line.id, part: "member" }, at);
+    expect(labels(menu)).toEqual(expect.arrayContaining(["Show as Association", "Show as Aggregation", "Show as Composition", "Hide Member"]));
+    expect(edits(menu)).toContainEqual({ kind: "setEdgeKind", edge: line.id, edgeKind: "composition" });
+  });
+
   it("a collapsed box offers Expand", () => {
     const config = model.boxes.find((b) => b.id === `${NS}AppConfig`)!;
     expect(labels(menuFor(model, { id: config.id, part: "box" }, at))).toContain("Expand");

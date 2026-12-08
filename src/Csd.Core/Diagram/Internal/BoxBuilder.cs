@@ -33,7 +33,7 @@ internal sealed class BoxBuilder(CsdModel model, VisibilityResolver visibility, 
                 {
                     var text = formatter.Format(member);
                     widest = Math.Max(widest, measurer.Width(text));
-                    lines.Add(new MemberLine(member.Id, text, member.IsAbstract, member.IsStatic, top + ((lines.Count + 1) * _m.LineHeight), member.Source, member.Doc));
+                    lines.Add(new MemberLine(member.Id, text, member.IsAbstract, member.IsStatic, top + ((lines.Count + 1) * _m.LineHeight), member.Source, member.Doc, edges.ListedForNoEdge(type, member) ? true : null));
                 }
 
                 compartments.Add(new Compartment(kind, top, lines));

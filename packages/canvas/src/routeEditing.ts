@@ -217,6 +217,66 @@ export function snapOnSide(box: Rect, slid: { side: Side; position: number; poin
   return { side: slid.side, position: Math.min(1, Math.max(0, position)), point };
 }
 
+/** True if the orthogonal segment a → b runs through the inside of `box` (touching its border does not count). */
+export function crossesInterior(box: Rect, a: Point, b: Point): boolean {
+  const [x0, x1] = [Math.min(a.x, b.x), Math.max(a.x, b.x)];
+  const [y0, y1] = [Math.min(a.y, b.y), Math.max(a.y, b.y)];
+  return x1 > box.x + EPS && x0 < box.x + box.width - EPS && y1 > box.y + EPS && y0 < box.y + box.height - EPS;
+}
+
+/**
+ * D-94: a drawn route after the box at one end (the start if `atStart`) moved by `delta`. Along the end segment, that
+ * segment gets shorter or longer. Across it, the end segment moves sideways and the next segment gets shorter or
+ * longer, unless the moved segment would cross one of `obstacles`: then the end segment gets a step `stepAt` units
+ * from the box. A straight line (one segment) always gets the step, or one in its middle when it is too short. An end
+ * segment that would get shorter than `stepAt` (no room for the marker) keeps its length: the corner after it moves
+ * with the box instead, and the segment after that gets shorter or longer.
+ */
+export function followBox(points: readonly Point[], atStart: boolean, delta: Point, obstacles: readonly Rect[], stepAt: number): Point[] {
+  const route = simplify(atStart ? points : [...points].reverse());
+  const e = route[0];
+  let n = route[1];
+  if (e === undefined || n === undefined) {
+    return [...points];
+  }
+
+  const horizontal = same(e.y, n.y);
+  const moved = { x: e.x + delta.x, y: e.y + delta.y };
+  const before = horizontal ? n.x - e.x : n.y - e.y;
+  const after = horizontal ? n.x - moved.x : n.y - moved.y;
+  if (route.length > 3 && (Math.sign(after) !== Math.sign(before) || Math.abs(after) < stepAt)) {
+    const by = horizontal ? delta.x : delta.y;
+    for (const i of [1, 2]) {
+      const p = route[i]!;
+      route[i] = horizontal ? { x: p.x + by, y: p.y } : { x: p.x, y: p.y + by };
+    }
+
+    n = route[1]!;
+  }
+
+  const across = horizontal ? delta.y : delta.x;
+  let out: Point[];
+  if (same(across, 0)) {
+    out = [moved, ...route.slice(1)];
+  } else {
+    const shifted = horizontal ? { x: n.x, y: n.y + across } : { x: n.x + across, y: n.y };
+    const crosses = route.length === 2 || obstacles.some((o) => crossesInterior(o, moved, shifted));
+    const along = horizontal ? n.x - moved.x : n.y - moved.y;
+    if (crosses && Math.abs(along) > stepAt) {
+      const at = (horizontal ? moved.x : moved.y) + Math.sign(along) * stepAt;
+      out = [moved, horizontal ? { x: at, y: moved.y } : { x: moved.x, y: at }, horizontal ? { x: at, y: e.y } : { x: e.x, y: at }, ...route.slice(1)];
+    } else if (route.length > 2) {
+      out = [moved, shifted, ...route.slice(2)];
+    } else {
+      const mid = (horizontal ? moved.x + n.x : moved.y + n.y) / 2;
+      out = [moved, horizontal ? { x: mid, y: moved.y } : { x: moved.x, y: mid }, horizontal ? { x: mid, y: n.y } : { x: n.x, y: mid }, n];
+    }
+  }
+
+  out = simplify(out);
+  return atStart ? out : out.reverse();
+}
+
 /** A simple orthogonal path from `from` (leaving `side`) to `to`: straight when aligned, else one corner (D-48). */
 export function simplePath(from: Point, side: Side, to: Point): Point[] {
   if (same(from.x, to.x) || same(from.y, to.y)) {

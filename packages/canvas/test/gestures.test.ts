@@ -89,7 +89,7 @@ describe("GestureController", () => {
 
     // Near the corner, away from other ends: kept CORNER_GAP from the corner (D-88).
     const free = { x: target.x + 2, y: target.y + target.height };
-    expect(drag({ id: win.id, part: "end:to" }, win.points.at(-1)!, free).result).toMatchObject({ edit: { kind: "setAnchor", position: Math.round((CORNER_GAP / target.width) * 1000) / 1000 } });
+    expect(drag({ id: win.id, part: "end:to" }, win.points.at(-1)!, free).result).toMatchObject({ edit: { kind: "setAnchor", position: Math.ceil((CORNER_GAP / target.width) * 1000) / 1000 } });
   });
 
   it("dragging a last segment sideways snaps its end to another line end (D-86)", () => {

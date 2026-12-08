@@ -176,8 +176,9 @@ export function slideOnBox(box: Rect, p: Point, gap = 0): { side: Side; position
   const horizontal = side === "top" || side === "bottom";
   const length = horizontal ? box.width : box.height;
   const margin = Math.min(0.5, gap / length);
-  const position = Math.min(1 - margin, Math.max(margin, horizontal ? (p.x - box.x) / box.width : (p.y - box.y) / box.height));
-  const rounded = Math.round(position * 1000) / 1000;
+  const position = horizontal ? (p.x - box.x) / box.width : (p.y - box.y) / box.height;
+  // Rounded first, then clamped inward, so the gap is never short.
+  const rounded = Math.min(Math.floor((1 - margin) * 1000) / 1000, Math.max(Math.ceil(margin * 1000) / 1000, Math.round(position * 1000) / 1000));
   const point =
     side === "top" ? { x: box.x + box.width * rounded, y: box.y }
     : side === "bottom" ? { x: box.x + box.width * rounded, y: box.y + box.height }
@@ -188,14 +189,17 @@ export function slideOnBox(box: Rect, p: Point, gap = 0): { side: Side; position
 
 /**
  * D-86: a line end on `side` of `box` snaps to the side's middle or to another line end on that side (so ends join) when
- * one is within `tolerance` along the side; otherwise it stays where it is.
+ * one is within `tolerance` along the side; otherwise it stays where it is. Ends closer than `gap` to a corner are not
+ * snapped to (D-88).
  */
-export function snapOnSide(box: Rect, slid: { side: Side; position: number; point: Point }, others: readonly Point[], tolerance: number): { side: Side; position: number; point: Point } {
+export function snapOnSide(box: Rect, slid: { side: Side; position: number; point: Point }, others: readonly Point[], tolerance: number, gap = 0): { side: Side; position: number; point: Point } {
   const horizontal = slid.side === "top" || slid.side === "bottom";
   const along = (p: Point) => (horizontal ? p.x : p.y);
+  const [low, high] = horizontal ? [box.x, box.x + box.width] : [box.y, box.y + box.height];
+  const clear = (p: Point) => along(p) >= low + gap - EPS && along(p) <= high - gap + EPS;
   const onSide = (p: Point) => (slid.side === "top" ? same(p.y, box.y) : slid.side === "bottom" ? same(p.y, box.y + box.height) : slid.side === "left" ? same(p.x, box.x) : same(p.x, box.x + box.width));
   const middle = horizontal ? { x: box.x + box.width / 2, y: slid.point.y } : { x: slid.point.x, y: box.y + box.height / 2 };
-  const candidates = [middle, ...others.filter(onSide)];
+  const candidates = [middle, ...others.filter((p) => onSide(p) && clear(p))];
   let best: Point | undefined;
   for (const c of candidates) {
     const d = Math.abs(along(c) - along(slid.point));

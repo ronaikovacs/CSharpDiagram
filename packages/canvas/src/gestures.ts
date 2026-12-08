@@ -222,7 +222,7 @@ export class GestureController {
           return undefined;
         }
 
-        const slid = snapOnSide(box.bounds, slideOnBox(box.bounds, point, CORNER_GAP), this.otherEnds(box.id, drag.edge.id), this.snapTolerance);
+        const slid = snapOnSide(box.bounds, slideOnBox(box.bounds, point, CORNER_GAP), this.otherEnds(box.id, drag.edge.id), this.snapTolerance, CORNER_GAP);
         const points = drag.end === "from" ? [slid.point, ...drag.edge.points.slice(1)] : [...drag.edge.points.slice(0, -1), slid.point];
         const from = points[0]!;
         const to = points[points.length - 1]!;

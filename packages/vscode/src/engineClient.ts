@@ -2,6 +2,7 @@
 // One process serves every document (ADR 0004: the engine is stateless).
 import { spawn, type ChildProcess } from "node:child_process";
 import { createInterface } from "node:readline";
+import { dirname } from "node:path";
 import {
   ProtocolVersion,
   type ConvertParams,
@@ -166,7 +167,8 @@ export class EngineClient {
     }
 
     const { log } = this.options;
-    const child = spawn(dotnet, [this.options.engineDll], { stdio: ["pipe", "pipe", "pipe"], windowsHide: true });
+    // The engine's own folder as working directory, never the workspace (D-84).
+    const child = spawn(dotnet, [this.options.engineDll], { cwd: dirname(this.options.engineDll), stdio: ["pipe", "pipe", "pipe"], windowsHide: true });
     const spawned = new Promise<void>((resolve, reject) => {
       child.once("spawn", resolve);
       child.once("error", (error) => {

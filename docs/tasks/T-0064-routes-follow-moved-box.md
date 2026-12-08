@@ -3,7 +3,7 @@ id: T-0064
 type: bug
 phase: 99-maintenance
 module: canvas
-status: review
+status: done
 priority: high
 depends-on: [T-0063]
 ---

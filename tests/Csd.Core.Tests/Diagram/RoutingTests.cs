@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using Csd.Core.Contracts;
@@ -91,6 +92,26 @@ public class RoutingTests
 
         var box = model.Boxes[0].Bounds;
         Assert.Equal(new Point(box.X + box.Width + 40, box.Y + (box.Height / 2)), edge.Points[edge.Routed - 1]);
+    }
+
+    [Theory]
+    [InlineData(0.1)]
+    [InlineData(6)]
+    public void DrawEndingInsideTheTargetIsCutBackToItsSide(double overshoot)
+    {
+        const string Boxes = "[Position(100, 100)] class T { [From(Side.Right), To(Side.Left), Draw(LEN)] public L L { get; } } [Position(500, 100)] class L {}";
+        var plain = Build(Boxes.Replace("Draw(LEN)", "Draw(1)", StringComparison.Ordinal)).Model;
+        var (source, target) = (plain.Boxes[0].Bounds, plain.Boxes[1].Bounds);
+        var length = (int)Math.Ceiling(target.X - (source.X + source.Width) + overshoot);
+        var model = Build(Boxes.Replace("LEN", length.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)).Model;
+        var edge = model.Edges.Single();
+        var tip = edge.Points[0].X + length;
+        Assert.InRange(tip - target.X, overshoot, overshoot + 1);
+
+        Assert.Equal(2, edge.Points.Count);
+        Assert.Equal(2, edge.Routed);
+        Assert.Equal(new Point(target.X, edge.Points[0].Y), edge.Points[^1]);
+        Assert.Equal(Side.Left, edge.To.Side);
     }
 
     [Fact]

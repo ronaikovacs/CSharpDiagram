@@ -133,7 +133,8 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0061](T-0061-drag-ends-and-no-edge.md) | bug | Drag line ends without selecting; undo No Edge from the diagram | done | high | T-0060 |
 | [T-0062](T-0062-end-target-covers-marker.md) | bug | The end drag target covers the whole arrow head | done | high | T-0061 |
 | [T-0063](T-0063-reroute-through-box.md) | bug | Collapsing segments: start side follows the line, exact collapse | done | high | T-0062 |
-| [T-0064](T-0064-routes-follow-moved-box.md) | bug | Drawn routes follow a moved box | review | high | T-0063 |
+| [T-0064](T-0064-routes-follow-moved-box.md) | bug | Drawn routes follow a moved box | done | high | T-0063 |
+| [T-0065](T-0065-draw-ending-inside-box.md) | bug | Drawn route ending inside the box | review | high | T-0064 |
 
 ## Bugs
 

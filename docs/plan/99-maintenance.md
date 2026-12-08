@@ -51,6 +51,7 @@ git push origin v0.1.0
 | D-92 | `rerouteEdge`: a drawn polyline that runs back through its source box starts where it last leaves that box, and one that enters its target box early ends where it first enters it (more than one unit inside counts); `From` / `To` then follow from those points (diagram-contract 5.1). Before, collapsing a loop so the line ran back through its own box kept the old `From` side and the router drew a longer loop. | Editing |
 | D-93 | A dragged middle segment snaps onto the line of another parallel segment of the same route within the snap tolerance (D-86), so collapsing two segments is exact. | Canvas |
 | D-94 | Moving a box adapts the drawn routes of its lines (app-decisions *Route editing*); the canvas sends `batch [moveBox, rerouteEdge…]` as one undo step and shows the adapted routes while dragging (replaces D-48's simple paths for lines with a drawn route). The step goes 10 units past the end's marker (or 10 units from the box without one). An end segment that would get shorter than that keeps its length and the corner after it moves with the box instead. A line attached to the box at both ends moves with it unchanged. | Canvas |
+| D-95 | A drawn route whose last segment ends inside the target box, entering through the side the end is fixed to, is cut back to that side (a rounded `Draw` can end half a unit inside). Before, the router turned back out and in again, drawing a second end. | Diagram |
 
 ## Agents and handoffs
 

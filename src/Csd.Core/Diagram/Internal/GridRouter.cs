@@ -120,6 +120,11 @@ internal sealed class GridRouter : IEdgeRouter
     private static Path? RouteOne(Request r, List<Obstacle> all, Occupancy occupied, double window, bool tight)
     {
         var (starts, goals) = Terminals(r, all);
+        if (r.Draw is not null && Straight(starts[0], goals, all) is { } straight)
+        {
+            return straight;
+        }
+
         var stubs = starts.Select(s => s.Stub).Concat(goals.Select(g => g.Stub)).ToList();
 
         // A box holding a stub (a Draw that ends inside it) is not an obstacle for this edge; a margin holding one shrinks.
@@ -150,6 +155,39 @@ internal sealed class GridRouter : IEdgeRouter
 
         var (nodes, start, goal) = found.Value;
         return Assemble(starts[start], goals[goal], nodes, r.Draw is null ? 0 : starts[start].Prefix.Count);
+    }
+
+    /// <summary>
+    /// A <c>Draw</c> path that already ends in front of a goal anchor and in line with it (within one unit) goes straight in
+    /// when nothing is in the way. Nearer than the stub, routing to the stub would turn back and form a hook; farther, a
+    /// rounded anchor position would leave a tiny jog (T-0059). The end keeps the path's line.
+    /// </summary>
+    private static Path? Straight(Terminal start, List<Terminal> goals, List<Obstacle> all)
+    {
+        var tip = start.Stub;
+        foreach (var goal in goals.OrderBy(g => g.Penalty))
+        {
+            var a = goal.Anchor;
+            var (along, across) = Opposite(goal.Dir) switch
+            {
+                Dir.Up => (a.Y - tip.Y, tip.X - a.X),
+                Dir.Down => (tip.Y - a.Y, tip.X - a.X),
+                Dir.Left => (a.X - tip.X, tip.Y - a.Y),
+                _ => (tip.X - a.X, tip.Y - a.Y),
+            };
+            if (along < -Eps || Math.Abs(across) > 1 || start.Dir == Opposite(goal.Dir))
+            {
+                continue;
+            }
+
+            var end = goal.Dir is Dir.Up or Dir.Down ? a with { X = tip.X } : a with { Y = tip.Y };
+            if (along < Margin - Eps || !all.Any(o => HitsInterior(o.Raw, tip, end)))
+            {
+                return new Path([.. start.Prefix, end], start.Prefix.Count);
+            }
+        }
+
+        return null;
     }
 
     /// <summary>No route exists (boxes overlap or enclose an end): the L-shape through the fewest boxes, then the shortest.</summary>

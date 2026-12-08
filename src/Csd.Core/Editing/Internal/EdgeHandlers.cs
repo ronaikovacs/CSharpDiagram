@@ -7,15 +7,21 @@ namespace Csd.Core.Editing.Internal;
 /// <summary>Edge attribute edits (diagram-contract 5.1): anchors, the role name's <c>Label</c>, edge kinds, resetting the route.</summary>
 internal static class EdgeHandlers
 {
+    /// <summary><c>From</c> / <c>To</c>; moving <c>From</c> to another side also removes the edge's <c>Draw</c> (diagram-contract 5.1, D-85).</summary>
     public static string SetAnchor(SetAnchorEdit edit, EditContext c)
     {
         var e = EdgeTarget.Of(c, edit.Edge);
         var (typeArgument, prefix) = e.Form(c.Settings);
         var position = Math.Clamp(edit.Position, 0, 1);
         var arguments = $"{prefix}Side.{edit.Side}{(Math.Abs(position - 0.5) < 1e-9 ? "" : $", {Coordinates.Fraction(position)}")}";
-        return edit.End == AnchorEnd.From
-            ? AttributeWriter.Set(c.Text, e.Owner, "From", arguments, e.Is<A.From>, typeArgument)
-            : AttributeWriter.Set(c.Text, e.Owner, "To", arguments, e.Is<A.To>, typeArgument);
+        if (edit.End == AnchorEnd.To)
+        {
+            return AttributeWriter.Set(c.Text, e.Owner, "To", arguments, e.Is<A.To>, typeArgument);
+        }
+
+        // D-85: a Draw path was drawn for the old side; read from another side it would be a different route.
+        var text = edit.Side == e.Edge.From.Side ? c.Text : AttributeWriter.RemoveAll(c.Text, e.Owner, e.Is<A.Draw>);
+        return AttributeWriter.Set(text, e.Owner, "From", arguments, e.Is<A.From>, typeArgument);
     }
 
     /// <summary>Removes <c>From</c> or <c>To</c>; a <c>Draw</c> goes with its <c>From</c>, since it needs one (csd-syntax 4.7, D-41).</summary>

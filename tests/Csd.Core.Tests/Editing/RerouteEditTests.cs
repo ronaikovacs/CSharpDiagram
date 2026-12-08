@@ -199,4 +199,42 @@ public class RerouteEditTests
         Assert.Equal(ErrorCodes.InvalidEdit, Fail(TwoBoxes, new RerouteEdgeEdit(Id, [new(100, 10), new(200, 80)])).Code);
         Assert.Equal(ErrorCodes.InvalidEdit, Fail(TwoBoxes, new RerouteEdgeEdit(Id, [new(100, 10)])).Code);
     }
+
+    // --- Ends near the target (T-0059) -----------------------------------------------------------
+
+    private const string Offset = Head + "[Position(0, 0)] class T { public L L { get; } } [Position(400, 100)] class L { }";
+
+    [Fact]
+    public void AShortLastSegmentEndsStraightInsteadOfAHook()
+    {
+        var t = BoundsOf(Offset, "S.T");
+        var l = BoundsOf(Offset, "S.L");
+        var s = new Point(t.X + t.Width, t.Y + (t.Height / 2));
+        var y = l.Y + (l.Height / 2);
+        var drawn = new List<Point> { s, new(300, s.Y), new(300, y - 8), new(390, y - 8), new(390, y), new(l.X, y) };
+
+        var text = Apply(Offset, new RerouteEdgeEdit(Id, drawn));
+        var points = EdgeOf(text).Points;
+
+        Assert.Contains("Draw(278, 92, 90, 8)]", text, StringComparison.Ordinal);
+        Assert.Equal(6, points.Count);
+        Assert.Equal(new Point(l.X, y), points[^1]);
+        Assert.Equal(390.05, points[^2].X, 3);
+    }
+
+    [Fact]
+    public void AnEndInLineWithARoundedAnchorHasNoTinyJog()
+    {
+        var t = BoundsOf(Offset, "S.T");
+        var l = BoundsOf(Offset, "S.L");
+        var s = new Point(t.X + t.Width, t.Y + (t.Height / 2));
+        var drawn = new List<Point> { s, new(300, s.Y), new(300, l.Y + 4), new(l.X, l.Y + 4) };
+
+        var text = Apply(Offset, new RerouteEdgeEdit(Id, drawn));
+        var points = EdgeOf(text).Points;
+
+        Assert.Contains("To(Side.Left, 0.167)", text, StringComparison.Ordinal);
+        Assert.Equal(4, points.Count);
+        Assert.Equal(points[^2].Y, points[^1].Y);
+    }
 }

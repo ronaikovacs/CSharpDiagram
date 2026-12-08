@@ -472,6 +472,7 @@ Invalid paths:
 
 - After the last segment, the route is completed automatically with orthogonal segments to the edge's **`To` end**: the anchor set with `To`, or one chosen by the router.
 - The path does not need to reach the target box exactly, so moving the target box never breaks the edge. Only the automatic final segments change.
+- If the path ends in front of the `To` end and in line with it (within one unit), and nothing is in the way, the completion is one straight segment into the box, even when it is shorter than the router's usual approach.
 
 #### Canonical form
 

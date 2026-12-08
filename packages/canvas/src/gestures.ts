@@ -2,7 +2,7 @@
 // Pure: points are diagram coordinates; the canvas feeds it from DOM events.
 import type { Box, CanvasEdit, DiagramModel, Edge, Point, Rect } from "@csd/contract";
 import type { Provisional } from "./render.js";
-import { type RouteEnds, insertStep, isCorner, moveCorner, moveSegment, simplePath, simplify, slideOnBox, straightenCorner } from "./routeEditing.js";
+import { type RouteEnds, insertStep, isCorner, moveCorner, moveSegment, simplePath, simplify, slideOnBox, snapOnSide, straightenCorner } from "./routeEditing.js";
 
 export interface HitTarget {
   id: string;
@@ -58,6 +58,18 @@ export class GestureController {
     const from = this.model.boxes.find((b) => b.id === edge.source)?.bounds;
     const to = this.model.boxes.find((b) => b.id === edge.target)?.bounds;
     return { ...(from !== undefined ? { from } : {}), ...(to !== undefined ? { to } : {}) };
+  }
+
+  /** The ends of the other edges at `box` (D-86: line ends snap to them). */
+  private otherEnds(box: string, except: string): Point[] {
+    return this.model.edges
+      .filter((e) => e.id !== except && e.points.length > 0)
+      .flatMap((e) => [...(e.source === box ? [e.points[0]!] : []), ...(e.target === box ? [e.points[e.points.length - 1]!] : [])]);
+  }
+
+  /** D-86: how far a line end snaps, in diagram units (twice the click tolerance). */
+  private get snapTolerance(): number {
+    return 2 * this.clickTolerance;
   }
 
   get active(): boolean {
@@ -207,7 +219,7 @@ export class GestureController {
           return undefined;
         }
 
-        const slid = slideOnBox(box.bounds, point);
+        const slid = snapOnSide(box.bounds, slideOnBox(box.bounds, point), this.otherEnds(box.id, drag.edge.id), this.snapTolerance);
         const points = drag.end === "from" ? [slid.point, ...drag.edge.points.slice(1)] : [...drag.edge.points.slice(0, -1), slid.point];
         const from = points[0]!;
         const to = points[points.length - 1]!;
@@ -219,7 +231,7 @@ export class GestureController {
       }
       case "segment": {
         const { edge, index } = drag;
-        const points = drag.step ? insertStep(edge.points, index, this.start, delta) : moveSegment(edge.points, index, delta, this.ends(edge));
+        const points = drag.step ? insertStep(edge.points, index, this.start, delta) : this.snapEnds(edge, index, delta);
         return this.rerouteOutcome(edge, points);
       }
       case "corner": {
@@ -234,6 +246,32 @@ export class GestureController {
       default:
         return undefined;
     }
+  }
+
+  /** Moves segment `index`; a first or last segment's end snaps along its box side (D-86). */
+  private snapEnds(edge: Edge, index: number, delta: Point): Point[] {
+    const ends = this.ends(edge);
+    const moved = moveSegment(edge.points, index, delta, ends);
+    const last = index + 1 === edge.points.length - 1;
+    for (const [isEnd, box, id, at] of [
+      [index === 0, ends.from, edge.source, 0],
+      [last, ends.to, edge.target, moved.length - 1],
+    ] as const) {
+      const end = moved[at];
+      if (!isEnd || box === undefined || end === undefined) {
+        continue;
+      }
+
+      const slid = slideOnBox(box, end);
+      const snapped = snapOnSide(box, slid, this.otherEnds(id, edge.id), this.snapTolerance);
+      if (snapped !== slid) {
+        // Measured from the real end: the slid point's position is rounded.
+        const shift = slid.side === "top" || slid.side === "bottom" ? { x: snapped.point.x - end.x, y: 0 } : { x: 0, y: snapped.point.y - end.y };
+        return moveSegment(edge.points, index, { x: delta.x + shift.x, y: delta.y + shift.y }, ends);
+      }
+    }
+
+    return moved;
   }
 
   private reroute(edge: Edge, points: Point[]): GestureResult {

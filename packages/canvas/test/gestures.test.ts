@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GestureController, MIN_SIZE } from "../src/gestures";
+import { CORNER_GAP, GestureController, MIN_SIZE } from "../src/gestures";
 import { isCorner, simplify } from "../src/routeEditing";
 import { abstractFactory, NS } from "./fixture";
 
@@ -87,8 +87,9 @@ describe("GestureController", () => {
     const middle = { x: target.x + target.width / 2 - 4, y: target.y + target.height };
     expect(drag({ id: win.id, part: "end:to" }, win.points.at(-1)!, middle).result).toMatchObject({ edit: { kind: "setAnchor", position: 0.5 } });
 
+    // Near the corner, away from other ends: kept CORNER_GAP from the corner (D-88).
     const free = { x: target.x + 2, y: target.y + target.height };
-    expect(drag({ id: win.id, part: "end:to" }, win.points.at(-1)!, free).result).toMatchObject({ edit: { kind: "setAnchor", position: Math.round((2 / target.width) * 1000) / 1000 } });
+    expect(drag({ id: win.id, part: "end:to" }, win.points.at(-1)!, free).result).toMatchObject({ edit: { kind: "setAnchor", position: Math.round((CORNER_GAP / target.width) * 1000) / 1000 } });
   });
 
   it("dragging a last segment sideways snaps its end to another line end (D-86)", () => {

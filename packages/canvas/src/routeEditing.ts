@@ -153,18 +153,30 @@ export function straightenCorner(points: readonly Point[], i: number, ends: Rout
   return moveSegment(points, i, same(prev.y, corner.y) ? { x: prev.x - corner.x, y: 0 } : { x: 0, y: prev.y - corner.y });
 }
 
-/** The side of `box` nearest to `p` and the position along it (0–1), for dragging a line end. */
-export function slideOnBox(box: Rect, p: Point): { side: Side; position: number; point: Point } {
-  const sides: [Side, number][] = [
-    ["top", Math.abs(p.y - box.y)],
-    ["bottom", Math.abs(p.y - (box.y + box.height))],
-    ["left", Math.abs(p.x - box.x)],
-    ["right", Math.abs(p.x - (box.x + box.width))],
+/**
+ * The side of `box` for a dragged line end at `p` and the position along it (0–1). Outside the box the side `p` is
+ * furthest beyond wins, so moving the pointer past a corner switches sides (D-88); inside, the nearest side. `gap` keeps
+ * the end that far (diagram units) from the corners, or in the middle of a shorter side.
+ */
+export function slideOnBox(box: Rect, p: Point, gap = 0): { side: Side; position: number; point: Point } {
+  const beyond: [Side, number][] = [
+    ["top", box.y - p.y],
+    ["bottom", p.y - (box.y + box.height)],
+    ["left", box.x - p.x],
+    ["right", p.x - (box.x + box.width)],
   ];
-  sides.sort((x, y) => x[1] - y[1]);
-  const side = sides[0]![0];
+  beyond.sort((x, y) => y[1] - x[1]);
+  const outside = beyond[0]![1] > 0;
+  if (!outside) {
+    // Inside (or on the border): the nearest side is the one p is least far inside of.
+    beyond.sort((x, y) => Math.abs(x[1]) - Math.abs(y[1]));
+  }
+
+  const side = beyond[0]![0];
   const horizontal = side === "top" || side === "bottom";
-  const position = Math.min(1, Math.max(0, horizontal ? (p.x - box.x) / box.width : (p.y - box.y) / box.height));
+  const length = horizontal ? box.width : box.height;
+  const margin = Math.min(0.5, gap / length);
+  const position = Math.min(1 - margin, Math.max(margin, horizontal ? (p.x - box.x) / box.width : (p.y - box.y) / box.height));
   const rounded = Math.round(position * 1000) / 1000;
   const point =
     side === "top" ? { x: box.x + box.width * rounded, y: box.y }

@@ -44,6 +44,8 @@ git push origin v0.1.0
 | D-85 | `setAnchor` that moves `From` to another side also removes the edge's `Draw` (diagram-contract 5.1). | Editing |
 | D-86 | A dragged line end (end handle, or a first or last segment dragged sideways) snaps to the side's middle and to the other line ends on that side, within two click tolerances (6 screen pixels). | Canvas |
 | D-87 | A `Draw` path that ends in front of the target anchor and in line with it goes straight in when nothing is in the way (csd-syntax 4.7 *End*); before, a short last segment got a hook from the router's 12-unit approach stub, and the writer kept the segment into the box. The end stays on the target side; a fixed `To` is tried first, then free sides by the router's preference, so a tree edge lined up with a side's middle may enter that side. | Diagram |
+| D-88 | A dragged line end goes to the side the pointer is furthest beyond when it is outside the box (the nearest side when inside), so moving past a corner switches sides; it stays 12 units (the router's margin) from the corners, or in the middle of a shorter side. An end exactly on a corner made a small hook under the arrow head. | Canvas |
+| D-89 | A box's context menu has *Show …* entries for its hidden members, besides the background menu's list of all hidden elements. | Canvas |
 
 ## Agents and handoffs
 

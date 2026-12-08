@@ -26,6 +26,9 @@ export type GestureResult =
 /** Smallest box size a resize can produce, in diagram units. */
 export const MIN_SIZE = 20;
 
+/** D-88: a dragged line end stays this far (diagram units, the router's margin) from box corners. */
+export const CORNER_GAP = 12;
+
 type Drag =
   | { kind: "moveBox"; box: Box }
   | { kind: "resize"; box: Box }
@@ -219,7 +222,7 @@ export class GestureController {
           return undefined;
         }
 
-        const slid = snapOnSide(box.bounds, slideOnBox(box.bounds, point), this.otherEnds(box.id, drag.edge.id), this.snapTolerance);
+        const slid = snapOnSide(box.bounds, slideOnBox(box.bounds, point, CORNER_GAP), this.otherEnds(box.id, drag.edge.id), this.snapTolerance);
         const points = drag.end === "from" ? [slid.point, ...drag.edge.points.slice(1)] : [...drag.edge.points.slice(0, -1), slid.point];
         const from = points[0]!;
         const to = points[points.length - 1]!;

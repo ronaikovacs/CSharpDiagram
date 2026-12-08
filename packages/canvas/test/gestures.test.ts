@@ -31,7 +31,7 @@ describe("GestureController", () => {
 
   it("moving a box → moveBox, with its edges and notes following", () => {
     const { provisional, result } = drag({ id: factory.id, part: "header" }, { x: 600, y: 50 }, { x: 640, y: 80 });
-    expect(result).toMatchObject({ kind: "edit", edit: { kind: "moveBox", box: factory.id, x: factory.bounds.x + 40, y: factory.bounds.y + 30 } });
+    expect((result as { edit: { edits: unknown[] } }).edit.edits[0]).toMatchObject({ kind: "moveBox", box: factory.id, x: factory.bounds.x + 40, y: factory.bounds.y + 30 });
     expect(provisional?.boxes?.get(factory.id)).toMatchObject({ x: factory.bounds.x + 40 });
     const attached = model.edges.filter((e) => e.source === factory.id || e.target === factory.id);
     expect([...(provisional?.edges?.keys() ?? [])].sort()).toEqual(attached.map((e) => e.id).sort());
@@ -42,7 +42,22 @@ describe("GestureController", () => {
 
   it("dragging a member line moves its box", () => {
     const line = factory.compartments[0]!.lines[0]!;
-    expect(drag({ id: line.id, part: "member" }, { x: 0, y: 0 }, { x: 10, y: 0 }).result).toMatchObject({ edit: { kind: "moveBox", box: factory.id } });
+    expect((drag({ id: line.id, part: "member" }, { x: 0, y: 0 }, { x: 10, y: 0 }).result as { edit: { edits: unknown[] } }).edit.edits[0]).toMatchObject({ kind: "moveBox", box: factory.id });
+  });
+
+  it("moving a box keeps drawn routes and sends them with the move (D-94)", () => {
+    const drawn = model.edges.filter((e) => e.route !== undefined && (e.source === factory.id || e.target === factory.id) && e.source !== e.target);
+    const { result, provisional } = drag({ id: factory.id, part: "header" }, { x: 600, y: 50 }, { x: 640, y: 80 });
+    const edits = (result as { edit: { edits: { kind: string; edge?: string; points?: unknown }[] } }).edit.edits;
+    expect(edits.slice(1).map((e) => e.edge).sort()).toEqual(drawn.map((e) => e.id).sort());
+    for (const e of edits.slice(1)) {
+      expect(e.kind).toBe("rerouteEdge");
+      expect(e.points).toEqual(provisional?.edges?.get(e.edge!));
+    }
+
+    // A box without drawn routes sends a plain moveBox.
+    const plain = model.boxes.find((b) => !model.edges.some((e) => e.route !== undefined && (e.source === b.id || e.target === b.id)))!;
+    expect(drag({ id: plain.id, part: "header" }, { x: 0, y: 0 }, { x: 30, y: 0 }).result).toMatchObject({ edit: { kind: "moveBox", box: plain.id } });
   });
 
   it("resizing → resizeBox, never below the minimum size", () => {

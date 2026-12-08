@@ -11,7 +11,8 @@ describe("edit coordinates", () => {
     c.down({ id: box.id, part: "header" }, { x: 0.3, y: 0.3 }, {});
     c.move({ x: 20.6, y: 10.1 });
     const result = c.up({ x: 20.6, y: 10.1 });
-    expect(result).toMatchObject({ edit: { kind: "moveBox", x: box.bounds.x + 20, y: box.bounds.y + 10 } });
+    // IGuiFactory has lines with drawn routes, so the move comes first in a batch (D-94).
+    expect((result as { edit: { edits: unknown[] } }).edit.edits[0]).toMatchObject({ kind: "moveBox", x: box.bounds.x + 20, y: box.bounds.y + 10 });
   });
 });
 

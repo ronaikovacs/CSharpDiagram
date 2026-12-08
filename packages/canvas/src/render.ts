@@ -48,6 +48,12 @@ const MARKERS: Record<EdgeKind, [string | undefined, string | undefined]> = {
   nesting: ["csd-nesting", undefined],
 };
 
+/** How far the marker at `end` of an edge of `kind` reaches along the line (0 without a marker). */
+export function markerLength(kind: EdgeKind, end: "from" | "to"): number {
+  const marker = MARKERS[kind][end === "from" ? 0 : 1];
+  return marker === undefined ? 0 : (MARKER_SIZE[marker]?.[0] ?? 0);
+}
+
 /** Marker sizes along and across the line, as in `markerDefs` (for the end targets, D-91). */
 const MARKER_SIZE: Record<string, [number, number]> = {
   "csd-triangle": [12, 12],

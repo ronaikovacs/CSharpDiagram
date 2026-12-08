@@ -1,6 +1,6 @@
 import type { Point } from "@csd/contract";
 import { describe, expect, it } from "vitest";
-import { insertStep, moveCorner, moveSegment, simplePath, simplify, slideOnBox, snapOnSide, straightenCorner } from "../src/routeEditing";
+import { insertStep, moveCorner, moveSegment, simplePath, simplify, slideOnBox, snapOnSide, straightenCorner, followBox } from "../src/routeEditing";
 
 const P = (x: number, y: number): Point => ({ x, y });
 
@@ -113,6 +113,36 @@ describe("route editing", () => {
     expect(slideOnBox({ x: 0, y: 0, width: 70, height: 50 }, P(0, -10), 12).position).toBe(0.172);
     // A side shorter than two gaps: the middle.
     expect(slideOnBox({ x: 0, y: 0, width: 100, height: 20 }, P(-20, 0), 12)).toEqual({ side: "left", position: 0.5, point: P(0, 10) });
+  });
+
+  describe("a drawn route follows a moved box (D-94)", () => {
+    // From a box on the left: right 100, down 80, right 100 to the target.
+    const route = [P(100, 50), P(200, 50), P(200, 130), P(300, 130)];
+
+    it("moving along the end segment makes it shorter or longer", () => {
+      expect(followBox(route, true, P(30, 0), [], 22)).toEqual([P(130, 50), P(200, 50), P(200, 130), P(300, 130)]);
+      expect(followBox(route, false, P(40, 0), [], 22)).toEqual([P(100, 50), P(200, 50), P(200, 130), P(340, 130)]);
+    });
+
+    it("moving across moves the end segment and stretches the next one", () => {
+      expect(followBox(route, true, P(0, 20), [], 22)).toEqual([P(100, 70), P(200, 70), P(200, 130), P(300, 130)]);
+      expect(followBox(route, false, P(0, -30), [], 22)).toEqual([P(100, 50), P(200, 50), P(200, 100), P(300, 100)]);
+    });
+
+    it("a step close to the box when the moved segment would cross another box", () => {
+      const other = { x: 140, y: 60, width: 40, height: 20 };
+      expect(followBox(route, true, P(0, 20), [other], 22)).toEqual([P(100, 70), P(122, 70), P(122, 50), P(200, 50), P(200, 130), P(300, 130)]);
+    });
+
+    it("an end segment too short for the marker keeps its length; the corner moves instead", () => {
+      // The last segment (100 long) would get 10 long: the corner before it moves with the box, the middle one shortens.
+      const down = [P(100, 50), P(200, 50), P(200, 130), P(300, 130), P(300, 230)];
+      expect(followBox(down, false, P(0, -90), [], 22)).toEqual([P(100, 50), P(200, 50), P(200, 40), P(300, 40), P(300, 140)]);
+    });
+
+    it("a straight line always gets the step", () => {
+      expect(followBox([P(100, 50), P(300, 50)], false, P(0, 40), [], 22)).toEqual([P(100, 50), P(278, 50), P(278, 90), P(300, 90)]);
+    });
   });
 
   it("simple paths are straight or have one corner", () => {

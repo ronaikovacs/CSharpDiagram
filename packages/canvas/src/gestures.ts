@@ -1,8 +1,8 @@
 // Pointer gestures on hit targets (D-47) → provisional geometry while dragging (5.3, D-48) and one CanvasEdit at the end.
 // Pure: points are diagram coordinates; the canvas feeds it from DOM events.
 import type { Box, CanvasEdit, DiagramModel, Edge, Point, Rect } from "@csd/contract";
-import type { Provisional } from "./render.js";
-import { type RouteEnds, insertStep, isCorner, moveCorner, moveSegment, simplePath, simplify, slideOnBox, snapOnSide, straightenCorner } from "./routeEditing.js";
+import { markerLength, type Provisional } from "./render.js";
+import { type RouteEnds, followBox, insertStep, isCorner, moveCorner, moveSegment, simplePath, simplify, slideOnBox, snapOnSide, straightenCorner } from "./routeEditing.js";
 
 export interface HitTarget {
   id: string;
@@ -25,6 +25,9 @@ export type GestureResult =
 
 /** Smallest box size a resize can produce, in diagram units. */
 export const MIN_SIZE = 20;
+
+/** D-94: how far past the end's marker a step goes when a moved box adds one to a drawn route. */
+export const STEP_GAP = 10;
 
 /** D-88: a dragged line end stays this far (diagram units, the router's margin) from box corners. */
 export const CORNER_GAP = 12;
@@ -198,7 +201,12 @@ export class GestureController {
       case "moveBox": {
         const b = drag.box.bounds;
         const bounds = { ...b, x: b.x + delta.x, y: b.y + delta.y };
-        return { edit: { kind: "moveBox", box: drag.box.id, x: bounds.x, y: bounds.y }, provisional: this.boxFeedback(drag.box, bounds, delta) };
+        const provisional = this.boxFeedback(drag.box, bounds, delta);
+        const move: CanvasEdit = { kind: "moveBox", box: drag.box.id, x: bounds.x, y: bounds.y };
+        // D-94: lines with a drawn route keep it, adapted near the box; one undo step.
+        const unmoved = delta.x === 0 && delta.y === 0;
+        const reroutes = [...(unmoved ? [] : provisional.adapted)].map((id): CanvasEdit => ({ kind: "rerouteEdge", edge: id, points: [...provisional.edges!.get(id)!] }));
+        return { edit: reroutes.length === 0 ? move : { kind: "batch", edits: [move, ...reroutes] }, provisional };
       }
       case "resize": {
         const b = drag.box.bounds;
@@ -317,8 +325,9 @@ export class GestureController {
   }
 
   /** D-48: the moved box, its notes, and its edges as simple paths between the moved anchors. */
-  private boxFeedback(box: Box, bounds: Rect, delta: Point): Provisional {
+  private boxFeedback(box: Box, bounds: Rect, delta: Point): Provisional & { adapted: Set<string> } {
     const edges = new Map<string, Point[]>();
+    const adapted = new Set<string>();
     for (const edge of this.model.edges) {
       const fromMoves = edge.source === box.id;
       const toMoves = edge.target === box.id;
@@ -330,7 +339,17 @@ export class GestureController {
       const last = edge.points[edge.points.length - 1]!;
       const from = fromMoves ? { x: first.x + delta.x, y: first.y + delta.y } : first;
       const to = toMoves ? { x: last.x + delta.x, y: last.y + delta.y } : last;
-      edges.set(edge.id, fromMoves && toMoves ? edge.points.map((p) => ({ x: p.x + delta.x, y: p.y + delta.y })) : simplePath(from, edge.from.side, to));
+      if (fromMoves && toMoves) {
+        edges.set(edge.id, edge.points.map((p) => ({ x: p.x + delta.x, y: p.y + delta.y })));
+      } else if (edge.route !== undefined) {
+        // Every box but the moved one; the line's other end box counts too (its border alone never counts).
+        const obstacles = this.model.boxes.filter((b) => b.id !== box.id).map((b) => b.bounds);
+        const end = fromMoves ? "from" : "to";
+        edges.set(edge.id, followBox(edge.points, fromMoves, delta, obstacles, markerLength(edge.kind, end) + STEP_GAP));
+        adapted.add(edge.id);
+      } else {
+        edges.set(edge.id, simplePath(from, edge.from.side, to));
+      }
     }
 
     const memberIds = new Set(box.compartments.flatMap((c) => c.lines.map((l) => l.id)));
@@ -346,6 +365,6 @@ export class GestureController {
       }
     }
 
-    return { boxes: new Map([[box.id, bounds]]), edges, notes, connectors };
+    return { boxes: new Map([[box.id, bounds]]), edges, notes, connectors, adapted };
   }
 }

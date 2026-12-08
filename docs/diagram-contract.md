@@ -157,7 +157,7 @@ interface MemberLine {
   baseline: number;             // y offset of the text baseline, relative to bounds.y
   doc?: string;
   source: Range;
-  noEdge?: true;                // listed only because of NoEdge: without it the member would be drawn as an edge (D-90)
+  noEdge?: boolean;             // true when listed only because of NoEdge: without it the member would be drawn as an edge (D-90)
 }
 ```
 

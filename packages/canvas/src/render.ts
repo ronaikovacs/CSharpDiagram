@@ -186,7 +186,6 @@ function renderEdge(edge: Edge, selection: ReadonlySet<string>, provisional: Pro
   return h("g", { class: `csd-edge csd-edge-${edge.kind}${selected ? " csd-selected" : ""}`, "data-id": edge.id }, children);
 }
 
-/** A selected edge's corner and end handles, drawn in the top layer. */
 /** D-91: invisible targets on the ends of unselected edges, above the boxes, so an end can be dragged at once. */
 function endTargets(edge: Edge, provisional: Provisional | undefined): SvgNode[] {
   const points = provisional?.edges?.get(edge.id) ?? edge.points;
@@ -202,6 +201,7 @@ function endTargets(edge: Edge, provisional: Provisional | undefined): SvgNode[]
   ];
 }
 
+/** A selected edge's corner and end handles, drawn in the top layer. */
 function edgeHandles(edge: Edge, provisional: Provisional | undefined): SvgNode[] {
   const points = provisional?.edges?.get(edge.id) ?? edge.points;
   if (points.length === 0) {

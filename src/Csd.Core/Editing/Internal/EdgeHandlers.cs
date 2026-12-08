@@ -68,7 +68,7 @@ internal static class EdgeHandlers
         {
             // D-90: a member listed because of NoEdge becomes an edge again.
             var owner = new Owner.Member(line.Id[..line.Id.IndexOf("::", StringComparison.Ordinal)], line.Id);
-            var text = edit.EdgeKind == MemberEdgeKind.None ? c.Text : AttributeWriter.RemoveAll(c.Text, owner, a => a is A.NoEdge);
+            var text = edit.EdgeKind == MemberEdgeKind.None ? c.Text : AttributeWriter.RemoveAll(c.Text, owner, a => a is A.NoEdge or A.EdgeKind);
             return edit.EdgeKind is MemberEdgeKind.Aggregation or MemberEdgeKind.Composition
                 ? AttributeWriter.Add(text, owner, edit.EdgeKind.ToString(), null)
                 : text;

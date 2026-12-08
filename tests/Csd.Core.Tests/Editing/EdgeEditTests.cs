@@ -148,6 +148,15 @@ public class EdgeEditTests
         Assert.Equal($"{Head}class T {{ {expected} }} class L {{ }}", Apply(text, new SetEdgeKindEdit(id, kind)));
     }
 
+    [Fact]
+    public void ANoEdgeMemberWithAnOlderKindKeepsOneKind()
+    {
+        var text = $"{Head}class T {{ [Composition, NoEdge] public L L {{ get; }} }} class L {{ }}";
+
+        Assert.Equal($"{Head}class T {{ [Aggregation] public L L {{ get; }} }} class L {{ }}", Apply(text, new SetEdgeKindEdit("S.T::L", MemberEdgeKind.Aggregation)));
+        Assert.Equal($"{Head}class T {{ public L L {{ get; }} }} class L {{ }}", Apply(text, new SetEdgeKindEdit("S.T::L", MemberEdgeKind.Association)));
+    }
+
     [Theory]
     [InlineData(MemberEdgeKind.Association, "public L L { get; }")]
     [InlineData(MemberEdgeKind.Composition, "[Composition] public L L { get; }")]

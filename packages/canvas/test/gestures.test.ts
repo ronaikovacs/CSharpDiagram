@@ -4,6 +4,7 @@ import { isCorner, simplify } from "../src/routeEditing";
 import { abstractFactory, NS } from "./fixture";
 
 const model = abstractFactory();
+const P = (x: number, y: number) => ({ x, y });
 const factory = model.boxes.find((b) => b.id === `${NS}IGuiFactory`)!;
 const association = model.edges.find((e) => e.id === `association:${NS}Application::_factory`)!;
 const bent = model.edges.find((e) => e.points.length >= 4)!;
@@ -122,6 +123,19 @@ describe("GestureController", () => {
         expect(points[i]!.x === points[i + 1]!.x || points[i]!.y === points[i + 1]!.y).toBe(true);
       }
     }
+  });
+
+  it("a dragged middle segment snaps onto a parallel segment, so they collapse (D-93)", () => {
+    // A loop: right, up, right, down, left, down. Segment 3 (x = 300) dragged to x = 255 snaps onto segment 1 (x = 250).
+    const loop = { ...bent, points: [P(200, 100), P(250, 100), P(250, 20), P(300, 20), P(300, 140), P(240, 140), P(240, 200)] };
+    const c = new GestureController({ ...model, edges: [loop] });
+    c.down({ id: loop.id, part: "segment:3" }, P(300, 80));
+    c.move(P(255, 80));
+    const result = c.up(P(255, 80));
+    expect(result).toMatchObject({ kind: "edit", edit: { kind: "rerouteEdge" } });
+    const points = (result as { edit: { points: { x: number; y: number }[] } }).edit.points;
+    expect(points).toEqual(simplify([P(200, 100), P(250, 100), P(250, 20), P(250, 20), P(250, 140), P(240, 140), P(240, 200)]));
+    expect(points.filter((p) => p.x === 255)).toHaveLength(0);
   });
 
   it("alt-drag on a segment inserts a step", () => {

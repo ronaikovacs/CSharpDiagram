@@ -160,7 +160,8 @@ internal sealed class GridRouter : IEdgeRouter
     /// <summary>
     /// A <c>Draw</c> path that already ends in front of a goal anchor and in line with it (within one unit) goes straight in
     /// when nothing is in the way. Nearer than the stub, routing to the stub would turn back and form a hook; farther, a
-    /// rounded anchor position would leave a tiny jog (T-0059). The end keeps the path's line.
+    /// rounded anchor position would leave a tiny jog (T-0059). A tip just inside the box is cut back to the side (T-0065).
+    /// The end keeps the path's line.
     /// </summary>
     private static Path? Straight(Terminal start, List<Terminal> goals, List<Obstacle> all, Rect target)
     {
@@ -175,7 +176,10 @@ internal sealed class GridRouter : IEdgeRouter
                 Dir.Left => (a.X - tip.X, tip.Y - a.Y),
                 _ => (tip.X - a.X, tip.Y - a.Y),
             };
-            if (along < -Eps || Math.Abs(across) > 1 || start.Dir == Opposite(goal.Dir))
+            // A tip that ran through the side into the box (a rounded Draw, T-0065) is cut back to the side.
+            var overshoot = along < -Eps && start.Dir == goal.Dir && Inside(target, tip)
+                && Length(start.Prefix[^2], tip) > -along + Eps;
+            if ((along < -Eps && !overshoot) || Math.Abs(across) > 1 || start.Dir == Opposite(goal.Dir))
             {
                 continue;
             }
@@ -188,6 +192,11 @@ internal sealed class GridRouter : IEdgeRouter
             if (!onSide)
             {
                 continue;
+            }
+
+            if (overshoot)
+            {
+                return new Path([.. start.Prefix.SkipLast(1), end], start.Prefix.Count);
             }
 
             if (along < Eps)

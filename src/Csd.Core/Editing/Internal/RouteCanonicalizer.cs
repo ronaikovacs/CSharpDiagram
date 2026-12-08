@@ -41,7 +41,7 @@ internal static class RouteCanonicalizer
     public static IReadOnlyList<Point> ClipToBoxes(IReadOnlyList<Point> points, Rect source, Rect? target)
     {
         // Only a path that goes more than one unit into a box counts; one along its border does not.
-        static Rect Inner(Rect r) => new(r.X + 1, r.Y + 1, Math.Max(0, r.Width - 2), Math.Max(0, r.Height - 2));
+        static Rect Inner(Rect r) => new(r.X + 1 + Eps, r.Y + 1 + Eps, Math.Max(0, r.Width - 2 - (2 * Eps)), Math.Max(0, r.Height - 2 - (2 * Eps)));
         var clipped = points.ToList();
         var last = Enumerable.Range(0, clipped.Count - 1).LastOrDefault(i => Clip(clipped[i], clipped[i + 1], Inner(source)) is not null, -1);
         if (last >= 0 && Clip(clipped[last], clipped[last + 1], source) is { } exit && !(last == clipped.Count - 2 && exit.T1 >= 1 - Eps))

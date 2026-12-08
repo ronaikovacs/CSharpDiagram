@@ -120,7 +120,7 @@ internal sealed class GridRouter : IEdgeRouter
     private static Path? RouteOne(Request r, List<Obstacle> all, Occupancy occupied, double window, bool tight)
     {
         var (starts, goals) = Terminals(r, all);
-        if (r.Draw is not null && Straight(starts[0], goals, all) is { } straight)
+        if (r.Draw is not null && Straight(starts[0], goals, all, r.Target) is { } straight)
         {
             return straight;
         }
@@ -162,7 +162,7 @@ internal sealed class GridRouter : IEdgeRouter
     /// when nothing is in the way. Nearer than the stub, routing to the stub would turn back and form a hook; farther, a
     /// rounded anchor position would leave a tiny jog (T-0059). The end keeps the path's line.
     /// </summary>
-    private static Path? Straight(Terminal start, List<Terminal> goals, List<Obstacle> all)
+    private static Path? Straight(Terminal start, List<Terminal> goals, List<Obstacle> all, Rect target)
     {
         var tip = start.Stub;
         foreach (var goal in goals.OrderBy(g => g.Penalty))
@@ -180,7 +180,21 @@ internal sealed class GridRouter : IEdgeRouter
                 continue;
             }
 
+            // The end stays on the side; a tip already on the border ends there.
             var end = goal.Dir is Dir.Up or Dir.Down ? a with { X = tip.X } : a with { Y = tip.Y };
+            var onSide = goal.Dir is Dir.Up or Dir.Down
+                ? end.X >= target.X - Eps && end.X <= target.X + target.Width + Eps
+                : end.Y >= target.Y - Eps && end.Y <= target.Y + target.Height + Eps;
+            if (!onSide)
+            {
+                continue;
+            }
+
+            if (along < Eps)
+            {
+                return new Path([.. start.Prefix], start.Prefix.Count);
+            }
+
             if (along < Margin - Eps || !all.Any(o => HitsInterior(o.Raw, tip, end)))
             {
                 return new Path([.. start.Prefix, end], start.Prefix.Count);

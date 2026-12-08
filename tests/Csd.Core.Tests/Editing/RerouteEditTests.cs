@@ -237,4 +237,27 @@ public class RerouteEditTests
         Assert.Equal(4, points.Count);
         Assert.Equal(points[^2].Y, points[^1].Y);
     }
+
+    [Fact]
+    public void ADrawEndingOnTheTargetBorderHasNoRepeatedEnd()
+    {
+        var text = Head + "[Position(0, 0)] class T { [From(Side.Bottom), Draw(76)] public L L { get; } } [Position(0, 100)] class L { }";
+
+        var points = EdgeOf(text).Points;
+
+        Assert.Equal(2, points.Count);
+        Assert.Equal(100, points[^1].Y);
+    }
+
+    [Fact]
+    public void AStraightEndNeverLeavesTheTargetSide()
+    {
+        var text = Head + "[Position(0, 0)] class T { [From(Side.Right, 0), Draw(150), To(Side.Left, 0)] public L L { get; } } [Position(400, 1)] class L { }";
+        var l = BoundsOf(text, "S.L");
+
+        var end = EdgeOf(text).Points[^1];
+
+        Assert.Equal(l.X, end.X);
+        Assert.InRange(end.Y, l.Y, l.Y + l.Height);
+    }
 }

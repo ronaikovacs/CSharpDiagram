@@ -128,7 +128,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 |---|---|---|---|---|---|
 | [T-0057](T-0057-release-vsix.md) | chore | Release workflow: VSIX on GitHub Releases | done | medium | — |
 | [T-0058](T-0058-untrusted-workspaces.md) | bug | Extension inactive in untrusted folders | done | high | — |
-| [T-0059](T-0059-line-end-editing.md) | bug | Line ends: change side, end segments, snapping | review | high | — |
+| [T-0059](T-0059-line-end-editing.md) | bug | Line ends: change side, end segments, snapping | done | high | — |
 
 ## Bugs
 

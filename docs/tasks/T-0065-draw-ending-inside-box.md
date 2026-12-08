@@ -3,7 +3,7 @@ id: T-0065
 type: bug
 phase: 99-maintenance
 module: diagram
-status: review
+status: done
 priority: high
 depends-on: [T-0064]
 ---

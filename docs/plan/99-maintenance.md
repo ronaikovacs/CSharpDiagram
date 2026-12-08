@@ -52,6 +52,7 @@ git push origin v0.1.0
 | D-93 | A dragged middle segment snaps onto the line of another parallel segment of the same route within the snap tolerance (D-86), so collapsing two segments is exact. | Canvas |
 | D-94 | Moving a box adapts the drawn routes of its lines (app-decisions *Route editing*); the canvas sends `batch [moveBox, rerouteEdge…]` as one undo step and shows the adapted routes while dragging (replaces D-48's simple paths for lines with a drawn route). The step goes 10 units past the end's marker (or 10 units from the box without one). An end segment that would get shorter than that keeps its length and the corner after it moves with the box instead. A line attached to the box at both ends moves with it unchanged. | Canvas |
 | D-95 | A drawn route whose last segment ends inside the target box, entering through the side the end is fixed to, is cut back to that side (a rounded `Draw` can end half a unit inside). Before, the router turned back out and in again, drawing a second end. | Diagram |
+| D-96 | A drawn route that stops on a fixed `To` side, or nearer to it than the router's stub (12 units), goes straight in where it meets the side, even when that is off the `To` position (a moved box shifts the position). Before, the router turned back to the stub, drawing a second end. Free ends keep the one-unit rule, so `rerouteEdge` still writes `To` only when needed (D-40). The last segment must run into the side, and `to.position` stays the written value, not the drawn end. | Diagram |
 
 ## Agents and handoffs
 

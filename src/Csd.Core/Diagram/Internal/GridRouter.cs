@@ -120,7 +120,7 @@ internal sealed class GridRouter : IEdgeRouter
     private static Path? RouteOne(Request r, List<Obstacle> all, Occupancy occupied, double window, bool tight)
     {
         var (starts, goals) = Terminals(r, all);
-        if (r.Draw is not null && Straight(starts[0], goals, all, r.Target) is { } straight)
+        if (r.Draw is not null && Straight(starts[0], goals, all, r.Target, r.To is not null) is { } straight)
         {
             return straight;
         }
@@ -158,12 +158,12 @@ internal sealed class GridRouter : IEdgeRouter
     }
 
     /// <summary>
-    /// A <c>Draw</c> path that already ends in front of a goal anchor and in line with it (within one unit) goes straight in
-    /// when nothing is in the way. Nearer than the stub, routing to the stub would turn back and form a hook; farther, a
-    /// rounded anchor position would leave a tiny jog (T-0059). A tip just inside the box is cut back to the side (T-0065).
-    /// The end keeps the path's line.
+    /// A <c>Draw</c> path that already ends in front of a goal anchor and in line with it (within one unit, or anywhere on a
+    /// fixed side when nearer than the stub, T-0066) goes straight in when nothing is in the way. Nearer than the stub, routing
+    /// to the stub would turn back and form a hook; farther, a rounded anchor position would leave a tiny jog (T-0059). A tip
+    /// just inside the box is cut back to the side (T-0065). The end keeps the path's line.
     /// </summary>
-    private static Path? Straight(Terminal start, List<Terminal> goals, List<Obstacle> all, Rect target)
+    private static Path? Straight(Terminal start, List<Terminal> goals, List<Obstacle> all, Rect target, bool fixedEnd)
     {
         var tip = start.Stub;
         foreach (var goal in goals.OrderBy(g => g.Penalty))
@@ -179,7 +179,9 @@ internal sealed class GridRouter : IEdgeRouter
             // A tip that ran through the side into the box (a rounded Draw, T-0065) is cut back to the side.
             var overshoot = along < -Eps && start.Dir == goal.Dir && Inside(target, tip)
                 && Length(start.Prefix[^2], tip) > -along + Eps;
-            if ((along < -Eps && !overshoot) || Math.Abs(across) > 1 || start.Dir == Opposite(goal.Dir))
+            // Nearer than the stub to a fixed end, the path keeps its line wherever it meets the side (T-0066), as a moved
+            // box leaves it off the anchor; otherwise only within one unit, so a free end still finds its best side.
+            if ((along < -Eps && !overshoot) || (Math.Abs(across) > 1 && (along >= Margin - Eps || !fixedEnd || start.Dir != goal.Dir)) || start.Dir == Opposite(goal.Dir))
             {
                 continue;
             }

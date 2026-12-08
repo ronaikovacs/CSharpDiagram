@@ -114,6 +114,26 @@ public class RoutingTests
         Assert.Equal(Side.Left, edge.To.Side);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(5)]
+    public void DrawNearTheTargetSideBesideItsAnchorGoesStraightIn(int gap)
+    {
+        // T-0066: the Draw meets the side away from the fixed To; routing to the stub would form a hook.
+        const string Boxes = "[Position(100, 300)] class T { [From(Side.Top, 0.5), To(Side.Bottom, 0.7), Draw(LEN)] public L L { get; } } [Position(100, 100)] class L {}";
+        var plain = Build(Boxes.Replace("Draw(LEN)", "Draw(1)", StringComparison.Ordinal)).Model;
+        var (source, target) = (plain.Boxes[0].Bounds, plain.Boxes[1].Bounds);
+        var length = (int)Math.Floor(source.Y - (target.Y + target.Height)) - gap;
+
+        var edge = Build(Boxes.Replace("LEN", length.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)).Model.Edges.Single();
+
+        Assert.Equal(gap == 0 ? 2 : 3, edge.Points.Count);
+        Assert.Equal(edge.Points[0].X, edge.Points[^1].X, 3);
+        Assert.Equal(target.Y + target.Height, edge.Points[^1].Y, 3);
+        Assert.InRange(edge.Points[^1].X, target.X, target.X + target.Width);
+        Assert.True(Math.Abs(edge.Points[^1].X - (target.X + (target.Width * 0.7))) > 1);
+    }
+
     [Fact]
     public void DrawWithoutFromIsRoutedAutomatically()
     {

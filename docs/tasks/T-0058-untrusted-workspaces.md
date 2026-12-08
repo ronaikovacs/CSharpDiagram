@@ -3,7 +3,7 @@ id: T-0058
 type: bug
 phase: 99-maintenance
 module: vscode
-status: review
+status: done
 priority: high
 depends-on: []
 ---

@@ -165,7 +165,7 @@ Per open diagram: the webview panel, its `DiagramSession` (metrics, last model a
 | D-65 | Activation also on `workspaceContains:**/*.csd`. | VS Code |
 | D-66 | `activate` returns a test API only in test mode (sessions, messages sent to the canvas, engine pid). | VS Code |
 | D-67 | The integration tests run in CI: own Linux job with `xvfb-run`. | VS Code |
-| D-84 | The extension runs fully in untrusted folders (Restricted Mode), `capabilities.untrustedWorkspaces.supported: true`: the engine only parses text, never builds or runs code, and no setting names a program to start (the runtime comes from the .NET Install Tool). Added 2026-12-08 after the v0.1.0 test (T-0058). | VS Code |
+| D-84 | The extension runs fully in untrusted folders (Restricted Mode), `capabilities.untrustedWorkspaces.supported: true`: the engine only parses text, never builds or runs code, and its working directory is its own folder; CSD's settings are layout values only. The `dotnet` path comes from the .NET Install Tool, which restricts its own path settings (`existingDotnetPath`, …) in Restricted Mode (checked with 3.2.0; older versions not checked). A future setting that names a path or program must be listed in `restrictedConfigurations`. Added 2026-12-08 after the v0.1.0 test (T-0058). | VS Code |
 
 ## Tasks
 

@@ -66,8 +66,32 @@ internal static class AccessHandlers
             throw EditFailure.Invalid($"The access of '{member.Name}' cannot be changed.");
         }
 
+        CheckModifiers(declaration, member.Name, access);
         CheckContainer(type, access);
         return declaration;
+    }
+
+    /// <summary>Access C# rejects because of the member's other modifiers or its accessors (CS0621, CS0507, CS0273, CS8799).</summary>
+    private static void CheckModifiers(MemberDeclarationSyntax declaration, string name, Access access)
+    {
+        var modifiers = declaration.Modifiers;
+        if (modifiers.Any(SyntaxKind.OverrideKeyword) || modifiers.Any(SyntaxKind.PartialKeyword))
+        {
+            throw EditFailure.Invalid($"The access of '{name}' follows its base or other part; change it there.");
+        }
+
+        if (access == Access.Private && (modifiers.Any(SyntaxKind.AbstractKeyword) || modifiers.Any(SyntaxKind.VirtualKeyword)))
+        {
+            throw EditFailure.Invalid($"'{name}' is abstract or virtual and cannot be private.");
+        }
+
+        var accessors = declaration is BasePropertyDeclarationSyntax { AccessorList: { } list } ? list.Accessors : default;
+        var restricted = accessors.SelectMany(a => a.Modifiers).Where(m => AccessKinds.Contains(m.Kind())).Select(m => m.Kind()).ToList();
+        var widerThanPrivate = restricted.All(k => k == SyntaxKind.PrivateKeyword) || (restricted.Count == 2 && restricted.Contains(SyntaxKind.PrivateKeyword));
+        if (restricted.Count > 0 && access != Access.Public && (access == Access.Private || !widerThanPrivate))
+        {
+            throw EditFailure.Invalid($"An accessor of '{name}' has its own access; the property must stay wider than it.");
+        }
     }
 
     private static void CheckContainer(TypeDecl container, Access access)
@@ -75,11 +99,6 @@ internal static class AccessHandlers
         if (access == Access.Protected && (container.Kind is TypeKind.Struct or TypeKind.RecordStruct || container.IsStatic))
         {
             throw EditFailure.Invalid("Protected is not allowed in a struct or a static class.");
-        }
-
-        if (container.Kind == TypeKind.Interface && access != Access.Public)
-        {
-            throw EditFailure.Invalid("Types nested in an interface stay public.");
         }
     }
 

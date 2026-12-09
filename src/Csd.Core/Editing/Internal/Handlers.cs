@@ -29,6 +29,7 @@ internal static class Handlers
         [typeof(SetDependenciesEdit)] = (e, c) => SettingsHandlers.SetDependencies((SetDependenciesEdit)e, c),
         [typeof(SetScopeEdit)] = (e, c) => SettingsHandlers.SetScope((SetScopeEdit)e, c),
         [typeof(SetAccessEdit)] = (e, c) => AccessHandlers.SetAccess((SetAccessEdit)e, c),
+        [typeof(SetTypeKindEdit)] = (e, c) => KindHandlers.SetTypeKind((SetTypeKindEdit)e, c),
     };
 
     /// <summary>The text after <paramref name="edit"/>.</summary>

@@ -58,6 +58,7 @@ public class GoldenEditTests
             Assert.Equal([DependencySourceKind.Parameter, DependencySourceKind.ReturnType], m.Settings.Dependencies)),
         ("setScope", new SetScopeEdit([Ns + "*"], [Ns + "AppConfig"]), m => Assert.Equal([Ns + "AppConfig"], m.Settings.Exclude)),
         ("setAccess", new SetAccessEdit(Application + "::_factory", Access.Protected), m => Assert.Equal(Access.Protected, Edge(m, Association).Access)),
+        ("setTypeKind", new SetTypeKindEdit(Application, TypeShape.AbstractClass), m => Assert.Equal(TypeShape.AbstractClass, Box(m, Application).Shape)),
         ("batch", new BatchEdit([new MoveBoxEdit(Ns + "WinFactory", 400, 260), new MoveBoxEdit(Ns + "MacFactory", 680, 260)]), m =>
             Assert.Equal((400d, 680d), (Box(m, Ns + "WinFactory").Bounds.X, Box(m, Ns + "MacFactory").Bounds.X))),
     ];
@@ -111,7 +112,7 @@ public class GoldenEditTests
 
         static IEnumerable<CanvasEdit> Flatten(CanvasEdit e) => e is BatchEdit b ? b.Edits.SelectMany(Flatten).Prepend(e) : [e];
         // Phase 11 edit kinds get their golden cases with their handlers (T-0070, T-0072, T-0074, T-0076); each task removes its kinds here.
-        Type[] pending = [typeof(SetTypeKindEdit), typeof(RenameMemberEdit), typeof(SetMultiplicityEdit)];
+        Type[] pending = [typeof(RenameMemberEdit), typeof(SetMultiplicityEdit)];
         kinds.ExceptWith(pending);
         Assert.Subset(Cases.SelectMany(c => Flatten(c.Edit)).Select(e => e.GetType()).ToHashSet(), kinds);
     }

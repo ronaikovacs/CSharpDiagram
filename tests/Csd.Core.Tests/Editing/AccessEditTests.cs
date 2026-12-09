@@ -73,6 +73,26 @@ public class AccessEditTests
         Assert.Equal(ErrorCodes.InvalidEdit, Fail(Text, new SetAccessEdit(element, access)).Code);
     }
 
+    [Theory]
+    [InlineData("abstract class C { public abstract void M(); }", "S.C::M()", Access.Private)]
+    [InlineData("class C { public virtual void M() { } }", "S.C::M()", Access.Private)]
+    [InlineData("class B { public virtual void M() { } } class C : B { public override void M() { } }", "S.C::M()", Access.Internal)]
+    [InlineData("class C { public int X { get; protected set; } }", "S.C::X", Access.Protected)]
+    [InlineData("class C { public int X { get; private set; } }", "S.C::X", Access.Private)]
+    [InlineData("partial class C { public partial void M(); public partial void M() { } }", "S.C::M()", Access.Internal)]
+    public void AccessCSharpRejectsIsRejected(string types, string element, Access access)
+    {
+        Assert.Equal(ErrorCodes.InvalidEdit, Fail($"namespace S;\n{types}\n", new SetAccessEdit(element, access)).Code);
+    }
+
+    [Fact]
+    public void APropertyStaysWiderThanAPrivateAccessor()
+    {
+        const string text = "namespace S;\nabstract class C { public abstract int X { get; private set; } }\n";
+
+        Assert.Equal(text.Replace("public abstract", "protected abstract", StringComparison.Ordinal), Apply(text, new SetAccessEdit("S.C::X", Access.Protected)));
+    }
+
     [Fact]
     public void ExplicitInterfaceImplementationsAreRejected()
     {

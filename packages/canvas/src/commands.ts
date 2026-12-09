@@ -1,5 +1,5 @@
 // Context-menu entries per target (D-49) → edits, host messages, text prompts or local view actions.
-import type { Access, CanvasEdit, CanvasMessage, DiagramModel, MemberEdgeKind, Point } from "@csd/contract";
+import type { Access, CanvasEdit, TypeShape, CanvasMessage, DiagramModel, MemberEdgeKind, Point } from "@csd/contract";
 import type { HitTarget } from "./gestures.js";
 
 export type MenuAction =
@@ -26,6 +26,17 @@ export interface SubmenuItem {
 
 /** A plain entry, a submenu holding a grid of colour swatches (D-99), a text submenu, or a separator. */
 export type MenuEntry = { label: string; action: MenuAction } | { label: string; swatches: Swatch[] } | { label: string; items: SubmenuItem[] } | "separator";
+
+/** *Kind ▸* (D-103): kinds that keep the members. */
+const SHAPES: readonly { shape: TypeShape; label: string }[] = [
+  { shape: "class", label: "Class" },
+  { shape: "abstractClass", label: "Abstract Class" },
+  { shape: "staticClass", label: "Static Class" },
+  { shape: "interface", label: "Interface" },
+  { shape: "struct", label: "Struct" },
+  { shape: "record", label: "Record" },
+  { shape: "recordStruct", label: "Record Struct" },
+];
 
 const ACCESS: readonly Access[] = ["public", "private", "protected", "internal"];
 
@@ -106,6 +117,14 @@ export function menuFor(model: DiagramModel, target: HitTarget | undefined, at: 
           action: { kind: "edit", edit: p.color === undefined ? { kind: "setColor", box: box.id } : { kind: "setColor", box: box.id, color: p.color } },
         })),
       },
+      ...(box.shape === undefined
+        ? []
+        : [
+            {
+              label: "Kind",
+              items: SHAPES.map((s) => ({ label: s.label, checked: s.shape === box.shape, action: { kind: "edit", edit: { kind: "setTypeKind", box: box.id, shape: s.shape } } })),
+            } satisfies MenuEntry,
+          ]),
       accessibility(box.id, box.access),
       "separator",
       ...hiddenMembers.map((hidden): MenuEntry => ({ label: `Show ${hidden.name}`, action: { kind: "edit", edit: { kind: "show", element: hidden.id } } })),
@@ -139,7 +158,7 @@ export function menuFor(model: DiagramModel, target: HitTarget | undefined, at: 
       }
 
       entries.push("separator");
-      if (edge.access !== undefined) {
+      if (edge.access !== undefined && model.boxes.find((b) => b.id === edge.source)?.kind !== "interface") {
         entries.push(accessibility(member, edge.access));
       }
 

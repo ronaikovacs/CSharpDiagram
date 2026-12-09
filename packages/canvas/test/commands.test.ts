@@ -55,11 +55,34 @@ describe("menuFor", () => {
     expect(edgeItems[0]!.action).toEqual({ kind: "edit", edit: { kind: "setAccess", element: edge.member, access: "public" } });
   });
 
+  it("boxes with a shape have a Kind submenu; enums do not (D-103)", () => {
+    const app = model.boxes.find((b) => b.id === `${NS}Application`)!;
+    const kind = menuFor(model, { id: app.id, part: "box" }, at).find((e) => e !== "separator" && "items" in e && e.label === "Kind") as
+      | { items: { label: string; checked: boolean; action: unknown }[] }
+      | undefined;
+    expect(kind?.items.map((i) => i.label)).toEqual(["Class", "Abstract Class", "Static Class", "Interface", "Struct", "Record", "Record Struct"]);
+    expect(kind?.items.filter((i) => i.checked).map((i) => i.label)).toEqual(["Class"]);
+    expect(kind?.items[5]!.action).toEqual({ kind: "edit", edit: { kind: "setTypeKind", box: app.id, shape: "record" } });
+
+    const asEnum = {
+      ...model,
+      boxes: model.boxes.map((b) => {
+        if (b.id !== app.id) {
+          return b;
+        }
+
+        const { shape: _, ...rest } = b;
+        return { ...rest, kind: "enum" as const };
+      }),
+    };
+    expect(labels(menuFor(asEnum, { id: app.id, part: "box" }, at))).not.toContain("Kind");
+  });
+
   it("protected internal shows as protected; interface members have no Accessibility", () => {
     const app = model.boxes.find((b) => b.id === `${NS}Application`)!;
     const odd = { ...model, boxes: model.boxes.map((b) => (b.id === app.id ? { ...b, access: "protectedInternal" as const } : b)) };
     const menu = menuFor(odd, { id: app.id, part: "box" }, at);
-    const items = (menu.find((e) => e !== "separator" && "items" in e) as { items: { label: string; checked: boolean }[] }).items;
+    const items = (menu.find((e) => e !== "separator" && "items" in e && e.label === "Accessibility") as { items: { label: string; checked: boolean }[] }).items;
     expect(items.filter((i) => i.checked).map((i) => i.label)).toEqual(["Protected"]);
 
     const iface = model.boxes.find((b) => b.kind === "interface" && b.compartments.length > 0)!;

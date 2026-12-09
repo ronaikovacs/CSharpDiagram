@@ -3,7 +3,7 @@ id: T-0069
 type: task
 phase: 11-diagram-authoring
 module: contracts
-status: review
+status: done
 priority: high
 depends-on: []
 ---

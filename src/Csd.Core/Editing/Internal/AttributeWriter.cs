@@ -41,6 +41,28 @@ internal static class AttributeWriter
         return EnsureUsing(Apply(target, change));
     }
 
+    /// <summary>
+    /// Sets a file setting (diagram-contract 5.2): one attribute in the first <c>[diagram: …]</c> list, none in the other lists.
+    /// An attribute already in the first list keeps its place; otherwise it is added there (a list is added when there is none).
+    /// </summary>
+    public static string SetFileSetting(string text, Func<A, bool> match, string name, string? arguments)
+    {
+        var target = Target.Of(text, Owner.FileLevel);
+        var existing = target.Attributes.FirstOrDefault(match);
+        if (existing is null || target.Model.File.Lists.Count == 0 || existing.Syntax.Parent != target.Model.File.Lists[0])
+        {
+            return Add(RemoveAll(text, Owner.FileLevel, match), Owner.FileLevel, name, arguments);
+        }
+
+        text = Replace(target, existing.Syntax, name, arguments, null);
+        while (Target.Of(text, Owner.FileLevel).Attributes.Count(match) > 1)
+        {
+            text = RemoveAt(text, Owner.FileLevel, match, 1);
+        }
+
+        return text;
+    }
+
     /// <summary>Removes every attribute matching <paramref name="match"/>; the text is unchanged if there is none.</summary>
     public static string RemoveAll(string text, Owner owner, Func<A, bool> match)
     {

@@ -65,5 +65,14 @@ export const CANVAS_CSS = `
 .csd-swatch:hover { outline: 2px solid var(--vscode-focusBorder, var(--csd-accent)); outline-offset: 1px; }
 .csd-swatch-checked { border: 2px solid var(--vscode-focusBorder, var(--csd-accent)); }
 .csd-swatch-none { background: linear-gradient(to top right, transparent 46%, var(--csd-line) 46%, var(--csd-line) 54%, transparent 54%); }
+.csd-settings { padding: 8px 12px; width: 320px; box-sizing: border-box; }
+.csd-settings-heading { font-weight: 600; margin-bottom: 8px; }
+.csd-settings-row { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.csd-settings input:not([type]), .csd-settings select, .csd-settings textarea { font: inherit; box-sizing: border-box; width: 100%;
+  background: var(--vscode-input-background, var(--csd-box)); color: var(--vscode-input-foreground, var(--csd-fg));
+  border: 1px solid var(--vscode-input-border, var(--csd-line)); }
+.csd-settings fieldset { border: 1px solid var(--csd-line); margin: 0 0 8px; padding: 4px 8px; display: flex; flex-direction: column; gap: 2px; }
+.csd-settings small { opacity: 0.75; }
+.csd-settings-buttons { display: flex; gap: 8px; justify-content: flex-end; }
 .csd-menu-separator { height: 1px; margin: 4px 0; background: var(--vscode-menu-separatorBackground, var(--csd-line)); }
 `;

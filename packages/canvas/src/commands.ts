@@ -6,7 +6,8 @@ export type MenuAction =
   | { kind: "edit"; edit: CanvasEdit }
   | { kind: "message"; message: CanvasMessage }
   | { kind: "prompt"; title: string; initial: string; edit: (text: string) => CanvasEdit }
-  | { kind: "fit" };
+  | { kind: "fit" }
+  | { kind: "settings" };
 
 /** One colour of a swatch grid (D-99). */
 export interface Swatch {
@@ -128,6 +129,7 @@ export function menuFor(model: DiagramModel, target: HitTarget | undefined, at: 
     "separator",
     ...model.hidden.map((hidden): MenuEntry => ({ label: `Show ${hidden.name}`, action: { kind: "edit", edit: { kind: "show", element: hidden.id } } })),
     ...(model.hidden.length > 0 ? ["separator" as const] : []),
+    { label: "Diagram Settings…", action: { kind: "settings" } },
     { label: "Open as Code", action: { kind: "message", message: { type: "openAsCode" } } },
     { label: "Export as SVG…", action: { kind: "message", message: { type: "export", format: "svg" } } },
   ];

@@ -52,6 +52,11 @@ public class GoldenEditTests
         }),
         ("hide", new HideEdit(Application + "::CreateUI()"), m => Assert.Contains(m.Hidden, h => h.Id == Application + "::CreateUI()")),
         ("show", new BatchEdit([new HideEdit(Ns + "AppConfig"), new ShowEdit(Ns + "AppConfig")]), m => Assert.Contains(m.Boxes, b => b.Id == Ns + "AppConfig")),
+        ("setTitle", new SetTitleEdit("Widgets"), m => Assert.Equal("Widgets", m.Title)),
+        ("setMemberStyle", new SetMemberStyleEdit(MemberStyle.CSharp), m => Assert.Equal(MemberStyle.CSharp, m.Settings.MemberStyle)),
+        ("setDependencies", new SetDependenciesEdit([DependencySourceKind.Parameter, DependencySourceKind.ReturnType]), m =>
+            Assert.Equal([DependencySourceKind.Parameter, DependencySourceKind.ReturnType], m.Settings.Dependencies)),
+        ("setScope", new SetScopeEdit([Ns + "*"], [Ns + "AppConfig"]), m => Assert.Equal([Ns + "AppConfig"], m.Settings.Exclude)),
         ("batch", new BatchEdit([new MoveBoxEdit(Ns + "WinFactory", 400, 260), new MoveBoxEdit(Ns + "MacFactory", 680, 260)]), m =>
             Assert.Equal((400d, 680d), (Box(m, Ns + "WinFactory").Bounds.X, Box(m, Ns + "MacFactory").Bounds.X))),
     ];
@@ -105,7 +110,7 @@ public class GoldenEditTests
 
         static IEnumerable<CanvasEdit> Flatten(CanvasEdit e) => e is BatchEdit b ? b.Edits.SelectMany(Flatten).Prepend(e) : [e];
         // Phase 11 edit kinds get their golden cases with their handlers (T-0070, T-0072, T-0074, T-0076); each task removes its kinds here.
-        Type[] pending = [typeof(SetTitleEdit), typeof(SetMemberStyleEdit), typeof(SetDependenciesEdit), typeof(SetScopeEdit), typeof(SetAccessEdit), typeof(SetTypeKindEdit), typeof(RenameMemberEdit), typeof(SetMultiplicityEdit)];
+        Type[] pending = [typeof(SetAccessEdit), typeof(SetTypeKindEdit), typeof(RenameMemberEdit), typeof(SetMultiplicityEdit)];
         kinds.ExceptWith(pending);
         Assert.Subset(Cases.SelectMany(c => Flatten(c.Edit)).Select(e => e.GetType()).ToHashSet(), kinds);
     }

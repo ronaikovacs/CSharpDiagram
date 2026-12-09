@@ -6,6 +6,7 @@ import { GestureController, type HitTarget } from "./gestures.js";
 import { measureMetrics } from "./metrics.js";
 import { renderModel, type Provisional } from "./render.js";
 import { keepExisting, select } from "./selection.js";
+import { DEPENDENCY_SOURCES, formOf, settingsEdit } from "./settingsForm.js";
 import { CANVAS_CSS } from "./styles.js";
 import { toDom } from "./svg.js";
 import { fit, IDENTITY, pan, PanDrag, pansWith, toDiagram, transform, zoomAt, type Viewport } from "./viewport.js";
@@ -164,6 +165,9 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
       case "prompt":
         showPrompt(action.title, action.initial, (text) => bridge.sendEdit(action.edit(text)));
         break;
+      case "settings":
+        showSettings();
+        break;
     }
   }
 
@@ -241,6 +245,114 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
     menu.append(label, input, document.createElement("br"), ok, cancel);
     root.appendChild(menu);
     input.focus();
+  }
+
+  /** Diagram Settings (T-0071): OK sends the changed settings as one batch; Cancel and Escape send nothing. */
+  function showSettings(): void {
+    const model = bridge.model;
+    if (model === undefined) {
+      return;
+    }
+
+    closeMenu();
+    const form = formOf(model);
+    menu = document.createElement("div");
+    menu.className = "csd-menu csd-settings";
+    menu.style.left = "16px";
+    menu.style.top = "16px";
+    const field = (label: string, control: HTMLElement, hint?: string) => {
+      const row = document.createElement("label");
+      row.className = "csd-settings-row";
+      const caption = document.createElement("span");
+      caption.textContent = label;
+      row.append(caption, control);
+      if (hint !== undefined) {
+        const small = document.createElement("small");
+        small.textContent = hint;
+        row.append(small);
+      }
+
+      return row;
+    };
+    const heading = document.createElement("div");
+    heading.className = "csd-settings-heading";
+    heading.textContent = "Diagram Settings";
+    const title = document.createElement("input");
+    title.value = form.title;
+    const style = document.createElement("select");
+    for (const [value, label] of [["uml", "UML (+ Name : string)"], ["cSharp", "C# (+ string Name { get; set; })"]] as const) {
+      style.add(new Option(label, value, false, form.memberStyle === value));
+    }
+
+    const sources = document.createElement("fieldset");
+    const legend = document.createElement("legend");
+    legend.textContent = "Show dependencies from";
+    sources.append(legend);
+    const boxes = DEPENDENCY_SOURCES.map((s) => {
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = form.dependencies.includes(s.kind);
+      const row = document.createElement("label");
+      row.append(box, ` ${s.label}`);
+      sources.append(row);
+      return { kind: s.kind, box };
+    });
+    if (model.settings.scopedDependencies) {
+      const note = document.createElement("small");
+      note.textContent = "Some types, methods or parameters set their own dependencies in the code; those stay as they are.";
+      sources.append(note);
+    }
+
+    const lines = (text: string) => {
+      const area = document.createElement("textarea");
+      area.rows = 2;
+      area.value = text;
+      return area;
+    };
+    const include = lines(form.include);
+    const exclude = lines(form.exclude);
+    const ok = document.createElement("button");
+    ok.textContent = "OK";
+    const cancel = document.createElement("button");
+    cancel.textContent = "Cancel";
+    ok.addEventListener("click", () => {
+      const edit = settingsEdit(model, {
+        title: title.value,
+        memberStyle: style.value === "cSharp" ? "cSharp" : "uml",
+        dependencies: boxes.filter((b) => b.box.checked).map((b) => b.kind),
+        include: include.value,
+        exclude: exclude.value,
+      });
+      closeMenu();
+      if (edit !== undefined) {
+        bridge.sendEdit(edit);
+      }
+    });
+    cancel.addEventListener("click", closeMenu);
+    menu.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeMenu();
+      } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey || !(e.target instanceof HTMLTextAreaElement))) {
+        ok.click();
+      }
+    });
+    const buttons = document.createElement("div");
+    buttons.className = "csd-settings-buttons";
+    buttons.append(ok, cancel);
+    const scopeHint = "One pattern per line, e.g. Shop.Orders.*; used by the next Update from Code.";
+    menu.append(
+      heading,
+      field("Title", title),
+      field("Members", style),
+      sources,
+      field("Include types", include, scopeHint),
+      field("Exclude types", exclude),
+      buttons,
+    );
+    root.appendChild(menu);
+    menu.style.maxHeight = `${root.clientHeight - 32}px`;
+    menu.style.overflowY = "auto";
+    title.focus();
   }
 
   const onPointerDown = (e: PointerEvent) => {

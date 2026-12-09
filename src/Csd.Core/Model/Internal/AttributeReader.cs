@@ -174,8 +174,10 @@ internal sealed class AttributeReader(IReadOnlyList<UsingDirective> usings, IRea
                 return End(args, 3, new A.Label(syntax, AttributeArguments.String(args.Required(0, "text")), AttributeArguments.Int(args.Required(1, "x")), AttributeArguments.Int(args.Required(2, "y"))));
             case "Label":
                 // D-108: in 0.2 the role name is the member name; Label keeps only the offset.
-                if (args.HasNamed("text") || args.First is LiteralExpressionSyntax { RawKind: (int)SyntaxKind.StringLiteralExpression })
+                // The 0.1 form: a text argument by name, or three positional arguments.
+                if (args.HasNamed("text") || args.Get(2, "\0") is not null)
                 {
+                    _ = args.Get(0, "text");
                     Warn(syntax.Span, RemovedInFormat, $"'Label' takes no text in format {Format}; the member name is shown. The text is ignored.");
                     return End(args, 3, new A.Label(syntax, null, AttributeArguments.Int(args.Required(1, "x")), AttributeArguments.Int(args.Required(2, "y"))));
                 }

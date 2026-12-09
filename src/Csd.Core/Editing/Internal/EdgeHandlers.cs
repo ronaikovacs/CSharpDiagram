@@ -89,7 +89,7 @@ internal static class EdgeHandlers
             case MemberEdgeKind.None:
                 // At most one kind attribute per member (csd-syntax 4.3): NoEdge replaces it.
                 return AttributeWriter.Add(AttributeWriter.RemoveAll(c.Text, e.Owner, Kind), e.Owner, "NoEdge", null);
-            case MemberEdgeKind.Association when existing is { Syntax.ArgumentList.Arguments.Count: > 0 }:
+            case MemberEdgeKind.Association when existing is { Syntax.ArgumentList.Arguments.Count: > 0 } && c.Model.File.Format == "0.1":
                 // Multiplicities stay: Composition("1..*") → Association("1..*") (diagram-contract 5.2).
                 return AttributeWriter.Rename(c.Text, e.Owner, Kind, "Association");
             case MemberEdgeKind.Association:

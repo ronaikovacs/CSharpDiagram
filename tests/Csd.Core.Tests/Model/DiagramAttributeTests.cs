@@ -163,6 +163,35 @@ public class DiagramAttributeTests
         Assert.Equal((kind, multiplicity, owner), (edge.Kind, edge.Multiplicity, edge.OwnerMultiplicity));
     }
 
+    [Theory]
+    [InlineData("Label(10, -5)", null)]
+    [InlineData("Label(x: 10, y: -5)", null)]
+    [InlineData("Csd.Label(10, -5)", null)]
+    [InlineData("Label(\"buyer\", 10, -5)", "CSD0014")]
+    [InlineData("Label(text: \"buyer\", x: 10, y: -5)", "CSD0014")]
+    [InlineData("Label(nameof(T), 10, -5)", "CSD0014")]
+    [InlineData("Composition(ownerMultiplicity: \"1\")", "CSD0014")]
+    public void Format02MemberAttributes(string attribute, string? code)
+    {
+        var model = Parse($"{Using}class T {{ [{attribute}] public Customer Customer {{ get; }} }}");
+
+        Assert.Equal(code is null ? [] : [code], model.Diagnostics.Select(d => d.Code));
+        if (Assert.Single(model.FindType("T")!.Members[0].Attributes) is A.Label label)
+        {
+            Assert.Equal((null, 10, -5), (label.Text, label.X, label.Y));
+        }
+    }
+
+    [Theory]
+    [InlineData("Label(\"t\", 1)")]
+    [InlineData("Label(1)")]
+    public void Format02LabelWithTooFewArgumentsIsInvalid(string attribute)
+    {
+        var model = Parse($"{Using}class T {{ [{attribute}] public Customer Customer {{ get; }} }}");
+
+        Assert.Contains("CSD0006", model.Diagnostics.Select(d => d.Code));
+    }
+
     [Fact]
     public void NoEdgeAndLabel()
     {

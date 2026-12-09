@@ -149,13 +149,21 @@ public class EdgeEditTests
     [InlineData("[Aggregation, From(Side.Top)] public L L { get; }", MemberEdgeKind.Association, "[From(Side.Top)] public L L { get; }")]
     [InlineData("public L L { get; }", MemberEdgeKind.None, "[NoEdge] public L L { get; }")]
     [InlineData("[Composition(\"1..*\", \"1\")] public L L { get; }", MemberEdgeKind.None, "[NoEdge] public L L { get; }")]
-    [InlineData("[Composition(\"1..*\", \"1\")] public L L { get; }", MemberEdgeKind.Association, "[Association(\"1..*\", \"1\")] public L L { get; }")]
+    [InlineData("[Composition(\"1..*\", \"1\")] public L L { get; }", MemberEdgeKind.Association, "public L L { get; }")]
     public void SetEdgeKind(string member, MemberEdgeKind kind, string expected)
     {
         var text = $"{Head}class T {{ {member} }} class L {{ }}";
         var id = DiagramBuilder.Build(CsdParser.Parse(text), TextMetrics.Default).Model.Edges.Single().Id;
 
         Assert.Equal($"{Head}class T {{ {expected} }} class L {{ }}", Apply(text, new SetEdgeKindEdit(id, kind)));
+    }
+
+    [Fact]
+    public void InFormat01AssociationKeepsTheMultiplicities()
+    {
+        var text = "using Csd;\n[diagram: Version(\"0.1\")]\nnamespace S;\nclass T { [Composition(\"1..*\", \"1\")] public L L { get; } } class L { }";
+
+        Assert.Contains("[Association(\"1..*\", \"1\")] public L L", Apply(text, new SetEdgeKindEdit("composition:S.T::L", MemberEdgeKind.Association)), StringComparison.Ordinal);
     }
 
     [Fact]

@@ -20,6 +20,9 @@ public class MemberEditTests
             public Line[] Extra;
             public Dictionary<string, Line> ByCode { get; } = [];
             public int Count;
+            public Line[,] Grid;
+            public Nullable<int> Maybe;
+            public System.Collections.Generic.List<Line>? Qualified;
             public event EventHandler? Changed;
             public void Submit() { }
             public class Nested { }
@@ -28,6 +31,7 @@ public class MemberEditTests
         public class Line { }
         public class Customer { }
         public record Point(int X);
+        public class Box<T> { public T _x; }
         """;
 
     [Fact]
@@ -52,6 +56,7 @@ public class MemberEditTests
     [InlineData("S.Order::_lines", "Count")]
     [InlineData("S.Order::_lines", "Nested")]
     [InlineData("S.Order::_lines", "Order")]
+    [InlineData("S.Box`1::_x", "T")]
     [InlineData("S.Order::_lines", "class")]
     [InlineData("S.Order::_lines", "1st")]
     [InlineData("S.Order::Submit()", "Send")]
@@ -87,6 +92,10 @@ public class MemberEditTests
     [InlineData("S.Order::Extra", Multiplicity.ZeroOrOne, "public Line? Extra")]
     [InlineData("S.Order::Extra", Multiplicity.Many, "public Line[] Extra")]
     [InlineData("S.Order::Count", Multiplicity.ZeroOrOne, "public int? Count")]
+    [InlineData("S.Order::Grid", Multiplicity.One, "public Line Grid")]
+    [InlineData("S.Order::Maybe", Multiplicity.One, "public int Maybe")]
+    [InlineData("S.Order::Qualified", Multiplicity.One, "public Line Qualified")]
+    [InlineData("S.Order::Qualified", Multiplicity.Many, "public System.Collections.Generic.List<Line> Qualified")]
     public void MultiplicityRewritesTheType(string member, Multiplicity multiplicity, string expected)
     {
         Assert.Contains(expected, Apply(Text, new SetMultiplicityEdit(member, multiplicity)), StringComparison.Ordinal);

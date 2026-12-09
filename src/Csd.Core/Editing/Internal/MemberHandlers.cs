@@ -30,7 +30,7 @@ internal static class MemberHandlers
             return c.Text;
         }
 
-        if (name == type.Name || type.Members.Any(m => m.Name == name) || c.Model.Types.Any(t => t.ContainingTypeId == type.Id && t.Name == name))
+        if (name == type.Name || type.TypeParameters.Contains(name) || type.Members.Any(m => m.Name == name) || c.Model.Types.Any(t => t.ContainingTypeId == type.Id && t.Name == name))
         {
             throw EditFailure.Invalid($"'{type.Name}' already has a member called '{name}'.");
         }
@@ -86,9 +86,14 @@ internal static class MemberHandlers
     /// <summary><c>one</c> → <c>T</c>, <c>zeroOrOne</c> → <c>T?</c>, <c>many</c> → the existing collection or array, else <c>List&lt;T&gt;</c>.</summary>
     private static string NewType(TypeSyntax type, Multiplicity multiplicity)
     {
-        var outer = type is NullableTypeSyntax n ? n.ElementType : type;
+        var outer = type switch
+        {
+            NullableTypeSyntax n => n.ElementType,
+            _ when Generic(type) is { Identifier.ValueText: "Nullable", TypeArgumentList.Arguments: [var value] } => value,
+            _ => type,
+        };
         TypeSyntax? element = null;
-        if (outer is ArrayTypeSyntax { RankSpecifiers.Count: 1 } array && array.RankSpecifiers[0].Rank == 1)
+        if (outer is ArrayTypeSyntax { RankSpecifiers.Count: 1 } array)
         {
             element = array.ElementType;
         }

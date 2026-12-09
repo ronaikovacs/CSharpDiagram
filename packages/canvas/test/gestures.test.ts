@@ -24,6 +24,15 @@ describe("GestureController", () => {
     expect(result).toEqual({ kind: "click", target: { id: factory.id, part: "box" }, additive: false });
   });
 
+  it("a double-click on a member edge's role name or multiplicity opens the member popup (T-0077)", () => {
+    const at = association.labels[0]!.position;
+    for (const part of ["label", "multiplicity"]) {
+      expect(drag({ id: association.id, part }, at, at, { double: true }).result).toEqual({ kind: "memberPopup", edge: association });
+    }
+
+    expect(drag({ id: association.id, part: "multiplicity" }, at, at).result).toEqual({ kind: "click", target: { id: association.id, part: "multiplicity" }, additive: false });
+  });
+
   it("ctrl-click is additive; a click on the background has no target", () => {
     const c = new GestureController(model);
     c.down(undefined, { x: 0, y: 0 }, { ctrl: true });

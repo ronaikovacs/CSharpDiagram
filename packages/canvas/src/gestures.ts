@@ -6,7 +6,7 @@ import { type RouteEnds, followBox, insertStep, isCorner, moveCorner, moveSegmen
 
 export interface HitTarget {
   id: string;
-  /** `box`, `header`, `member`, `resize`, `segment:<i>`, `corner:<i>`, `end:from`, `end:to`, `label`, `note`. */
+  /** `box`, `header`, `member`, `resize`, `segment:<i>`, `corner:<i>`, `end:from`, `end:to`, `label`, `multiplicity`, `note`. */
   part: string;
 }
 
@@ -21,6 +21,8 @@ export interface Modifiers {
 export type GestureResult =
   | { kind: "none" }
   | { kind: "click"; target: HitTarget | undefined; additive: boolean }
+  /** T-0077: a double-click on a member edge's role name or multiplicity opens the member popup. */
+  | { kind: "memberPopup"; edge: Edge }
   | { kind: "edit"; edit: CanvasEdit; provisional: Provisional };
 
 /** Smallest box size a resize can produce, in diagram units. */
@@ -131,6 +133,14 @@ export class GestureController {
         return this.straightenOrReset(drag.edge);
       }
 
+      const part = this.target?.part;
+      if (this.modifiers.double && (part === "label" || part === "multiplicity")) {
+        const edge = this.model.edges.find((e) => e.id === this.target?.id);
+        if (edge?.member !== undefined) {
+          return { kind: "memberPopup", edge };
+        }
+      }
+
       return { kind: "click", target: this.target, additive: Boolean(this.modifiers.ctrl || this.modifiers.shift) };
     }
 
@@ -185,6 +195,11 @@ export class GestureController {
 
     if (part === "end:from" || part === "end:to") {
       return { kind: "end", edge, end: part === "end:from" ? "from" : "to" };
+    }
+
+    if (part === "multiplicity") {
+      // Not draggable; a double-click opens the member popup (T-0077).
+      return { kind: "select" };
     }
 
     const [name, index] = part.split(":");

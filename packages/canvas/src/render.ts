@@ -256,6 +256,7 @@ function edgeHandles(edge: Edge, provisional: Provisional | undefined): SvgNode[
 
 function renderLabel(edge: Edge, label: EdgeLabel, provisional: Provisional | undefined): SvgNode {
   const roleName = label.role === "roleName";
+  const hit = roleName ? "label" : label.role === "multiplicity" && edge.member !== undefined ? "multiplicity" : undefined;
   const position = (roleName ? provisional?.labels?.get(edge.id) : undefined) ?? label.position;
   return h(
     "text",
@@ -264,8 +265,8 @@ function renderLabel(edge: Edge, label: EdgeLabel, provisional: Provisional | un
       y: num(position.y),
       "text-anchor": label.anchor,
       class: `csd-label${label.underline ? " csd-underline" : ""}`,
-      "data-id": roleName ? edge.id : undefined,
-      "data-part": roleName ? "label" : undefined,
+      "data-id": hit === undefined ? undefined : edge.id,
+      "data-part": hit,
     },
     [],
     label.text,

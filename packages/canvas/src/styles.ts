@@ -68,6 +68,7 @@ export const CANVAS_CSS = `
 .csd-swatch-checked { border: 2px solid var(--vscode-focusBorder, var(--csd-accent)); }
 .csd-swatch-none { background: linear-gradient(to top right, transparent 46%, var(--csd-line) 46%, var(--csd-line) 54%, transparent 54%); }
 .csd-settings { padding: 8px 12px; width: 320px; box-sizing: border-box; }
+.csd-member-popup { width: 220px; }
 .csd-settings-heading { font-weight: 600; margin-bottom: 8px; }
 .csd-settings-row { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
 .csd-settings input:not([type]), .csd-settings select, .csd-settings textarea { font: inherit; box-sizing: border-box; width: 100%;

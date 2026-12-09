@@ -126,7 +126,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 
 | Id | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
-| [T-0069](T-0069-authoring-spec-and-contract.md) | task | Spec and contract for the new edits and model fields | todo | high | — |
+| [T-0069](T-0069-authoring-spec-and-contract.md) | task | Spec and contract for the new edits and model fields | review | high | — |
 | [T-0070](T-0070-file-settings-edits.md) | task | Engine: file settings edits | todo | high | T-0069 |
 | [T-0071](T-0071-diagram-settings-popup.md) | task | Canvas: Diagram Settings popup | todo | high | T-0069 |
 | [T-0072](T-0072-set-visibility-edit.md) | task | Engine: setAccess | todo | medium | T-0069 |

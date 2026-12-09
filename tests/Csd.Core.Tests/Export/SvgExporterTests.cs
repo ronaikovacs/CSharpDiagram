@@ -16,11 +16,13 @@ public class SvgExporterTests
     private static DiagramModel FixtureModel() =>
         JsonSerializer.Deserialize<RenderResult>(File.ReadAllText(Fixtures.PathOf("AbstractFactory.model.json")), ContractJson.Options)!.Model!;
 
+    private static readonly DiagramSettings NoSettings = new(MemberStyle.Uml, [], false, [], []);
+
     private static DiagramModel Model(IReadOnlyList<Box>? boxes = null, IReadOnlyList<Edge>? edges = null, IReadOnlyList<Note>? notes = null, string? title = null) =>
-        new(new Rect(0, 0, 200, 100), boxes ?? [], edges ?? [], notes ?? [], [], title);
+        new(new Rect(0, 0, 200, 100), boxes ?? [], edges ?? [], notes ?? [], [], NoSettings, title);
 
     private static Box Box(string id, Rect bounds, bool collapsed = false, string? fill = null, string? doc = null, BoxHeader? header = null, IReadOnlyList<Compartment>? compartments = null) =>
-        new(id, TypeKind.Class, header ?? new BoxHeader(id, false, false), bounds, true, false, collapsed, compartments ?? [], NoRange, fill, doc);
+        new(id, TypeKind.Class, header ?? new BoxHeader(id, false, false), bounds, true, false, collapsed, compartments ?? [], NoRange, Access.Public, fill, doc);
 
     private static XElement Export(DiagramModel model) => XElement.Parse(SvgExporter.Export(model, TextMetrics.Default));
 
@@ -88,7 +90,7 @@ public class SvgExporterTests
     [Fact]
     public void CollapsedBoxesShowOnlyTheHeaderAndFilledBoxesTheirColour()
     {
-        var members = new Compartment(CompartmentKind.Operations, 24, [new MemberLine("A::M()", "+ M()", false, false, 40, NoRange, "Does it.")]);
+        var members = new Compartment(CompartmentKind.Operations, 24, [new MemberLine("A::M()", "+ M()", false, false, 40, NoRange, Access.Public, "Does it.")]);
         var collapsed = Box("A", new Rect(0, 0, 100, 24), collapsed: true, compartments: [members]);
         var filled = Box("B", new Rect(0, 50, 100, 50), fill: "#e0f0ff", compartments: [members]);
 
@@ -158,7 +160,7 @@ public class SvgExporterTests
     [Fact]
     public void TheFixedCanvasSizeAndNegativeBoundsWidenTheViewBox()
     {
-        var model = new DiagramModel(new Rect(-50, 10, 100, 100), [], [], [], [], Canvas: new CanvasSize(400, 300));
+        var model = new DiagramModel(new Rect(-50, 10, 100, 100), [], [], [], [], NoSettings, Canvas: new CanvasSize(400, 300));
 
         Assert.Equal("-70 -10 490 330", (string?)Export(model).Attribute("viewBox"));
     }

@@ -3,6 +3,9 @@
 // Regenerate with: npm run generate:contract
 // </auto-generated>
 
+/** The C# accessibility of a type or member, as written or by C# default (diagram-contract 4.1). */
+export type Access = "public" | "private" | "protected" | "internal" | "protectedInternal" | "privateProtected";
+
 /** Where an edge meets a box (diagram-contract 4.2). */
 export interface Anchor {
   /** The side of the box. */
@@ -36,10 +39,14 @@ export interface Box {
   compartments: Compartment[];
   /** The declaration, for "Go to Code". */
   source: Range;
+  /** As written, or the C# default. */
+  access: Access;
   /** Normalized CSS colour from `Color(…)`. */
   fill?: string;
   /** Doc comment summary as plain text, for tooltips. */
   doc?: string;
+  /** The kind as offered by the Kind menu; absent for enums and delegates. */
+  shape?: TypeShape;
 }
 
 /** The header of a box (diagram-contract 4.1). */
@@ -73,6 +80,14 @@ export type CanvasEdit =
   | DeleteNoteEdit
   | HideEdit
   | ShowEdit
+  | SetTitleEdit
+  | SetMemberStyleEdit
+  | SetDependenciesEdit
+  | SetScopeEdit
+  | RenameMemberEdit
+  | SetMultiplicityEdit
+  | SetAccessEdit
+  | SetTypeKindEdit
   | BatchEdit;
 
 /** Move a box; writes `Position`. */
@@ -234,6 +249,72 @@ export interface ShowEdit {
   element: string;
 }
 
+/** Set or remove the diagram title; writes `Title` (diagram-contract 5.2). */
+export interface SetTitleEdit {
+  kind: "setTitle";
+  /** The title; absent or empty removes `Title`. */
+  title?: string;
+}
+
+/** Set how members are written; writes `MemberStyle`, `uml` removes it. */
+export interface SetMemberStyleEdit {
+  kind: "setMemberStyle";
+  /** The member style. */
+  style: MemberStyle;
+}
+
+/** Set the dependency sources shown at file level; writes `ShowDependencies` (D-104). */
+export interface SetDependenciesEdit {
+  kind: "setDependencies";
+  /** The sources; empty removes the file-level dependency attributes. */
+  sources: DependencySourceKind[];
+}
+
+/** Set the patterns for Update from Code; writes `Include` and `Exclude`. */
+export interface SetScopeEdit {
+  kind: "setScope";
+  /** Include patterns; empty removes `Include`. */
+  include: string[];
+  /** Exclude patterns; empty removes `Exclude`. */
+  exclude: string[];
+}
+
+/** Rename a field, property or event (D-101, D-111). */
+export interface RenameMemberEdit {
+  kind: "renameMember";
+  /** Member id. */
+  member: string;
+  /** The new C# identifier. */
+  name: string;
+}
+
+/** Change a member's multiplicity by rewriting its C# type (D-102, D-108). */
+export interface SetMultiplicityEdit {
+  kind: "setMultiplicity";
+  /** Member id. */
+  member: string;
+  /** The new multiplicity. */
+  multiplicity: Multiplicity;
+}
+
+/** Change the C# access modifiers of a type or member (D-107). */
+export interface SetAccessEdit {
+  kind: "setAccess";
+  /** Type or member id. */
+  element: string;
+  /** `public`, `private`, `protected` or `internal`. */
+  access: Access;
+}
+
+/** Change a type's keyword and `abstract` / `static` modifiers (D-103). */
+export interface SetTypeKindEdit {
+  kind: "setTypeKind";
+  /** Type id. */
+  box: string;
+  /** The new kind. */
+  shape: TypeShape;
+}
+
 /** Several edits as one undo step, applied in order against the original text (diagram-contract 5.2). */
 export interface BatchEdit {
   kind: "batch";
@@ -343,6 +424,9 @@ export interface CreateResult {
   diagnostics: Diagnostic[];
 }
 
+/** One place a dependency can come from (diagram-contract 4, csd-syntax 5.3). */
+export type DependencySourceKind = "parameter" | "returnType" | "constructorParameter" | "genericConstraint" | "baseTypeArgument" | "eventType";
+
 /** A problem in the document text (diagram-contract 6.3). */
 export interface Diagnostic {
   /** Where the problem is. */
@@ -370,10 +454,26 @@ export interface DiagramModel {
   notes: Note[];
   /** Hidden types and members, for a "show hidden elements" menu. */
   hidden: HiddenElement[];
+  /** File settings, for the Diagram Settings popup. */
+  settings: DiagramSettings;
   /** Diagram title from `Title(…)`. */
   title?: string;
   /** Fixed canvas size from `Canvas(…)`; otherwise the canvas grows to fit. */
   canvas?: CanvasSize;
+}
+
+/** File settings, for the Diagram Settings popup (diagram-contract 4). */
+export interface DiagramSettings {
+  /** From `MemberStyle(…)`; `uml` when absent. */
+  memberStyle: MemberStyle;
+  /** Dependency sources shown at file level. */
+  dependencies: DependencySourceKind[];
+  /** True if a type, method or parameter has its own dependency attribute. */
+  scopedDependencies: boolean;
+  /** Include patterns in file order. */
+  include: string[];
+  /** Exclude patterns in file order. */
+  exclude: string[];
 }
 
 /** A relationship drawn as an orthogonal polyline (diagram-contract 4.2). */
@@ -402,6 +502,10 @@ export interface Edge {
   route?: number[];
   /** The qualifier box of a qualified association. */
   qualifier?: Qualifier;
+  /** Member edges: the member's access. */
+  access?: Access;
+  /** Member edges: true if `setMultiplicity` applies. */
+  canSetMultiplicity?: boolean;
 }
 
 /** The kind of an edge; it decides markers and line style (diagram-contract 4.2). */
@@ -445,6 +549,8 @@ export interface EditResult {
   documentVersion: number;
   /** Non-overlapping text edits, sorted by position. */
   edits: TextEdit[];
+  /** Ids changed by `renameMember`: the member, its edge, its notes. */
+  renamed?: RenamedId[];
 }
 
 /** App settings for `diagram/edit` (diagram-contract 6.2). */
@@ -513,7 +619,8 @@ export type HostMessage =
   | ModelMessage
   | EditRejectedMessage
   | SelectMessage
-  | ThemeMessage;
+  | ThemeMessage
+  | RenamedMessage;
 
 /** A new render result. Without `model`, the canvas keeps the last model, greyed out, and shows the errors. */
 export interface ModelMessage {
@@ -547,6 +654,13 @@ export interface ThemeMessage {
   type: "theme";
   /** The kind of theme. */
   kind: ThemeKind;
+}
+
+/** Ids changed by the last edit (diagram-contract 7.1, D-110); the canvas replaces them in its selection. */
+export interface RenamedMessage {
+  type: "renamed";
+  /** Old and new ids. */
+  ids: RenamedId[];
 }
 
 /** Parameters of `initialize` (diagram-contract 6.2). */
@@ -587,11 +701,19 @@ export interface MemberLine {
   baseline: number;
   /** The declaration, for "Go to Code". */
   source: Range;
+  /** As written, or the C# default (e.g. public in an interface). */
+  access: Access;
   /** Doc comment summary as plain text, for tooltips. */
   doc?: string;
   /** True if the member is listed only because of `NoEdge`; without it the member would be an edge (D-90). */
   noEdge?: boolean;
 }
+
+/** How members are written in boxes (diagram-contract 4, csd-syntax 3.6). */
+export type MemberStyle = "uml" | "cSharp";
+
+/** A member's multiplicity as set from the diagram (diagram-contract 5.2, D-102). */
+export type Multiplicity = "one" | "zeroOrOne" | "many";
 
 /** A note (diagram-contract 4.3). */
 export interface Note {
@@ -660,6 +782,14 @@ export interface Rect {
 /** Why the host rejected a canvas edit (diagram-contract 7.1). */
 export type RejectReason = "stale" | "invalid";
 
+/** An id changed by `renameMember` (diagram-contract 6.2). */
+export interface RenamedId {
+  /** The old id. */
+  from: string;
+  /** The new id. */
+  to: string;
+}
+
 /** Parameters of `diagram/render` (diagram-contract 6.2). */
 export interface RenderParams {
   /** The document's URI. */
@@ -726,3 +856,6 @@ export type TypeKind = "class" | "interface" | "struct" | "record" | "recordStru
 
 /** How type-level edge attributes are written (diagram-contract 6.2, csd-syntax 4.6). */
 export type TypeLevelEdgeForm = "generic" | "string";
+
+/** A type's kind as offered by the Kind menu (diagram-contract 4.1, D-103). */
+export type TypeShape = "class" | "abstractClass" | "staticClass" | "interface" | "struct" | "record" | "recordStruct";

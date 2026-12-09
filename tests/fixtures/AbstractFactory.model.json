@@ -47,7 +47,8 @@
                     "line": 26,
                     "character": 27
                   }
-                }
+                },
+                "access": "public"
               },
               {
                 "id": "Examples.AbstractFactory.IGuiFactory::CreateCheckbox()",
@@ -64,7 +65,8 @@
                     "line": 27,
                     "character": 31
                   }
-                }
+                },
+                "access": "public"
               }
             ]
           }
@@ -79,7 +81,9 @@
             "character": 1
           }
         },
-        "doc": "The abstract factory interface declares a set of methods that return different abstract products. These products are called a family and are related by a high-level theme or concept. Products of one family are usually able to collaborate among themselves. A family of products may have several variants, but the products of one variant are incompatible with the products of another variant."
+        "access": "public",
+        "doc": "The abstract factory interface declares a set of methods that return different abstract products. These products are called a family and are related by a high-level theme or concept. Products of one family are usually able to collaborate among themselves. A family of products may have several variants, but the products of one variant are incompatible with the products of another variant.",
+        "shape": "interface"
       },
       {
         "id": "Examples.AbstractFactory.WinFactory",
@@ -118,7 +122,8 @@
                     "line": 41,
                     "character": 34
                   }
-                }
+                },
+                "access": "public"
               },
               {
                 "id": "Examples.AbstractFactory.WinFactory::CreateCheckbox()",
@@ -135,7 +140,8 @@
                     "line": 42,
                     "character": 38
                   }
-                }
+                },
+                "access": "public"
               }
             ]
           }
@@ -150,8 +156,10 @@
             "character": 1
           }
         },
+        "access": "public",
         "fill": "aliceblue",
-        "doc": "Concrete factories produce a family of products that belong to a single variant. The factory guarantees that the resulting products are compatible. Signatures of the concrete factory\u0027s methods return an abstract product, while inside the method a concrete product is instantiated."
+        "doc": "Concrete factories produce a family of products that belong to a single variant. The factory guarantees that the resulting products are compatible. Signatures of the concrete factory\u0027s methods return an abstract product, while inside the method a concrete product is instantiated.",
+        "shape": "class"
       },
       {
         "id": "Examples.AbstractFactory.MacFactory",
@@ -190,7 +198,8 @@
                     "line": 52,
                     "character": 34
                   }
-                }
+                },
+                "access": "public"
               },
               {
                 "id": "Examples.AbstractFactory.MacFactory::CreateCheckbox()",
@@ -207,7 +216,8 @@
                     "line": 53,
                     "character": 38
                   }
-                }
+                },
+                "access": "public"
               }
             ]
           }
@@ -222,8 +232,10 @@
             "character": 1
           }
         },
+        "access": "public",
         "fill": "honeydew",
-        "doc": "Each concrete factory has a corresponding product variant."
+        "doc": "Each concrete factory has a corresponding product variant.",
+        "shape": "class"
       },
       {
         "id": "Examples.AbstractFactory.IButton",
@@ -263,7 +275,8 @@
                     "line": 65,
                     "character": 17
                   }
-                }
+                },
+                "access": "public"
               }
             ]
           }
@@ -278,7 +291,9 @@
             "character": 1
           }
         },
-        "doc": "Each distinct product of a product family should have a base interface. All variants of the product must implement this interface."
+        "access": "public",
+        "doc": "Each distinct product of a product family should have a base interface. All variants of the product must implement this interface.",
+        "shape": "interface"
       },
       {
         "id": "Examples.AbstractFactory.WinButton",
@@ -318,6 +333,7 @@
                     "character": 24
                   }
                 },
+                "access": "public",
                 "doc": "Renders a button in Windows style."
               }
             ]
@@ -333,8 +349,10 @@
             "character": 1
           }
         },
+        "access": "public",
         "fill": "aliceblue",
-        "doc": "Concrete products are created by corresponding concrete factories."
+        "doc": "Concrete products are created by corresponding concrete factories.",
+        "shape": "class"
       },
       {
         "id": "Examples.AbstractFactory.MacButton",
@@ -374,6 +392,7 @@
                     "character": 24
                   }
                 },
+                "access": "public",
                 "doc": "Renders a button in macOS style."
               }
             ]
@@ -389,7 +408,9 @@
             "character": 1
           }
         },
-        "fill": "honeydew"
+        "access": "public",
+        "fill": "honeydew",
+        "shape": "class"
       },
       {
         "id": "Examples.AbstractFactory.ICheckbox",
@@ -429,7 +450,8 @@
                     "line": 93,
                     "character": 17
                   }
-                }
+                },
+                "access": "public"
               }
             ]
           }
@@ -444,7 +466,9 @@
             "character": 1
           }
         },
-        "doc": "The base interface of another product. All products can interact with each other, but proper interaction is possible only between products of the same concrete variant."
+        "access": "public",
+        "doc": "The base interface of another product. All products can interact with each other, but proper interaction is possible only between products of the same concrete variant.",
+        "shape": "interface"
       },
       {
         "id": "Examples.AbstractFactory.WinCheckbox",
@@ -484,6 +508,7 @@
                     "character": 24
                   }
                 },
+                "access": "public",
                 "doc": "Renders a checkbox in Windows style."
               }
             ]
@@ -499,7 +524,9 @@
             "character": 1
           }
         },
-        "fill": "aliceblue"
+        "access": "public",
+        "fill": "aliceblue",
+        "shape": "class"
       },
       {
         "id": "Examples.AbstractFactory.MacCheckbox",
@@ -539,6 +566,7 @@
                     "character": 24
                   }
                 },
+                "access": "public",
                 "doc": "Renders a checkbox in macOS style."
               }
             ]
@@ -554,7 +582,9 @@
             "character": 1
           }
         },
-        "fill": "honeydew"
+        "access": "public",
+        "fill": "honeydew",
+        "shape": "class"
       },
       {
         "id": "Examples.AbstractFactory.Application",
@@ -593,7 +623,8 @@
                     "line": 130,
                     "character": 44
                   }
-                }
+                },
+                "access": "public"
               },
               {
                 "id": "Examples.AbstractFactory.Application::CreateUI()",
@@ -610,7 +641,8 @@
                     "line": 131,
                     "character": 27
                   }
-                }
+                },
+                "access": "public"
               },
               {
                 "id": "Examples.AbstractFactory.Application::Paint()",
@@ -627,7 +659,8 @@
                     "line": 132,
                     "character": 24
                   }
-                }
+                },
+                "access": "public"
               }
             ]
           }
@@ -642,7 +675,9 @@
             "character": 1
           }
         },
-        "doc": "The client code works with factories and products only through abstract types: IGuiFactory, IButton and ICheckbox. This lets you pass any factory or product subclass to the client code without breaking it."
+        "access": "public",
+        "doc": "The client code works with factories and products only through abstract types: IGuiFactory, IButton and ICheckbox. This lets you pass any factory or product subclass to the client code without breaking it.",
+        "shape": "class"
       },
       {
         "id": "Examples.AbstractFactory.AppConfig",
@@ -673,7 +708,9 @@
             "character": 1
           }
         },
-        "doc": "Application settings read at startup."
+        "access": "public",
+        "doc": "Application settings read at startup.",
+        "shape": "record"
       },
       {
         "id": "Examples.AbstractFactory.ApplicationConfigurator",
@@ -712,7 +749,8 @@
                     "line": 154,
                     "character": 30
                   }
-                }
+                },
+                "access": "public"
               },
               {
                 "id": "Examples.AbstractFactory.ApplicationConfigurator::ReadApplicationConfigFile()",
@@ -729,7 +767,8 @@
                     "line": 155,
                     "character": 57
                   }
-                }
+                },
+                "access": "private"
               }
             ]
           }
@@ -744,7 +783,9 @@
             "character": 1
           }
         },
-        "doc": "The application picks the factory type depending on the current configuration or environment settings and creates it at runtime (usually at the initialization stage)."
+        "access": "public",
+        "doc": "The application picks the factory type depending on the current configuration or environment settings and creates it at runtime (usually at the initialization stage).",
+        "shape": "class"
       }
     ],
     "edges": [
@@ -1036,7 +1077,9 @@
             "moved": false
           }
         ],
-        "member": "Examples.AbstractFactory.Application::_factory"
+        "member": "Examples.AbstractFactory.Application::_factory",
+        "access": "private",
+        "canSetMultiplicity": true
       },
       {
         "id": "aggregation:Examples.AbstractFactory.Application::_button",
@@ -1104,7 +1147,9 @@
         "route": [
           20,
           760
-        ]
+        ],
+        "access": "private",
+        "canSetMultiplicity": true
       },
       {
         "id": "dependency:Examples.AbstractFactory.IGuiFactory-\u003EIButton",
@@ -1311,6 +1356,15 @@
       }
     ],
     "hidden": [],
+    "settings": {
+      "memberStyle": "uml",
+      "dependencies": [],
+      "scopedDependencies": true,
+      "include": [
+        "Examples.AbstractFactory.*"
+      ],
+      "exclude": []
+    },
     "title": "Abstract Factory"
   }
 }

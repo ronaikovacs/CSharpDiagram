@@ -19,6 +19,8 @@ function handleHost(message: HostMessage): string {
       return `select ${message.ids.join(",")}`;
     case "theme":
       return `theme ${message.kind}`;
+    case "renamed":
+      return `renamed ${message.ids.map((r) => `${r.from}->${r.to}`).join(",")}`;
     default: {
       const unhandled: never = message;
       return unhandled;

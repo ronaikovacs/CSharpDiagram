@@ -34,6 +34,14 @@ public class CanvasEditTests
         { new DeleteNoteEdit("note:file#0"), """{"kind":"deleteNote","note":"note:file#0"}""" },
         { new HideEdit("A::b"), """{"kind":"hide","element":"A::b"}""" },
         { new ShowEdit("A::b"), """{"kind":"show","element":"A::b"}""" },
+        { new SetTitleEdit("Shop"), """{"kind":"setTitle","title":"Shop"}""" },
+        { new SetMemberStyleEdit(MemberStyle.CSharp), """{"kind":"setMemberStyle","style":"cSharp"}""" },
+        { new SetDependenciesEdit([DependencySourceKind.ConstructorParameter, DependencySourceKind.ReturnType]), """{"kind":"setDependencies","sources":["constructorParameter","returnType"]}""" },
+        { new SetScopeEdit(["Shop.*"], []), """{"kind":"setScope","include":["Shop.*"],"exclude":[]}""" },
+        { new RenameMemberEdit("A::b", "c"), """{"kind":"renameMember","member":"A::b","name":"c"}""" },
+        { new SetMultiplicityEdit("A::b", Multiplicity.ZeroOrOne), """{"kind":"setMultiplicity","member":"A::b","multiplicity":"zeroOrOne"}""" },
+        { new SetAccessEdit("A::b", Access.Internal), """{"kind":"setAccess","element":"A::b","access":"internal"}""" },
+        { new SetTypeKindEdit("A", TypeShape.RecordStruct), """{"kind":"setTypeKind","box":"A","shape":"recordStruct"}""" },
         { new BatchEdit([new MoveBoxEdit("A", 1, 2), new HideEdit("B")]), """{"kind":"batch","edits":[{"kind":"moveBox","box":"A","x":1,"y":2},{"kind":"hide","element":"B"}]}""" },
     };
 
@@ -64,7 +72,7 @@ public class CanvasEditTests
         var covered = Cases().Select(row => row[0].GetType());
 
         Assert.Equal(kinds.OrderBy(t => t.Name), covered.Distinct().OrderBy(t => t.Name));
-        Assert.Equal(18, kinds.Count());
+        Assert.Equal(26, kinds.Count());
     }
 
     [Fact]

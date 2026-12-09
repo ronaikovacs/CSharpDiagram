@@ -3,7 +3,7 @@ id: T-0069
 type: task
 phase: 11-diagram-authoring
 module: contracts
-status: todo
+status: review
 priority: high
 depends-on: []
 ---
@@ -18,6 +18,13 @@ See [phase 11](../plan/11-diagram-authoring.md).
 
 ## Acceptance criteria
 
-- [ ] Spec and contract text written and approved by the user.
-- [ ] C# contract records added; `npm run generate:contract` output committed; contract tests updated.
-- [ ] Changes are additive; protocol version 0.1 kept (D-107).
+- [x] Spec and contract text written (diagram-contract 4, 4.1, 4.2, 5.1, 5.2, 6.2, 7.1; csd-syntax 4.2 `NoEdge`, 4.3, 4.5, 5.4; app-decisions). User approval pending: written in night mode, see the night report.
+- [x] C# contract records added; `npm run generate:contract` output committed; contract tests updated.
+- [x] Changes are additive; protocol version 0.1 kept (D-107).
+
+## Notes
+
+- The engine already fills the new model fields (`settings`, `access`, `shape`, `canSetMultiplicity`) through `Diagram.Internal.AuthoringState`, so the engine tasks only add edit handlers.
+- The canvas already applies `renamed` to its selection (`MessageBridge`, `canvas.ts`); T-0077 adds the host side that sends it.
+- `GoldenFileCoversEveryEditKind` lists the eight new kinds as pending; T-0070, T-0072, T-0074 and T-0076 each remove theirs when they add golden cases.
+- New decisions D-109–D-112 in the phase doc.

@@ -86,6 +86,10 @@ Diagram:
 | D-106 | No UI for `Canvas(width, height)`: the canvas has no edge to scroll against. The attribute is still read. | Canvas |
 | D-107 | The access edit is `setAccess` with the menu label *Accessibility* (the user's choice, 2026-12-09), so it is not confused with `Hide` / `Show`, which the format calls visibility (csd-syntax 4.5). Renames report old and new ids in the edit result so the selection follows. Contract changes are additive; protocol 0.1 is kept. | Contracts, Canvas |
 | D-108 | The member's name and C# type are the source of its role name and multiplicity (the user's decision, 2026-12-09). The multiplicity arguments of `Association` / `Aggregation` / `Composition` and the text of `Label` are secondary: the UI never writes them, and renaming or changing the multiplicity removes them. Format 0.2 drops them (T-0081): kinds stay as argument-free markers and `Label` keeps only the position. | Model, Editing |
+| D-109 | `DiagramModel.settings`, `Box.access`, `MemberLine.access` are required properties (engine, host and canvas ship together); `Box.shape`, `Edge.access` and `Edge.canSetMultiplicity` are optional because they do not apply to every box or edge. | Contracts |
+| D-110 | Renames travel to the canvas in a new host message `renamed { ids }` (not `select`), so the canvas only replaces ids it has selected. | Contracts, VS Code, Canvas |
+| D-111 | `renameMember` covers fields, properties and events (the members that can be drawn as lines); methods and record primary-constructor parameters are left for later. In format 0.1 a `Label` text is rewritten to the new name (0.1 has no position-only `Label`). | Editing |
+| D-112 | `NoEdge` on a nested type gives warning CSD0105 and is ignored. | Diagram |
 
 ## Tasks
 

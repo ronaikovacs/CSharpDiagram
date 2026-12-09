@@ -8,6 +8,7 @@ namespace Csd.Core.Contracts;
 [JsonDerivedType(typeof(EditRejectedMessage), "editRejected")]
 [JsonDerivedType(typeof(SelectMessage), "select")]
 [JsonDerivedType(typeof(ThemeMessage), "theme")]
+[JsonDerivedType(typeof(RenamedMessage), "renamed")]
 public abstract record HostMessage;
 
 /// <summary>A new render result. Without <c>model</c>, the canvas keeps the last model, greyed out, and shows the errors.</summary>
@@ -28,3 +29,7 @@ public sealed record SelectMessage(IReadOnlyList<string> Ids) : HostMessage;
 /// <summary>The editor theme changed. The contract carries no colours: the canvas styles itself with the host's theme.</summary>
 /// <param name="Kind">The kind of theme.</param>
 public sealed record ThemeMessage(ThemeKind Kind) : HostMessage;
+
+/// <summary>Ids changed by the last edit (diagram-contract 7.1, D-110); the canvas replaces them in its selection.</summary>
+/// <param name="Ids">Old and new ids.</param>
+public sealed record RenamedMessage(IReadOnlyList<RenamedId> Ids) : HostMessage;

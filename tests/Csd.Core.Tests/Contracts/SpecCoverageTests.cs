@@ -15,16 +15,19 @@ public partial class SpecCoverageTests
         // 4
         "DiagramModel", "CanvasSize", "Box", "BoxHeader", "TypeKind", "Compartment", "CompartmentKind", "MemberLine",
         "Edge", "EdgeKind", "Anchor", "EdgeLabel", "LabelRole", "TextAnchor", "Qualifier", "Note", "HiddenElement",
+        "DiagramSettings", "MemberStyle", "DependencySourceKind", "TypeShape", "Access",
         // 5.1
         "CanvasEdit", "MoveBoxEdit", "ResizeBoxEdit", "ResetSizeEdit", "SetCollapsedEdit", "SetColorEdit", "RerouteEdgeEdit",
         "ResetRouteEdit", "SetAnchorEdit", "ResetAnchorEdit", "MoveLabelEdit", "SetEdgeKindEdit", "AddNoteEdit", "MoveNoteEdit",
         "SetNoteTextEdit", "DeleteNoteEdit", "HideEdit", "ShowEdit", "BatchEdit", "AnchorEnd", "MemberEdgeKind",
+        "SetTitleEdit", "SetMemberStyleEdit", "SetDependenciesEdit", "SetScopeEdit", "RenameMemberEdit", "SetMultiplicityEdit",
+        "SetAccessEdit", "SetTypeKindEdit", "Multiplicity",
         // 6.2, 6.3
         "InitializeParams", "InitializeResult", "RenderParams", "RenderResult", "EditParams", "EditSettings", "TypeLevelEdgeForm",
-        "EditResult", "ExportParams", "ExportFormat", "ExportResult", "Diagnostic", "DiagnosticSeverity",
+        "EditResult", "RenamedId", "ExportParams", "ExportFormat", "ExportResult", "Diagnostic", "DiagnosticSeverity",
         "SourceFile", "CreateParams", "CreateResult", "ConvertParams", "ConvertResult",
         // 7
-        "HostMessage", "ModelMessage", "EditRejectedMessage", "SelectMessage", "ThemeMessage", "RejectReason", "ThemeKind",
+        "HostMessage", "ModelMessage", "EditRejectedMessage", "SelectMessage", "ThemeMessage", "RenamedMessage", "RejectReason", "ThemeKind",
         "CanvasMessage", "ReadyMessage", "MetricsChangedMessage", "EditMessage", "OpenAsCodeMessage", "ExportMessage",
         // 8, 9
         "TextMetrics", "ProtocolVersion", "FormatVersion", "ErrorCodes",

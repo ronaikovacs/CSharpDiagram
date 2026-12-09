@@ -8,6 +8,8 @@ export interface Received {
   /** A new model arrived (with or without a diagram). */
   modelChanged?: boolean;
   select?: string[];
+  /** Ids changed by the last edit (7.1 `renamed`, D-110): old → new. */
+  renamed?: Map<string, string>;
   theme?: ThemeKind;
 }
 
@@ -47,6 +49,8 @@ export class MessageBridge {
         return { redraw: true, select: message.ids };
       case "theme":
         return { redraw: false, theme: message.kind };
+      case "renamed":
+        return { redraw: true, renamed: new Map(message.ids.map((r) => [r.from, r.to])) };
     }
   }
 

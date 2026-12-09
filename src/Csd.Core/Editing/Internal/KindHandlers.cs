@@ -33,9 +33,34 @@ internal static class KindHandlers
             throw EditFailure.Invalid("A type without a body cannot become an interface.");
         }
 
+        if (c.Diagram.Model?.Boxes.FirstOrDefault(b => b.Id == type.Id)?.Shape == edit.Shape)
+        {
+            return c.Text;
+        }
+
         var source = c.Model.Tree.GetText();
-        var changes = parts.SelectMany(p => Changes(p, edit.Shape)).OrderBy(t => t.Span.Start).ToList();
+        var changes = parts.SelectMany(p => Changes(p, edit.Shape).Concat(KeptAccess(p, edit.Shape))).OrderBy(t => t.Span.Start).ToList();
         return source.WithChanges(changes).ToString();
+    }
+
+    /// <summary>
+    /// Members keep their access across the interface boundary (an unmodified member is public in an interface, private
+    /// elsewhere): leaving an interface writes <c>public</c>, entering one writes <c>private</c>.
+    /// </summary>
+    private static IEnumerable<TextChange> KeptAccess(TypeDeclarationSyntax part, TypeShape shape)
+    {
+        var wasInterface = part is InterfaceDeclarationSyntax;
+        if (wasInterface == (shape == TypeShape.Interface))
+        {
+            return [];
+        }
+
+        var keyword = wasInterface ? "public" : "private";
+        return part.Members
+            .Where(m => !m.Modifiers.Any(t => t.Kind() is SyntaxKind.PublicKeyword or SyntaxKind.PrivateKeyword or SyntaxKind.ProtectedKeyword or SyntaxKind.InternalKeyword))
+            .Where(m => m is not (BasePropertyDeclarationSyntax { ExplicitInterfaceSpecifier: not null } or MethodDeclarationSyntax { ExplicitInterfaceSpecifier: not null }))
+            .Where(m => !(m is ConstructorDeclarationSyntax ctor && ctor.Modifiers.Any(SyntaxKind.StaticKeyword)))
+            .SelectMany(m => AccessHandlers.Changes(m, keyword));
     }
 
     private static IEnumerable<TextChange> Changes(TypeDeclarationSyntax part, TypeShape shape)
@@ -44,7 +69,12 @@ internal static class KindHandlers
         var dropped = new List<SyntaxKind> { SyntaxKind.AbstractKeyword, SyntaxKind.StaticKeyword };
         if (!isStruct)
         {
-            dropped.AddRange([SyntaxKind.ReadOnlyKeyword, SyntaxKind.RefKeyword]);
+            dropped.Add(SyntaxKind.ReadOnlyKeyword);
+        }
+
+        if (shape != TypeShape.Struct)
+        {
+            dropped.Add(SyntaxKind.RefKeyword);
         }
 
         if (isStruct || shape is TypeShape.Interface or TypeShape.StaticClass or TypeShape.AbstractClass)

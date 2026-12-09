@@ -73,6 +73,36 @@ public class KindEditTests
         Assert.Equal("namespace S;\npublic class V { }\n", Apply(text, new SetTypeKindEdit("S.V", TypeShape.Class)));
     }
 
+    [Fact]
+    public void MembersKeepTheirAccessAcrossTheInterfaceBoundary()
+    {
+        const string text = """
+            namespace S;
+            public interface I
+            {
+                int A { get; }
+                private void B() { }
+            }
+            """;
+
+        var asClass = Apply(text, new SetTypeKindEdit("S.I", TypeShape.Class));
+        Assert.Contains("    public int A { get; }", asClass, StringComparison.Ordinal);
+        Assert.Contains("    private void B() { }", asClass, StringComparison.Ordinal);
+        Assert.Equal(text.Replace("    int A", "    public int A", StringComparison.Ordinal), Apply(asClass, new SetTypeKindEdit("S.I", TypeShape.Interface)));
+
+        const string cls = "namespace S;\npublic class C { int x; public int Y; }\n";
+        Assert.Equal("namespace S;\npublic interface C { private int x; public int Y; }\n", Apply(cls, new SetTypeKindEdit("S.C", TypeShape.Interface)));
+    }
+
+    [Fact]
+    public void TheSameKindChangesNothingAndRefStaysOnlyOnStructs()
+    {
+        const string text = "namespace S;\npublic unsafe abstract class C { }\npublic ref struct V { }\n";
+
+        Assert.Equal(text, Apply(text, new SetTypeKindEdit("S.C", TypeShape.AbstractClass)));
+        Assert.Contains("public record struct V", Apply(text, new SetTypeKindEdit("S.V", TypeShape.RecordStruct)), StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("S.E", TypeShape.Class)]
     [InlineData("S.R", TypeShape.Interface)]

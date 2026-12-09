@@ -103,7 +103,7 @@ internal static class AccessHandlers
     }
 
     /// <summary>The first access keyword becomes the new one, the others go with their trailing spaces; none written: inserted first.</summary>
-    private static IEnumerable<TextChange> Changes(MemberDeclarationSyntax declaration, string keyword)
+    internal static IEnumerable<TextChange> Changes(MemberDeclarationSyntax declaration, string keyword)
     {
         var written = declaration.Modifiers.Where(m => AccessKinds.Contains(m.Kind())).ToList();
         if (written.Count == 0)

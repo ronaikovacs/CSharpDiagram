@@ -71,8 +71,12 @@ export const CANVAS_CSS = `
 .csd-settings input:not([type]), .csd-settings select, .csd-settings textarea { font: inherit; box-sizing: border-box; width: 100%;
   background: var(--vscode-input-background, var(--csd-box)); color: var(--vscode-input-foreground, var(--csd-fg));
   border: 1px solid var(--vscode-input-border, var(--csd-line)); }
-.csd-settings fieldset { border: 1px solid var(--csd-line); margin: 0 0 8px; padding: 4px 8px; display: flex; flex-direction: column; gap: 2px; }
+.csd-settings fieldset { border: 1px solid var(--vscode-input-border, var(--csd-line)); margin: 0 0 8px; padding: 4px 8px; display: flex; flex-direction: column; gap: 2px; }
 .csd-settings small { opacity: 0.75; }
+.csd-settings-check { display: flex; align-items: center; gap: 4px; }
 .csd-settings-buttons { display: flex; gap: 8px; justify-content: flex-end; }
+.csd-settings button { font: inherit; padding: 2px 12px; border: 1px solid var(--vscode-button-border, transparent);
+  background: var(--vscode-button-secondaryBackground, var(--csd-box)); color: var(--vscode-button-secondaryForeground, var(--csd-fg)); }
+.csd-settings button:first-child { background: var(--vscode-button-background, var(--csd-accent)); color: var(--vscode-button-foreground, #fff); }
 .csd-menu-separator { height: 1px; margin: 4px 0; background: var(--vscode-menu-separatorBackground, var(--csd-line)); }
 `;

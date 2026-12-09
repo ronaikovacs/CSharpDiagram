@@ -258,6 +258,9 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
     const form = formOf(model);
     menu = document.createElement("div");
     menu.className = "csd-menu csd-settings";
+    menu.setAttribute("role", "dialog");
+    menu.setAttribute("aria-modal", "true");
+    menu.setAttribute("aria-labelledby", "csd-settings-heading");
     menu.style.left = "16px";
     menu.style.top = "16px";
     const field = (label: string, control: HTMLElement, hint?: string) => {
@@ -276,6 +279,7 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
     };
     const heading = document.createElement("div");
     heading.className = "csd-settings-heading";
+    heading.id = "csd-settings-heading";
     heading.textContent = "Diagram Settings";
     const title = document.createElement("input");
     title.value = form.title;
@@ -293,6 +297,7 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
       box.type = "checkbox";
       box.checked = form.dependencies.includes(s.kind);
       const row = document.createElement("label");
+      row.className = "csd-settings-check";
       row.append(box, ` ${s.label}`);
       sources.append(row);
       return { kind: s.kind, box };
@@ -332,7 +337,7 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
     menu.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeMenu();
-      } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey || !(e.target instanceof HTMLTextAreaElement))) {
+      } else if (e.key === "Enter" && !(e.target instanceof HTMLButtonElement) && (e.ctrlKey || e.metaKey || !(e.target instanceof HTMLTextAreaElement))) {
         ok.click();
       }
     });
@@ -453,6 +458,11 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
   };
 
   const onContextMenu = (e: MouseEvent) => {
+    // Inside a popup the webview's own menu (copy, paste) applies; typed values are kept.
+    if (inMenu(e.target)) {
+      return;
+    }
+
     e.preventDefault();
     if (suppressMenu || panning?.dragged) {
       suppressMenu = false;
@@ -473,6 +483,11 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
   };
 
   const onWheel = (e: WheelEvent) => {
+    // A popup scrolls itself; the diagram behind it stays put.
+    if (inMenu(e.target)) {
+      return;
+    }
+
     e.preventDefault();
     if (e.ctrlKey || e.metaKey) {
       viewport = zoomAt(viewport, screenPoint(e), Math.exp(-e.deltaY / 300));

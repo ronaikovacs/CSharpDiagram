@@ -127,12 +127,12 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | Id | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
 | [T-0069](T-0069-authoring-spec-and-contract.md) | task | Spec and contract for the new edits and model fields | done | high | — |
-| [T-0070](T-0070-file-settings-edits.md) | task | Engine: file settings edits | review | high | T-0069 |
-| [T-0071](T-0071-diagram-settings-popup.md) | task | Canvas: Diagram Settings popup | review | high | T-0069 |
-| [T-0072](T-0072-set-visibility-edit.md) | task | Engine: setAccess | todo | medium | T-0069 |
-| [T-0073](T-0073-visibility-menus.md) | task | Canvas: Accessibility submenus | todo | medium | T-0069 |
-| [T-0074](T-0074-set-type-kind-edit.md) | task | Engine: setTypeKind | todo | medium | T-0069 |
-| [T-0075](T-0075-kind-menu.md) | task | Canvas: Kind submenu | todo | medium | T-0069 |
+| [T-0070](T-0070-file-settings-edits.md) | task | Engine: file settings edits | done | high | T-0069 |
+| [T-0071](T-0071-diagram-settings-popup.md) | task | Canvas: Diagram Settings popup | done | high | T-0069 |
+| [T-0072](T-0072-set-visibility-edit.md) | task | Engine: setAccess | review | medium | T-0069 |
+| [T-0073](T-0073-visibility-menus.md) | task | Canvas: Accessibility submenus | review | medium | T-0069 |
+| [T-0074](T-0074-set-type-kind-edit.md) | task | Engine: setTypeKind | review | medium | T-0069 |
+| [T-0075](T-0075-kind-menu.md) | task | Canvas: Kind submenu | review | medium | T-0069 |
 | [T-0076](T-0076-rename-and-multiplicity-edits.md) | task | Engine: renameMember and setMultiplicity | todo | high | T-0069 |
 | [T-0077](T-0077-member-line-popup.md) | task | Canvas: member line popup | todo | high | T-0069 |
 | [T-0078](T-0078-structural-lines-follow-types.md) | task | Diagram: nesting and inheritance lines follow their types | todo | medium | T-0069 |

@@ -1,7 +1,7 @@
 // createCanvas: the DOM side of the canvas. Everything else (rendering, gestures, menus, messages) is pure.
 import type { CanvasMessage, HostMessage, Point, TextMetrics, ThemeKind } from "@csd/contract";
 import { MessageBridge } from "./bridge.js";
-import { menuFor, type MenuAction, type MenuEntry, type Swatch } from "./commands.js";
+import { menuFor, type MenuAction, type MenuEntry, type SubmenuItem, type Swatch } from "./commands.js";
 import { GestureController, type HitTarget } from "./gestures.js";
 import { measureMetrics } from "./metrics.js";
 import { renderModel, type Provisional } from "./render.js";
@@ -137,6 +137,26 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
       flyout.appendChild(cell);
     }
 
+    placeFlyout(flyout, item);
+  }
+
+  /** A text submenu beside its entry; the current value is checked. */
+  function showSubmenu(items: readonly SubmenuItem[], item: HTMLElement): void {
+    closeFlyout();
+    flyout = document.createElement("div");
+    flyout.className = "csd-menu";
+    for (const sub of items) {
+      const line = document.createElement("div");
+      line.className = `csd-menu-item${sub.checked ? " csd-menu-checked" : ""}`;
+      line.textContent = sub.label;
+      line.addEventListener("click", () => run(sub.action));
+      flyout.appendChild(line);
+    }
+
+    placeFlyout(flyout, item);
+  }
+
+  function placeFlyout(flyout: HTMLDivElement, item: HTMLElement): void {
     root.appendChild(flyout);
     const r = item.getBoundingClientRect();
     const base = root.getBoundingClientRect();
@@ -185,6 +205,12 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
       const item = document.createElement("div");
       if (entry === "separator") {
         item.className = "csd-menu-separator";
+      } else if ("items" in entry) {
+        item.className = "csd-menu-item csd-menu-submenu";
+        item.textContent = entry.label;
+        const items = entry.items;
+        item.addEventListener("mouseenter", () => showSubmenu(items, item));
+        item.addEventListener("click", () => showSubmenu(items, item));
       } else if ("swatches" in entry) {
         item.className = "csd-menu-item csd-menu-submenu";
         item.textContent = entry.label;

@@ -59,6 +59,8 @@ export const CANVAS_CSS = `
   border: 1px solid var(--vscode-menu-border, var(--csd-line)); box-shadow: 0 2px 8px rgba(0,0,0,0.25); }
 .csd-menu-item { padding: 4px 16px; cursor: default; }
 .csd-menu-item:hover { background: var(--vscode-menu-selectionBackground, var(--csd-accent)); color: var(--vscode-menu-selectionForeground, #fff); }
+.csd-menu-checked::before { content: "\\2713"; position: absolute; left: 4px; }
+.csd-menu .csd-menu-item { position: relative; }
 .csd-menu-submenu::after { content: "\\25B8"; float: right; margin-left: 16px; }
 .csd-swatches { min-width: 0; display: grid; grid-template-columns: repeat(4, 22px); gap: 6px; padding: 8px; }
 .csd-swatch { width: 22px; height: 22px; box-sizing: border-box; border: 1px solid var(--csd-line); border-radius: 3px; cursor: pointer; }

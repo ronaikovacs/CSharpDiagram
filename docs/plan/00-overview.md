@@ -1,6 +1,6 @@
 # Plan — Overview
 
-> Status: **Plan signed off 2026-12-05 (M0)** · Phase 02 Contracts signed off 2026-12-06 (M1) · Phases 03–07 signed off 2026-12-07 (M2) · Phase 08 VS Code extension signed off 2026-12-07 (M3) · Phase 09 Conversion signed off 2026-12-08 (M4) · Phase 10 Export signed off 2026-12-08 (M5, v1 release candidate; v0.1.1 released; v0.1.2 released 2026-12-08) · Phase 99 Maintenance in progress · Phases for v1 of the VS Code extension. Scope: [vision.md](../vision.md). Structure: [architecture.md](../architecture.md).
+> Status: **Plan signed off 2026-12-05 (M0)** · Phase 02 Contracts signed off 2026-12-06 (M1) · Phases 03–07 signed off 2026-12-07 (M2) · Phase 08 VS Code extension signed off 2026-12-07 (M3) · Phase 09 Conversion signed off 2026-12-08 (M4) · Phase 10 Export signed off 2026-12-08 (M5, v1 release candidate; v0.1.1 released; v0.1.2 released 2026-12-08) · Phase 99 Maintenance in progress · Phase 11 planned 2026-12-09 · Phases for v1 of the VS Code extension. Scope: [vision.md](../vision.md). Structure: [architecture.md](../architecture.md).
 
 ## Phases
 
@@ -16,6 +16,7 @@
 | 08 | Module: VS Code extension | [08-module-vscode.md](08-module-vscode.md) | 06, 07 | M3 Diagram editor usable in VS Code |
 | 09 | Module: Conversion | [09-module-conversion.md](09-module-conversion.md) | 03, 06, 08 | M4 Create .csd, Add to Diagram, Update from code |
 | 10 | Module: Export | [10-module-export.md](10-module-export.md) | 02 (module); 06, 08 (wiring) | M5 v1 release candidate |
+| 11 | Editing settings from the diagram | [11-diagram-authoring.md](11-diagram-authoring.md) | 10, v0.1.2 | M6 Everyday settings editable from the diagram |
 | 99 | Maintenance | [99-maintenance.md](99-maintenance.md) | M5 | |
 
 Order follows dependencies and risk: the contract first (everything depends on it), then the engine pipeline in data-flow order, with the canvas built in parallel against fixtures. Conversion and Export come last because the editor is usable without them. Each of them adds its own Service method, JSON-RPC method and VS Code command on top of phases 06 and 08.

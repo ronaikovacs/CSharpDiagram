@@ -24,6 +24,10 @@ internal static class Handlers
         [typeof(RerouteEdgeEdit)] = (e, c) => RerouteHandler.Reroute((RerouteEdgeEdit)e, c),
         [typeof(HideEdit)] = (e, c) => VisibilityHandlers.Hide((HideEdit)e, c),
         [typeof(ShowEdit)] = (e, c) => VisibilityHandlers.Show((ShowEdit)e, c),
+        [typeof(SetTitleEdit)] = (e, c) => SettingsHandlers.SetTitle((SetTitleEdit)e, c),
+        [typeof(SetMemberStyleEdit)] = (e, c) => SettingsHandlers.SetMemberStyle((SetMemberStyleEdit)e, c),
+        [typeof(SetDependenciesEdit)] = (e, c) => SettingsHandlers.SetDependencies((SetDependenciesEdit)e, c),
+        [typeof(SetScopeEdit)] = (e, c) => SettingsHandlers.SetScope((SetScopeEdit)e, c),
     };
 
     /// <summary>The text after <paramref name="edit"/>.</summary>

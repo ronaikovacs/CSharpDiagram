@@ -83,9 +83,9 @@ describe("menuFor", () => {
     expect(edits(menuFor(model, { id: line.id, part: "member" }, at))).toEqual([{ kind: "addNote", owner: line.id, text: "text", x: 10, y: 20 }, { kind: "hide", element: line.id }]);
   });
 
-  it("background: file note, fit, show hidden, open as code, export", () => {
+  it("background: file note, fit, show hidden, settings, open as code, export", () => {
     const menu = menuFor({ ...model, hidden: [{ id: `${NS}Secret`, name: "Secret" }] }, undefined, at);
-    expect(labels(menu)).toEqual(["Add Note…", "Fit to Window", "-", "Show Secret", "-", "Open as Code", "Export as SVG…"]);
+    expect(labels(menu)).toEqual(["Add Note…", "Fit to Window", "-", "Show Secret", "-", "Diagram Settings…", "Open as Code", "Export as SVG…"]);
     expect(edits(menu)).toEqual([{ kind: "addNote", owner: "file", text: "text", x: 10, y: 20 }, { kind: "show", element: `${NS}Secret` }]);
     expect(menu.at(-1)).toEqual({ label: "Export as SVG…", action: { kind: "message", message: { type: "export", format: "svg" } } });
   });

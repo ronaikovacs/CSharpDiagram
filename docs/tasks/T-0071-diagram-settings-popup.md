@@ -3,7 +3,7 @@ id: T-0071
 type: task
 phase: 11-diagram-authoring
 module: canvas
-status: todo
+status: review
 priority: high
 depends-on: [T-0069]
 ---
@@ -18,6 +18,14 @@ See [phase 11](../plan/11-diagram-authoring.md).
 
 ## Acceptance criteria
 
-- [ ] Popup shows the current settings from the model; Cancel and Escape send nothing.
-- [ ] Only changed settings are sent, as one undo step.
-- [ ] Tests in commands / canvas; checked in the dev harness and by the user.
+- [x] Popup shows the current settings from the model; Cancel and Escape send nothing.
+- [x] Only changed settings are sent, as one undo step.
+- [x] Tests in commands / canvas; checked in the dev harness. By the user: in T-0080.
+
+## Notes
+
+- Logic in `settingsForm.ts` (pure, tested); the DOM popup is `showSettings` in `canvas.ts`, styled with VS Code input colours.
+- *Diagram Settings…* sits in the background menu before *Open as Code* (D-119).
+- Title and patterns are trimmed, blank lines dropped; a reordered dependency set is no change (D-120).
+- Enter in a one-line field means OK, Ctrl+Enter in the pattern boxes; Escape cancels (D-121).
+- Checked in the dev harness: the popup shows the fixture's settings; ticking one source sends one `batch` with only `setDependencies`.

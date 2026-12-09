@@ -96,7 +96,7 @@ Strategy (ADR 0009): `IEdgeRouter` and `IAutoLayout`, so routing can be tuned an
 | Id | Decision | Affects |
 |---|---|---|
 | D-19 | `DiagramBuilder` returns `DiagramResult`: the model, Diagram's own diagnostics, and one `EdgeOrigin` per edge (where its attributes live), so Editing needs no second derivation. | Diagram, Editing, Service |
-| D-20 | Diagram diagnostic codes CSD0100–CSD0104 as in the table above. | Diagram |
+| D-20 | Diagram diagnostic codes CSD0100–CSD0104 as in the table above (CSD0105 added in phase 11). | Diagram |
 | D-21 | Auto-placement: grid cells (widest box + 60 × tallest box + 60) from (40, 40), row-major in file order, skipping occupied cells. | Diagram |
 | D-22 | Wide characters (East Asian wide/fullwidth, emoji) count as two characters in text measurement. | Diagram, Canvas |
 | D-23 | The router adds an occupancy penalty for grid segments used by earlier edges (spike T-0003 weakness). | Diagram |

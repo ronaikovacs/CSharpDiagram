@@ -24,6 +24,7 @@ public class ModelDiagnosticTests
         { "CSD0011", "class T { void M([ShowDependencies(DependencySource.Parameter)] Cart c); }", DiagnosticSeverity.Warning },
         { "CSD0012", "[Note(\"x\", 1, 2)] class T {} class Note {}", DiagnosticSeverity.Info },
         { "CSD0013", "[diagram: Version(\"9.0\")]\nclass T {}", DiagnosticSeverity.Warning },
+        { "CSD0014", "class T { [Composition(\"1..*\")] Line a; }", DiagnosticSeverity.Warning },
     };
 
     [Theory]
@@ -47,10 +48,11 @@ public class ModelDiagnosticTests
         { "CSD0007", "[Color(\"Moccasin\"), Collapsed] class T {} [Color(\"#ffeecc80\")] class U {} [Color(\"#a1b2c3\")] class V {}" },
         { "CSD0008", "class T { [From(Side.Top, 0), To(Side.Left, 1)] Line a; }" },
         { "CSD0009", "class T { [From(Side.Top), Draw(20, -40, 0)] Line a; }" },
-        { "CSD0010", "class T { [Composition(\"1..*\")] Line a; [NoEdge] Line b; }" },
+        { "CSD0010", "class T { [Composition] Line a; [NoEdge] Line b; }" },
         { "CSD0011", "[ShowDependencies(DependencySource.Parameter)] class T { [HideDependencies(DependencySource.All)] void M([ShowDependencies] Cart c); }" },
         { "CSD0012", "[Csd.Note(\"x\", 1, 2)] class T {} class Note {}" },
         { "CSD0013", "[diagram: Version(\"0.1\")]\nclass T {}" },
+        { "CSD0014", "[diagram: Version(\"0.1\")] class T { [Composition(\"1..*\"), Label(\"a\", 1, 2)] Line a; }" },
     };
 
     [Theory]
@@ -66,7 +68,7 @@ public class ModelDiagnosticTests
     [Fact]
     public void EveryCodeHasACase()
     {
-        var codes = Enumerable.Range(1, 13).Select(i => $"CSD{i:0000}");
+        var codes = Enumerable.Range(1, 14).Select(i => $"CSD{i:0000}");
 
         Assert.Equal(codes, Positive().Select(row => (string)row[0]));
         Assert.Equal(codes, Negative().Select(row => (string)row[0]));

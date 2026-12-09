@@ -35,9 +35,9 @@ internal static class MemberHandlers
             throw EditFailure.Invalid($"'{type.Name}' already has a member called '{name}'.");
         }
 
-        // D-111: in format 0.1 a Label text follows the name.
+        // D-111: in format 0.1 a Label text follows the name; 0.2 has none (D-108).
         var text = c.Text;
-        var labels = member.Attributes.OfType<A.Label>().Count();
+        var labels = c.Model.File.Format == "0.1" ? member.Attributes.OfType<A.Label>().Count() : 0;
         for (var i = 0; i < labels; i++)
         {
             text = AttributeWriter.ReplaceAt(text, owner, a => a is A.Label, i, "Label", args => string.Join(", ", [AttributeWriter.Literal(name), .. args.Skip(1)]));

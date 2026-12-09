@@ -1,7 +1,7 @@
 using Csd;
 using System;
 
-[diagram: Version("0.1"), Include("Examples.AbstractFactory.*")]
+[diagram: Version("0.2"), Include("Examples.AbstractFactory.*")]
 
 namespace Examples.AbstractFactory;
 

@@ -24,6 +24,9 @@ public sealed record FileSettings(
     IReadOnlyList<DiagramAttribute> Attributes,
     IReadOnlyList<AttributeListSyntax> Lists)
 {
+    /// <summary>The format the file is read as: its supported <c>Version</c>, else the current one (csd-syntax 4.2).</summary>
+    public string Format => Version is { } v && FormatVersion.Supported.Contains(v) ? v : FormatVersion.Current;
+
     /// <summary>Settings of a file without <c>[diagram: …]</c> lists.</summary>
     public static FileSettings Empty { get; } = new(null, null, [], [], null, MemberStyleKind.Uml, false, [], []);
 }

@@ -14,6 +14,7 @@ internal sealed class EdgeDeriver(CsdModel model, TypeResolver resolver, Visibil
     public const string RouteWithoutEdge = "CSD0101";
     public const string UnknownTarget = "CSD0102";
     public const string DuplicateTarget = "CSD0103";
+    public const string NoEdgeOnNestedType = "CSD0105";
 
     /// <summary>All edges, in file order of their owners: per type its base edges, its nesting edge, its member edges, its dependencies.</summary>
     public List<DerivedEdge> Derive()
@@ -22,6 +23,15 @@ internal sealed class EdgeDeriver(CsdModel model, TypeResolver resolver, Visibil
         var dependencies = new List<(TypeDecl Type, List<Reference> References)>();
         foreach (var type in model.Types)
         {
+            // D-105, D-112: a shown nested type always has its nesting edge.
+            if (type.ContainingTypeId is not null)
+            {
+                foreach (var noEdge in type.Attributes.OfType<A.NoEdge>())
+                {
+                    Warn(noEdge.Source, NoEdgeOnNestedType, $"'NoEdge' on the nested type '{visibility.DisplayName(type)}' is ignored; its nesting edge is drawn while both types are shown.");
+                }
+            }
+
             var visible = !visibility.IsHidden(type);
             var typeEdges = new List<DerivedEdge>();
             if (visible)
@@ -72,8 +82,7 @@ internal sealed class EdgeDeriver(CsdModel model, TypeResolver resolver, Visibil
     {
         if (type.ContainingTypeId is not { } containerId
             || resolver.Find(containerId) is not { } container
-            || visibility.IsHidden(container)
-            || type.Attributes.Any(a => a is A.NoEdge))
+            || visibility.IsHidden(container))
         {
             return null;
         }

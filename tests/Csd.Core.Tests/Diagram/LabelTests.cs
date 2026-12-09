@@ -9,7 +9,7 @@ public class LabelTests
     private static readonly TextMetrics M = TextMetrics.Default;
 
     private static DiagramModel Build(string body) =>
-        DiagramBuilder.Build(CsdParser.Parse($"using Csd;\nusing System.Collections.Generic;\nnamespace S;\n{body}"), M).Model;
+        DiagramBuilder.Build(CsdParser.Parse($"using Csd;\nusing System.Collections.Generic;\n[diagram: Version(\"0.1\")]\nnamespace S;\n{body}"), M).Model;
 
     private static Edge EdgeOf(string body) => Build(body).Edges.Single();
 
@@ -56,6 +56,16 @@ public class LabelTests
 
         var role = edge.Labels.Single(l => l.Role == LabelRole.RoleName);
         Assert.Equal(new EdgeLabel(LabelRole.RoleName, "lines", new Point(((start.X + end.X) / 2) - 20, start.Y - 12), TextAnchor.Start, false, true), role);
+    }
+
+    [Fact]
+    public void Format02LabelShowsTheMemberName()
+    {
+        var text = "using Csd;\nnamespace S;\n[Position(100, 100)] class T { [From(Side.Right), To(Side.Left), Label(-20, -12)] public L L { get; } } [Position(500, 100)] class L {}";
+        var edge = DiagramBuilder.Build(CsdParser.Parse(text), M).Model.Edges.Single();
+
+        var role = edge.Labels.Single(l => l.Role == LabelRole.RoleName);
+        Assert.Equal(("+ L", true), (role.Text, role.Moved));
     }
 
     [Fact]

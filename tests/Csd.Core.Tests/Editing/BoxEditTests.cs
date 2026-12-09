@@ -21,6 +21,23 @@ public class BoxEditTests
     }
 
     [Fact]
+    public void TheCanvasHasNoEdgeBoxesAndNotesMayGoNegativeOrFarOut()
+    {
+        // D-106: the canvas feels infinite, with or without Canvas(…).
+        const string text = """
+            using Csd;
+            [diagram: Canvas(400, 300)]
+            namespace S;
+            [Position(10, 20)]
+            public class T { }
+            """;
+
+        Assert.Contains("Position(-250, -40)", Apply(text, new MoveBoxEdit("S.T", -250, -40)), StringComparison.Ordinal);
+        Assert.Contains("Position(5000, 3000)", Apply(text, new MoveBoxEdit("S.T", 5000, 3000)), StringComparison.Ordinal);
+        Assert.Contains("Note(\"n\", -30, -60)", Apply(text, new AddNoteEdit("file", "n", -30, -60)), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void MoveAddsToTheExistingDiagramList()
     {
         const string text = """

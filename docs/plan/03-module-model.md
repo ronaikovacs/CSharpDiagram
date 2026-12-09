@@ -98,6 +98,7 @@ Codes `CSD0001`–`CSD0099` belong to Model, `CSD0100`–`CSD0199` to Diagram (D
 | CSD0011 | warning | Sources on a parameter-level `ShowDependencies` / `HideDependencies`; the sources are ignored (5.3) |
 | CSD0012 | info | Unqualified diagram attribute whose name is also a type declared in the file (4.1) |
 | CSD0013 | warning | `Version` not supported by this build; read as the latest version (4.2, D-04) |
+| CSD0014 | warning | In format 0.2: multiplicity arguments of an edge kind or the text of `Label`; ignored (4.3, D-108) |
 
 Reported by Diagram instead (they need edges, matching or visibility): `Draw` without `From` (4.7), route attributes on a member that creates no edge (4.3), unknown type-level targets and per-target duplicates (4.4), `Show` on a member of a hidden type (4.5) (D-06).
 

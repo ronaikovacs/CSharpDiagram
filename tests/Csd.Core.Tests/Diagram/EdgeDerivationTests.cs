@@ -125,12 +125,22 @@ public class EdgeDerivationTests
     // --- 5.4 nesting ------------------------------------------------------------------------
 
     [Fact]
-    public void NestingWithNoEdgeAndDeepChains()
+    public void NestingWithDeepChainsIgnoresNoEdgeWithAWarning()
     {
-        var edges = Edges("class A { class B { class C {} } [NoEdge] class D {} }");
+        var result = Build("class A { class B { class C {} } [NoEdge] class D {} }");
+        var edges = result.Model.Edges;
 
-        Assert.Equal(["nesting:S.A.B", "nesting:S.A.B.C"], edges.Select(e => e.Id));
+        Assert.Equal(["nesting:S.A.B", "nesting:S.A.B.C", "nesting:S.A.D"], edges.Select(e => e.Id));
         Assert.Equal("S.A.B", edges[1].Source);
+        Assert.Equal("CSD0105", Assert.Single(result.Diagnostics).Code);
+    }
+
+    [Fact]
+    public void GeneralizationAndRealizationHideOnlyWithAnEndType()
+    {
+        Assert.Equal(["generalization:S.A->B", "realization:S.A->I"], Edges("class A : B, I { } class B { } interface I { }").Select(e => e.Id).Order());
+        Assert.Equal(["realization:S.A->I"], Edges("class A : B, I { } [Hide] class B { } interface I { }").Select(e => e.Id));
+        Assert.Empty(Edges("[Hide] class A : B, I { } class B { } interface I { }"));
     }
 
     [Fact]
@@ -245,9 +255,9 @@ public class EdgeDerivationTests
     [Fact]
     public void ContainingTypeSettingAppliesToNestedTypes()
     {
-        var edges = Edges("[ShowDependencies] class Outer { [NoEdge] class Inner { void M(Line l); } } class Line {}");
+        var edges = Edges("[ShowDependencies] class Outer { class Inner { void M(Line l); } } class Line {}");
 
-        Assert.Equal(["dependency:S.Outer.Inner->Line"], edges.Select(e => e.Id));
+        Assert.Equal(["dependency:S.Outer.Inner->Line", "nesting:S.Outer.Inner"], edges.Select(e => e.Id).Order());
     }
 
     [Fact]
@@ -367,8 +377,6 @@ public class EdgeDerivationTests
     [InlineData("class Order { [NoEdge, From(Side.Top)] Line a; } class Line {}")]
     [InlineData("class Order { [Label(\"x\", 1, 2)] Guid a; }")]
     [InlineData("class Order { [Draw(20), From(Side.Top)] Line a; } [Hide] class Line {}")]
-    [InlineData("class Order { [NoEdge, From(Side.Top)] class Inner {} }")]
-    [InlineData("class Order { [NoEdge, From(Side.Bottom), Draw(40)] class Inner : Base {} } class Base {}")]
     public void RouteAttributesWithoutEdgeWarn(string body)
     {
         Assert.All(Build(body).Diagnostics, d => Assert.Equal("CSD0101", d.Code));

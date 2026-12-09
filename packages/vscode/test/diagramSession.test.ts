@@ -120,6 +120,15 @@ describe("DiagramSession", () => {
     await vi.waitFor(() => expect(s.types()).toEqual(["model", "model"]));
   });
 
+  it("renamed ids from the engine reach the canvas before the new model (D-110)", async () => {
+    const ids = [{ from: "S.T::a", to: "S.T::b" }];
+    const s = setup({ edit: (p) => Promise.resolve({ documentVersion: p.documentVersion, edits: [anEdit], renamed: ids }) });
+    await ready(s);
+    await s.session.receive({ type: "edit", documentVersion: 1, edit: { kind: "renameMember", member: "S.T::a", name: "b" } });
+    expect(s.posted.at(-1)).toEqual({ type: "renamed", ids });
+    expect(s.applied).toEqual([[anEdit]]);
+  });
+
   it("an edit for an older version is stale: editRejected + the current model", async () => {
     const s = setup();
     await ready(s);

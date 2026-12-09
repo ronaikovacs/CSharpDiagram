@@ -11,20 +11,6 @@ internal sealed record Unwrapped(TypeRef Target, string Multiplicity, TypeRef? K
 /// <summary>Unwrapping of nullable, array, collection and dictionary types (csd-syntax 5.1, 5.3).</summary>
 internal static class TypeShapes
 {
-    private static readonly HashSet<string> Collections = new(StringComparer.Ordinal)
-    {
-        "IEnumerable", "ICollection", "IList", "List", "IReadOnlyList", "IReadOnlyCollection", "ISet", "IReadOnlySet",
-        "HashSet", "SortedSet", "LinkedList", "Queue", "Stack", "Collection", "ReadOnlyCollection", "ObservableCollection",
-        "ConcurrentBag", "ConcurrentQueue", "ConcurrentStack", "BlockingCollection", "IImmutableList", "ImmutableList",
-        "ImmutableArray", "IImmutableSet", "ImmutableHashSet", "ImmutableSortedSet", "IAsyncEnumerable",
-    };
-
-    private static readonly HashSet<string> Dictionaries = new(StringComparer.Ordinal)
-    {
-        "Dictionary", "IDictionary", "IReadOnlyDictionary", "SortedDictionary", "SortedList", "ConcurrentDictionary",
-        "IImmutableDictionary", "ImmutableDictionary", "ImmutableSortedDictionary",
-    };
-
     /// <summary>The association target of a field or property type.</summary>
     public static Unwrapped Unwrap(TypeRef type)
     {
@@ -74,12 +60,12 @@ internal static class TypeShapes
     private static TypeRef? Element(TypeRef type) => type switch
     {
         { Name: "[]" or "*", Arguments: [var element] } => element,
-        { Arguments: [var element] } when Collections.Contains(SimpleName(type.Name)) => element,
+        { Arguments: [var element] } when CollectionNames.IsCollection(SimpleName(type.Name)) => element,
         _ => null,
     };
 
     private static (TypeRef Key, TypeRef Value)? Dictionary(TypeRef type) =>
-        type is { Arguments: [var key, var value] } && Dictionaries.Contains(SimpleName(type.Name)) ? (key, value) : null;
+        type is { Arguments: [var key, var value] } && CollectionNames.IsDictionary(SimpleName(type.Name)) ? (key, value) : null;
 
     private static string SimpleName(string name)
     {

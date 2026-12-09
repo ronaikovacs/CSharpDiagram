@@ -3,7 +3,7 @@ id: T-0077
 type: task
 phase: 11-diagram-authoring
 module: canvas
-status: todo
+status: review
 priority: high
 depends-on: [T-0069]
 ---
@@ -22,3 +22,10 @@ See [phase 11](../plan/11-diagram-authoring.md).
 - [ ] Shows the current multiplicity (also values like `1..*`); the choice is hidden when the model says it cannot be changed.
 - [ ] After a rename the selection moves to the new ids from the edit result.
 - [ ] Gesture and canvas tests; checked by the user.
+
+## Notes
+
+- Multiplicity labels of member edges are hit targets now (`multiplicity`, not draggable) (D-138).
+- Double-click on the role name or the multiplicity → popup with the name (from the member id, not the label text) and 1 / 0..1 / *; an explicit `1..*` shows none checked; disabled for qualified associations (D-137).
+- OK sends one edit, or a batch with `setMultiplicity` before `renameMember`.
+- Checked in the dev harness (rename sent). By the user: in T-0080.

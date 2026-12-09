@@ -211,6 +211,11 @@ export class DiagramSession {
       return;
     }
 
+    if (result.renamed !== undefined && result.renamed.length > 0) {
+      // D-110: before the new model, so the canvas keeps the renamed selection.
+      this.post({ type: "renamed", ids: result.renamed });
+    }
+
     if (!(await document.applyEdits(result.edits))) {
       this.post({ type: "editRejected", reason: "invalid", message: "The edit could not be applied to the document." });
       await this.resend();

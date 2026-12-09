@@ -18,7 +18,8 @@ public static class EditApplier
         try
         {
             var final = Handlers.Apply(text, edit, settings, metrics, cancellationToken);
-            return new EditOutcome(TextDiff.Edits(text, final));
+            var edits = TextDiff.Edits(text, final);
+            return new EditOutcome(edits, Renamed: edits.Count == 0 ? null : Renames.Of(text, edit, metrics, cancellationToken));
         }
         catch (EditFailure failure)
         {

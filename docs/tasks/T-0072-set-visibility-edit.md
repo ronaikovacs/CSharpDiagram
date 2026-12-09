@@ -3,7 +3,7 @@ id: T-0072
 type: task
 phase: 11-diagram-authoring
 module: editing, diagram
-status: review
+status: done
 priority: medium
 depends-on: [T-0069]
 ---

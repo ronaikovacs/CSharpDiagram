@@ -226,7 +226,7 @@ export const cases: [string, () => Promise<void>][] = [
         );
         assert.match(
           text,
-          /\[diagram: Version\("0\.1"\), Include\("Examples\.AbstractFactory\.\*"\)\]/,
+          /\[diagram: Version\("0\.2"\), Include\("Examples\.AbstractFactory\.\*"\)\]/,
         );
         assert.match(
           text,

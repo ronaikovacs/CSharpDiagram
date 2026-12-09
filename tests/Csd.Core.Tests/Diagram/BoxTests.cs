@@ -129,10 +129,11 @@ public class BoxTests
     [Fact]
     public void NestedHeaderNames()
     {
+        // D-105: NoEdge no longer drops the nesting edge, so the nested type keeps its short name.
         var model = Build("class Order { enum State { A } [NoEdge] class Snapshot {} }");
 
         Assert.Equal("State", model.Boxes.Single(b => b.Id == "S.Order.State").Header.Name);
-        Assert.Equal("Order.Snapshot", model.Boxes.Single(b => b.Id == "S.Order.Snapshot").Header.Name);
+        Assert.Equal("Snapshot", model.Boxes.Single(b => b.Id == "S.Order.Snapshot").Header.Name);
     }
 
     [Fact]

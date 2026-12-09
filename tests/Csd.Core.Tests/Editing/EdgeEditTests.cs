@@ -122,9 +122,19 @@ public class EdgeEditTests
 
         var result = Apply(text, new MoveLabelEdit("association:S.T::L", mid.X - 20, mid.Y - 12));
 
-        Assert.Contains("Label(\"+ L\", -20, -12)", result, StringComparison.Ordinal);
+        Assert.Contains("Label(-20, -12)", result, StringComparison.Ordinal);
         var moved = EdgeOf(result, "association:S.T::L").Labels.Single(l => l.Role == LabelRole.RoleName);
         Assert.Equal((true, mid.X - 20, mid.Y - 12), (moved.Moved, moved.Position.X, moved.Position.Y));
+    }
+
+    [Fact]
+    public void MoveLabelInFormat01KeepsTheText()
+    {
+        var text = "using Csd;\n[diagram: Version(\"0.1\")]\nnamespace S;\n[Position(0, 0)] class T { [From(Side.Right), To(Side.Left)] public L L { get; } } [Position(400, 0)] class L { }";
+        var edge = EdgeOf(text, "association:S.T::L");
+        var mid = new Point((edge.Points[0].X + edge.Points[^1].X) / 2, edge.Points[0].Y);
+
+        Assert.Contains("Label(\"+ L\", -20, -12)", Apply(text, new MoveLabelEdit("association:S.T::L", mid.X - 20, mid.Y - 12)), StringComparison.Ordinal);
     }
 
     [Fact]

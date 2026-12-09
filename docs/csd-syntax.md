@@ -1,6 +1,6 @@
 # CSD — C# Diagram Syntax
 
-> **Version 0.1** · This document describes version 0.1 of the `.csd` format (`[diagram: Version("0.1")]`).
+> **Version 0.2** · This document describes version 0.2 of the `.csd` format (`[diagram: Version("0.2")]`). Version 0.1 files are still read; where 0.1 differs, the text says so.
 > Status: draft. App-level decisions are in [app-decisions.md](app-decisions.md).
 
 ## Contents
@@ -235,7 +235,7 @@ These can only be used inside `[diagram: …]`.
 
 | Attribute | Signature | What it does |
 |---|---|---|
-| `Version` | `Version(string version)` | Declares the format version, e.g. `"0.1"`. Optional: a file without it is read as the latest version. *Create .csd* writes it (6.1); edits never add or change it. |
+| `Version` | `Version(string version)` | Declares the format version, `"0.1"` or `"0.2"`. Optional: a file without it is read as the latest version. *Create .csd* writes it (6.1); edits never add or change it. |
 | `Title` | `Title(string title)` | Sets the diagram title. |
 | `Include` | `Include(params string[] patterns)` | Selects the types taken from code when generating or updating (`Ns.*`, `Ns.Type`). |
 | `Exclude` | `Exclude(params string[] patterns)` | Leaves out types matched by `Include`. |
@@ -266,11 +266,11 @@ These can only be used inside `[diagram: …]`.
 
 | Attribute | Applies to | Signature | What it does |
 |---|---|---|---|
-| `Association` | Member | `Association(string multiplicity = null, string ownerMultiplicity = null)` | Makes the member's edge a plain association. This is already the default, so it is only needed for explicitness or to override multiplicities (4.3). |
-| `Aggregation` | Member | `Aggregation(string multiplicity = null, string ownerMultiplicity = null)` | Makes the member's edge an aggregation (hollow diamond at the owning type). |
-| `Composition` | Member | `Composition(string multiplicity = null, string ownerMultiplicity = null)` | Makes the member's edge a composition (filled diamond at the owning type). |
+| `Association` | Member | `Association` | Makes the member's edge a plain association. This is already the default, so it is only needed for explicitness. (0.1: `Association(string multiplicity = null, string ownerMultiplicity = null)`, see 4.3.) |
+| `Aggregation` | Member | `Aggregation` (0.1: with the arguments of `Association`) | Makes the member's edge an aggregation (hollow diamond at the owning type). |
+| `Composition` | Member | `Composition` (0.1: with the arguments of `Association`) | Makes the member's edge a composition (filled diamond at the owning type). |
 | `NoEdge` | Member | `NoEdge` | Draws no edge for the member; it is listed in the box instead (3.6). On a nested type it has no effect: a shown nested type always has its nesting edge (5.4, warning CSD0105). |
-| `Label` | Member | `Label(string text, int x, int y)` | Overrides the text and position of the member edge's role name (default: the member name, at the member type's end). (x, y) is relative to the edge's midpoint (4.1). |
+| `Label` | Member | `Label(int x, int y)` (0.1: `Label(string text, int x, int y)`) | Moves the member edge's role name (default: at the member type's end). (x, y) is relative to the edge's midpoint (4.1). The text is always the member name; in 0.1 the `text` argument overrides it. |
 | `Draw` | Member, nested type | `Draw(params int[] path)` | Sets the route of the member's edge as a relative path, starting at its `From` anchor, which is required. On a nested type: the route of its nesting edge (4.7, 5.4). |
 | `From` | Member, nested type | `From(Side side, double position = 0.5)` | Fixes where the edge meets the box at its source end (4.6). |
 | `To` | Member, nested type | `To(Side side, double position = 0.5)` | Fixes where the edge meets the box at its target end (4.6). |
@@ -301,13 +301,13 @@ Everything about a member's edge except its kind comes from the model:
 Rules:
 
 - A member may carry at most one of `Association`, `Aggregation`, `Composition` and `NoEdge`.
-- The optional arguments override only what the model cannot express precisely:
+- Format 0.1 only: the optional arguments override what the model cannot express precisely. In 0.2 they give warning CSD0014 and are ignored, as is the text of `Label`.
   - `multiplicity` replaces the derived target multiplicity, e.g. `"1..*"` for a list that is never empty.
   - `ownerMultiplicity` adds a multiplicity at the owning type's end, e.g. `"1"`.
   - `null` keeps the derived value.
 
   Examples: `[Composition]`, `[Composition("1..*")]`, `[Aggregation(ownerMultiplicity: "0..1")]`.
-- The member's name and type are the primary source of the role name and the multiplicity. The multiplicity arguments and the text of `Label` are secondary: the diagram view never writes them. Changing a multiplicity there rewrites the type and removes the multiplicity arguments; renaming a member rewrites the name and a `Label` text with it. Format 0.2 drops them (kinds without arguments, `Label` with the position only).
+- The member's name and type are the only source of the role name and the multiplicity (0.2). In 0.1 files the multiplicity arguments and the text of `Label` are secondary: the diagram view never writes them. Changing a multiplicity there rewrites the type and removes the multiplicity arguments; renaming a member rewrites the name and a `Label` text with it.
 - `Draw`, `From`, `To` and `Label` on a member with `NoEdge` (or on a member that creates no edge) produce a warning and are ignored.
 
 ### 4.4 Type-level edges (base types and dependencies)
@@ -654,7 +654,7 @@ using Csd;
 using System;
 using System.Collections.Generic;
 
-[diagram: Version("0.1"), Title("Orders"), Include("Shop.Orders.*")]
+[diagram: Version("0.2"), Title("Orders"), Include("Shop.Orders.*")]
 
 namespace Shop.Orders;
 
@@ -665,7 +665,7 @@ public class Order : IAggregateRoot
 {
     public Guid Id { get; }
 
-    [Composition(ownerMultiplicity: "1"), From(Side.Right), Draw(40, -60, 30)]
+    [Composition, From(Side.Right), Draw(40, -60, 30)]
     public IReadOnlyList<OrderLine> Lines { get; }
 
     [Hide]

@@ -28,6 +28,7 @@ internal static class ModelBuilder
         var typeNames = collector.Parts.Select(p => Declarations.NameOf(p.Syntax)).ToHashSet(StringComparer.Ordinal);
         var attributes = new AttributeReader(collector.Usings, typeNames, source, diagnostics);
         var file = FileSettingsReader.Read(root, attributes);
+        attributes.Format = file.Format;
         var types = collector.Parts
             .GroupBy(p => p.Id)
             .Select(g => MergeParts([.. g], source, attributes, diagnostics))

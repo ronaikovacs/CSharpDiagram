@@ -105,12 +105,12 @@ public abstract record DiagramAttribute(AttributeSyntax Syntax)
     /// <param name="Syntax">The attribute in the text.</param>
     public sealed record NoEdge(AttributeSyntax Syntax) : DiagramAttribute(Syntax);
 
-    /// <summary><c>Label(string, int, int)</c>: role name text and offset.</summary>
+    /// <summary><c>Label(string, int, int)</c> (format 0.1) or <c>Label(int, int)</c> (0.2): role name offset and, in 0.1, its text.</summary>
     /// <param name="Syntax">The attribute in the text.</param>
-    /// <param name="Text">The role name text.</param>
+    /// <param name="Text">The role name text (format 0.1); null: the member name.</param>
     /// <param name="X">X offset from the edge's midpoint.</param>
     /// <param name="Y">Y offset from the edge's midpoint.</param>
-    public sealed record Label(AttributeSyntax Syntax, string Text, int X, int Y) : DiagramAttribute(Syntax);
+    public sealed record Label(AttributeSyntax Syntax, string? Text, int X, int Y) : DiagramAttribute(Syntax);
 
     /// <summary><c>Draw</c>: an edge route as a relative path (csd-syntax 4.7).</summary>
     /// <param name="Syntax">The attribute in the text.</param>

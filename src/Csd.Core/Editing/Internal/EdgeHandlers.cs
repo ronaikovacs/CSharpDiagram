@@ -43,7 +43,7 @@ internal static class EdgeHandlers
         return AttributeWriter.RemoveAll(c.Text, e.Owner, e.Is<A.Draw>);
     }
 
-    /// <summary>Writes the role name's position as an offset from the path's midpoint, keeping its current text.</summary>
+    /// <summary>Writes the role name's position as an offset from the path's midpoint; format 0.1 also writes its current text (D-108).</summary>
     public static string MoveLabel(MoveLabelEdit edit, EditContext c)
     {
         var e = EdgeTarget.Of(c, edit.Edge);
@@ -55,7 +55,8 @@ internal static class EdgeHandlers
 
         var mid = Midpoint(e.Edge.Points);
         var (dx, dy) = (Coordinates.Whole(edit.X - mid.X, c.Settings.Grid), Coordinates.Whole(edit.Y - mid.Y, c.Settings.Grid));
-        return AttributeWriter.Set(c.Text, e.Owner, "Label", $"{AttributeWriter.Literal(role.Text)}, {Coordinates.Int(dx)}, {Coordinates.Int(dy)}", a => a is A.Label);
+        var offset = $"{Coordinates.Int(dx)}, {Coordinates.Int(dy)}";
+        return AttributeWriter.Set(c.Text, e.Owner, "Label", c.Model.File.Format == "0.1" ? $"{AttributeWriter.Literal(role.Text)}, {offset}" : offset, a => a is A.Label);
     }
 
     /// <summary>

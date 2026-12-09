@@ -54,7 +54,7 @@ public class CreateTests
 
         Assert.Equal(
             "using Csd;\nusing System;\nusing System.Text;\nusing Zeta;\nusing static System.Math;\n\n" +
-            "[diagram: Version(\"0.1\"), Include(\"A.B.*\")]\n\nnamespace A.B;\n\npublic class C\n{\n}\n",
+            "[diagram: Version(\"0.2\"), Include(\"A.B.*\")]\n\nnamespace A.B;\n\npublic class C\n{\n}\n",
             text);
     }
 
@@ -64,7 +64,7 @@ public class CreateTests
         var text = Create("class G { }\nnamespace A { class X { } }", "namespace B { class Y { } }");
 
         Assert.Equal(
-            "using Csd;\n\n[diagram: Version(\"0.1\"), Include(\"G\", \"A.*\", \"B.*\")]\n\nclass G\n{\n}\n\n" +
+            "using Csd;\n\n[diagram: Version(\"0.2\"), Include(\"G\", \"A.*\", \"B.*\")]\n\nclass G\n{\n}\n\n" +
             "namespace A\n{\n    class X\n    {\n    }\n}\n\nnamespace B\n{\n    class Y\n    {\n    }\n}\n",
             text);
         Assert.Empty(CsdParser.Parse(text).Diagnostics);

@@ -30,7 +30,7 @@ internal sealed class LabelPlacer(TextMeasurer measurer)
         if (edge.Label is { } moved)
         {
             var mid = Midpoint(points);
-            labels.Add(new EdgeLabel(LabelRole.RoleName, moved.Text, new Point(mid.X + moved.X, mid.Y + moved.Y), TextAnchor.Start, edge.RoleUnderline, true));
+            labels.Add(new EdgeLabel(LabelRole.RoleName, moved.Text ?? edge.RoleName ?? "", new Point(mid.X + moved.X, mid.Y + moved.Y), TextAnchor.Start, edge.RoleUnderline, true));
         }
         else if (edge.RoleName is { } role)
         {

@@ -9,6 +9,7 @@ public class MemberEditTests
 {
     private const string Text = """
         using Csd;
+        [diagram: Version("0.1")]
         namespace S;
 
         public class Order
@@ -42,6 +43,14 @@ public class MemberEditTests
             .Replace("List<Line> _lines", "List<Line> _items", StringComparison.Ordinal);
 
         Assert.Equal(expected, Apply(Text, new RenameMemberEdit("S.Order::_lines", "_items")));
+    }
+
+    [Fact]
+    public void RenameLeavesAFormat02LabelAlone()
+    {
+        const string text = "using Csd;\nnamespace S;\npublic class A { [Label(4, -12)] public B Peer; }\npublic class B { }\n";
+
+        Assert.Equal(text.Replace("B Peer", "B Other", StringComparison.Ordinal), Apply(text, new RenameMemberEdit("S.A::Peer", "Other")));
     }
 
     [Theory]
@@ -114,9 +123,9 @@ public class MemberEditTests
     [Fact]
     public void AnAssociationThatOnlyGaveTheMultiplicityIsRemoved()
     {
-        const string text = "using Csd;\nnamespace S;\npublic class A { [Association(\"0..1\")] public B? Peer; }\npublic class B { }\n";
+        const string text = "using Csd;\n[diagram: Version(\"0.1\")]\nnamespace S;\npublic class A { [Association(\"0..1\")] public B? Peer; }\npublic class B { }\n";
 
-        Assert.Equal("using Csd;\nnamespace S;\npublic class A { public B Peer; }\npublic class B { }\n", Apply(text, new SetMultiplicityEdit("S.A::Peer", Multiplicity.One)));
+        Assert.Equal("using Csd;\n[diagram: Version(\"0.1\")]\nnamespace S;\npublic class A { public B Peer; }\npublic class B { }\n", Apply(text, new SetMultiplicityEdit("S.A::Peer", Multiplicity.One)));
     }
 
     [Theory]

@@ -601,9 +601,9 @@ export interface ExportResult {
 /** Versions of the .csd file format (docs/csd-syntax.md) this build reads and writes. */
 export const FormatVersion = {
   /** The version written into new files. */
-  current: "0.1",
+  current: "0.2",
   /** All versions this build can read. */
-  supported: ["0.1"],
+  supported: ["0.1", "0.2"],
 } as const;
 
 /** A hidden type or member, for a "show hidden elements" menu (diagram-contract 4.3). */

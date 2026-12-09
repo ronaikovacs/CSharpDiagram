@@ -24,6 +24,10 @@ internal sealed class AttributeReader(IReadOnlyList<UsingDirective> usings, IRea
     public const string SourcesOnParameter = "CSD0011";
     public const string NameClash = "CSD0012";
     public const string UnsupportedVersion = "CSD0013";
+    public const string RemovedInFormat = "CSD0014";
+
+    /// <summary>The format the file is read as (set once the file-level lists are read; D-108).</summary>
+    public string Format { get; set; } = FormatVersion.Current;
 
     public const string FileTarget = "diagram";
 
@@ -102,7 +106,7 @@ internal sealed class AttributeReader(IReadOnlyList<UsingDirective> usings, IRea
         }
     }
 
-    private static A Parse(AttributeSyntax syntax, string name, AttributeArguments args, bool hasTarget, TypeRef? target)
+    private A Parse(AttributeSyntax syntax, string name, AttributeArguments args, bool hasTarget, TypeRef? target)
     {
         // Target form: generic (target already known) or string/nameof first argument.
         var offset = 0;
@@ -154,11 +158,29 @@ internal sealed class AttributeReader(IReadOnlyList<UsingDirective> usings, IRea
             case "Aggregation":
             case "Composition":
                 var kind = System.Enum.Parse<AssociationKind>(name);
-                return End(args, 2, new A.EdgeKind(syntax, kind, AttributeArguments.NullableString(args.Get(0, "multiplicity")), AttributeArguments.NullableString(args.Get(1, "ownerMultiplicity"))));
+                var multiplicity = AttributeArguments.NullableString(args.Get(0, "multiplicity"));
+                var ownerMultiplicity = AttributeArguments.NullableString(args.Get(1, "ownerMultiplicity"));
+                if (Format != "0.1" && (multiplicity is not null || ownerMultiplicity is not null))
+                {
+                    // D-108: in 0.2 the member's type is the only source of the multiplicity.
+                    Warn(syntax.Span, RemovedInFormat, $"'{name}' takes no multiplicity in format {Format}; the member's type gives it. Ignored.");
+                    return End(args, 2, new A.EdgeKind(syntax, kind, null, null));
+                }
+
+                return End(args, 2, new A.EdgeKind(syntax, kind, multiplicity, ownerMultiplicity));
             case "NoEdge":
                 return End(args, 0, new A.NoEdge(syntax));
-            case "Label":
+            case "Label" when Format == "0.1":
                 return End(args, 3, new A.Label(syntax, AttributeArguments.String(args.Required(0, "text")), AttributeArguments.Int(args.Required(1, "x")), AttributeArguments.Int(args.Required(2, "y"))));
+            case "Label":
+                // D-108: in 0.2 the role name is the member name; Label keeps only the offset.
+                if (args.HasNamed("text") || args.First is LiteralExpressionSyntax { RawKind: (int)SyntaxKind.StringLiteralExpression })
+                {
+                    Warn(syntax.Span, RemovedInFormat, $"'Label' takes no text in format {Format}; the member name is shown. The text is ignored.");
+                    return End(args, 3, new A.Label(syntax, null, AttributeArguments.Int(args.Required(1, "x")), AttributeArguments.Int(args.Required(2, "y"))));
+                }
+
+                return End(args, 2, new A.Label(syntax, null, AttributeArguments.Int(args.Required(0, "x")), AttributeArguments.Int(args.Required(1, "y"))));
             case "Draw":
                 return End(args, int.MaxValue, new A.Draw(syntax, target, [.. args.Rest(offset, "path").Select(AttributeArguments.Int)]));
             case "From":

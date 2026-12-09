@@ -15,7 +15,7 @@ public class DiagramAttributeTests
         Assert.Single(Parse($"{Using}{attributes} {kind} T : IBase {{ {body} }}").FindType("T")!.Attributes);
 
     private static A OnMember(string member) =>
-        Assert.Single(Assert.Single(Parse($"{Using}class T {{ {member} }}").FindType("T")!.Members).Attributes);
+        Assert.Single(Assert.Single(Parse($"{Using}[diagram: Version(\"0.1\")]\nclass T {{ {member} }}").FindType("T")!.Members).Attributes);
 
     private static FileSettings File(string lists, string rest = "class T {}") => Parse($"{Using}{lists}\n{rest}").File;
 

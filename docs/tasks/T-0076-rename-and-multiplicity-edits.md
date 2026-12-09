@@ -12,7 +12,7 @@ depends-on: [T-0069]
 
 ## Description
 
-`renameMember` changes the member's identifier and a `Label("…")` text that repeats the old name (D-101). `setMultiplicity` rewrites the member's type: `1` → `T`, `0..1` → `T?`, `*` → `List<T>` or the existing collection (D-102). The model says whether a member line's multiplicity can be changed (not for dictionaries).
+`renameMember` changes the member's identifier (D-101) and removes the text argument of its `Label` (D-108). `setMultiplicity` rewrites the member's type: `1` → `T`, `0..1` → `T?`, `*` → `List<T>` or the existing collection (D-102). The model says whether a member line's multiplicity can be changed (not for dictionaries).
 
 See [phase 11](../plan/11-diagram-authoring.md).
 
@@ -21,6 +21,6 @@ See [phase 11](../plan/11-diagram-authoring.md).
 - [ ] Invalid or clashing names are rejected with `invalidEdit`.
 - [ ] Collection, nullable and array forms convert as specified; dictionary members are rejected.
 - [ ] The edit result lists the renamed ids (old → new) for the member and its line (D-107).
-- [ ] A kind-attribute multiplicity argument is removed by `setMultiplicity`; arrays count as collections.
+- [ ] `setMultiplicity` removes multiplicity arguments of the kind attribute (D-108); arrays count as collections.
 - [ ] Primary-constructor parameters of records cannot be renamed here (rejected with `invalidEdit`); noted for later.
 - [ ] Golden edit tests.

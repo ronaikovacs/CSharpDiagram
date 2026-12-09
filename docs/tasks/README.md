@@ -130,14 +130,15 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0070](T-0070-file-settings-edits.md) | task | Engine: file settings edits | todo | high | T-0069 |
 | [T-0071](T-0071-diagram-settings-popup.md) | task | Canvas: Diagram Settings popup | todo | high | T-0069 |
 | [T-0072](T-0072-set-visibility-edit.md) | task | Engine: setAccess | todo | medium | T-0069 |
-| [T-0073](T-0073-visibility-menus.md) | task | Canvas: Visibility submenus | todo | medium | T-0069 |
+| [T-0073](T-0073-visibility-menus.md) | task | Canvas: Accessibility submenus | todo | medium | T-0069 |
 | [T-0074](T-0074-set-type-kind-edit.md) | task | Engine: setTypeKind | todo | medium | T-0069 |
 | [T-0075](T-0075-kind-menu.md) | task | Canvas: Kind submenu | todo | medium | T-0069 |
 | [T-0076](T-0076-rename-and-multiplicity-edits.md) | task | Engine: renameMember and setMultiplicity | todo | high | T-0069 |
 | [T-0077](T-0077-member-line-popup.md) | task | Canvas: member line popup | todo | high | T-0069 |
 | [T-0078](T-0078-structural-lines-follow-types.md) | task | Diagram: nesting and inheritance lines follow their types | todo | medium | T-0069 |
 | [T-0079](T-0079-infinite-canvas-check.md) | chore | Canvas: the canvas feels infinite | todo | low | — |
-| [T-0080](T-0080-authoring-end-to-end.md) | chore | End-to-end check in VS Code and release | todo | medium | T-0070, T-0071, T-0072, T-0073, T-0074, T-0075, T-0076, T-0077, T-0078, T-0079 |
+| [T-0081](T-0081-format-0-2-name-and-type.md) | task | Format 0.2: no multiplicity arguments, no Label text | todo | medium | T-0069 |
+| [T-0080](T-0080-authoring-end-to-end.md) | chore | End-to-end check in VS Code and release | todo | medium | T-0070, T-0071, T-0072, T-0073, T-0074, T-0075, T-0076, T-0077, T-0078, T-0079, T-0081 |
 
 ## Phase 99 — Maintenance
 

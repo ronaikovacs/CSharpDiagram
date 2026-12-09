@@ -10,8 +10,10 @@ namespace Csd.Core.Contracts;
 /// <param name="Collapsed">True if the box shows only its header.</param>
 /// <param name="Compartments">In drawing order; empty compartments are omitted.</param>
 /// <param name="Source">The declaration, for "Go to Code".</param>
+/// <param name="Access">As written, or the C# default.</param>
 /// <param name="Fill">Normalized CSS colour from <c>Color(…)</c>.</param>
 /// <param name="Doc">Doc comment summary as plain text, for tooltips.</param>
+/// <param name="Shape">The kind as offered by the Kind menu; absent for enums and delegates.</param>
 public sealed record Box(
     string Id,
     TypeKind Kind,
@@ -22,5 +24,7 @@ public sealed record Box(
     bool Collapsed,
     IReadOnlyList<Compartment> Compartments,
     Range Source,
+    Access Access,
     string? Fill = null,
-    string? Doc = null);
+    string? Doc = null,
+    TypeShape? Shape = null);

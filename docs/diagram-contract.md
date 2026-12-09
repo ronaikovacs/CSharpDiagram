@@ -116,6 +116,19 @@ interface DiagramModel {
   edges: Edge[];
   notes: Note[];
   hidden: HiddenElement[];                      // for a "show hidden elements" menu
+  settings: DiagramSettings;                    // file settings, for the Diagram Settings popup
+}
+
+type MemberStyle = "uml" | "cSharp";
+type DependencySourceKind = "parameter" | "returnType" | "constructorParameter" | "genericConstraint"
+                      | "baseTypeArgument" | "eventType";
+
+interface DiagramSettings {
+  memberStyle: MemberStyle;                     // from MemberStyle(…); "uml" when absent
+  dependencies: DependencySourceKind[];           // sources shown at file level (ShowDependencies / HideDependencies in [diagram: …])
+  scopedDependencies: boolean;                  // true if a type, method or parameter has its own dependency attribute
+  include: string[];                            // Include(…) patterns in file order
+  exclude: string[];                            // Exclude(…) patterns in file order
 }
 ```
 
@@ -123,10 +136,14 @@ interface DiagramModel {
 
 ```ts
 type TypeKind = "class" | "interface" | "struct" | "record" | "recordStruct" | "enum" | "delegate";
+type TypeShape = "class" | "abstractClass" | "staticClass" | "interface" | "struct" | "record" | "recordStruct";
+type Access = "public" | "private" | "protected" | "internal" | "protectedInternal" | "privateProtected";
 
 interface Box {
   id: string;
   kind: TypeKind;
+  shape?: TypeShape;            // the kind as offered by the Kind menu; absent for enums and delegates
+  access: Access;               // as written, or the C# default when no modifier is written
   header: {
     stereotype?: string;        // "interface", "record", … without « » (csd-syntax 3.7)
     name: string;               // as displayed: "Repository<T>", "Order.OrderState", "+ Order"
@@ -158,6 +175,7 @@ interface MemberLine {
   doc?: string;
   source: Range;
   noEdge?: boolean;             // true when listed only because of NoEdge: without it the member would be drawn as an edge (D-90)
+  access: Access;               // as written, or the C# default (e.g. public in an interface)
 }
 ```
 
@@ -182,6 +200,8 @@ interface Edge {
   to: Anchor;
   labels: EdgeLabel[];
   qualifier?: { text: string; bounds: Rect };     // qualified associations (csd-syntax 5.1)
+  access?: Access;              // member edges: the member's access
+  canSetMultiplicity?: boolean; // member edges: true if setMultiplicity applies (not for qualified associations)
 }
 
 interface Anchor {
@@ -248,6 +268,14 @@ type CanvasEdit =
   | { kind: "deleteNote";    note: string }
   | { kind: "hide";          element: string }                                   // → Hide
   | { kind: "show";          element: string }                                   // removes Hide, or adds Show
+  | { kind: "setTitle";      title?: string }                                    // → Title; absent or empty removes it
+  | { kind: "setMemberStyle"; style: MemberStyle }                               // → MemberStyle; "uml" removes it
+  | { kind: "setDependencies"; sources: DependencySourceKind[] }                   // → file-level ShowDependencies
+  | { kind: "setScope";      include: string[]; exclude: string[] }              // → Include / Exclude
+  | { kind: "renameMember";  member: string; name: string }                      // the member's identifier
+  | { kind: "setMultiplicity"; member: string; multiplicity: Multiplicity }      // the member's C# type
+  | { kind: "setAccess";     element: string; access: Access }                   // C# access modifiers of a type or member
+  | { kind: "setTypeKind";   box: string; shape: TypeShape }                     // the type's keyword and modifiers
   | { kind: "batch";         edits: CanvasEdit[] };                              // one undo step
 ```
 
@@ -267,6 +295,11 @@ Coordinates are rounded to whole units. The engine may snap them to a grid if th
 - An edit that names an unknown id, or one that does not apply (e.g. `moveLabel` on a generalization), returns an `invalidEdit` error (9.2) and no text edits.
 - `setEdgeKind` with `"association"` removes `Aggregation` / `Composition`; it does not add `Association`, except that a kind attribute with multiplicity arguments becomes `Association(…)` with the same arguments. `"none"` replaces the kind attribute with `NoEdge`. `edge` may also be the id of a member line with `noEdge` (D-90): `"association"` removes `NoEdge`, `"aggregation"` / `"composition"` replace it with that attribute, `"none"` changes nothing.
 - `hide` on a member edge's member hides the member, and with it the edge.
+- `setTitle`, `setMemberStyle`, `setDependencies` and `setScope` change the first `[diagram: …]` list (one is added after the `using` directives when there is none) and remove the same attribute from the other file-level lists. `setDependencies` writes one `ShowDependencies(DependencySource.A | DependencySource.B …)` (`ShowDependencies` alone for all six sources) and removes file-level `HideDependencies`; an empty list removes both. Dependency attributes on types, methods and parameters are not touched (D-104). `setScope` writes one `Include(…)` and one `Exclude(…)` with the patterns in order; an empty list removes the attribute. `Include` / `Exclude` only steer *Update from Code* (csd-syntax 6.1).
+- `renameMember` applies to fields, properties and events (also those drawn as edges); other members and record primary-constructor parameters return `invalidEdit`, as do a name that is not a C# identifier or one already used by another member or nested type of the type. A `Label` text is rewritten to the new name (format 0.1; dropped in 0.2, D-108). The result's `renamed` lists the ids that change (6.2).
+- `setMultiplicity` (`type Multiplicity = "one" | "zeroOrOne" | "many"`) rewrites the member's type: `one` → the element type without `?`, `zeroOrOne` → the element type with `?`, `many` → the existing array or collection type, otherwise `List<T>` (the `?` is dropped). An existing collection becomes its element type for `one` / `zeroOrOne`. The owner multiplicity goes with them (no type can express it; 0.2 drops it). Multiplicity arguments of `Association` / `Aggregation` / `Composition` are removed (an `Association` with no other purpose is removed). Qualified associations (dictionaries) return `invalidEdit` (D-102, D-108).
+- `setAccess` accepts `public`, `private`, `protected` and `internal`; it replaces the access modifiers of the type or member on every partial part and keeps all other modifiers in their place. `protectedInternal` / `privateProtected`, explicit interface implementations, interface members, enum literals and access C# does not allow there (`private` / `protected` on a top-level type, `protected` in a struct) return `invalidEdit`.
+- `setTypeKind` changes the keyword (`class`, `interface`, `struct`, `record`, `record struct`) and the `abstract` / `static` modifiers of every part of the type; members, base list, attributes and comments are kept. Enums and delegates return `invalidEdit` (D-103).
 - `batch` is applied in order, each edit to the text left by the previous one (ids are resolved again after each); the engine returns one non-overlapping `TextEdit[]` from the original text to the final text. If one edit fails, the whole batch fails with no edits.
 
 ### 5.3 Feedback while dragging
@@ -335,8 +368,11 @@ interface EditParams {
 interface EditResult {
   documentVersion: number;       // echoed; the edits apply to this version's text
   edits: TextEdit[];             // non-overlapping, sorted by position
+  renamed?: { from: string; to: string }[];  // ids changed by renameMember: the member, its edge, its notes
 }
 ```
+
+After applying the edits, the host passes `renamed` to the canvas (7.1), which moves its selection to the new ids.
 
 **`diagram/export`**
 
@@ -404,6 +440,7 @@ Messages are objects with a `type` property, sent with `postMessage`.
 | `model` | `{ documentVersion: number; model?: DiagramModel; diagnostics: Diagnostic[] }` | New render result. Without `model`, the canvas keeps the last model, greyed out, and shows the errors. |
 | `editRejected` | `{ reason: "stale" \| "invalid"; message?: string }` | The last edit was not applied. The canvas drops its provisional state. |
 | `select` | `{ ids: string[] }` | Select elements, e.g. after *Reveal in Diagram* from the code view. |
+| `renamed` | `{ ids: { from: string; to: string }[] }` | Ids changed by the last edit (6.2 `renamed`); the canvas replaces them in its selection. |
 | `theme` | `{ kind: "light" \| "dark" \| "highContrast" }` | Editor theme changed. The contract carries no colours: the canvas styles itself with the host's theme (in VS Code its CSS variables). |
 
 ### 7.2 Canvas → Host
@@ -444,7 +481,7 @@ interface TextMetrics {
 
 - **Protocol version** (this document, `"0.1"`) and **format version** (`.csd`, csd-syntax.md) are independent.
 - `initialize` fails with `unsupportedProtocol` if the major versions differ. While the major version is 0, the minor version must match too.
-- New optional properties may be added within a minor version. The host and the canvas ignore unknown properties and unknown `type` / `kind` values. The engine is strict: it rejects unknown properties, unknown or missing `kind` values, property names in another case and numbers sent as strings (`invalidEdit` for edits, JSON-RPC invalid params otherwise), because it always ships together with the host and a mismatch is a bug. Enum values are the one leniency: the engine matches them case-insensitively, but senders must use the camelCase values.
+- New optional properties may be added within a minor version. New required model properties may be added too when the engine, the host and the canvas ship together (one extension, D-109); a host or canvas from another release is not supported. The host and the canvas ignore unknown properties and unknown `type` / `kind` values. The engine is strict: it rejects unknown properties, unknown or missing `kind` values, property names in another case and numbers sent as strings (`invalidEdit` for edits, JSON-RPC invalid params otherwise), because it always ships together with the host and a mismatch is a bug. Enum values are the one leniency: the engine matches them case-insensitively, but senders must use the camelCase values.
 
 ### 9.2 JSON-RPC errors
 

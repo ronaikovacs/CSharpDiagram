@@ -427,6 +427,12 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
         selection = new Set(changed.select);
       }
 
+      // D-110: the host sends renames before the new model, so the selection survives keepExisting.
+      const renamed = changed.renamed;
+      if (renamed !== undefined) {
+        selection = new Set([...selection].map((id) => renamed.get(id) ?? id));
+      }
+
       if (changed.theme !== undefined) {
         root.className = `csd-root csd-theme-${changed.theme}`;
       }

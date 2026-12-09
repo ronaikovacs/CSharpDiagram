@@ -33,7 +33,8 @@ internal sealed class Pipeline(CsdModel model, TextMetrics metrics, Cancellation
         cancellationToken.ThrowIfCancellationRequested();
 
         var labelPlacer = new LabelPlacer(measurer);
-        var contractEdges = edges.Select((e, i) => ToEdge(e, routes[i], labelPlacer)).ToList();
+        var members = model.Types.SelectMany(t => t.Members).GroupBy(m => m.Id, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+        var contractEdges = edges.Select((e, i) => ToEdge(e, routes[i], labelPlacer, e.Member is not null && members.TryGetValue(e.Member, out var m) ? m : null)).ToList();
         var roleNames = contractEdges
             .Where(e => e.Member is not null && e.Labels.Any(l => l.Role == LabelRole.RoleName))
             .ToDictionary(e => e.Member!, e => labelPlacer.Bounds(e.Labels.First(l => l.Role == LabelRole.RoleName)), StringComparer.Ordinal);
@@ -45,13 +46,14 @@ internal sealed class Pipeline(CsdModel model, TextMetrics metrics, Cancellation
             contractEdges,
             notes,
             visibility.HiddenElements(),
+            AuthoringState.Settings(model),
             model.File.Title,
             model.File.Canvas);
         var ordered = _diagnostics.OrderBy(d => d.Range.Start.Line).ThenBy(d => d.Range.Start.Character).ToList();
         return new DiagramResult(diagram, ordered, [.. edges.Select(e => e.Origin)]);
     }
 
-    private static Edge ToEdge(DerivedEdge edge, Route route, LabelPlacer labels)
+    private static Edge ToEdge(DerivedEdge edge, Route route, LabelPlacer labels, MemberDecl? member)
     {
         var (placed, qualifier) = labels.Place(edge, route.Points, route.From.Side, route.To.Side);
         return new Edge(
@@ -66,7 +68,9 @@ internal sealed class Pipeline(CsdModel model, TextMetrics metrics, Cancellation
             placed,
             edge.Member,
             edge.Draw?.Path,
-            qualifier);
+            qualifier,
+            member is null ? null : AuthoringState.ToAccess(member.Visibility),
+            member is null || edge.Kind is not (EdgeKind.Association or EdgeKind.Aggregation or EdgeKind.Composition) ? null : qualifier is null);
     }
 
     private static Rect Offset(Rect r, Rect box) => r with { X = box.X + r.X, Y = box.Y + r.Y };

@@ -40,16 +40,17 @@ public class DiagramModelTests
             Positioned: true,
             Sized: false,
             Collapsed: false,
-            [new Compartment(CompartmentKind.Attributes, 30, [new MemberLine("Shop.Order::Id", "+ Id : int", false, false, 44, SomeRange)])],
-            SomeRange);
+            [new Compartment(CompartmentKind.Attributes, 30, [new MemberLine("Shop.Order::Id", "+ Id : int", false, false, 44, SomeRange, Access.Public)])],
+            SomeRange,
+            Access.Internal);
 
         AssertJson(
             """
             {"id":"Shop.Order","kind":"recordStruct","header":{"name":"Order","italic":false,"underline":false},
              "bounds":{"x":0,"y":0,"width":100,"height":50},"positioned":true,"sized":false,"collapsed":false,
              "compartments":[{"kind":"attributes","top":30,"lines":[{"id":"Shop.Order::Id","text":"+ Id : int","italic":false,"underline":false,"baseline":44,
-               "source":{"start":{"line":1,"character":2},"end":{"line":1,"character":9}}}]}],
-             "source":{"start":{"line":1,"character":2},"end":{"line":1,"character":9}}}
+               "source":{"start":{"line":1,"character":2},"end":{"line":1,"character":9}},"access":"public"}]}],
+             "source":{"start":{"line":1,"character":2},"end":{"line":1,"character":9}},"access":"internal"}
             """,
             Write(box));
     }
@@ -63,7 +64,8 @@ public class DiagramModelTests
              "points":[{"x":0,"y":0},{"x":0,"y":40},{"x":30,"y":40}],"routed":2,
              "from":{"side":"bottom","position":0.5,"fixed":true},"to":{"side":"left","position":0.25,"fixed":false},
              "labels":[{"role":"ownerMultiplicity","text":"1","position":{"x":3,"y":12},"anchor":"start","underline":false,"moved":false}],
-             "member":"A::B","route":[40],"qualifier":{"text":"key : string","bounds":{"x":-10,"y":-16,"width":80,"height":16}}}
+             "member":"A::B","route":[40],"qualifier":{"text":"key : string","bounds":{"x":-10,"y":-16,"width":80,"height":16}},
+             "access":"privateProtected","canSetMultiplicity":false}
             """;
 
         var edge = Read<Edge>(json);
@@ -80,7 +82,8 @@ public class DiagramModelTests
             """
             {"title":"T","canvas":{"width":800,"height":600},"bounds":{"x":0,"y":0,"width":10,"height":10},
              "boxes":[],"edges":[],"notes":[{"id":"note:file#0","text":"a\nb","bounds":{"x":1,"y":2,"width":3,"height":4},"owner":"file"}],
-             "hidden":[{"id":"A.B","name":"A.B"}]}
+             "hidden":[{"id":"A.B","name":"A.B"}],
+             "settings":{"memberStyle":"cSharp","dependencies":["parameter"],"scopedDependencies":true,"include":["A.*"],"exclude":[]}}
             """;
 
         AssertJson(json, Write(Read<DiagramModel>(json)));

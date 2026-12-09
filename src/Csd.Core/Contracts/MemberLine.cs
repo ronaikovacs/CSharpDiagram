@@ -7,6 +7,7 @@ namespace Csd.Core.Contracts;
 /// <param name="Underline">True for static members.</param>
 /// <param name="Baseline">Y offset of the text baseline, relative to the box's top.</param>
 /// <param name="Source">The declaration, for "Go to Code".</param>
+/// <param name="Access">As written, or the C# default (e.g. public in an interface).</param>
 /// <param name="Doc">Doc comment summary as plain text, for tooltips.</param>
 /// <param name="NoEdge">True if the member is listed only because of <c>NoEdge</c>; without it the member would be an edge (D-90).</param>
 public sealed record MemberLine(
@@ -16,5 +17,6 @@ public sealed record MemberLine(
     bool Underline,
     double Baseline,
     Range Source,
+    Access Access,
     string? Doc = null,
     bool? NoEdge = null);

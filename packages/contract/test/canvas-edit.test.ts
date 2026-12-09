@@ -39,6 +39,22 @@ function describeEdit(edit: CanvasEdit): string {
       return `hide ${edit.element}`;
     case "show":
       return `show ${edit.element}`;
+    case "setTitle":
+      return `title ${edit.title ?? "(none)"}`;
+    case "setMemberStyle":
+      return `member style ${edit.style}`;
+    case "setDependencies":
+      return `dependencies ${edit.sources.join("|")}`;
+    case "setScope":
+      return `scope +${edit.include.join(",")} -${edit.exclude.join(",")}`;
+    case "renameMember":
+      return `rename ${edit.member} to ${edit.name}`;
+    case "setMultiplicity":
+      return `multiplicity of ${edit.member}: ${edit.multiplicity}`;
+    case "setAccess":
+      return `access of ${edit.element}: ${edit.access}`;
+    case "setTypeKind":
+      return `kind of ${edit.box}: ${edit.shape}`;
     case "batch":
       return edit.edits.map(describeEdit).join("; ");
     default: {

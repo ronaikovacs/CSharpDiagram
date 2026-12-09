@@ -269,7 +269,7 @@ These can only be used inside `[diagram: …]`.
 | `Association` | Member | `Association(string multiplicity = null, string ownerMultiplicity = null)` | Makes the member's edge a plain association. This is already the default, so it is only needed for explicitness or to override multiplicities (4.3). |
 | `Aggregation` | Member | `Aggregation(string multiplicity = null, string ownerMultiplicity = null)` | Makes the member's edge an aggregation (hollow diamond at the owning type). |
 | `Composition` | Member | `Composition(string multiplicity = null, string ownerMultiplicity = null)` | Makes the member's edge a composition (filled diamond at the owning type). |
-| `NoEdge` | Member, nested type | `NoEdge` | Draws no edge for the member; it is listed in the box instead (3.6). On a nested type: draws its box but no nesting edge (5.4). |
+| `NoEdge` | Member | `NoEdge` | Draws no edge for the member; it is listed in the box instead (3.6). On a nested type it has no effect: a shown nested type always has its nesting edge (5.4, warning CSD0105). |
 | `Label` | Member | `Label(string text, int x, int y)` | Overrides the text and position of the member edge's role name (default: the member name, at the member type's end). (x, y) is relative to the edge's midpoint (4.1). |
 | `Draw` | Member, nested type | `Draw(params int[] path)` | Sets the route of the member's edge as a relative path, starting at its `From` anchor, which is required. On a nested type: the route of its nesting edge (4.7, 5.4). |
 | `From` | Member, nested type | `From(Side side, double position = 0.5)` | Fixes where the edge meets the box at its source end (4.6). |
@@ -307,6 +307,7 @@ Rules:
   - `null` keeps the derived value.
 
   Examples: `[Composition]`, `[Composition("1..*")]`, `[Aggregation(ownerMultiplicity: "0..1")]`.
+- The member's name and type are the primary source of the role name and the multiplicity. The multiplicity arguments and the text of `Label` are secondary: the diagram view never writes them. Changing a multiplicity there rewrites the type and removes the multiplicity arguments; renaming a member rewrites the name and a `Label` text with it. Format 0.2 drops them (kinds without arguments, `Label` with the position only).
 - `Draw`, `From`, `To` and `Label` on a member with `NoEdge` (or on a member that creates no edge) produce a warning and are ignored.
 
 ### 4.4 Type-level edges (base types and dependencies)
@@ -383,6 +384,7 @@ The hierarchy, from outermost to innermost:
 #### Visibility
 
 - `Hide` on a type hides its box, all its members and all its nested types, with all their edges.
+- Generalization, realization and nesting edges have no attribute of their own that hides them: they are hidden only when the type at either end is hidden.
 - `Show` on a nested type inside a hidden type shows that nested type again, together with its own members and nested types, unless they are hidden themselves. The hidden container stays hidden, so the nested type is drawn without a nesting edge (5.4).
 - `Show` on a member of a hidden type has nothing to be drawn in. It produces a warning and is ignored.
 - `Show` where nothing is hidden is allowed but has no effect.
@@ -599,17 +601,17 @@ public class Order
     [Position(40, 300), From(Side.Bottom), Draw(40)]   // own box; route of the nesting edge
     public enum OrderState { Draft, Placed, Shipped }
 
-    [Position(320, 300), NoEdge]                       // own box, no nesting edge
+    [Position(320, 300)]                               // own box, nesting edge routed automatically
     private class Snapshot { }
 }
 ```
 
 - **A type …** A nested type is a type in its own right: all type-level attributes (`Position`, `Size`, `Color`, `Draw<T>`, …) apply to it. Its position is absolute on the canvas, not relative to the containing type.
-- **… and a member.** It is also a member of its containing type, so the member attributes `Draw(path)`, `From`, `To` and `NoEdge` apply to its nesting edge. The path starts at the containing type (4.7).
+- **… and a member.** It is also a member of its containing type, so the member attributes `Draw(path)`, `From` and `To` apply to its nesting edge. The nesting edge cannot be hidden on its own: it is drawn whenever both boxes are (`NoEdge` on a nested type is ignored with warning CSD0105). The path starts at the containing type (4.7).
 - The nested type is not listed as a member in the containing type's box.
 - Each nested type gets one nesting edge, to its direct containing type. Deeper nesting forms a chain.
 - The nesting edge does not replace other edges between the two types. For example, a property of the nested type in the containing type still creates an association. Only dependency edges are suppressed where the nesting edge is drawn (5.3).
-- **Box header:** the simple name (`OrderState`) when the nesting edge is drawn, otherwise the qualified name (`Order.OrderState`), so the containment stays visible. With `[diagram: ShowTypeVisibility]`, the visibility symbol is put in front, as for all types (`+ OrderState`, `- Snapshot`).
+- **Box header:** the simple name (`OrderState`) when the nesting edge is drawn, otherwise (container hidden) the qualified name (`Order.OrderState`), so the containment stays visible. With `[diagram: ShowTypeVisibility]`, the visibility symbol is put in front, as for all types (`+ OrderState`, `- Snapshot`).
 - **Hiding:** `Hide` on a containing type also hides its nested types (4.5). To show a nested type without its container, mark the container `Hide` and the nested type `Show`. It is then drawn without a nesting edge and with its qualified name.
 - **Matching and filtering** (6.1, 6.2) use the qualified name, e.g. `Shop.Orders.Order.OrderState`. A nested type is included together with its containing type unless it is excluded explicitly, e.g. `Exclude("Shop.Orders.Order.Snapshot")`.
 - Skeleton generation (6.3) keeps nested types inside their containing type's file.

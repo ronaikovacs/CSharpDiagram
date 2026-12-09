@@ -24,6 +24,14 @@ namespace Csd.Core.Contracts;
 [JsonDerivedType(typeof(DeleteNoteEdit), "deleteNote")]
 [JsonDerivedType(typeof(HideEdit), "hide")]
 [JsonDerivedType(typeof(ShowEdit), "show")]
+[JsonDerivedType(typeof(SetTitleEdit), "setTitle")]
+[JsonDerivedType(typeof(SetMemberStyleEdit), "setMemberStyle")]
+[JsonDerivedType(typeof(SetDependenciesEdit), "setDependencies")]
+[JsonDerivedType(typeof(SetScopeEdit), "setScope")]
+[JsonDerivedType(typeof(RenameMemberEdit), "renameMember")]
+[JsonDerivedType(typeof(SetMultiplicityEdit), "setMultiplicity")]
+[JsonDerivedType(typeof(SetAccessEdit), "setAccess")]
+[JsonDerivedType(typeof(SetTypeKindEdit), "setTypeKind")]
 [JsonDerivedType(typeof(BatchEdit), "batch")]
 public abstract record CanvasEdit;
 
@@ -118,3 +126,40 @@ public sealed record ShowEdit(string Element) : CanvasEdit;
 /// <summary>Several edits as one undo step, applied in order against the original text (diagram-contract 5.2).</summary>
 /// <param name="Edits">The edits.</param>
 public sealed record BatchEdit(IReadOnlyList<CanvasEdit> Edits) : CanvasEdit;
+
+/// <summary>Set or remove the diagram title; writes <c>Title</c> (diagram-contract 5.2).</summary>
+/// <param name="Title">The title; absent or empty removes <c>Title</c>.</param>
+public sealed record SetTitleEdit(string? Title = null) : CanvasEdit;
+
+/// <summary>Set how members are written; writes <c>MemberStyle</c>, <c>uml</c> removes it.</summary>
+/// <param name="Style">The member style.</param>
+public sealed record SetMemberStyleEdit(MemberStyle Style) : CanvasEdit;
+
+/// <summary>Set the dependency sources shown at file level; writes <c>ShowDependencies</c> (D-104).</summary>
+/// <param name="Sources">The sources; empty removes the file-level dependency attributes.</param>
+public sealed record SetDependenciesEdit(IReadOnlyList<DependencySourceKind> Sources) : CanvasEdit;
+
+/// <summary>Set the patterns for Update from Code; writes <c>Include</c> and <c>Exclude</c>.</summary>
+/// <param name="Include">Include patterns; empty removes <c>Include</c>.</param>
+/// <param name="Exclude">Exclude patterns; empty removes <c>Exclude</c>.</param>
+public sealed record SetScopeEdit(IReadOnlyList<string> Include, IReadOnlyList<string> Exclude) : CanvasEdit;
+
+/// <summary>Rename a field, property or event (D-101, D-111).</summary>
+/// <param name="Member">Member id.</param>
+/// <param name="Name">The new C# identifier.</param>
+public sealed record RenameMemberEdit(string Member, string Name) : CanvasEdit;
+
+/// <summary>Change a member's multiplicity by rewriting its C# type (D-102, D-108).</summary>
+/// <param name="Member">Member id.</param>
+/// <param name="Multiplicity">The new multiplicity.</param>
+public sealed record SetMultiplicityEdit(string Member, Multiplicity Multiplicity) : CanvasEdit;
+
+/// <summary>Change the C# access modifiers of a type or member (D-107).</summary>
+/// <param name="Element">Type or member id.</param>
+/// <param name="Access"><c>public</c>, <c>private</c>, <c>protected</c> or <c>internal</c>.</param>
+public sealed record SetAccessEdit(string Element, Access Access) : CanvasEdit;
+
+/// <summary>Change a type's keyword and <c>abstract</c> / <c>static</c> modifiers (D-103).</summary>
+/// <param name="Box">Type id.</param>
+/// <param name="Shape">The new kind.</param>
+public sealed record SetTypeKindEdit(string Box, TypeShape Shape) : CanvasEdit;

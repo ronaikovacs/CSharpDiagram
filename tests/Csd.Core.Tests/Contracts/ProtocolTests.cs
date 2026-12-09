@@ -54,6 +54,7 @@ public class ProtocolTests
         { new EditRejectedMessage(RejectReason.Invalid, "Unknown id"), """{"type":"editRejected","reason":"invalid","message":"Unknown id"}""" },
         { new SelectMessage(["A", "A::b"]), """{"type":"select","ids":["A","A::b"]}""" },
         { new ThemeMessage(ThemeKind.HighContrast), """{"type":"theme","kind":"highContrast"}""" },
+        { new RenamedMessage([new RenamedId("A::b", "A::c")]), """{"type":"renamed","ids":[{"from":"A::b","to":"A::c"}]}""" },
     };
 
     [Theory]

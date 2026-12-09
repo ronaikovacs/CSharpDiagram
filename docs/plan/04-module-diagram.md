@@ -85,6 +85,7 @@ public sealed record EdgeOrigin(
 | CSD0102 | warning | Type-level target that matches no base type and no dependency target; ignored (4.4) |
 | CSD0103 | warning | A second `Draw`, `From` or `To` for the same type-level target; the last wins (4.4) |
 | CSD0104 | warning | `Show` on a member of a hidden type; ignored (4.5) |
+| CSD0105 | warning | `NoEdge` on a nested type; ignored, the nesting edge is drawn (5.4, D-112, phase 11) |
 
 ### Patterns
 

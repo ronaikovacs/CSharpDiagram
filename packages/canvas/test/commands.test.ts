@@ -7,7 +7,7 @@ const model = abstractFactory();
 const at = { x: 10, y: 20 };
 
 const labels = (entries: MenuEntry[]) => entries.map((e) => (e === "separator" ? "-" : e.label));
-const actions = (entries: MenuEntry[]) => entries.flatMap((e) => (e === "separator" ? [] : "swatches" in e ? e.swatches.map((s) => s.action) : [e.action]));
+const actions = (entries: MenuEntry[]) => entries.flatMap((e) => (e === "separator" ? [] : "swatches" in e ? e.swatches.map((s) => s.action) : "items" in e ? e.items.map((i) => i.action) : [e.action]));
 const edits = (entries: MenuEntry[]): CanvasEdit[] =>
   actions(entries).flatMap((a) => (a.kind === "edit" ? [a.edit] : a.kind === "prompt" ? [a.edit("text")] : []));
 
@@ -33,6 +33,38 @@ describe("menuFor", () => {
     const swatches = (colour[0] as { swatches: { name: string; checked: boolean }[] }).swatches;
     expect(swatches).toHaveLength(8);
     expect(swatches.filter((s) => s.checked).map((s) => s.name)).toEqual(["Blue"]);
+  });
+
+  it("boxes, member lines and member edges have an Accessibility submenu with the current value checked (D-107)", () => {
+    const submenu = (menu: MenuEntry[]) => {
+      const found = menu.filter((e) => e !== "separator" && "items" in e && e.label === "Accessibility");
+      expect(found).toHaveLength(1);
+      return (found[0] as { items: { label: string; checked: boolean; action: unknown }[] }).items;
+    };
+    const app = model.boxes.find((b) => b.id === `${NS}Application`)!;
+    const boxItems = submenu(menuFor(model, { id: app.id, part: "box" }, at));
+    expect(boxItems.map((i) => i.label)).toEqual(["Public", "Private", "Protected", "Internal"]);
+    expect(boxItems.filter((i) => i.checked).map((i) => i.label)).toEqual([app.access === "public" ? "Public" : "Internal"]);
+    expect(boxItems[2]!.action).toEqual({ kind: "edit", edit: { kind: "setAccess", element: app.id, access: "protected" } });
+
+    const line = app.compartments.flatMap((c) => c.lines)[0]!;
+    expect(submenu(menuFor(model, { id: line.id, part: "member" }, at))[0]!.action).toEqual({ kind: "edit", edit: { kind: "setAccess", element: line.id, access: "public" } });
+
+    const edge = model.edges.find((e) => e.access !== undefined)!;
+    const edgeItems = submenu(menuFor(model, { id: edge.id, part: "edge" }, at));
+    expect(edgeItems[0]!.action).toEqual({ kind: "edit", edit: { kind: "setAccess", element: edge.member, access: "public" } });
+  });
+
+  it("protected internal shows as protected; interface members have no Accessibility", () => {
+    const app = model.boxes.find((b) => b.id === `${NS}Application`)!;
+    const odd = { ...model, boxes: model.boxes.map((b) => (b.id === app.id ? { ...b, access: "protectedInternal" as const } : b)) };
+    const menu = menuFor(odd, { id: app.id, part: "box" }, at);
+    const items = (menu.find((e) => e !== "separator" && "items" in e) as { items: { label: string; checked: boolean }[] }).items;
+    expect(items.filter((i) => i.checked).map((i) => i.label)).toEqual(["Protected"]);
+
+    const iface = model.boxes.find((b) => b.kind === "interface" && b.compartments.length > 0)!;
+    const line = iface.compartments.flatMap((c) => c.lines)[0]!;
+    expect(labels(menuFor(model, { id: line.id, part: "member" }, at))).not.toContain("Accessibility");
   });
 
   it("a box offers Show for its own hidden members only", () => {

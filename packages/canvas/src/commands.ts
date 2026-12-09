@@ -1,5 +1,5 @@
 // Context-menu entries per target (D-49) → edits, host messages, text prompts or local view actions.
-import type { CanvasEdit, CanvasMessage, DiagramModel, MemberEdgeKind, Point } from "@csd/contract";
+import type { Access, CanvasEdit, CanvasMessage, DiagramModel, MemberEdgeKind, Point } from "@csd/contract";
 import type { HitTarget } from "./gestures.js";
 
 export type MenuAction =
@@ -17,8 +17,26 @@ export interface Swatch {
   action: MenuAction;
 }
 
-/** A plain entry, a submenu holding a grid of colour swatches (D-99), or a separator. */
-export type MenuEntry = { label: string; action: MenuAction } | { label: string; swatches: Swatch[] } | "separator";
+/** One line of a text submenu. */
+export interface SubmenuItem {
+  label: string;
+  checked: boolean;
+  action: MenuAction;
+}
+
+/** A plain entry, a submenu holding a grid of colour swatches (D-99), a text submenu, or a separator. */
+export type MenuEntry = { label: string; action: MenuAction } | { label: string; swatches: Swatch[] } | { label: string; items: SubmenuItem[] } | "separator";
+
+const ACCESS: readonly Access[] = ["public", "private", "protected", "internal"];
+
+/** *Accessibility ▸* (D-107): the four values; `protected internal` / `private protected` show as protected. */
+function accessibility(element: string, current: Access): MenuEntry {
+  const shown = current === "protectedInternal" || current === "privateProtected" ? "protected" : current;
+  return {
+    label: "Accessibility",
+    items: ACCESS.map((access) => ({ label: title(access), checked: access === shown, action: { kind: "edit", edit: { kind: "setAccess", element, access } } })),
+  };
+}
 
 /** A short fixed palette (D-49), shown as a 4 × 2 grid (D-99); `undefined` removes the colour. */
 export const PALETTE: readonly { name: string; color: string | undefined }[] = [
@@ -42,6 +60,7 @@ export function menuFor(model: DiagramModel, target: HitTarget | undefined, at: 
   const edge = model.edges.find((e) => e.id === target?.id);
   const note = model.notes.find((n) => n.id === target?.id);
   const member = model.boxes.flatMap((b) => b.compartments.flatMap((c) => c.lines)).find((l) => l.id === target?.id);
+  const memberBox = member === undefined ? undefined : model.boxes.find((b) => member.id.startsWith(`${b.id}::`));
   const addNote = (owner: string): MenuEntry => ({
     label: "Add Note…",
     action: { kind: "prompt", title: "Note text", initial: "", edit: (text) => ({ kind: "addNote", owner, text, x: at.x, y: at.y }) },
@@ -64,6 +83,7 @@ export function menuFor(model: DiagramModel, target: HitTarget | undefined, at: 
       addNote(member.id),
       "separator",
       ...asEdge,
+      ...(memberBox?.kind === "interface" || memberBox?.kind === "enum" ? [] : [accessibility(member.id, member.access)]),
       { label: "Hide Member", action: { kind: "edit", edit: { kind: "hide", element: member.id } } },
     ];
   }
@@ -86,6 +106,7 @@ export function menuFor(model: DiagramModel, target: HitTarget | undefined, at: 
           action: { kind: "edit", edit: p.color === undefined ? { kind: "setColor", box: box.id } : { kind: "setColor", box: box.id, color: p.color } },
         })),
       },
+      accessibility(box.id, box.access),
       "separator",
       ...hiddenMembers.map((hidden): MenuEntry => ({ label: `Show ${hidden.name}`, action: { kind: "edit", edit: { kind: "show", element: hidden.id } } })),
       { label: "Hide", action: { kind: "edit", edit: { kind: "hide", element: box.id } } },
@@ -117,7 +138,12 @@ export function menuFor(model: DiagramModel, target: HitTarget | undefined, at: 
         entries.push({ label: `${kind === "none" ? "No Edge" : title(kind)}${current ? " ✓" : ""}`, action: { kind: "edit", edit: { kind: "setEdgeKind", edge: edge.id, edgeKind: kind } } });
       }
 
-      entries.push("separator", { label: "Hide Member", action: { kind: "edit", edit: { kind: "hide", element: member } } });
+      entries.push("separator");
+      if (edge.access !== undefined) {
+        entries.push(accessibility(member, edge.access));
+      }
+
+      entries.push({ label: "Hide Member", action: { kind: "edit", edit: { kind: "hide", element: member } } });
     }
 
     return entries;

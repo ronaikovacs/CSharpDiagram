@@ -692,15 +692,21 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
           remove.addEventListener("click", () => {
             draft.parameters.splice(i, 1);
             rebuild();
+            body.querySelector<HTMLButtonElement>(".csd-add-parameter")?.focus();
           });
           line.append(typePicker(p.type, (t) => (p.type = t)), pName, remove);
           fieldset.append(line);
         });
         const add = document.createElement("button");
         add.textContent = "Add parameter";
+        add.className = "csd-add-parameter";
         add.addEventListener("click", () => {
           draft.parameters.push({ name: `p${draft.parameters.length + 1}`, type: "string" });
           rebuild();
+          // The rebuild removed the focused button; keep focus in the form so Enter and Escape still work.
+          const names = body.querySelectorAll<HTMLInputElement>(".csd-parameter > input");
+          names[names.length - 1]?.focus();
+          names[names.length - 1]?.select();
         });
         fieldset.append(add);
         body.append(fieldset);
@@ -758,12 +764,23 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
     form.append(heading, kindRow, row("Name", name), body, preview, error, buttons);
     rebuild();
     root.appendChild(form);
-    const left = at?.x ?? 16;
-    const top = at?.y ?? 16;
-    form.style.maxHeight = `${root.clientHeight - 16}px`;
+    // The form grows (parameters, Other… boxes, errors) and the view can shrink: keep it inside the view on every size change,
+    // scrolling when it is taller than the view (the buttons stay pinned at the bottom).
+    const place = () => {
+      if (!form.isConnected) {
+        fit.disconnect();
+        return;
+      }
+
+      form.style.maxHeight = `${Math.max(0, root.clientHeight - 16)}px`;
+      form.style.left = `${Math.max(0, Math.min(at?.x ?? 16, root.clientWidth - form.offsetWidth))}px`;
+      form.style.top = `${Math.max(0, Math.min(at?.y ?? 16, root.clientHeight - form.offsetHeight))}px`;
+    };
+    const fit = new ResizeObserver(place);
     form.style.overflowY = "auto";
-    form.style.left = `${Math.max(0, Math.min(left, root.clientWidth - form.offsetWidth))}px`;
-    form.style.top = `${Math.max(0, Math.min(top, root.clientHeight - form.offsetHeight))}px`;
+    place();
+    fit.observe(form);
+    fit.observe(root);
     name.focus();
     name.select();
   }

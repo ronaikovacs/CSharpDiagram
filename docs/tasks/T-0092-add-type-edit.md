@@ -3,7 +3,7 @@ id: T-0092
 type: task
 phase: 13-adding-types
 module: editing
-status: review
+status: done
 priority: high
 depends-on: [T-0091]
 ---

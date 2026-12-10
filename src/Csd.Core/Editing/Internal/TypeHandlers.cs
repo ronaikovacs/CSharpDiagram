@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace Csd.Core.Editing.Internal;
 
-/// <summary>Type edits (diagram-contract 5.2): <c>addType</c>.</summary>
+/// <summary>Type edits (diagram-contract 5.2): <c>addType</c>, <c>deleteType</c>, <c>removeBaseType</c>.</summary>
 internal static class TypeHandlers
 {
     /// <summary>Contextual keywords C# does not allow as a type name (CS9029 and others).</summary>
@@ -40,6 +40,98 @@ internal static class TypeHandlers
 
         return AttributeWriter.Add(text, new Owner.Type(added.Id), "Position", $"{Coordinates.Int(x)}, {Coordinates.Int(y)}");
     }
+
+    /// <summary>Removes the base-list entry an inheritance edge is drawn for, and its type-level routing (D-177).</summary>
+    public static string RemoveBase(RemoveBaseTypeEdit edit, EditContext c)
+    {
+        var e = EdgeTarget.Of(c, edit.Edge);
+        if (e.Edge.Kind is not (EdgeKind.Generalization or EdgeKind.Realization) || e.Target is not { } target)
+        {
+            throw EditFailure.Invalid($"Edge '{edit.Edge}' is not a generalization or realization.");
+        }
+
+        // The written entry, or one naming the same box with the same type arguments (another part, another spelling).
+        return BaseLists.Remove(c.Text, e.Origin.OwnerId, (reference, type, resolver) => Same(reference, target, type, resolver));
+    }
+
+    /// <summary>Same text, or the same declared type with the same type arguments, recursively.</summary>
+    private static bool Same(TypeRef a, TypeRef b, TypeDecl context, TypeResolver resolver) =>
+        Plain(a.Text) == Plain(b.Text)
+        || (resolver.Resolve(a, context) is { } id && id == resolver.Resolve(b, context)
+            && a.Arguments.Count == b.Arguments.Count && a.Arguments.Zip(b.Arguments).All(p => Same(p.First, p.Second, context, resolver)));
+
+    /// <summary>Removes every part of a type with its nested types, and the base-list entries naming them (D-178).</summary>
+    public static string Delete(DeleteTypeEdit edit, EditContext c)
+    {
+        var type = c.Model.FindType(edit.Box) ?? throw EditFailure.Invalid($"Unknown box '{edit.Box}'.");
+        var gone = new HashSet<string>(StringComparer.Ordinal) { type.Id };
+        while (c.Model.Types.FirstOrDefault(t => t.ContainingTypeId is { } outer && gone.Contains(outer) && !gone.Contains(t.Id)) is { } nested)
+        {
+            gone.Add(nested.Id);
+        }
+
+        var text = c.Text;
+        foreach (var other in c.Model.Types.Where(t => !gone.Contains(t.Id)))
+        {
+            text = BaseLists.Remove(text, other.Id, (reference, owner, resolver) => resolver.Resolve(reference, owner) is { } id && gone.Contains(id));
+        }
+
+        var model = CsdParser.Parse(text);
+        var source = model.Tree.GetText();
+        var spans = model.FindType(type.Id)!.Parts.Select(p => Lines(source, p)).OrderBy(s => s.Start).ToList();
+        return source.WithChanges(spans.Select(s => new TextChange(s, ""))).ToString();
+    }
+
+    /// <summary>A declaration with its doc comment, as whole lines when it stands alone on them, and one blank line next to it.</summary>
+    private static TextSpan Lines(SourceText source, MemberDeclarationSyntax part)
+    {
+        var doc = part.GetLeadingTrivia().FirstOrDefault(t => t.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) || t.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia));
+        var start = doc.IsKind(SyntaxKind.None) ? part.SpanStart : doc.FullSpan.Start;
+        var end = part.Span.End;
+        var first = source.Lines.GetLineFromPosition(start);
+        var last = source.Lines.GetLineFromPosition(end);
+        if (!Blank(source, TextSpan.FromBounds(first.Start, start)) || !Blank(source, TextSpan.FromBounds(end, last.End)))
+        {
+            // Shares a line with other code: the spaces after it go too, or before it when nothing follows on the line.
+            var after = end;
+            while (after < last.End && source[after] is ' ' or '\t')
+            {
+                after++;
+            }
+
+            if (after < last.End)
+            {
+                return TextSpan.FromBounds(start, after);
+            }
+
+            while (start > first.Start && source[start - 1] is ' ' or '\t')
+            {
+                start--;
+            }
+
+            return TextSpan.FromBounds(start, end);
+        }
+
+        (start, end) = (first.Start, last.EndIncludingLineBreak);
+        var blankBefore = first.LineNumber > 0 && Blank(source, source.Lines[first.LineNumber - 1].Span);
+        // The line after the declaration, if there is text after it.
+        TextLine? next = end < source.Length ? source.Lines.GetLineFromPosition(end) : null;
+        if ((blankBefore || first.LineNumber == 0) && next is { } blank && Blank(source, blank.Span))
+        {
+            end = blank.EndIncludingLineBreak;
+        }
+        else if (blankBefore && (next is null || source.ToString(next.Value.Span).TrimStart().StartsWith('}')))
+        {
+            // Last in its file or block: the blank line above goes instead of leaving one before the end.
+            start = source.Lines[first.LineNumber - 1].Start;
+        }
+
+        return TextSpan.FromBounds(start, end);
+    }
+
+    private static bool Blank(SourceText source, TextSpan span) => source.ToString(span).All(char.IsWhiteSpace);
+
+    private static string Plain(string text) => string.Concat(text.Where(ch => !char.IsWhiteSpace(ch)));
 
     private static string Keyword(NewTypeShape shape) => shape switch
     {

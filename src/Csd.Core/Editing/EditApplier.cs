@@ -24,7 +24,7 @@ public static class EditApplier
                 return new EditOutcome(edits);
             }
 
-            var renamed = Renames.Of(text, edit, metrics, cancellationToken);
+            var renamed = Renames.Of(text, final, edit, metrics, cancellationToken);
             return new EditOutcome(edits, Renamed: renamed, Added: Additions.Of(text, final, edit, renamed, metrics, cancellationToken));
         }
         catch (EditFailure failure)

@@ -57,6 +57,22 @@ public class MemberSpecTests
         Assert.Equal(MemberModifier.Abstract, SpecOf("abstract class T { public abstract int Count(); }", "S.T::Count()")!.Modifier);
     }
 
+    [Theory]
+    [InlineData("abstract class T : B { public abstract override int M(); } abstract class B { public abstract int M(); }", MemberModifier.Override)]
+    [InlineData("interface T { abstract int M(); }", null)]
+    public void ModifiersFollowTheSpec(string body, MemberModifier? modifier)
+    {
+        Assert.Equal(modifier, SpecOf(body, "S.T::M()")!.Modifier);
+    }
+
+    [Fact]
+    public void TypeNamesSplitGenericsAndSkipTypeParameters()
+    {
+        var model = Build("record R(Customer C); class Repo<T> { public Dictionary<string, T> ById { get; } public U Get<U>(Func<Line, bool> f); }");
+
+        Assert.Equal(["Customer", "Func<Line,bool>", "Line", "R", "Repo", "bool", "string"], model.TypeNames);
+    }
+
     [Fact]
     public void EventsAndLiterals()
     {

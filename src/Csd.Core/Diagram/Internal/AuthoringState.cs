@@ -78,7 +78,7 @@ internal static class AuthoringState
     /// The member as the member form shows it (diagram-contract 4.1); null where <c>editMember</c> / <c>deleteMember</c> do not apply:
     /// synthesized members, record parameters, explicit interface implementations, partial members, constructors, operators and indexers (D-159, D-161).
     /// </summary>
-    public static MemberSpec? Spec(MemberDecl member)
+    public static MemberSpec? Spec(MemberDecl member, TypeDecl owner)
     {
         var kind = member.Kind switch
         {
@@ -95,9 +95,11 @@ internal static class AuthoringState
         }
 
         var modifiers = member.Modifiers;
-        var modifier = modifiers.Contains("abstract") ? MemberModifier.Abstract
-            : modifiers.Contains("virtual") ? MemberModifier.Virtual
+        // `abstract override` keeps override; interface members are implicitly abstract or virtual (D-162).
+        var modifier = owner.Kind == TypeKind.Interface ? null
             : modifiers.Contains("override") ? MemberModifier.Override
+            : modifiers.Contains("abstract") ? MemberModifier.Abstract
+            : modifiers.Contains("virtual") ? MemberModifier.Virtual
             : (MemberModifier?)null;
         return new MemberSpec(
             k,
@@ -119,11 +121,15 @@ internal static class AuthoringState
         foreach (var type in model.Types)
         {
             names.Add(type.Name);
-            foreach (var member in type.Members.Where(m => !m.IsSynthesized))
+            foreach (var member in type.Members)
             {
-                foreach (var used in member.Parameters.Select(p => p.Type).Append(member.Type).OfType<TypeRef>())
+                var typeParameters = type.TypeParameters.Concat(member.TypeParameters).ToHashSet(StringComparer.Ordinal);
+                foreach (var used in member.Parameters.Select(p => p.Type).Append(member.Type).OfType<TypeRef>().SelectMany(TypeShapes.Referenced))
                 {
-                    names.Add(TypeShapes.Unwrap(used).Target.Text);
+                    if (!typeParameters.Contains(used.Text))
+                    {
+                        names.Add(used.Text);
+                    }
                 }
             }
         }

@@ -36,8 +36,8 @@ New canvas edits (diagram-contract 5.1). Each is one undo step.
 | Edit | Writes |
 |---|---|
 | `addType { shape: NewTypeShape, name, x, y }` | `[Position(x, y)]` and an empty `public` declaration of that kind (`public abstract class Name { }`, `public enum Name { }`, …), after the last top-level type, in that type's namespace; with no type, at the end of the file. `EditResult.added` has the new box id |
-| `deleteType { box }` | Removes the declaration with its attributes and doc comment (so also its notes, `Hide`, layout), in every partial part in the file, nested types included. Removes the type from the base lists of the other types; an emptied base list loses its `:` |
-| `removeBaseType { box, base }` | Removes `base` (a box id) from the base list of `box`; an emptied list loses its `:` |
+| `deleteType { box }` | Removes every part of the type in the file with its attributes and doc comment (so also its notes, `Hide`, layout) and nested types; delegates too. Removes the type and its nested types from the base lists of the other types; an emptied base list loses its `:` |
+| `removeBaseType { edge }` | Removes the base-list entry a generalization or realization edge is drawn for (on every partial part, with base-constructor arguments) and the `From` / `To` / `Draw` attributes for it; an emptied list loses its `:` |
 
 `NewTypeShape` is `TypeShape` plus `enum`.
 
@@ -66,7 +66,7 @@ Canvas:
 | D-177 | Types and generalization/realization lines are deletable (the user's choice, 2026-12-10). Removing a base by deleting its line replaces the *Later* item of phase 12. | Editing, Canvas |
 | D-178 | Deleting a type removes it from other types' base lists; members typed with it, and other text naming it, stay as written (the user's choice, 2026-12-10). | Editing |
 | D-179 | New boxes come from a palette bar: click a kind, click the canvas, name it in a popup (the user's choice, 2026-12-10). The declaration is `public`, empty, with `Position` at the click point. | Canvas, Editing |
-| D-180 | A new type goes after the last top-level type, in its namespace (file-scoped or block); with none, at the end of the file. `invalidEdit` for a name that is not a C# identifier or that a type in that namespace already has. | Editing |
+| D-180 | A new type goes after the last top-level type, in its namespace (file-scoped or block); with none, at the end of the file. `invalidEdit` for a name that is not a C# identifier (keywords, `@`) or that a non-generic type in that namespace already has; a name equal to a diagram attribute's gets `Csd.`-qualified attributes. | Editing |
 | D-181 | The contract changes are additive and the protocol stays 0.1. `NewTypeShape` adds `enum` to `TypeShape` without changing `setTypeKind`. | Contracts |
 
 ## Tasks
@@ -77,7 +77,7 @@ Canvas:
 | [T-0092](../tasks/T-0092-add-type-edit.md) | Engine: `addType` | T-0091 |
 | [T-0093](../tasks/T-0093-delete-type-edits.md) | Engine: `deleteType` and `removeBaseType` | T-0091 |
 | [T-0094](../tasks/T-0094-delete-key.md) | Canvas: Delete key on the selection, *Delete Type* and *Remove Base Type* entries | T-0091 |
-| [T-0095](../tasks/T-0095-type-palette.md) | Canvas: palette bar, placing mode and name popup | T-0091 |
+| [T-0095](../tasks/T-0095-type-palette.md) | Canvas: palette bar, placing mode and name popup | T-0091, T-0094 |
 | [T-0096](../tasks/T-0096-types-end-to-end.md) | End-to-end check in VS Code and release | T-0092–T-0095 |
 
 The engine tasks touch `src/Csd.Core`, and the canvas tasks touch `packages/canvas`. They can run in parallel after T-0091; T-0094 and T-0095 both touch `canvas.ts`, so they run one after the other.

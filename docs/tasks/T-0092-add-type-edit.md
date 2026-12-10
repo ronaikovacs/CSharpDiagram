@@ -20,5 +20,6 @@ See [phase 13](../plan/13-adding-types.md).
 
 - [ ] Every `NewTypeShape` writes the right keyword and modifiers.
 - [ ] Placement: file-scoped namespace, block namespace, no namespace, empty file.
-- [ ] `invalidEdit` for a bad identifier or a clash in the namespace; `added` has the new box id.
+- [ ] A name equal to a diagram attribute (`Position`, `Note`, …) gets `[Csd.Position(…)]`.
+- [ ] `invalidEdit` for a bad identifier (keyword, `@`) or a clash with a non-generic type in the namespace (a generic one of the same name is fine); `added` has the new box id.
 - [ ] Undo is one step (single text change).

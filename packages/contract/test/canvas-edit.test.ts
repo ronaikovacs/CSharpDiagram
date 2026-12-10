@@ -64,7 +64,7 @@ function describeEdit(edit: CanvasEdit): string {
     case "addBaseType":
       return `${edit.box} derives from ${edit.base}`;
     case "removeBaseType":
-      return `${edit.box} no longer derives from ${edit.base}`;
+      return `remove base of ${edit.edge}`;
     case "addType":
       return `add ${edit.shape} ${edit.name} at ${edit.x},${edit.y}`;
     case "deleteType":

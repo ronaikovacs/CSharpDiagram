@@ -202,7 +202,6 @@ public sealed record AddTypeEdit(NewTypeShape Shape, string Name, double X, doub
 /// <param name="Box">Type id.</param>
 public sealed record DeleteTypeEdit(string Box) : CanvasEdit;
 
-/// <summary>Remove a type from another type's base list (D-177).</summary>
-/// <param name="Box">Type id of the derived type.</param>
-/// <param name="Base">Type id of the base class or interface.</param>
-public sealed record RemoveBaseTypeEdit(string Box, string Base) : CanvasEdit;
+/// <summary>Remove the base-list entry a generalization or realization edge is drawn for (D-177).</summary>
+/// <param name="Edge">Id of the generalization or realization edge.</param>
+public sealed record RemoveBaseTypeEdit(string Edge) : CanvasEdit;

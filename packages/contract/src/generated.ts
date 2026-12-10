@@ -380,13 +380,11 @@ export interface DeleteTypeEdit {
   box: string;
 }
 
-/** Remove a type from another type's base list (D-177). */
+/** Remove the base-list entry a generalization or realization edge is drawn for (D-177). */
 export interface RemoveBaseTypeEdit {
   kind: "removeBaseType";
-  /** Type id of the derived type. */
-  box: string;
-  /** Type id of the base class or interface. */
-  base: string;
+  /** Id of the generalization or realization edge. */
+  edge: string;
 }
 
 /** Several edits as one undo step, applied in order against the original text (diagram-contract 5.2). */

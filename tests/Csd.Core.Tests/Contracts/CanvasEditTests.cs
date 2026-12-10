@@ -48,7 +48,7 @@ public class CanvasEditTests
         { new AddBaseTypeEdit("A", "B"), """{"kind":"addBaseType","box":"A","base":"B"}""" },
         { new AddTypeEdit(NewTypeShape.RecordStruct, "Point", 10, 20), """{"kind":"addType","shape":"recordStruct","name":"Point","x":10,"y":20}""" },
         { new DeleteTypeEdit("A"), """{"kind":"deleteType","box":"A"}""" },
-        { new RemoveBaseTypeEdit("A", "B"), """{"kind":"removeBaseType","box":"A","base":"B"}""" },
+        { new RemoveBaseTypeEdit("generalization:A->B"), """{"kind":"removeBaseType","edge":"generalization:A->B"}""" },
         { new BatchEdit([new MoveBoxEdit("A", 1, 2), new HideEdit("B")]), """{"kind":"batch","edits":[{"kind":"moveBox","box":"A","x":1,"y":2},{"kind":"hide","element":"B"}]}""" },
     };
 

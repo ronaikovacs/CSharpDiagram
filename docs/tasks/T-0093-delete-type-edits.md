@@ -21,4 +21,7 @@ See [phase 13](../plan/13-adding-types.md).
 - [ ] An emptied base list loses its `:`; separators and trivia stay tidy.
 - [ ] Record primary-constructor base arguments go with the base.
 - [ ] Members typed with the deleted type stay unchanged.
-- [ ] `invalidEdit` for unknown ids or a base not in the list.
+- [ ] Partial types (all parts), nested types (their base-list mentions too), delegates.
+- [ ] Qualified, `global::`, aliased and generic (`IRepo<Order>`) base entries; two entries of one generic box removed one at a time by edge id.
+- [ ] Type-level `From` / `To` / `Draw` for the removed target go too.
+- [ ] `invalidEdit` for unknown ids or edges that are not generalization / realization.

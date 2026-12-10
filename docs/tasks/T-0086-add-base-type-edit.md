@@ -3,7 +3,7 @@ id: T-0086
 type: task
 phase: 12-adding-members
 module: editing
-status: review
+status: done
 priority: medium
 depends-on: [T-0082]
 ---

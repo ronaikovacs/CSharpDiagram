@@ -1,6 +1,6 @@
 # Phase 12 — Adding, editing and deleting members from the diagram
 
-> Code: `Csd.Core.Contracts`, `Csd.Core.Diagram`, `Csd.Core.Editing`, `packages/canvas` · Status: **planned** (2026-12-10)
+> Code: `Csd.Core.Contracts`, `Csd.Core.Diagram`, `Csd.Core.Editing`, `packages/canvas` · Status: **done**, signed off 2026-12-10
 
 ## Goal
 

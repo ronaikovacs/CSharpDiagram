@@ -19,7 +19,13 @@ public static class EditApplier
         {
             var final = Handlers.Apply(text, edit, settings, metrics, cancellationToken);
             var edits = TextDiff.Edits(text, final);
-            return new EditOutcome(edits, Renamed: edits.Count == 0 ? null : Renames.Of(text, edit, metrics, cancellationToken));
+            if (edits.Count == 0)
+            {
+                return new EditOutcome(edits);
+            }
+
+            var renamed = Renames.Of(text, edit, metrics, cancellationToken);
+            return new EditOutcome(edits, Renamed: renamed, Added: Additions.Of(text, final, edit, renamed, metrics, cancellationToken));
         }
         catch (EditFailure failure)
         {

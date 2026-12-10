@@ -84,7 +84,7 @@ internal static class MemberHandlers
     }
 
     /// <summary><c>one</c> → <c>T</c>, <c>zeroOrOne</c> → <c>T?</c>, <c>many</c> → the existing collection or array, else <c>List&lt;T&gt;</c>.</summary>
-    private static string NewType(TypeSyntax type, Multiplicity multiplicity)
+    internal static string NewType(TypeSyntax type, Multiplicity multiplicity)
     {
         var outer = type switch
         {

@@ -55,7 +55,7 @@ public static class CsdService
         var outcome = EditApplier.Apply(parameters.Text, parameters.Edit, parameters.Settings, parameters.Metrics, cancellationToken);
         return outcome.Error is { } error
             ? throw new ServiceException(error.Code, error.Message)
-            : new EditResult(parameters.DocumentVersion, outcome.Edits, outcome.Renamed);
+            : new EditResult(parameters.DocumentVersion, outcome.Edits, outcome.Renamed, outcome.Added);
     }
 
     /// <summary><c>diagram/export</c>: the diagram as a standalone SVG file (D-79, D-81).</summary>

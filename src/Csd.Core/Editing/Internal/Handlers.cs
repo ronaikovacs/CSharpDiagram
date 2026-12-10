@@ -32,6 +32,7 @@ internal static class Handlers
         [typeof(SetMultiplicityEdit)] = (e, c) => MemberHandlers.SetMultiplicity((SetMultiplicityEdit)e, c),
         [typeof(SetAccessEdit)] = (e, c) => AccessHandlers.SetAccess((SetAccessEdit)e, c),
         [typeof(SetTypeKindEdit)] = (e, c) => KindHandlers.SetTypeKind((SetTypeKindEdit)e, c),
+        [typeof(AddMemberEdit)] = (e, c) => AddMemberHandler.Add((AddMemberEdit)e, c),
     };
 
     /// <summary>The text after <paramref name="edit"/>.</summary>

@@ -11,7 +11,7 @@ namespace Csd.Core.Editing.Internal;
 internal static class EditMemberHandler
 {
     /// <summary>Modifiers the spec does not describe; kept as written (D-161).</summary>
-    private static readonly string[] KeptModifiers = ["new", "sealed", "required", "async", "extern", "volatile", "unsafe"];
+    private static readonly string[] KeptModifiers = ["new", "sealed", "required", "async", "extern", "volatile", "unsafe", "readonly"];
 
     public static string Edit(EditMemberEdit edit, EditContext c)
     {
@@ -86,17 +86,20 @@ internal static class EditMemberHandler
         var sameKind = KindOf(old) == spec.Kind;
 
         // Other modifiers stay, right after the access keywords; const stays while the member stays static.
-        var kept = node.Modifiers.Select(m => m.ValueText).Where(m => KeptModifiers.Contains(m)).ToList();
+        // readonly on a field is the spec's isReadonly; on struct members it is kept. Field-only modifiers do not survive a kind change.
+        var kept = node.Modifiers.Select(m => m.ValueText).Where(m => KeptModifiers.Contains(m))
+            .Where(m => !(m == "readonly" && spec.Kind == MemberSpecKind.Field) && (sameKind || m is not ("volatile" or "readonly"))).ToList();
         var isConst = sameKind && spec.Kind == MemberSpecKind.Field && node.Modifiers.Any(SyntaxKind.ConstKeyword) && spec.IsStatic == true;
         written = Modifiers(written, type, kept, isConst);
-        if (!sameKind)
+        // A member that becomes abstract loses its bodies and initializer.
+        if (!sameKind || (spec.Modifier == MemberModifier.Abstract && !node.Modifiers.Any(SyntaxKind.AbstractKeyword)))
         {
             return written;
         }
 
         switch (node, old.Syntax)
         {
-            case (FieldDeclarationSyntax, VariableDeclaratorSyntax { Initializer: { } initializer }):
+            case (BaseFieldDeclarationSyntax, VariableDeclaratorSyntax { Initializer: { } initializer }):
                 return written[..^1] + " " + initializer + ";";
             case (PropertyDeclarationSyntax property, _):
             {
@@ -120,7 +123,8 @@ internal static class EditMemberHandler
     /// <summary>A method keeps its type parameters, constraints, body and, per parameter name, modifiers, attributes and defaults (D-161).</summary>
     private static string Method(MemberSpec spec, string written, MethodDeclarationSyntax method)
     {
-        var open = written.IndexOf('(', StringComparison.Ordinal);
+        // The name, not the first parenthesis: the return type may be a tuple.
+        var open = written.LastIndexOf(" " + spec.Name + "(", StringComparison.Ordinal) + 1 + spec.Name.Length;
         var head = written[..open] + (method.TypeParameterList?.ToString() ?? "");
         var parameters = (spec.Parameters ?? []).Select(p =>
         {
@@ -217,7 +221,9 @@ internal static class EditMemberHandler
         var before = source.ToString(TextSpan.FromBounds(line.Start, node.SpanStart));
         var endLine = source.Lines.GetLineFromPosition(node.Span.End);
         var after = source.ToString(TextSpan.FromBounds(node.Span.End, endLine.End));
-        if (before.Trim().Length > 0 || after.Trim().Length > 0)
+        // A comment after the declaration belongs to it.
+        var rest = after.Trim();
+        if (before.Trim().Length > 0 || (rest.Length > 0 && !rest.StartsWith("//", StringComparison.Ordinal)))
         {
             var start = node.SpanStart > 0 && source[node.SpanStart - 1] == ' ' ? node.SpanStart - 1 : node.SpanStart;
             return new TextChange(TextSpan.FromBounds(start, node.Span.End), "");

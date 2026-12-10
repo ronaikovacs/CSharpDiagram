@@ -153,6 +153,62 @@ public class EditMemberTests
     }
 
     [Fact]
+    public void ATupleReturnTypeIsKept()
+    {
+        var result = Apply("namespace S;\nclass C { public (int, string) M(int a) { return default; } }\n",
+            new EditMemberEdit("S.C::M(int)", new MemberSpec(MemberSpecKind.Method, "N", Access.Public, "(int, string)", Parameters: [new ParameterSpec("a", "int")])));
+
+        Assert.Contains("public (int, string) N(int a) { return default; }", result, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AnEventKeepsItsInitializer()
+    {
+        var result = Apply("namespace S;\nclass C { public event Action E = delegate { }; }\n",
+            new EditMemberEdit("S.C::E", new MemberSpec(MemberSpecKind.Event, "F", Access.Public, "Action")));
+
+        Assert.Contains("public event Action F = delegate { };", result, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("public void M() { }", MemberSpecKind.Method, "void", "public abstract void M();")]
+    [InlineData("public int P { get { return 1; } }", MemberSpecKind.Property, "int", "public abstract int P { get; }")]
+    public void BecomingAbstractDropsBodies(string member, MemberSpecKind kind, string type, string expected)
+    {
+        var id = kind == MemberSpecKind.Method ? "S.C::M()" : "S.C::P";
+        var name = kind == MemberSpecKind.Method ? "M" : "P";
+        var spec = new MemberSpec(kind, name, Access.Public, type, Modifier: MemberModifier.Abstract, Accessors: kind == MemberSpecKind.Property ? PropertyAccessors.Get : null, Parameters: kind == MemberSpecKind.Method ? [] : null);
+
+        Assert.Contains(expected, Apply($"namespace S;\nabstract class C {{ {member} }}\n", new EditMemberEdit(id, spec)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AStructMemberKeepsReadonly()
+    {
+        var result = Apply("namespace S;\nstruct P { public readonly int M(); }\n",
+            new EditMemberEdit("S.P::M()", new MemberSpec(MemberSpecKind.Method, "N", Access.Public, "int", Parameters: [])));
+
+        Assert.Contains("public readonly int N();", result, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ARenameAndAnEditInOneBatchAreBothReported()
+    {
+        var batch = new BatchEdit([new RenameMemberEdit("S.Order::Name", "Title"), new EditMemberEdit("S.Order::Max", new MemberSpec(MemberSpecKind.Field, "Limit", Access.Public, "int", IsStatic: true))]);
+
+        var renamed = EditApplier.Apply(Text, batch, Settings, TextMetrics.Default).Renamed!;
+
+        Assert.Contains(new RenamedId("S.Order::Name", "S.Order::Title"), renamed);
+        Assert.Contains(new RenamedId("S.Order::Max", "S.Order::Limit"), renamed);
+    }
+
+    [Fact]
+    public void DeleteTakesTheTrailingComment()
+    {
+        Assert.Equal("namespace S;\nclass C\n{\n    int A;\n}\n", Apply("namespace S;\nclass C\n{\n    int A;\n    int B; // note\n}\n", new DeleteMemberEdit("S.C::B")));
+    }
+
+    [Fact]
     public void DeleteOnAOneLineBody()
     {
         Assert.Equal("namespace S;\nclass C { int A; }\n", Apply("namespace S;\nclass C { int A; int B; }\n", new DeleteMemberEdit("S.C::B")));

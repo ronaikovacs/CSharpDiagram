@@ -11,12 +11,15 @@ internal static class Renames
     {
         static IEnumerable<CanvasEdit> Flatten(CanvasEdit e) => e is BatchEdit b ? b.Edits.SelectMany(Flatten) : [e];
         var edits = Flatten(edit).OfType<EditMemberEdit>().ToList();
-        if (edits.Count > 0)
-        {
-            return Edited(text, final, edits, metrics, cancellationToken);
-        }
-
         var renames = Flatten(edit).OfType<RenameMemberEdit>().ToList();
+        var renamed = Renamed(text, renames, metrics, cancellationToken) ?? [];
+        var edited = edits.Count > 0 ? Edited(text, final, edits, [.. renamed.Select(r => r.To)], metrics, cancellationToken) ?? [] : [];
+        var all = renamed.Concat(edited).ToList();
+        return all.Count == 0 ? null : all;
+    }
+
+    private static IReadOnlyList<RenamedId>? Renamed(string text, IReadOnlyList<RenameMemberEdit> renames, TextMetrics metrics, CancellationToken cancellationToken)
+    {
         if (renames.Count == 0)
         {
             return null;
@@ -50,7 +53,7 @@ internal static class Renames
     /// <c>editMember</c> may change the id through the kind, name or parameter types: the member's old id is paired with the one new id
     /// in its type; its edges and notes are paired when they exist before and after.
     /// </summary>
-    private static IReadOnlyList<RenamedId>? Edited(string text, string final, IReadOnlyList<EditMemberEdit> edits, TextMetrics metrics, CancellationToken cancellationToken)
+    private static IReadOnlyList<RenamedId>? Edited(string text, string final, IReadOnlyList<EditMemberEdit> edits, IReadOnlyList<string> renamedTo, TextMetrics metrics, CancellationToken cancellationToken)
     {
         var beforeModel = CsdParser.Parse(text, cancellationToken);
         var afterModel = CsdParser.Parse(final, cancellationToken);
@@ -60,7 +63,7 @@ internal static class Renames
             var before = beforeModel.FindType(typeId)?.Members.Select(m => m.Id).ToHashSet(StringComparer.Ordinal) ?? [];
             var after = afterModel.FindType(typeId)?.Members.Select(m => m.Id).ToHashSet(StringComparer.Ordinal) ?? [];
             var gone = edits.Select(e => e.Member).Where(id => id.StartsWith(typeId + "::", StringComparison.Ordinal) && !after.Contains(id)).ToList();
-            var come = after.Where(id => !before.Contains(id)).ToList();
+            var come = after.Where(id => !before.Contains(id) && !renamedTo.Contains(id)).ToList();
             if (gone.Count == 1 && come.Count == 1)
             {
                 result.Add(new RenamedId(gone[0], come[0]));

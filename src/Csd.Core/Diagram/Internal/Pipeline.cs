@@ -48,7 +48,8 @@ internal sealed class Pipeline(CsdModel model, TextMetrics metrics, Cancellation
             visibility.HiddenElements(),
             AuthoringState.Settings(model),
             model.File.Title,
-            model.File.Canvas);
+            model.File.Canvas,
+            AuthoringState.TypeNames(model));
         var ordered = _diagnostics.OrderBy(d => d.Range.Start.Line).ThenBy(d => d.Range.Start.Character).ToList();
         return new DiagramResult(diagram, ordered, [.. edges.Select(e => e.Origin)]);
     }
@@ -70,7 +71,8 @@ internal sealed class Pipeline(CsdModel model, TextMetrics metrics, Cancellation
             edge.Draw?.Path,
             qualifier,
             member is null ? null : AuthoringState.ToAccess(member.Visibility),
-            member is null || edge.Kind is not (EdgeKind.Association or EdgeKind.Aggregation or EdgeKind.Composition) ? null : qualifier is null);
+            member is null || edge.Kind is not (EdgeKind.Association or EdgeKind.Aggregation or EdgeKind.Composition) ? null : qualifier is null,
+            member is null ? null : AuthoringState.Spec(member));
     }
 
     private static Rect Offset(Rect r, Rect box) => r with { X = box.X + r.X, Y = box.Y + r.Y };

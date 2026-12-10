@@ -36,4 +36,8 @@ public sealed record MemberDecl(
     string? Doc,
     Range Source,
     SyntaxNode? Syntax,
-    bool IsSynthesized);
+    bool IsSynthesized)
+{
+    /// <summary>The modifier keywords as written (<c>public</c>, <c>static</c>, <c>virtual</c>, <c>readonly</c>, <c>const</c>, …), in order; empty when synthesized.</summary>
+    public IReadOnlyList<string> Modifiers { get; init; } = [];
+}

@@ -154,6 +154,17 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0090](T-0090-one-variable-per-field.md) | task | One variable per field, public interface members | done | high | T-0085 |
 | [T-0089](T-0089-members-end-to-end.md) | chore | End-to-end check in VS Code and release | done | medium | T-0083, T-0084, T-0085, T-0086, T-0087, T-0088 |
 
+## Phase 13 — Adding and deleting types (planned 2026-12-10)
+
+| Id | Type | Title | Status | Priority | Depends on |
+|---|---|---|---|---|---|
+| [T-0091](T-0091-type-edits-spec-and-contract.md) | task | Spec and contract for `addType`, `deleteType`, `removeBaseType` | todo | high | — |
+| [T-0092](T-0092-add-type-edit.md) | task | Engine: `addType` | todo | high | T-0091 |
+| [T-0093](T-0093-delete-type-edits.md) | task | Engine: `deleteType` and `removeBaseType` | todo | high | T-0091 |
+| [T-0094](T-0094-delete-key.md) | task | Canvas: Delete key on the selection, *Delete Type* and *Remove Base Type* entries | todo | high | T-0091 |
+| [T-0095](T-0095-type-palette.md) | task | Canvas: palette bar, placing mode and name popup | todo | high | T-0091, T-0094 |
+| [T-0096](T-0096-types-end-to-end.md) | chore | End-to-end check in VS Code and release | todo | medium | T-0092, T-0093, T-0094, T-0095 |
+
 ## Phase 99 — Maintenance
 
 | Id | Type | Title | Status | Priority | Depends on |

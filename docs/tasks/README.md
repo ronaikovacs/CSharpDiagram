@@ -144,8 +144,8 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 
 | Id | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
-| [T-0082](T-0082-member-editing-spec-and-contract.md) | task | Spec and contract for member edits and model fields | review | high | — |
-| [T-0083](T-0083-member-specs-in-model.md) | task | Diagram: member specs, member kinds and type names in the model | todo | high | T-0082 |
+| [T-0082](T-0082-member-editing-spec-and-contract.md) | task | Spec and contract for member edits and model fields | done | high | — |
+| [T-0083](T-0083-member-specs-in-model.md) | task | Diagram: member specs, member kinds and type names in the model | review | high | T-0082 |
 | [T-0084](T-0084-add-member-edit.md) | task | Engine: addMember | todo | high | T-0082 |
 | [T-0085](T-0085-edit-delete-member-edits.md) | task | Engine: editMember and deleteMember | todo | high | T-0082 |
 | [T-0086](T-0086-add-base-type-edit.md) | task | Engine: addBaseType | todo | medium | T-0082 |

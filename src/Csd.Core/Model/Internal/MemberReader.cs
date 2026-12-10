@@ -137,7 +137,10 @@ internal sealed class MemberReader(string typeId, string typeName, string @names
             DocComments.Summary(syntax),
             Text.ToRange(source, syntax.Span),
             syntax,
-            false);
+            false)
+        {
+            Modifiers = [.. modifiers.Select(m => m.ValueText)],
+        };
     }
 
     private IEnumerable<MemberDecl> Synthesized(MemberDeclarationSyntax part, List<MemberDecl> declared, bool isReadOnly)

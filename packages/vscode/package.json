@@ -201,6 +201,7 @@
     "build:e2e": "esbuild test/e2e/suite.ts test/e2e/runTests.ts --bundle --platform=node --format=cjs --target=node22 --external:vscode --external:mocha --external:@vscode/test-electron --outdir=dist-test",
     "test:e2e": "npm run build && npm run build:e2e && node dist-test/runTests.js",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.webview.json",
+    "vscode:prepublish": "npm run build",
     "package": "vsce package --no-dependencies"
   },
   "dependencies": {

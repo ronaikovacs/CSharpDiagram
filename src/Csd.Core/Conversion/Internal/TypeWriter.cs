@@ -105,11 +105,20 @@ internal static class TypeWriter
                     break;
                 case FieldDeclarationSyntax or PropertyDeclarationSyntax or IndexerDeclarationSyntax or EventDeclarationSyntax
                     or EventFieldDeclarationSyntax or BaseMethodDeclarationSyntax:
-                    var text = Stripper.Text(member);
-                    if (text is not null && seen.Add(text))
+                    if (member.Parent is InterfaceDeclarationSyntax && member.Modifiers.Any(m => m.Kind() is SyntaxKind.PrivateKeyword or SyntaxKind.ProtectedKeyword or SyntaxKind.InternalKeyword))
                     {
-                        // Partial methods: the declaration and the implementation strip to the same text.
-                        items.Add((GroupOf(member), DocLines(member), text));
+                        // D-174: interface members in a .csd are public; the others are implementation.
+                        break;
+                    }
+
+                    foreach (var single in OnePerVariable(member))
+                    {
+                        var text = Stripper.Text(single);
+                        if (text is not null && seen.Add(text))
+                        {
+                            // Partial methods: the declaration and the implementation strip to the same text.
+                            items.Add((GroupOf(member), DocLines(member), text));
+                        }
                     }
 
                     break;
@@ -145,6 +154,16 @@ internal static class TypeWriter
 
         yield return (Group.Operation, [], $"public {part.Identifier.ValueText}{Stripper.Text(parameters)};");
     }
+
+    /// <summary>A field declaring several variables as one declaration per variable (csd-syntax 3.2, D-173).</summary>
+    private static IEnumerable<MemberDeclarationSyntax> OnePerVariable(MemberDeclarationSyntax member) => member switch
+    {
+        FieldDeclarationSyntax { Declaration.Variables.Count: > 1 } f =>
+            f.Declaration.Variables.Select(v => f.WithDeclaration(f.Declaration.WithVariables(SyntaxFactory.SingletonSeparatedList(v)))),
+        EventFieldDeclarationSyntax { Declaration.Variables.Count: > 1 } e =>
+            e.Declaration.Variables.Select(v => e.WithDeclaration(e.Declaration.WithVariables(SyntaxFactory.SingletonSeparatedList(v)))),
+        _ => [member],
+    };
 
     private static IEnumerable<string> DeclaredNames(MemberDeclarationSyntax member) => member switch
     {

@@ -63,6 +63,35 @@ public class MemberParsingTests
     }
 
     [Fact]
+    public void SeveralDeclaratorsAreAnErrorOncePerDeclaration()
+    {
+        var diagnostics = Parse("class T { int a, b, c; public event EventHandler Changed, Closed; int d; }").Diagnostics;
+
+        Assert.Equal([("CSD0015", DiagnosticSeverity.Error, 10), ("CSD0015", DiagnosticSeverity.Error, 23)], diagnostics.Select(d => (d.Code, d.Severity, d.Range.Start.Character)));
+    }
+
+    [Theory]
+    [InlineData("private void M();", "private")]
+    [InlineData("protected int P { get; }", "protected")]
+    [InlineData("internal event EventHandler E;", "internal")]
+    [InlineData("protected internal void M();", "protected")]
+    public void AnInterfaceMemberThatIsNotPublicIsAnError(string member, string keyword)
+    {
+        var model = Parse($"interface I {{ {member} }}");
+
+        var diagnostic = Assert.Single(model.Diagnostics);
+        Assert.Equal(("CSD0016", DiagnosticSeverity.Error), (diagnostic.Code, diagnostic.Severity));
+        Assert.Contains($"'{keyword}'", diagnostic.Message, StringComparison.Ordinal);
+        Assert.Single(model.FindType("I")!.Members);
+    }
+
+    [Fact]
+    public void PublicAndUnmodifiedInterfaceMembersAndNestedTypesAreFine()
+    {
+        Assert.Empty(Parse("interface I { void A(); public void B(); private class N { } }").Diagnostics);
+    }
+
+    [Fact]
     public void Property()
     {
         var property = MemberOf("public abstract string? Name { get; protected set; }");

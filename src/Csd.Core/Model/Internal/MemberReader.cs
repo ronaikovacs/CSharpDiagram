@@ -14,6 +14,10 @@ internal sealed class MemberReader(string typeId, string typeName, string @names
 {
     public const string ImplementationCode = "CSD0002";
 
+    public const string SeveralVariablesCode = "CSD0015";
+
+    public const string NonPublicInterfaceMemberCode = "CSD0016";
+
     private const string ImplementationMessage = "Implementation is ignored by the diagram; a .csd holds declarations only.";
 
     private readonly Visibility _defaultVisibility = kind is TypeKind.Interface ? Visibility.Public : Visibility.Private;
@@ -36,6 +40,13 @@ internal sealed class MemberReader(string typeId, string typeName, string @names
 
     private IEnumerable<MemberDecl> Members(MemberDeclarationSyntax member)
     {
+        if (kind is TypeKind.Interface && member is not (BaseTypeDeclarationSyntax or DelegateDeclarationSyntax)
+            && member.Modifiers.FirstOrDefault(m => m.Kind() is SyntaxKind.PrivateKeyword or SyntaxKind.ProtectedKeyword or SyntaxKind.InternalKeyword) is { RawKind: not 0 } access)
+        {
+            // D-174: interface members are public; the member is still read as written.
+            diagnostics.Add(new Diagnostic(Text.ToRange(source, access.Span), DiagnosticSeverity.Error, NonPublicInterfaceMemberCode, $"Interface members are public; remove '{access.ValueText}'."));
+        }
+
         switch (member)
         {
             case FieldDeclarationSyntax field:
@@ -72,6 +83,12 @@ internal sealed class MemberReader(string typeId, string typeName, string @names
 
     private IEnumerable<MemberDecl> Variables(BaseFieldDeclarationSyntax declaration, VariableDeclarationSyntax variables, MemberKind memberKind, IReadOnlyList<string> accessors)
     {
+        if (variables.Variables.Count > 1)
+        {
+            // D-173: one variable per declaration; the variables are still read.
+            diagnostics.Add(new Diagnostic(Text.ToRange(source, declaration.Span), DiagnosticSeverity.Error, SeveralVariablesCode, "Declare each variable on its own line: a field declares one variable in a .csd."));
+        }
+
         // Read once: every declarator shares the declaration's attributes.
         var shared = Attributes(declaration.AttributeLists, PlacementOf(memberKind));
         foreach (var variable in variables.Variables)

@@ -116,6 +116,14 @@ public class EditMemberTests
         Assert.Equal(ErrorCodes.InvalidEdit, Fail(Text, new EditMemberEdit(member, new MemberSpec(MemberSpecKind.Field, name, Access.Private, "int"))).Code);
     }
 
+    [Fact]
+    public void EditingANonPublicInterfaceMemberMakesItPublic()
+    {
+        var result = Apply("namespace S;\ninterface I { private void M(); }\n", new EditMemberEdit("S.I::M()", new MemberSpec(MemberSpecKind.Method, "M", Access.Public, "void")));
+
+        Assert.Equal("namespace S;\ninterface I { void M(); }\n", result);
+    }
+
     [Theory]
     [InlineData("record R(int X);", "S.R::X")]
     [InlineData("class C { public C() { } }", "S.C::C()")]

@@ -1,4 +1,5 @@
 using Csd.Core.Contracts;
+using Csd.Core.Model;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -38,30 +39,47 @@ internal static class KindHandlers
             return c.Text;
         }
 
+        // D-174: interface members are public, so a type with other members cannot become one.
+        if (edit.Shape == TypeShape.Interface && type.Kind != Contracts.TypeKind.Interface
+            && type.Members.FirstOrDefault(m => !m.IsSynthesized && !m.Name.Contains('.', StringComparison.Ordinal) && !(m.Kind == MemberKind.Constructor && m.IsStatic)
+                && (m.Visibility != Visibility.Public || HasAccessorAccess(m))) is { } hidden)
+        {
+            var what = hidden.Visibility == Visibility.Public ? "has an accessor that is not public" : "is " + Words(hidden.Visibility);
+            throw EditFailure.Invalid($"'{type.Name}.{hidden.Name}' {what}; interface members are public. Make it public first.");
+        }
+
         var source = c.Model.Tree.GetText();
         var changes = parts.SelectMany(p => Changes(p, edit.Shape).Concat(KeptAccess(p, edit.Shape))).OrderBy(t => t.Span.Start).ToList();
         return source.WithChanges(changes).ToString();
     }
 
     /// <summary>
-    /// Members keep their access across the interface boundary (an unmodified member is public in an interface, private
-    /// elsewhere): leaving an interface writes <c>public</c>, entering one writes <c>private</c>.
+    /// Members keep their access across the interface boundary: an unmodified member is public in an interface and private
+    /// elsewhere, so leaving an interface writes <c>public</c>. Entering one needs public members only (D-174).
     /// </summary>
     private static IEnumerable<TextChange> KeptAccess(TypeDeclarationSyntax part, TypeShape shape)
     {
-        var wasInterface = part is InterfaceDeclarationSyntax;
-        if (wasInterface == (shape == TypeShape.Interface))
+        if (part is not InterfaceDeclarationSyntax || shape == TypeShape.Interface)
         {
             return [];
         }
 
-        var keyword = wasInterface ? "public" : "private";
         return part.Members
             .Where(m => !m.Modifiers.Any(t => t.Kind() is SyntaxKind.PublicKeyword or SyntaxKind.PrivateKeyword or SyntaxKind.ProtectedKeyword or SyntaxKind.InternalKeyword))
             .Where(m => m is not (BasePropertyDeclarationSyntax { ExplicitInterfaceSpecifier: not null } or MethodDeclarationSyntax { ExplicitInterfaceSpecifier: not null }))
             .Where(m => !(m is ConstructorDeclarationSyntax ctor && ctor.Modifiers.Any(SyntaxKind.StaticKeyword)))
-            .SelectMany(m => AccessHandlers.Changes(m, keyword));
+            .SelectMany(m => AccessHandlers.Changes(m, "public"));
     }
+
+    private static bool HasAccessorAccess(MemberDecl member) =>
+        member.Syntax is BasePropertyDeclarationSyntax { AccessorList: { } list } && list.Accessors.Any(a => a.Modifiers.Any(t => t.Kind() is SyntaxKind.PrivateKeyword or SyntaxKind.ProtectedKeyword or SyntaxKind.InternalKeyword));
+
+    private static string Words(Visibility visibility) => visibility switch
+    {
+        Visibility.ProtectedInternal => "protected internal",
+        Visibility.PrivateProtected => "private protected",
+        _ => visibility.ToString().ToLowerInvariant(),
+    };
 
     private static IEnumerable<TextChange> Changes(TypeDeclarationSyntax part, TypeShape shape)
     {

@@ -14,6 +14,7 @@ namespace Csd.Core.Contracts;
 /// <param name="Fill">Normalized CSS colour from <c>Color(…)</c>.</param>
 /// <param name="Doc">Doc comment summary as plain text, for tooltips.</param>
 /// <param name="Shape">The kind as offered by the Kind menu; absent for enums and delegates.</param>
+/// <param name="MemberKinds">The member kinds <c>addMember</c> accepts for this type; absent: none.</param>
 public sealed record Box(
     string Id,
     TypeKind Kind,
@@ -27,4 +28,5 @@ public sealed record Box(
     Access Access,
     string? Fill = null,
     string? Doc = null,
-    TypeShape? Shape = null);
+    TypeShape? Shape = null,
+    IReadOnlyList<MemberSpecKind>? MemberKinds = null);

@@ -216,6 +216,11 @@ export class DiagramSession {
       this.post({ type: "renamed", ids: result.renamed });
     }
 
+    if (result.added !== undefined && result.added.length > 0) {
+      // D-153: new members are selected; the selection survives the next model, which contains them.
+      this.post({ type: "select", ids: result.added });
+    }
+
     if (!(await document.applyEdits(result.edits))) {
       this.post({ type: "editRejected", reason: "invalid", message: "The edit could not be applied to the document." });
       await this.resend();

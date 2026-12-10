@@ -55,6 +55,14 @@ function describeEdit(edit: CanvasEdit): string {
       return `access of ${edit.element}: ${edit.access}`;
     case "setTypeKind":
       return `kind of ${edit.box}: ${edit.shape}`;
+    case "addMember":
+      return `add ${edit.member.kind} ${edit.member.name} to ${edit.box}`;
+    case "editMember":
+      return `edit ${edit.member} as ${edit.spec.kind} ${edit.spec.name}`;
+    case "deleteMember":
+      return `delete ${edit.member}`;
+    case "addBaseType":
+      return `${edit.box} derives from ${edit.base}`;
     case "batch":
       return edit.edits.map(describeEdit).join("; ");
     default: {

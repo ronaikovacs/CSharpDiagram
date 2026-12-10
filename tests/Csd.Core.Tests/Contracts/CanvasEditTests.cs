@@ -42,6 +42,10 @@ public class CanvasEditTests
         { new SetMultiplicityEdit("A::b", Multiplicity.ZeroOrOne), """{"kind":"setMultiplicity","member":"A::b","multiplicity":"zeroOrOne"}""" },
         { new SetAccessEdit("A::b", Access.Internal), """{"kind":"setAccess","element":"A::b","access":"internal"}""" },
         { new SetTypeKindEdit("A", TypeShape.RecordStruct), """{"kind":"setTypeKind","box":"A","shape":"recordStruct"}""" },
+        { new AddMemberEdit("A", new MemberSpec(MemberSpecKind.Property, "Lines", Access.Public, "Line", Multiplicity.Many, Accessors: PropertyAccessors.GetSet), MemberEdgeKind.Composition), """{"kind":"addMember","box":"A","member":{"kind":"property","name":"Lines","access":"public","type":"Line","multiplicity":"many","accessors":"getSet"},"edgeKind":"composition"}""" },
+        { new EditMemberEdit("A::M()", new MemberSpec(MemberSpecKind.Method, "M", Access.Protected, "int", IsStatic: true, Modifier: MemberModifier.Virtual, Parameters: [new ParameterSpec("x", "int")])), """{"kind":"editMember","member":"A::M()","spec":{"kind":"method","name":"M","access":"protected","type":"int","isStatic":true,"modifier":"virtual","parameters":[{"name":"x","type":"int"}]}}""" },
+        { new DeleteMemberEdit("A::b"), """{"kind":"deleteMember","member":"A::b"}""" },
+        { new AddBaseTypeEdit("A", "B"), """{"kind":"addBaseType","box":"A","base":"B"}""" },
         { new BatchEdit([new MoveBoxEdit("A", 1, 2), new HideEdit("B")]), """{"kind":"batch","edits":[{"kind":"moveBox","box":"A","x":1,"y":2},{"kind":"hide","element":"B"}]}""" },
     };
 
@@ -72,7 +76,7 @@ public class CanvasEditTests
         var covered = Cases().Select(row => row[0].GetType());
 
         Assert.Equal(kinds.OrderBy(t => t.Name), covered.Distinct().OrderBy(t => t.Name));
-        Assert.Equal(26, kinds.Count());
+        Assert.Equal(30, kinds.Count());
     }
 
     [Fact]

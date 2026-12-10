@@ -135,10 +135,23 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0075](T-0075-kind-menu.md) | task | Canvas: Kind submenu | done | medium | T-0069 |
 | [T-0076](T-0076-rename-and-multiplicity-edits.md) | task | Engine: renameMember and setMultiplicity | done | high | T-0069 |
 | [T-0077](T-0077-member-line-popup.md) | task | Canvas: member line popup | done | high | T-0069 |
-| [T-0078](T-0078-structural-lines-follow-types.md) | task | Diagram: nesting and inheritance lines follow their types | review | medium | T-0069 |
-| [T-0079](T-0079-infinite-canvas-check.md) | chore | Canvas: the canvas feels infinite | review | low | — |
-| [T-0081](T-0081-format-0-2-name-and-type.md) | task | Format 0.2: no multiplicity arguments, no Label text | review | medium | T-0069 |
+| [T-0078](T-0078-structural-lines-follow-types.md) | task | Diagram: nesting and inheritance lines follow their types | done | medium | T-0069 |
+| [T-0079](T-0079-infinite-canvas-check.md) | chore | Canvas: the canvas feels infinite | done | low | — |
+| [T-0081](T-0081-format-0-2-name-and-type.md) | task | Format 0.2: no multiplicity arguments, no Label text | done | medium | T-0069 |
 | [T-0080](T-0080-authoring-end-to-end.md) | chore | End-to-end check in VS Code and release | todo | medium | T-0070, T-0071, T-0072, T-0073, T-0074, T-0075, T-0076, T-0077, T-0078, T-0079, T-0081 |
+
+## Phase 12 — Adding, editing and deleting members (planned 2026-12-10)
+
+| Id | Type | Title | Status | Priority | Depends on |
+|---|---|---|---|---|---|
+| [T-0082](T-0082-member-editing-spec-and-contract.md) | task | Spec and contract for member edits and model fields | review | high | — |
+| [T-0083](T-0083-member-specs-in-model.md) | task | Diagram: member specs, member kinds and type names in the model | todo | high | T-0082 |
+| [T-0084](T-0084-add-member-edit.md) | task | Engine: addMember | todo | high | T-0082 |
+| [T-0085](T-0085-edit-delete-member-edits.md) | task | Engine: editMember and deleteMember | todo | high | T-0082 |
+| [T-0086](T-0086-add-base-type-edit.md) | task | Engine: addBaseType | todo | medium | T-0082 |
+| [T-0087](T-0087-member-form-popup.md) | task | Canvas: member form popup, + buttons, edit and delete entries | todo | high | T-0082 |
+| [T-0088](T-0088-draw-to-connect.md) | task | Canvas: connector handle and drop menu with line-ending pictures | todo | high | T-0082, T-0087 |
+| [T-0089](T-0089-members-end-to-end.md) | chore | End-to-end check in VS Code and release | todo | medium | T-0083, T-0084, T-0085, T-0086, T-0087, T-0088 |
 
 ## Phase 99 — Maintenance
 

@@ -129,6 +129,14 @@ describe("DiagramSession", () => {
     expect(s.applied).toEqual([[anEdit]]);
   });
 
+  it("added ids from the engine are selected (D-153)", async () => {
+    const s = setup({ edit: (p) => Promise.resolve({ documentVersion: p.documentVersion, edits: [anEdit], added: ["S.T::b"] }) });
+    await ready(s);
+    await s.session.receive({ type: "edit", documentVersion: 1, edit: { kind: "deleteMember", member: "S.T::a" } });
+    expect(s.posted.at(-1)).toEqual({ type: "select", ids: ["S.T::b"] });
+    expect(s.applied).toEqual([[anEdit]]);
+  });
+
   it("an edit for an older version is stale: editRejected + the current model", async () => {
     const s = setup();
     await ready(s);

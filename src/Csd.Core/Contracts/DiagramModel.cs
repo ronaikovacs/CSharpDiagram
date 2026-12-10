@@ -9,6 +9,7 @@ namespace Csd.Core.Contracts;
 /// <param name="Settings">File settings, for the Diagram Settings popup.</param>
 /// <param name="Title">Diagram title from <c>Title(…)</c>.</param>
 /// <param name="Canvas">Fixed canvas size from <c>Canvas(…)</c>; otherwise the canvas grows to fit.</param>
+/// <param name="TypeNames">Type names declared or used in the file, sorted, for the member form (D-147).</param>
 public sealed record DiagramModel(
     Rect Bounds,
     IReadOnlyList<Box> Boxes,
@@ -17,4 +18,5 @@ public sealed record DiagramModel(
     IReadOnlyList<HiddenElement> Hidden,
     DiagramSettings Settings,
     string? Title = null,
-    CanvasSize? Canvas = null);
+    CanvasSize? Canvas = null,
+    IReadOnlyList<string>? TypeNames = null);

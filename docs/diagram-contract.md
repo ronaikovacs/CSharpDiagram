@@ -117,6 +117,7 @@ interface DiagramModel {
   notes: Note[];
   hidden: HiddenElement[];                      // for a "show hidden elements" menu
   settings: DiagramSettings;                    // file settings, for the Diagram Settings popup
+  typeNames?: string[];                         // type names declared or used in the file, sorted, for the member form's type picker (D-147)
 }
 
 type MemberStyle = "uml" | "cSharp";
@@ -158,6 +159,7 @@ interface Box {
   compartments: Compartment[];  // in drawing order; empty compartments are omitted (csd-syntax 3.6)
   doc?: string;                 // doc comment summary as plain text, for tooltips
   source: Range;                // the declaration, for "Go to Code"
+  memberKinds?: MemberSpecKind[];  // the kinds addMember accepts for this type; absent: none (e.g. delegates)
 }
 
 interface Compartment {
@@ -176,6 +178,22 @@ interface MemberLine {
   source: Range;
   noEdge?: boolean;             // true when listed only because of NoEdge: without it the member would be drawn as an edge (D-90)
   access: Access;               // as written, or the C# default (e.g. public in an interface)
+  spec?: MemberSpec;            // the member as the member form shows it; absent when editMember / deleteMember do not apply
+}
+
+type MemberSpecKind = "field" | "property" | "method" | "event" | "literal";
+
+interface MemberSpec {
+  kind: MemberSpecKind;
+  name: string;
+  access: Access;               // interface members and enum literals: the C# default, never written
+  type?: string;                // C# type as written; a method's return type ("void" when absent); absent for literals
+  multiplicity?: Multiplicity;  // fields and properties: applied to `type` as setMultiplicity does (5.2); in the model, the current one if it is 1, 0..1 or *
+  isStatic?: boolean;
+  modifier?: "none" | "abstract" | "virtual" | "override";
+  isReadonly?: boolean;         // fields only
+  accessors?: "get" | "getSet" | "getInit";   // properties only
+  parameters?: { name: string; type: string }[];  // methods only, in order
 }
 ```
 
@@ -202,6 +220,7 @@ interface Edge {
   qualifier?: { text: string; bounds: Rect };     // qualified associations (csd-syntax 5.1)
   access?: Access;              // member edges: the member's access
   canSetMultiplicity?: boolean; // member edges: true if setMultiplicity applies (not for qualified associations)
+  spec?: MemberSpec;            // member edges: as MemberLine.spec
 }
 
 interface Anchor {
@@ -276,6 +295,10 @@ type CanvasEdit =
   | { kind: "setMultiplicity"; member: string; multiplicity: Multiplicity }      // the member's C# type
   | { kind: "setAccess";     element: string; access: Access }                   // C# access modifiers of a type or member
   | { kind: "setTypeKind";   box: string; shape: TypeShape }                     // the type's keyword and modifiers
+  | { kind: "addMember";     box: string; member: MemberSpec; edgeKind?: "association" | "aggregation" | "composition" }  // a new declaration
+  | { kind: "editMember";    member: string; spec: MemberSpec }                  // rewrites the declaration
+  | { kind: "deleteMember";  member: string }                                    // removes the declaration
+  | { kind: "addBaseType";   box: string; base: string }                         // adds a type (box id) to the base list
   | { kind: "batch";         edits: CanvasEdit[] };                              // one undo step
 ```
 
@@ -300,6 +323,10 @@ Coordinates are rounded to whole units. The engine may snap them to a grid if th
 - `setMultiplicity` (`type Multiplicity = "one" | "zeroOrOne" | "many"`) rewrites the member's type: `one` → the element type without `?`, `zeroOrOne` → the element type with `?`, `many` → the existing array or collection type, otherwise `List<T>` (the `?` is dropped). An existing collection becomes its element type for `one` / `zeroOrOne`. The owner multiplicity goes with them (no type can express it; 0.2 drops it). Multiplicity arguments of `Association` / `Aggregation` / `Composition` are removed (an `Association` with no other purpose is removed). Qualified associations (dictionaries) return `invalidEdit` (D-102, D-108).
 - `setAccess` accepts `public`, `private`, `protected` and `internal`; it replaces the access modifiers of the type or member on every partial part and keeps all other modifiers in their place; with none written, it is added before the other modifiers. A field declaring several variables changes for all of them. `protectedInternal` / `privateProtected`, explicit interface implementations, interface members, enum literals, operators, static constructors, `override` and `partial` members, and access C# does not allow there (`private` on an abstract or virtual member, a property not wider than an accessor's own access, (`private` / `protected` on a top-level type, `protected` in a struct) return `invalidEdit`.
 - `setTypeKind` changes the keyword (`class`, `interface`, `struct`, `record`, `record struct`) and the `abstract` / `static` modifiers of every part of the type; members, base list, attributes and comments are kept. Modifiers the new kind does not allow go (`sealed`, `readonly`, `ref`); `partial` stays right before the keyword. Members keep their access: leaving an interface writes `public` on members without an access modifier, entering one writes `private`. The current kind is no change. Rules only the C# compiler checks (instance members in a static class, fields in an interface) are not checked, as in csd-syntax 3.2. Enums and delegates return `invalidEdit`, as do an interface or static class from a type with a primary constructor and an interface from a type without a body (D-103).
+- `addMember` writes a declaration from the spec (D-145–D-148). The member goes after the last member of the same kind (fields, properties, events, methods; enum literals at the end), otherwise at the end of the body; for a partial type, into the first part. It is written in C# (`public string Name { get; set; }`, `public void Submit(Order order);` without a body, as csd-syntax 3.2 allows), with `multiplicity` applied to `type`. With `edgeKind` aggregation or composition, the kind attribute is written too (association needs none). Interface members get no access modifier and no `static`; members of a static class are always `static`; an enum accepts only `literal` (name only). `invalidEdit`: a kind not in the box's `memberKinds`; a name that is not a C# identifier or clashes with a member, nested type or type parameter of the type (methods may overload: a clash is the same name with the same parameter types); a `type` or parameter type that does not parse as a C# type; `abstract` outside an abstract class or interface. The result's `added` lists the new member's id and, if it is drawn as an edge, the edge's id (6.2).
+- `editMember` rewrites the member's declaration from the spec: kind, modifiers, name, type, accessors, parameters. Attributes (diagram attributes included), the doc comment and its position in the type stay; a body or initializer is kept when the kind stays the same. The same checks as `addMember` apply (the member's own name does not clash). A change of name or parameter types changes the member's id; the result's `renamed` lists the changed ids, as for `renameMember`. Synthesized members, record primary-constructor parameters, operators, indexers, constructors and nested types return `invalidEdit`; so do members whose `spec` is absent in the model.
+- `deleteMember` removes the declaration with its attributes and doc comment. For a field declaring several variables, only that variable is removed. The same members as for `editMember` return `invalidEdit`.
+- `addBaseType` adds the type `base` (a box id) to the base list of `box`, written as the type's name relative to `box`'s namespace (with its type parameters, as the header shows them). A class base is written first and only on a class or record without one; an interface on any class, struct, record or interface. `invalidEdit`: the type itself, a type already in the list, a base that would make a cycle, enums, delegates and static classes as either end, and a class base on a struct or interface (D-152).
 - `batch` is applied in order, each edit to the text left by the previous one (ids are resolved again after each); the engine returns one non-overlapping `TextEdit[]` from the original text to the final text. If one edit fails, the whole batch fails with no edits.
 
 ### 5.3 Feedback while dragging
@@ -368,11 +395,12 @@ interface EditParams {
 interface EditResult {
   documentVersion: number;       // echoed; the edits apply to this version's text
   edits: TextEdit[];             // non-overlapping, sorted by position
-  renamed?: { from: string; to: string }[];  // ids changed by renameMember: the member, its edge, its notes
+  renamed?: { from: string; to: string }[];  // ids changed by renameMember / editMember: the member, its edge, its notes
+  added?: string[];              // ids of new elements (addMember: the member and its edge)
 }
 ```
 
-After applying the edits, the host passes `renamed` to the canvas (7.1), which moves its selection to the new ids.
+After applying the edits, the host passes `renamed` to the canvas (7.1), which moves its selection to the new ids, and sends `added` as a `select` message (D-153).
 
 **`diagram/export`**
 

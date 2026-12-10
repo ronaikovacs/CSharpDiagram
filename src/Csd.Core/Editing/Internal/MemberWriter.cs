@@ -34,7 +34,8 @@ internal static class MemberWriter
         }
 
         // Methods may overload: a method with the same parameter types is found once the text is written (see Duplicate).
-        var others = type.Members.Where(m => m != self && m.Name == spec.Name && !m.IsSynthesized);
+        // Record positional properties are synthesized but written by the user, so they clash too.
+        var others = type.Members.Where(m => m != self && m.Name == spec.Name && (!m.IsSynthesized || m.Kind == MemberKind.Property));
         if (others.Any(m => spec.Kind != MemberSpecKind.Method || m.Kind != MemberKind.Method)
             || model.Types.Any(t => t.ContainingTypeId == type.Id && t.Name == spec.Name))
         {
@@ -155,9 +156,14 @@ internal static class MemberWriter
         return MemberHandlers.NewType(SyntaxFactory.ParseTypeName(written), multiplicity);
     }
 
-    /// <summary>True if two members of the type now share an id (an overload with the same parameter types).</summary>
-    public static bool HasDuplicate(string text, string typeId) =>
-        CsdParser.Parse(text).FindType(typeId) is { } type && type.Members.Where(m => !m.IsSynthesized).GroupBy(m => m.Id, StringComparer.Ordinal).Any(g => g.Count() > 1);
+    /// <summary>True if the edit made two members of the type share an id (an overload with the same parameter types); duplicates already there do not count.</summary>
+    public static bool HasNewDuplicate(TypeDecl before, string text)
+    {
+        static Dictionary<string, int> Counts(TypeDecl type) => type.Members.Where(m => !m.IsSynthesized || m.Kind == MemberKind.Property)
+            .GroupBy(m => m.Id, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal);
+        var old = Counts(before);
+        return CsdParser.Parse(text).FindType(before.Id) is { } after && Counts(after).Any(kv => kv.Value > 1 && kv.Value > old.GetValueOrDefault(kv.Key));
+    }
 
     private static void CheckIdentifier(string name)
     {
@@ -181,7 +187,7 @@ internal static class MemberWriter
         }
 
         var parsed = SyntaxFactory.ParseTypeName(trimmed);
-        if (trimmed.Length == 0 || parsed.ContainsDiagnostics || parsed.FullSpan.Length != trimmed.Length)
+        if (trimmed.Length == 0 || parsed.ContainsDiagnostics || parsed.FullSpan.Length != trimmed.Length || parsed is RefTypeSyntax or PointerTypeSyntax)
         {
             throw EditFailure.Invalid($"'{type}' is not a C# type.");
         }

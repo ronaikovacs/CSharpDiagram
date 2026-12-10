@@ -7,7 +7,7 @@ namespace Csd.Core.Editing.Internal;
 /// <summary>The ids <c>addMember</c> creates (diagram-contract 6.2 <c>added</c>, D-156): the new members and their edges.</summary>
 internal static class Additions
 {
-    public static IReadOnlyList<string>? Of(string before, string after, CanvasEdit edit, TextMetrics metrics, CancellationToken cancellationToken)
+    public static IReadOnlyList<string>? Of(string before, string after, CanvasEdit edit, IReadOnlyList<RenamedId>? renamed, TextMetrics metrics, CancellationToken cancellationToken)
     {
         static IEnumerable<CanvasEdit> Flatten(CanvasEdit e) => e is BatchEdit b ? b.Edits.SelectMany(Flatten) : [e];
         if (!Flatten(edit).OfType<AddMemberEdit>().Any())
@@ -20,6 +20,7 @@ internal static class Additions
         var parsed = CsdParser.Parse(after, cancellationToken);
         var added = Members(parsed);
         added.ExceptWith(Members(CsdParser.Parse(before, cancellationToken)));
+        added.ExceptWith(renamed?.Select(r => r.To) ?? []);
         if (added.Count == 0)
         {
             return null;

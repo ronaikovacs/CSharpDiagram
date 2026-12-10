@@ -146,6 +146,54 @@ public class AddMemberTests
     }
 
     [Fact]
+    public void ExistingDuplicatesDoNotBlockAdding()
+    {
+        const string text = "namespace S;\npublic partial class T { partial void M(); partial void M() { } }\n";
+
+        Assert.Contains("public int A { get; set; }", Apply(text, new AddMemberEdit("S.T", Property("A", "int"))), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ARecordPositionalPropertyClashes()
+    {
+        Assert.Equal(ErrorCodes.InvalidEdit, Fail("namespace S;\npublic record R(Line X);\npublic class Line { }\n", new AddMemberEdit("S.R", Property("X", "Line"), MemberEdgeKind.Composition)).Code);
+    }
+
+    [Theory]
+    [InlineData("ref int")]
+    [InlineData("int*")]
+    public void RefAndPointerTypesAreRejected(string type)
+    {
+        Assert.Equal(ErrorCodes.InvalidEdit, Fail(Text, new AddMemberEdit("S.Order", Property("P", type))).Code);
+    }
+
+    [Theory]
+    [InlineData("public class T\n{\n    int _a; // first\n}", "public class T\n{\n    int _a; // first\n    private int _b;\n}")]
+    [InlineData("public class T\n{\n\tint _a;\n}", "public class T\n{\n\tint _a;\n\tprivate int _b;\n}")]
+    public void TrailingCommentsAndTabsStay(string type, string expected)
+    {
+        var spec = new MemberSpec(MemberSpecKind.Field, "_b", Access.Private, "int");
+
+        Assert.Equal($"namespace S;\n{expected}\n", Apply($"namespace S;\n{type}\n", new AddMemberEdit("S.T", spec)));
+    }
+
+    [Fact]
+    public void AnEnumLiteralAfterACommentedOne()
+    {
+        var result = Apply("namespace S;\npublic enum E\n{\n    A, // a\n    B // b\n}\n", new AddMemberEdit("S.E", new MemberSpec(MemberSpecKind.Literal, "C", Access.Public)));
+
+        Assert.Equal("namespace S;\npublic enum E\n{\n    A, // a\n    B, // b\n    C\n}\n", result);
+    }
+
+    [Fact]
+    public void ABatchReportsOnlyTheNewMember()
+    {
+        var batch = new BatchEdit([new RenameMemberEdit("S.Order::Name", "Title"), new AddMemberEdit("S.Order", Property("Age", "int"))]);
+
+        Assert.Equal(["S.Order::Age"], EditApplier.Apply(Text, batch, Settings, TextMetrics.Default).Added);
+    }
+
+    [Fact]
     public void WindowsLineEndingsAreKept()
     {
         var text = Text.Replace("\n", "\r\n", StringComparison.Ordinal);

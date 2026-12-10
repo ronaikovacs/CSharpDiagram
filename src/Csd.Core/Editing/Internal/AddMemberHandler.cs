@@ -26,14 +26,15 @@ internal static class AddMemberHandler
             ? Literal(@enum, spec.Name, source)
             : Insert((TypeDeclarationSyntax)part, MemberWriter.Declaration(spec, type), spec.Kind, source);
         var text = source.WithChanges(change).ToString();
-        if (MemberWriter.HasDuplicate(text, type.Id))
+        if (MemberWriter.HasNewDuplicate(type, text))
         {
-            throw EditFailure.Invalid($"'{type.Name}' already has a method '{spec.Name}' with these parameter types.");
+            throw EditFailure.Invalid($"'{type.Name}' already has a member '{spec.Name}' with this signature.");
         }
 
         if (edit.EdgeKind is MemberEdgeKind.Aggregation or MemberEdgeKind.Composition)
         {
-            var added = CsdParser.Parse(text).FindType(type.Id)!.Members.Single(m => !type.Members.Any(o => o.Id == m.Id) && !m.IsSynthesized);
+            var added = CsdParser.Parse(text).FindType(type.Id)!.Members.FirstOrDefault(m => !type.Members.Any(o => o.Id == m.Id) && !m.IsSynthesized)
+                ?? throw EditFailure.Invalid($"'{spec.Name}' cannot be added to '{type.Name}'.");
             text = AttributeWriter.Add(text, new Owner.Member(type.Id, added.Id), edit.EdgeKind.ToString()!, null);
         }
 
@@ -60,10 +61,11 @@ internal static class AddMemberHandler
             return new TextChange(new TextSpan(at, 0), " " + declaration);
         }
 
-        var memberIndent = part.Members.Count > 0 ? Indentation(source, part.Members[0].SpanStart) : Indentation(source, part.CloseBraceToken.SpanStart) + "    ";
+        var closeIndent = Indentation(source, part.CloseBraceToken.SpanStart);
+        var memberIndent = part.Members.Count > 0 ? Indentation(source, part.Members[0].SpanStart) : closeIndent + (closeIndent.Contains('\t', StringComparison.Ordinal) ? "\t" : "    ");
         if (sameKind is not null)
         {
-            return new TextChange(new TextSpan(sameKind.Span.End, 0), $"{newline}{memberIndent}{declaration}");
+            return new TextChange(new TextSpan(EndOfLine(source, sameKind.Span.End), 0), $"{newline}{memberIndent}{declaration}");
         }
 
         var lineStart = source.Lines[Line(source, part.CloseBraceToken.SpanStart)].Start;
@@ -84,10 +86,23 @@ internal static class AddMemberHandler
             return new TextChange(new TextSpan(@enum.OpenBraceToken.Span.End, 0), oneLine ? $" {name}" : $"{newline}{Indentation(source, @enum.CloseBraceToken.SpanStart)}    {name}");
         }
 
-        var separator = oneLine ? " " : newline + Indentation(source, members[^1].SpanStart);
-        return members.SeparatorCount == members.Count
-            ? new TextChange(new TextSpan(members.GetSeparator(members.Count - 1).Span.End, 0), $"{separator}{name},")
-            : new TextChange(new TextSpan(members[^1].Span.End, 0), $",{separator}{name}");
+        if (oneLine)
+        {
+            return members.SeparatorCount == members.Count
+                ? new TextChange(new TextSpan(members.GetSeparator(members.Count - 1).Span.End, 0), $" {name},")
+                : new TextChange(new TextSpan(members[^1].Span.End, 0), $", {name}");
+        }
+
+        // A comment after the last literal stays with it.
+        var indent = newline + Indentation(source, members[^1].SpanStart);
+        if (members.SeparatorCount == members.Count)
+        {
+            return new TextChange(new TextSpan(EndOfLine(source, members.GetSeparator(members.Count - 1).Span.End), 0), $"{indent}{name},");
+        }
+
+        var last = members[^1].Span.End;
+        var end = EndOfLine(source, last);
+        return new TextChange(TextSpan.FromBounds(last, end), "," + source.ToString(TextSpan.FromBounds(last, end)) + indent + name);
     }
 
     private static MemberSpecKind? KindOf(MemberDeclarationSyntax member) => member switch
@@ -100,6 +115,14 @@ internal static class AddMemberHandler
     };
 
     private static int Line(SourceText source, int position) => source.Lines.GetLineFromPosition(position).LineNumber;
+
+    /// <summary>The end of the line when only whitespace or a comment follows <paramref name="position"/>, so trailing comments stay where they are.</summary>
+    private static int EndOfLine(SourceText source, int position)
+    {
+        var line = source.Lines.GetLineFromPosition(position);
+        var rest = source.ToString(TextSpan.FromBounds(position, line.End)).TrimStart();
+        return rest.Length == 0 || rest.StartsWith("//", StringComparison.Ordinal) ? line.End : position;
+    }
 
     private static string Indentation(SourceText source, int position)
     {

@@ -64,6 +64,12 @@ public class GoldenEditTests
             Assert.Contains(Edge(m, Aggregation).Labels, l => l.Role == LabelRole.Multiplicity && l.Text == "*")),
         ("addMember", new AddMemberEdit(Application, new MemberSpec(MemberSpecKind.Property, "Checkboxes", Access.Public, "ICheckbox", Multiplicity.Many, Accessors: PropertyAccessors.Get), MemberEdgeKind.Aggregation), m =>
             Assert.Contains(m.Edges, e => e.Member == Application + "::Checkboxes" && e.Kind == EdgeKind.Aggregation)),
+        ("editMember", new EditMemberEdit(Application + "::CreateUI()", new MemberSpec(MemberSpecKind.Method, "BuildUI", Access.Protected, "void", Modifier: MemberModifier.Virtual, Parameters: [])), m =>
+            Assert.Contains(Box(m, Application).Compartments.SelectMany(c => c.Lines), l => l.Id == Application + "::BuildUI()")),
+        ("deleteMember", new DeleteMemberEdit(Application + "::Paint()"), m =>
+            Assert.DoesNotContain(Box(m, Application).Compartments.SelectMany(c => c.Lines), l => l.Id == Application + "::Paint()")),
+        ("addBaseType", new AddBaseTypeEdit(Ns + "AppConfig", Ns + "IButton"), m =>
+            Assert.Contains(m.Edges, e => e.Kind == EdgeKind.Realization && e.Source == Ns + "AppConfig" && e.Target == Ns + "IButton")),
         ("batch", new BatchEdit([new MoveBoxEdit(Ns + "WinFactory", 400, 260), new MoveBoxEdit(Ns + "MacFactory", 680, 260)]), m =>
             Assert.Equal((400d, 680d), (Box(m, Ns + "WinFactory").Bounds.X, Box(m, Ns + "MacFactory").Bounds.X))),
     ];
@@ -114,9 +120,6 @@ public class GoldenEditTests
     public void GoldenFileCoversEveryEditKind()
     {
         var kinds = typeof(CanvasEdit).GetCustomAttributes(typeof(JsonDerivedTypeAttribute), false).Cast<JsonDerivedTypeAttribute>().Select(a => a.DerivedType).ToHashSet();
-
-        // Phase 12 edits get their golden cases with their engine tasks (T-0085, T-0086).
-        kinds.ExceptWith([typeof(EditMemberEdit), typeof(DeleteMemberEdit), typeof(AddBaseTypeEdit)]);
 
         static IEnumerable<CanvasEdit> Flatten(CanvasEdit e) => e is BatchEdit b ? b.Edits.SelectMany(Flatten).Prepend(e) : [e];
         Assert.Subset(Cases.SelectMany(c => Flatten(c.Edit)).Select(e => e.GetType()).ToHashSet(), kinds);

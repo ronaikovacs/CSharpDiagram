@@ -161,8 +161,8 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0091](T-0091-type-edits-spec-and-contract.md) | task | Spec and contract for `addType`, `deleteType`, `removeBaseType` | done | high | — |
 | [T-0092](T-0092-add-type-edit.md) | task | Engine: `addType` | done | high | T-0091 |
 | [T-0093](T-0093-delete-type-edits.md) | task | Engine: `deleteType` and `removeBaseType` | done | high | T-0091 |
-| [T-0094](T-0094-delete-key.md) | task | Canvas: Delete key on the selection, *Delete Type* and *Remove Base Type* entries | review | high | T-0091 |
-| [T-0095](T-0095-type-palette.md) | task | Canvas: palette bar, placing mode and name popup | todo | high | T-0091, T-0094 |
+| [T-0094](T-0094-delete-key.md) | task | Canvas: Delete key on the selection, *Delete Type* and *Remove Base Type* entries | done | high | T-0091 |
+| [T-0095](T-0095-type-palette.md) | task | Canvas: palette bar, placing mode and name popup | review | high | T-0091, T-0094 |
 | [T-0096](T-0096-types-end-to-end.md) | chore | End-to-end check in VS Code and release | todo | medium | T-0092, T-0093, T-0094, T-0095 |
 
 ## Phase 99 — Maintenance

@@ -63,16 +63,18 @@ export class PanDrag {
 }
 
 /** Shows `bounds` centred in a `width` × `height` view with `margin` screen pixels around it; never zooms in beyond 1. */
-export function fit(bounds: Rect, width: number, height: number, margin = 20): Viewport {
-  if (bounds.width <= 0 || bounds.height <= 0 || width <= 0 || height <= 0) {
+/** `top` is kept free above the diagram (the palette bar), on top of the margin. */
+export function fit(bounds: Rect, width: number, height: number, margin = 20, top = 0): Viewport {
+  const free = height - top;
+  if (bounds.width <= 0 || bounds.height <= 0 || width <= 0 || free <= 0) {
     return IDENTITY;
   }
 
-  const zoom = Math.min(1, Math.max(MIN_ZOOM, Math.min((width - 2 * margin) / bounds.width, (height - 2 * margin) / bounds.height)));
+  const zoom = Math.min(1, Math.max(MIN_ZOOM, Math.min((width - 2 * margin) / bounds.width, (free - 2 * margin) / bounds.height)));
   return {
     zoom,
     offsetX: (width - bounds.width * zoom) / 2 - bounds.x * zoom,
-    offsetY: (height - bounds.height * zoom) / 2 - bounds.y * zoom,
+    offsetY: top + (free - bounds.height * zoom) / 2 - bounds.y * zoom,
   };
 }
 

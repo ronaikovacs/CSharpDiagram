@@ -70,6 +70,15 @@ export const CANVAS_CSS = `
 .csd-settings { padding: 8px 12px; width: 320px; box-sizing: border-box; }
 .csd-member-popup { width: 220px; }
 .csd-add-member { cursor: pointer; }
+.csd-connect circle { fill: var(--csd-accent); stroke: var(--csd-bg); stroke-width: 1.5; cursor: crosshair; opacity: 0; transition: opacity 0.1s; }
+.csd-box:hover .csd-connect circle, .csd-box.csd-selected .csd-connect circle { opacity: 1; }
+.csd-link { stroke: var(--csd-accent); stroke-width: 1.5; stroke-dasharray: 4 3; pointer-events: none; }
+.csd-link-target { fill: none; stroke: var(--csd-accent); stroke-width: 1.5; pointer-events: none; }
+.csd-connect-menu { display: flex; gap: 4px; padding: 4px; }
+.csd-connect-menu button { display: flex; align-items: center; justify-content: center; width: 56px; height: 28px; padding: 0; background: transparent; color: var(--csd-fg, currentColor); border: 1px solid transparent; border-radius: 3px; cursor: pointer; }
+.csd-connect-menu button:hover, .csd-connect-menu button:focus-visible { border-color: var(--csd-accent); outline: none; }
+.csd-connect-menu svg { stroke: currentColor; fill: none; stroke-width: 1.3; }
+.csd-connect-menu .csd-filled-shape { fill: currentColor; }
 .csd-add-member circle { fill: var(--csd-bg); stroke: var(--csd-accent); stroke-width: 1.2; }
 .csd-add-member path { stroke: var(--csd-accent); stroke-width: 1.4; fill: none; }
 .csd-add-member:hover circle { fill: var(--csd-accent); }

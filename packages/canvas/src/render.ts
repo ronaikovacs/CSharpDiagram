@@ -1,5 +1,6 @@
 // Draws a DiagramModel as a virtual SVG tree (diagram-contract 4; D-46, D-47).
 import type { Box, DiagramModel, Edge, EdgeKind, EdgeLabel, Note, Point, Rect, TextMetrics } from "@csd/contract";
+import { canConnectFrom } from "./connect.js";
 import { kindsOf } from "./memberSpecForm.js";
 import { isCorner } from "./routeEditing.js";
 import { h, num, pathData, type SvgNode } from "./svg.js";
@@ -21,6 +22,8 @@ export interface Provisional {
   labels?: ReadonlyMap<string, Point>;
   /** Whole note connectors, when the owner moves too (a box drag carries its notes and their lines). */
   connectors?: ReadonlyMap<string, readonly Point[]>;
+  /** T-0088: the line being drawn from a connector handle, and the box under its end. */
+  link?: { from: Point; to: Point; over?: string | undefined };
 }
 
 export interface RenderView {
@@ -97,10 +100,24 @@ export function renderModel(model: DiagramModel, view: RenderView): SvgNode {
         h("g", { class: "csd-handles" }, [
           ...model.edges.flatMap((e) => endTargets(e, view.provisional)),
           ...model.edges.filter((e) => selection.has(e.id)).flatMap((e) => edgeHandles(e, view.provisional)),
+          ...linkFeedback(boxes, view.provisional?.link),
         ]),
       ]),
     ],
   );
+}
+
+/** T-0088: the dashed line from the connector handle, and the box it would connect to. */
+function linkFeedback(boxes: readonly Box[], link: Provisional["link"]): SvgNode[] {
+  if (link === undefined) {
+    return [];
+  }
+
+  const over = boxes.find((b) => b.id === link.over)?.bounds;
+  return [
+    ...(over === undefined ? [] : [h("rect", { x: num(over.x - 3), y: num(over.y - 3), width: num(over.width + 6), height: num(over.height + 6), class: "csd-link-target" })]),
+    h("line", { x1: num(link.from.x), y1: num(link.from.y), x2: num(link.to.x), y2: num(link.to.y), class: "csd-link" }),
+  ];
 }
 
 function markerDefs(): SvgNode {
@@ -162,6 +179,18 @@ function renderBox(box: Box, metrics: TextMetrics, selected: boolean, selection:
 
   if (box.doc !== undefined) {
     children.unshift(h("title", {}, [], box.doc));
+  }
+
+  if (canConnectFrom(box)) {
+    // T-0088: the connector handle; shown while the box is hovered or selected (CSS), dragging it draws a line.
+    const cx = x + width;
+    const cy = y + Math.min(header, height) / 2;
+    children.push(
+      h("g", { class: "csd-connect", "data-id": box.id, "data-part": "connect" }, [
+        h("title", {}, [], "Drag to another box to connect"),
+        h("circle", { cx: num(cx), cy: num(cy), r: 5, class: "csd-handle-connect", "data-id": box.id, "data-part": "connect" }),
+      ]),
+    );
   }
 
   if (selected && kindsOf(box).length > 0) {

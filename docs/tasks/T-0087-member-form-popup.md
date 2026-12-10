@@ -3,7 +3,7 @@ id: T-0087
 type: task
 phase: 12-adding-members
 module: canvas
-status: review
+status: done
 priority: high
 depends-on: [T-0082]
 ---

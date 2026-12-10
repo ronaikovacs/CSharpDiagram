@@ -149,8 +149,8 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0084](T-0084-add-member-edit.md) | task | Engine: addMember | done | high | T-0082 |
 | [T-0085](T-0085-edit-delete-member-edits.md) | task | Engine: editMember and deleteMember | done | high | T-0082 |
 | [T-0086](T-0086-add-base-type-edit.md) | task | Engine: addBaseType | done | medium | T-0082 |
-| [T-0087](T-0087-member-form-popup.md) | task | Canvas: member form popup, + buttons, edit and delete entries | review | high | T-0082 |
-| [T-0088](T-0088-draw-to-connect.md) | task | Canvas: connector handle and drop menu with line-ending pictures | todo | high | T-0082, T-0087 |
+| [T-0087](T-0087-member-form-popup.md) | task | Canvas: member form popup, + buttons, edit and delete entries | done | high | T-0082 |
+| [T-0088](T-0088-draw-to-connect.md) | task | Canvas: connector handle and drop menu with line-ending pictures | review | high | T-0082, T-0087 |
 | [T-0089](T-0089-members-end-to-end.md) | chore | End-to-end check in VS Code and release | todo | medium | T-0083, T-0084, T-0085, T-0086, T-0087, T-0088 |
 
 ## Phase 99 — Maintenance

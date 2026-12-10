@@ -1,0 +1,282 @@
+// Add Member / Edit Member form (T-0087, D-145–D-147, D-149): the values, the options a box allows, the preview and the edit.
+import type { Access, Box, CanvasEdit, MemberLine, MemberModifier, MemberSpec, MemberSpecKind, Multiplicity, PropertyAccessors } from "@csd/contract";
+
+/** Common primitives offered after the diagram's own types (D-147). */
+export const PRIMITIVES: readonly string[] = ["string", "int", "bool", "double", "decimal", "long", "float", "char", "byte", "object", "DateTime", "Guid", "TimeSpan"];
+
+export const KIND_LABELS: Readonly<Record<MemberSpecKind, string>> = { field: "Field", property: "Property", method: "Method", event: "Event", literal: "Literal" };
+
+export const ACCESSES: readonly Access[] = ["public", "private", "protected", "internal"];
+
+export const ACCESSORS: readonly { value: PropertyAccessors; label: string }[] = [
+  { value: "getSet", label: "{ get; set; }" },
+  { value: "get", label: "{ get; }" },
+  { value: "getInit", label: "{ get; init; }" },
+];
+
+export interface ParameterDraft {
+  name: string;
+  type: string;
+}
+
+/** Everything the form shows; `specOf` keeps only what applies to the kind. */
+export interface MemberDraft {
+  kind: MemberSpecKind;
+  name: string;
+  access: Access;
+  /** For a method, the return type. */
+  type: string;
+  multiplicity: Multiplicity;
+  isStatic: boolean;
+  modifier: MemberModifier;
+  isReadonly: boolean;
+  accessors: PropertyAccessors;
+  parameters: ParameterDraft[];
+}
+
+/** Which controls the form shows for `box` and the draft's kind (D-146: only valid options). */
+export interface FormOptions {
+  kinds: MemberSpecKind[];
+  /** False in interfaces and enums: no access modifier is written. */
+  access: boolean;
+  /** False for literals; forced on in a static class (`staticLocked`). */
+  isStatic: boolean;
+  staticLocked: boolean;
+  modifiers: MemberModifier[];
+  isReadonly: boolean;
+  accessors: boolean;
+  type: boolean;
+  multiplicity: boolean;
+  parameters: boolean;
+}
+
+const isInterface = (box: Box) => box.kind === "interface";
+const isStaticClass = (box: Box) => box.shape === "staticClass";
+
+/** The kinds `box` allows; the model's list, or what its kind implies. */
+export function kindsOf(box: Box): MemberSpecKind[] {
+  if (box.memberKinds !== undefined) {
+    return box.memberKinds;
+  }
+
+  return box.kind === "enum" ? ["literal"] : box.kind === "delegate" ? [] : isInterface(box) ? ["property", "method", "event"] : ["field", "property", "method", "event"];
+}
+
+export function optionsFor(box: Box, kind: MemberSpecKind): FormOptions {
+  const literal = kind === "literal";
+  const modifiers: MemberModifier[] =
+    isInterface(box) || literal || kind === "field" || isStaticClass(box)
+      ? []
+      : box.kind === "struct" || box.kind === "recordStruct"
+        ? ["none", "override"]
+        : box.shape === "abstractClass"
+          ? ["none", "abstract", "virtual", "override"]
+          : ["none", "virtual", "override"];
+  return {
+    kinds: kindsOf(box),
+    access: !isInterface(box) && !literal,
+    isStatic: !literal,
+    staticLocked: isStaticClass(box),
+    modifiers,
+    isReadonly: kind === "field",
+    accessors: kind === "property",
+    type: !literal,
+    multiplicity: kind === "field" || kind === "property",
+    parameters: kind === "method",
+  };
+}
+
+/** D-146: a new member is a public property `{ get; set; }` (or the preset kind, or a literal in an enum). */
+export function newDraft(box: Box, kind?: MemberSpecKind): MemberDraft {
+  const kinds = kindsOf(box);
+  const chosen = kind !== undefined && kinds.includes(kind) ? kind : kinds.includes("property") ? "property" : (kinds[0] ?? "property");
+  return {
+    kind: chosen,
+    name: "",
+    access: "public",
+    type: chosen === "method" ? "void" : "string",
+    multiplicity: "one",
+    isStatic: isStaticClass(box),
+    modifier: "none",
+    isReadonly: false,
+    accessors: "getSet",
+    parameters: [],
+  };
+}
+
+/** The draft of an existing member (*Edit Member*). */
+export function draftOf(spec: MemberSpec, box: Box): MemberDraft {
+  return {
+    kind: spec.kind,
+    name: spec.name,
+    access: spec.access === "protectedInternal" || spec.access === "privateProtected" ? "protected" : spec.access,
+    type: spec.type ?? (spec.kind === "method" ? "void" : "string"),
+    multiplicity: spec.multiplicity ?? "one",
+    isStatic: spec.isStatic ?? isStaticClass(box),
+    modifier: spec.modifier ?? "none",
+    isReadonly: spec.isReadonly ?? false,
+    accessors: spec.accessors ?? "getSet",
+    parameters: (spec.parameters ?? []).map((p) => ({ ...p })),
+  };
+}
+
+/** The draft as a `MemberSpec`: only the fields the kind and box use. */
+export function specOf(draft: MemberDraft, box: Box, original?: MemberSpec): MemberSpec {
+  const options = optionsFor(box, draft.kind);
+  // An access the menu can't show (protected internal) stays as it was while "protected" is kept.
+  const access = original !== undefined && draft.access === "protected" && (original.access === "protectedInternal" || original.access === "privateProtected") ? original.access : draft.access;
+  const spec: MemberSpec = { kind: draft.kind, name: draft.name.trim(), access };
+  if (options.type) {
+    spec.type = draft.type.trim();
+  }
+
+  if (options.multiplicity && draft.multiplicity !== "one") {
+    spec.multiplicity = draft.multiplicity;
+  }
+
+  if (options.isStatic && (draft.isStatic || options.staticLocked)) {
+    spec.isStatic = true;
+  }
+
+  if (options.modifiers.includes(draft.modifier) && draft.modifier !== "none" && !(spec.isStatic ?? false)) {
+    spec.modifier = draft.modifier;
+  }
+
+  if (options.isReadonly && draft.isReadonly) {
+    spec.isReadonly = true;
+  }
+
+  if (options.accessors) {
+    spec.accessors = draft.accessors;
+  }
+
+  if (options.parameters) {
+    spec.parameters = draft.parameters.map((p) => ({ name: p.name.trim(), type: p.type.trim() }));
+  }
+
+  return spec;
+}
+
+const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
+
+/** A message for what the form can check itself; the engine checks the rest (types, clashes). */
+export function problemOf(draft: MemberDraft, box: Box): string | undefined {
+  const options = optionsFor(box, draft.kind);
+  const name = draft.name.trim();
+  if (name === "") {
+    return "Enter a name.";
+  }
+
+  if (!IDENTIFIER.test(name)) {
+    return `'${name}' is not a valid name.`;
+  }
+
+  if (options.type && draft.type.trim() === "") {
+    return "Choose a type.";
+  }
+
+  if (options.parameters) {
+    const names = new Set<string>();
+    for (const p of draft.parameters) {
+      if (!IDENTIFIER.test(p.name.trim())) {
+        return p.name.trim() === "" ? "Every parameter needs a name." : `'${p.name.trim()}' is not a valid parameter name.`;
+      }
+
+      if (p.type.trim() === "") {
+        return `Choose a type for '${p.name.trim()}'.`;
+      }
+
+      if (names.has(p.name.trim())) {
+        return `Two parameters are called '${p.name.trim()}'.`;
+      }
+
+      names.add(p.name.trim());
+    }
+  }
+
+  return undefined;
+}
+
+/** The type with the multiplicity, as the engine writes it (`setMultiplicity`). */
+function typeText(spec: MemberSpec): string {
+  const type = spec.type ?? "";
+  return spec.multiplicity === "many" ? `List<${type}>` : spec.multiplicity === "zeroOrOne" && !type.endsWith("?") ? `${type}?` : type;
+}
+
+/** One C# line close to what the engine writes, shown live under the form. */
+export function preview(draft: MemberDraft, box: Box): string {
+  const spec = specOf(draft, box);
+  const name = spec.name === "" ? "Name" : spec.name;
+  if (spec.kind === "literal") {
+    return name;
+  }
+
+  const words: string[] = [];
+  if (optionsFor(box, spec.kind).access) {
+    words.push(spec.access === "protectedInternal" ? "protected internal" : spec.access === "privateProtected" ? "private protected" : spec.access);
+  }
+
+  if (spec.isStatic === true) {
+    words.push("static");
+  }
+
+  if (spec.modifier !== undefined) {
+    words.push(spec.modifier);
+  }
+
+  if (spec.isReadonly === true) {
+    words.push("readonly");
+  }
+
+  if (spec.kind === "event") {
+    words.push("event");
+  }
+
+  words.push(typeText(spec) || "?", name);
+  const head = words.join(" ");
+  switch (spec.kind) {
+    case "property":
+      return `${head} ${ACCESSORS.find((a) => a.value === spec.accessors)?.label ?? "{ get; set; }"}`;
+    case "method":
+      return `${head}(${(spec.parameters ?? []).map((p) => `${p.type || "?"} ${p.name || "?"}`).join(", ")});`;
+    default:
+      return `${head};`;
+  }
+}
+
+/** The type names offered by the picker: the diagram's own, then primitives not already listed (D-147). */
+export function typeChoices(typeNames: readonly string[] | undefined): string[] {
+  const own = [...new Set(typeNames ?? [])].filter((t) => !PRIMITIVES.includes(t)).sort((a, b) => a.localeCompare(b));
+  return [...own, ...PRIMITIVES];
+}
+
+/** `addMember` for a new member, `editMember` for an existing one; undefined when nothing changed. */
+export function formEdit(draft: MemberDraft, box: Box, existing?: MemberLine | { id: string; spec?: MemberSpec | undefined }): CanvasEdit | undefined {
+  if (existing === undefined) {
+    return { kind: "addMember", box: box.id, member: specOf(draft, box) };
+  }
+
+  const spec = specOf(draft, box, existing.spec);
+  if (existing.spec !== undefined && sameSpec(spec, existing.spec)) {
+    return undefined;
+  }
+
+  return { kind: "editMember", member: existing.id, spec };
+}
+
+function sameSpec(a: MemberSpec, b: MemberSpec): boolean {
+  const norm = (s: MemberSpec) =>
+    JSON.stringify({
+      kind: s.kind,
+      name: s.name,
+      access: s.access,
+      type: s.type,
+      accessors: s.accessors,
+      multiplicity: s.multiplicity === "one" ? undefined : s.multiplicity,
+      isStatic: s.isStatic === true ? true : undefined,
+      modifier: s.modifier === "none" ? undefined : s.modifier,
+      isReadonly: s.isReadonly === true ? true : undefined,
+      parameters: s.parameters?.map((p) => [p.name, p.type]),
+    });
+  return norm(a) === norm(b);
+}

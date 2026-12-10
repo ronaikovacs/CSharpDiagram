@@ -69,6 +69,18 @@ export const CANVAS_CSS = `
 .csd-swatch-none { background: linear-gradient(to top right, transparent 46%, var(--csd-line) 46%, var(--csd-line) 54%, transparent 54%); }
 .csd-settings { padding: 8px 12px; width: 320px; box-sizing: border-box; }
 .csd-member-popup { width: 220px; }
+.csd-add-member { cursor: pointer; }
+.csd-add-member circle { fill: var(--csd-bg); stroke: var(--csd-accent); stroke-width: 1.2; }
+.csd-add-member path { stroke: var(--csd-accent); stroke-width: 1.4; fill: none; }
+.csd-add-member:hover circle { fill: var(--csd-accent); }
+.csd-add-member:hover path { stroke: var(--csd-bg); }
+.csd-member-form { width: 320px; }
+.csd-member-form .csd-type-picker { display: flex; flex-direction: column; gap: 4px; }
+.csd-member-flags { display: flex; gap: 12px; margin: 4px 0; }
+.csd-parameter { display: flex; gap: 4px; align-items: flex-start; margin-bottom: 4px; }
+.csd-parameter input { width: 90px; }
+.csd-member-preview { display: block; margin: 8px 0 4px; padding: 4px 6px; border-radius: 3px; background: var(--csd-hover, rgba(127,127,127,0.12)); white-space: pre-wrap; word-break: break-all; }
+.csd-form-error { color: var(--vscode-errorForeground, #d33); min-height: 1em; margin-bottom: 4px; }
 .csd-settings-heading { font-weight: 600; margin-bottom: 8px; }
 .csd-settings-row { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
 .csd-settings input:not([type]), .csd-settings select, .csd-settings textarea { font: inherit; box-sizing: border-box; width: 100%;

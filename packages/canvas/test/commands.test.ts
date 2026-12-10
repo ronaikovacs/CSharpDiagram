@@ -135,7 +135,7 @@ describe("menuFor", () => {
 
   it("members: go to code, note, hide", () => {
     const line = model.boxes[0]!.compartments[0]!.lines[0]!;
-    expect(edits(menuFor(model, { id: line.id, part: "member" }, at))).toEqual([{ kind: "addNote", owner: line.id, text: "text", x: 10, y: 20 }, { kind: "hide", element: line.id }]);
+    expect(edits(menuFor(model, { id: line.id, part: "member" }, at))).toEqual([{ kind: "addNote", owner: line.id, text: "text", x: 10, y: 20 }, ...(line.spec === undefined ? [] : [{ kind: "deleteMember", member: line.id }]), { kind: "hide", element: line.id }]);
   });
 
   it("background: file note, fit, show hidden, settings, open as code, export", () => {

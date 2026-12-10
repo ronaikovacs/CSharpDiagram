@@ -84,6 +84,7 @@ export const CANVAS_CSS = `
 .csd-add-member:hover circle { fill: var(--csd-accent); }
 .csd-add-member:hover path { stroke: var(--csd-bg); }
 .csd-member-form { width: 320px; }
+.csd-member-form > .csd-settings-buttons { position: sticky; bottom: -8px; padding: 6px 0 8px; margin-bottom: -8px; background: inherit; }
 .csd-member-form .csd-type-picker { display: flex; flex-direction: column; gap: 4px; }
 .csd-member-flags { display: flex; gap: 12px; margin: 4px 0; }
 .csd-parameter { display: flex; gap: 4px; align-items: flex-start; margin-bottom: 4px; }

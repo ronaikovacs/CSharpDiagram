@@ -69,7 +69,7 @@ export function optionsFor(box: Box, kind: MemberSpecKind): FormOptions {
       ? []
       : box.kind === "struct" || box.kind === "recordStruct"
         ? ["none", "override"]
-        : box.shape === "abstractClass"
+        : box.shape === "abstractClass" || (box.kind === "record" && box.header.italic)
           ? ["none", "abstract", "virtual", "override"]
           : ["none", "virtual", "override"];
   return {
@@ -138,8 +138,11 @@ export function specOf(draft: MemberDraft, box: Box, original?: MemberSpec): Mem
     spec.isStatic = true;
   }
 
-  if (options.modifiers.includes(draft.modifier) && draft.modifier !== "none" && !(spec.isStatic ?? false)) {
-    spec.modifier = draft.modifier;
+  // A modifier the form does not offer here stays as it was (it is not shown, so it cannot have been changed).
+  const kept = original?.modifier !== undefined && original.modifier !== "none" && !options.modifiers.includes(original.modifier) && original.kind === draft.kind;
+  const modifier = kept ? original.modifier : draft.modifier;
+  if ((kept || options.modifiers.includes(modifier ?? "none")) && modifier !== undefined && modifier !== "none" && !(spec.isStatic ?? false)) {
+    spec.modifier = modifier;
   }
 
   if (options.isReadonly && draft.isReadonly) {
@@ -197,15 +200,22 @@ export function problemOf(draft: MemberDraft, box: Box): string | undefined {
   return undefined;
 }
 
-/** The type with the multiplicity, as the engine writes it (`setMultiplicity`). */
-function typeText(spec: MemberSpec): string {
-  const type = spec.type ?? "";
-  return spec.multiplicity === "many" ? `List<${type}>` : spec.multiplicity === "zeroOrOne" && !type.endsWith("?") ? `${type}?` : type;
+const COLLECTION = /^(?:[\w.]+\.)?(?:List|IList|ICollection|IEnumerable|IReadOnlyList|IReadOnlyCollection|Collection|ObservableCollection|HashSet|ISet|SortedSet|Queue|Stack|LinkedList|ImmutableList|ImmutableArray)<(.+)>$/;
+
+/** The type with the multiplicity, as the engine writes it (`setMultiplicity`): a written collection or array is kept for *, unwrapped for 1 and 0..1. */
+export function typeText(type: string, multiplicity: Multiplicity | undefined): string {
+  let outer = type.trim();
+  outer = outer.startsWith("Nullable<") && outer.endsWith(">") ? outer.slice(9, -1) : outer.endsWith("?") ? outer.slice(0, -1) : outer;
+  const generic = COLLECTION.exec(outer);
+  const element = generic?.[1] ?? (outer.endsWith("[]") && !outer.slice(0, -2).includes("[") ? outer.slice(0, -2) : undefined);
+  const single = element ?? outer;
+  const plain = single.endsWith("?") ? single.slice(0, -1) : single;
+  return multiplicity === "zeroOrOne" ? `${plain}?` : multiplicity === "many" ? (element !== undefined ? outer : `List<${plain}>`) : plain;
 }
 
 /** One C# line close to what the engine writes, shown live under the form. */
-export function preview(draft: MemberDraft, box: Box): string {
-  const spec = specOf(draft, box);
+export function preview(draft: MemberDraft, box: Box, original?: MemberSpec): string {
+  const spec = specOf(draft, box, original);
   const name = spec.name === "" ? "Name" : spec.name;
   if (spec.kind === "literal") {
     return name;
@@ -232,7 +242,8 @@ export function preview(draft: MemberDraft, box: Box): string {
     words.push("event");
   }
 
-  words.push(typeText(spec) || "?", name);
+  const type = spec.type ?? "";
+  words.push((type === "" ? "" : spec.kind === "method" || spec.kind === "event" ? type : typeText(type, spec.multiplicity)) || "?", name);
   const head = words.join(" ");
   switch (spec.kind) {
     case "property":

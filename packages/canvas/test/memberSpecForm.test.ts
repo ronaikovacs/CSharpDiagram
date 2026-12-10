@@ -1,7 +1,7 @@
 import type { Box, MemberSpec } from "@csd/contract";
 import { describe, expect, it } from "vitest";
 import { menuFor } from "../src/commands";
-import { draftOf, formEdit, kindsOf, newDraft, optionsFor, preview, problemOf, specOf, typeChoices } from "../src/memberSpecForm";
+import { draftOf, formEdit, kindsOf, newDraft, optionsFor, preview, problemOf, specOf, typeChoices, typeText } from "../src/memberSpecForm";
 import { abstractFactory, NS } from "./fixture";
 
 const box = (kind: Box["kind"], shape?: Box["shape"], memberKinds?: Box["memberKinds"]): Box => ({
@@ -99,5 +99,28 @@ describe("member form", () => {
     expect(labels(line.id, "member")).toEqual(expect.arrayContaining(["Edit Member…", "Delete Member"]));
     const edge = model.edges.find((e) => e.spec !== undefined)!;
     expect(labels(edge.id, "segment:0")).toEqual(expect.arrayContaining(["Edit Member…", "Delete Member"]));
+  });
+});
+
+describe("member form review fixes", () => {
+  it("keeps a modifier the form does not offer", () => {
+    const record = box("record", "record");
+    const spec: MemberSpec = { kind: "method", name: "M", access: "public", type: "void", modifier: "abstract", parameters: [] };
+    expect(formEdit(draftOf(spec, record), record, { id: "S.T::M()", spec })).toBeUndefined();
+    expect(optionsFor({ ...record, header: { ...record.header, italic: true } }, "method").modifiers).toContain("abstract");
+  });
+
+  it("previews written collections without wrapping them again", () => {
+    expect(typeText("List<Line>", "many")).toBe("List<Line>");
+    expect(typeText("Order[]", "many")).toBe("Order[]");
+    expect(typeText("List<Line>", "one")).toBe("Line");
+    expect(typeText("Line?", "zeroOrOne")).toBe("Line?");
+    expect(typeText("Line", "many")).toBe("List<Line>");
+  });
+
+  it("previews the original access", () => {
+    const b = box("class", "class");
+    const spec: MemberSpec = { kind: "field", name: "_a", access: "protectedInternal", type: "int" };
+    expect(preview(draftOf(spec, b), b, spec)).toBe("protected internal int _a;");
   });
 });

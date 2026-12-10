@@ -549,7 +549,7 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
       return { element, box };
     };
     /** A type picker: the diagram's types, then primitives, then *Other…* with a text box (D-147). */
-    const typePicker = (current: string, change: (value: string) => void) => {
+    const typePicker = (current: string, change: (value: string) => void, allowVoid = false) => {
       const wrap = document.createElement("div");
       wrap.className = "csd-type-picker";
       const list = document.createElement("select");
@@ -567,7 +567,7 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
 
         list.append(element);
       };
-      if (current === "void") {
+      if (allowVoid || current === "void") {
         list.append(new Option("void", "void"));
       }
 
@@ -638,7 +638,7 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
       }
 
       if (options.type) {
-        body.append(row(draft.kind === "method" ? "Returns" : "Type", typePicker(draft.type, (t) => (draft.type = t))));
+        body.append(row(draft.kind === "method" ? "Returns" : "Type", typePicker(draft.type, (t) => (draft.type = t), draft.kind === "method")));
       }
 
       if (options.multiplicity) {
@@ -709,13 +709,17 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
     }
 
     function update(): void {
-      preview.textContent = previewLine(draft, box!);
+      preview.textContent = previewLine(draft, box!, existing?.spec);
       if (pendingForm === undefined) {
         error.textContent = "";
       }
     }
 
     const submit = () => {
+      if (pendingForm !== undefined) {
+        return;
+      }
+
       const problem = problemOf(draft, box);
       if (problem !== undefined) {
         error.textContent = problem;

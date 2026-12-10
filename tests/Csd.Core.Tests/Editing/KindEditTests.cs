@@ -81,17 +81,34 @@ public class KindEditTests
             public interface I
             {
                 int A { get; }
-                private void B() { }
+                public void B();
             }
             """;
 
         var asClass = Apply(text, new SetTypeKindEdit("S.I", TypeShape.Class));
         Assert.Contains("    public int A { get; }", asClass, StringComparison.Ordinal);
-        Assert.Contains("    private void B() { }", asClass, StringComparison.Ordinal);
+        Assert.Contains("    public void B();", asClass, StringComparison.Ordinal);
         Assert.Equal(text.Replace("    int A", "    public int A", StringComparison.Ordinal), Apply(asClass, new SetTypeKindEdit("S.I", TypeShape.Interface)));
+    }
 
-        const string cls = "namespace S;\npublic class C { int x; public int Y; }\n";
-        Assert.Equal("namespace S;\npublic interface C { private int x; public int Y; }\n", Apply(cls, new SetTypeKindEdit("S.C", TypeShape.Interface)));
+    [Theory]
+    [InlineData("int x; public int Y;", "'C.x' is private")]
+    [InlineData("public int Y; protected void M();", "'C.M' is protected")]
+    [InlineData("public int Y; internal event System.Action E;", "'C.E' is internal")]
+    public void ATypeWithMembersThatAreNotPublicCannotBecomeAnInterface(string members, string message)
+    {
+        var error = Fail($"namespace S;\npublic class C {{ {members} }}\n", new SetTypeKindEdit("S.C", TypeShape.Interface));
+
+        Assert.Equal(ErrorCodes.InvalidEdit, error.Code);
+        Assert.Contains(message, error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ExplicitImplementationsAndStaticConstructorsDoNotBlockAnInterface()
+    {
+        const string cls = "namespace S;\npublic class C : I { static C(); void I.M(); public int Y; }\npublic interface I { void M(); }\n";
+
+        Assert.Contains("public interface C : I", Apply(cls, new SetTypeKindEdit("S.C", TypeShape.Interface)), StringComparison.Ordinal);
     }
 
     [Fact]

@@ -20,22 +20,11 @@ internal static class EditMemberHandler
         var spec = edit.Spec;
         MemberWriter.Check(spec, type, old, c.Model);
         var source = c.Model.Tree.GetText();
-        var newline = source.ToString().Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
 
         string text;
         if (old.Syntax is EnumMemberDeclarationSyntax literal)
         {
             text = source.WithChanges(new TextChange(literal.Identifier.Span, spec.Name)).ToString();
-        }
-        else if (old.Syntax is VariableDeclaratorSyntax { Parent: VariableDeclarationSyntax { Variables.Count: > 1 } variables } variable)
-        {
-            // D-161: a field declaring several variables is split; the edited one gets its own declaration.
-            var declaration = (MemberDeclarationSyntax)variables.Parent!;
-            var copy = Declaration(spec, type, old) + "";
-            var attributes = string.Concat(declaration.AttributeLists.Select(l => l.ToString() + " "));
-            var indent = Indentation(source, declaration.SpanStart);
-            var removal = RemoveVariable(variables, variable);
-            text = source.WithChanges(removal, new TextChange(new TextSpan(declaration.Span.End, 0), $"{newline}{indent}{attributes}{copy}")).ToString();
         }
         else
         {
@@ -59,8 +48,6 @@ internal static class EditMemberHandler
         var source = c.Model.Tree.GetText();
         return old.Syntax switch
         {
-            VariableDeclaratorSyntax { Parent: VariableDeclarationSyntax { Variables.Count: > 1 } variables } variable =>
-                source.WithChanges(RemoveVariable(variables, variable)).ToString(),
             EnumMemberDeclarationSyntax literal => source.WithChanges(RemoveLiteral(literal)).ToString(),
             _ => source.WithChanges(RemoveNode(DeclarationOf(old), source)).ToString(),
         };
@@ -188,16 +175,6 @@ internal static class EditMemberHandler
         node.AttributeLists.Count > 0 ? node.AttributeLists[^1].GetLastToken().GetNextToken() : node.GetFirstToken();
 
     /// <summary>Removes one variable of a multi-variable declaration with its separator.</summary>
-    private static TextChange RemoveVariable(VariableDeclarationSyntax variables, VariableDeclaratorSyntax variable)
-    {
-        var list = variables.Variables;
-        var index = list.IndexOf(variable);
-        var span = index < list.SeparatorCount
-            ? TextSpan.FromBounds(variable.SpanStart, list[index + 1].SpanStart)
-            : TextSpan.FromBounds(list.GetSeparator(index - 1).SpanStart, variable.Span.End);
-        return new TextChange(span, "");
-    }
-
     private static TextChange RemoveLiteral(EnumMemberDeclarationSyntax literal)
     {
         var list = ((EnumDeclarationSyntax)literal.Parent!).Members;
@@ -233,12 +210,5 @@ internal static class EditMemberHandler
         var first = node.GetLeadingTrivia().FirstOrDefault(t => t.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) || t.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia));
         var startLine = first == default ? line : source.Lines.GetLineFromPosition(first.SpanStart);
         return new TextChange(TextSpan.FromBounds(startLine.Start, endLine.EndIncludingLineBreak), "");
-    }
-
-    private static string Indentation(SourceText source, int position)
-    {
-        var line = source.Lines.GetLineFromPosition(position);
-        var text = source.ToString(line.Span);
-        return text[..(text.Length - text.TrimStart().Length)];
     }
 }

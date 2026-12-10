@@ -103,7 +103,8 @@ public class CreateTests
             """
             public class C
             {
-                private int _a, _b;
+                private int _a;
+                private int _b;
                 public const int Max = 10;
 
                 public string Name { get; private set; }
@@ -184,6 +185,8 @@ public class CreateTests
                 /// <param name="id">The id.</param>
                 T Get(int id);
                 void Log() => Console.WriteLine();
+                private void Helper() { }
+                protected static int Count() => 0;
             }
             """);
         var model = CsdParser.Parse(text);
@@ -192,6 +195,24 @@ public class CreateTests
         Assert.Contains("/// <summary>Handler.</summary>\npublic delegate void Handler<T>(T item)\n    where T : class;\n", text, StringComparison.Ordinal);
         Assert.Contains("public interface IRepo<T> where T : class, new()\n{\n    /// <summary>Gets one.</summary>\n    /// <param name=\"id\">The id.</param>\n    T Get(int id);\n    void Log();\n}\n", text, StringComparison.Ordinal);
         Assert.Equal(["N.Handler`1", "N.IRepo`1"], model.Types.Select(t => t.Id));
+    }
+
+    [Fact]
+    public void WritesOneDeclarationPerVariable()
+    {
+        var text = Create("""
+            namespace N;
+            public class C
+            {
+                /// <summary>Ends.</summary>
+                public int A = 1, B;
+                public event EventHandler Opened, Closed;
+            }
+            """);
+
+        Assert.Contains("    /// <summary>Ends.</summary>\n    public int A;\n\n    /// <summary>Ends.</summary>\n    public int B;\n", text, StringComparison.Ordinal);
+        Assert.Contains("    public event EventHandler Opened;\n    public event EventHandler Closed;\n", text, StringComparison.Ordinal);
+        Assert.Empty(CsdParser.Parse(text).Diagnostics);
     }
 
     [Fact]

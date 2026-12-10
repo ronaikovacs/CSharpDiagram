@@ -110,6 +110,7 @@ Canvas:
 | [T-0086](../tasks/T-0086-add-base-type-edit.md) | Engine: `addBaseType` | T-0082 |
 | [T-0087](../tasks/T-0087-member-form-popup.md) | Canvas: member form popup, **+** buttons, edit and delete entries | T-0082 |
 | [T-0088](../tasks/T-0088-draw-to-connect.md) | Canvas: connector handle and drop menu with line-ending pictures | T-0082, T-0087 |
+| [T-0090](../tasks/T-0090-one-variable-per-field.md) | One variable per field, public interface members (your phase 11 review) | T-0085 |
 | [T-0089](../tasks/T-0089-members-end-to-end.md) | End-to-end check in VS Code and release | T-0083–T-0088 |
 
 The engine tasks touch `src/Csd.Core` and the canvas tasks touch `packages/canvas`. They can run in parallel after T-0082.

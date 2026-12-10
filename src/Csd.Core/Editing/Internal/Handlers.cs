@@ -48,6 +48,13 @@ internal static class Handlers
         }
 
         var handler = ByKind.GetValueOrDefault(edit.GetType()) ?? throw EditFailure.Invalid($"Edit kind '{edit.GetType().Name}' is not supported yet.");
-        return handler(edit, EditContext.Create(text, settings, metrics, cancellationToken));
+        var context = EditContext.Create(text, settings, metrics, cancellationToken);
+        if (FieldSplitter.Split(edit, context) is { } split)
+        {
+            // D-173: the edit applies to the member's own declaration.
+            context = EditContext.Create(split, settings, metrics, cancellationToken);
+        }
+
+        return handler(edit, context);
     }
 }

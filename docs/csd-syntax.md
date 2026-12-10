@@ -99,6 +99,7 @@ public class Order { ... }
 
 - **Expected diagnostics.** Bodiless members raise Roslyn diagnostics (e.g. CS0501). These are expected and ignored. Only **syntax** errors that break the tree are reported to the user.
 - **Implementation.** A method or accessor body, an expression body, or a field or property initializer (not the value of a `const`) in a `.csd` produces a **warning** and is ignored by the diagram. The text is left as it is, so pasting real code into a `.csd` works. Skeleton generation (6.3) keeps such bodies as written.
+- **One variable per declaration.** A field or field-like event declares one variable: `private int _x, _y;` is an **error** (CSD0015); write `private int _x;` and `private int _y;`. The diagram still shows both. A diagram edit that touches one of them first splits the declaration into one per variable, each with a copy of the attributes (D-173).
 - **Doc comments.** XML doc comments (`///`) are part of the model. They are kept in the `.csd` and shown as tooltips on the canvas.
 
 ### 3.3 Modifiers → UML
@@ -112,6 +113,7 @@ public class Order { ... }
 | `protected internal`, `private protected` | `#` (both shown as protected, the closest UML visibility) |
 | `static` | underlined |
 | `abstract` | italic |
+Interface members are public: they are written without an access modifier (`public` is allowed). `private`, `protected` or `internal` on an interface member is an **error** (CSD0016); the diagram shows the member as written (D-174).
 
 ### 3.4 Real C# attributes
 
@@ -624,7 +626,7 @@ public class Order
 
 1. Parse the source files with Roslyn and merge `partial` declarations.
 2. Filter types using `Include` and `Exclude`.
-3. Remove method, accessor and constructor bodies, field and property initializers (`const` values stay), static constructors, destructors and real attributes. XML doc comments are kept.
+3. Remove method, accessor and constructor bodies, field and property initializers (`const` values stay), static constructors, destructors and real attributes. XML doc comments are kept. A field declaring several variables is written as one declaration per variable, each with the doc comment (3.2). Interface members that are not public are left out (3.3).
 4. Expand records and primary constructors (3.5).
 5. Write the declarations with `using Csd;`, `[diagram: Version("…")]` and an `Include` for the namespaces found, but without layout attributes. Layout comes from auto-layout on first open.
 

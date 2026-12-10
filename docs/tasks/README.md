@@ -122,7 +122,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0055](T-0055-export-engine.md) | task | `CsdService.Export` and `diagram/export` | done | high | T-0054 |
 | [T-0056](T-0056-export-command.md) | task | VS Code: *Export as SVG* | done | high | T-0055 |
 
-## Phase 11 — Editing settings from the diagram (planned 2026-12-09)
+## Phase 11 — Editing settings from the diagram (done, signed off 2026-12-10)
 
 | Id | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
@@ -151,6 +151,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0086](T-0086-add-base-type-edit.md) | task | Engine: addBaseType | done | medium | T-0082 |
 | [T-0087](T-0087-member-form-popup.md) | task | Canvas: member form popup, + buttons, edit and delete entries | done | high | T-0082 |
 | [T-0088](T-0088-draw-to-connect.md) | task | Canvas: connector handle and drop menu with line-ending pictures | done | high | T-0082, T-0087 |
+| [T-0090](T-0090-one-variable-per-field.md) | task | One variable per field, public interface members | review | high | T-0085 |
 | [T-0089](T-0089-members-end-to-end.md) | chore | End-to-end check in VS Code and release | todo | medium | T-0083, T-0084, T-0085, T-0086, T-0087, T-0088 |
 
 ## Phase 99 — Maintenance

@@ -1,6 +1,6 @@
 # Phase 11 — Editing settings from the diagram
 
-> Code: `Csd.Core.Contracts`, `Csd.Core.Model`, `Csd.Core.Diagram`, `Csd.Core.Editing`, `packages/canvas` · Status: **planned** (2026-12-09)
+> Code: `Csd.Core.Contracts`, `Csd.Core.Model`, `Csd.Core.Diagram`, `Csd.Core.Editing`, `packages/canvas` · Status: **done**, signed off 2026-12-10
 
 ## Goal
 

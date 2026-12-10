@@ -62,6 +62,8 @@ public class GoldenEditTests
         ("renameMember", new RenameMemberEdit(Application + "::_factory", "_guiFactory"), m => Assert.Contains(m.Edges, e => e.Member == Application + "::_guiFactory")),
         ("setMultiplicity", new SetMultiplicityEdit(Application + "::_button", Multiplicity.Many), m =>
             Assert.Contains(Edge(m, Aggregation).Labels, l => l.Role == LabelRole.Multiplicity && l.Text == "*")),
+        ("addMember", new AddMemberEdit(Application, new MemberSpec(MemberSpecKind.Property, "Checkboxes", Access.Public, "ICheckbox", Multiplicity.Many, Accessors: PropertyAccessors.Get), MemberEdgeKind.Aggregation), m =>
+            Assert.Contains(m.Edges, e => e.Member == Application + "::Checkboxes" && e.Kind == EdgeKind.Aggregation)),
         ("batch", new BatchEdit([new MoveBoxEdit(Ns + "WinFactory", 400, 260), new MoveBoxEdit(Ns + "MacFactory", 680, 260)]), m =>
             Assert.Equal((400d, 680d), (Box(m, Ns + "WinFactory").Bounds.X, Box(m, Ns + "MacFactory").Bounds.X))),
     ];
@@ -113,8 +115,8 @@ public class GoldenEditTests
     {
         var kinds = typeof(CanvasEdit).GetCustomAttributes(typeof(JsonDerivedTypeAttribute), false).Cast<JsonDerivedTypeAttribute>().Select(a => a.DerivedType).ToHashSet();
 
-        // Phase 12 edits get their golden cases with their engine tasks (T-0084..T-0086).
-        kinds.ExceptWith([typeof(AddMemberEdit), typeof(EditMemberEdit), typeof(DeleteMemberEdit), typeof(AddBaseTypeEdit)]);
+        // Phase 12 edits get their golden cases with their engine tasks (T-0085, T-0086).
+        kinds.ExceptWith([typeof(EditMemberEdit), typeof(DeleteMemberEdit), typeof(AddBaseTypeEdit)]);
 
         static IEnumerable<CanvasEdit> Flatten(CanvasEdit e) => e is BatchEdit b ? b.Edits.SelectMany(Flatten).Prepend(e) : [e];
         Assert.Subset(Cases.SelectMany(c => Flatten(c.Edit)).Select(e => e.GetType()).ToHashSet(), kinds);

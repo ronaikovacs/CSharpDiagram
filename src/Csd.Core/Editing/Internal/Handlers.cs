@@ -34,6 +34,7 @@ internal static class Handlers
         [typeof(SetTypeKindEdit)] = (e, c) => KindHandlers.SetTypeKind((SetTypeKindEdit)e, c),
         [typeof(AddMemberEdit)] = (e, c) => AddMemberHandler.Add((AddMemberEdit)e, c),
         [typeof(EditMemberEdit)] = (e, c) => EditMemberHandler.Edit((EditMemberEdit)e, c),
+        [typeof(AddBaseTypeEdit)] = (e, c) => AddBaseTypeHandler.Add((AddBaseTypeEdit)e, c),
         [typeof(DeleteMemberEdit)] = (e, c) => EditMemberHandler.Delete((DeleteMemberEdit)e, c),
     };
 

@@ -1,13 +1,16 @@
 // Context-menu entries per target (D-49) → edits, host messages, text prompts or local view actions.
-import type { Access, CanvasEdit, TypeShape, CanvasMessage, DiagramModel, MemberEdgeKind, Point } from "@csd/contract";
+import type { Access, CanvasEdit, TypeShape, CanvasMessage, DiagramModel, MemberEdgeKind, MemberSpecKind, Point } from "@csd/contract";
 import type { HitTarget } from "./gestures.js";
+import { kindsOf } from "./memberSpecForm.js";
 
 export type MenuAction =
   | { kind: "edit"; edit: CanvasEdit }
   | { kind: "message"; message: CanvasMessage }
   | { kind: "prompt"; title: string; initial: string; edit: (text: string) => CanvasEdit }
   | { kind: "fit" }
-  | { kind: "settings" };
+  | { kind: "settings" }
+  /** T-0087: the Add / Edit Member form for `box`; `member` edits an existing one, `preset` picks the kind of a new one. */
+  | { kind: "memberForm"; box: string; member?: string; preset?: MemberSpecKind };
 
 /** One colour of a swatch grid (D-99). */
 export interface Swatch {
@@ -63,6 +66,14 @@ export const PALETTE: readonly { name: string; color: string | undefined }[] = [
 
 const EDGE_KINDS: readonly MemberEdgeKind[] = ["association", "aggregation", "composition", "none"];
 
+/** *Edit Member…* and *Delete Member* (D-149), for members the model gives a spec. */
+function memberEntries(box: string, member: string): MenuEntry[] {
+  return [
+    { label: "Edit Member…", action: { kind: "memberForm", box, member } },
+    { label: "Delete Member", action: { kind: "edit", edit: { kind: "deleteMember", member } } },
+  ];
+}
+
 const title = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** The menu for a right-click on `target` (undefined = the background) at diagram point `at`. */
@@ -93,6 +104,7 @@ export function menuFor(model: DiagramModel, target: HitTarget | undefined, at: 
       { label: "Go to Code", action: { kind: "message", message: { type: "openAsCode", range: member.source } } },
       addNote(member.id),
       "separator",
+      ...(member.spec !== undefined && memberBox !== undefined ? memberEntries(memberBox.id, member.id) : []),
       ...asEdge,
       ...(memberBox?.kind === "interface" || memberBox?.kind === "enum" ? [] : [accessibility(member.id, member.access)]),
       { label: "Hide Member", action: { kind: "edit", edit: { kind: "hide", element: member.id } } },
@@ -105,6 +117,7 @@ export function menuFor(model: DiagramModel, target: HitTarget | undefined, at: 
     return [
       { label: "Go to Code", action: { kind: "message", message: { type: "openAsCode", range: box.source } } },
       addNote(box.id),
+      ...(kindsOf(box).length > 0 ? [{ label: "Add Member…", action: { kind: "memberForm", box: box.id } } satisfies MenuEntry] : []),
       "separator",
       { label: box.collapsed ? "Expand" : "Collapse", action: { kind: "edit", edit: { kind: "setCollapsed", box: box.id, collapsed: !box.collapsed } } },
       ...(box.sized ? [{ label: "Reset Size", action: { kind: "edit", edit: { kind: "resetSize", box: box.id } } } satisfies MenuEntry] : []),
@@ -158,6 +171,10 @@ export function menuFor(model: DiagramModel, target: HitTarget | undefined, at: 
       }
 
       entries.push("separator");
+      if (edge.spec !== undefined) {
+        entries.push(...memberEntries(edge.source, member));
+      }
+
       if (edge.access !== undefined && model.boxes.find((b) => b.id === edge.source)?.kind !== "interface") {
         entries.push(accessibility(member, edge.access));
       }

@@ -1,5 +1,5 @@
 // createCanvas: the DOM side of the canvas. Everything else (rendering, gestures, menus, messages) is pure.
-import type { CanvasMessage, Edge, HostMessage, Point, TextMetrics, ThemeKind } from "@csd/contract";
+import type { CanvasMessage, DiagramModel, Edge, HostMessage, MemberSpec, MemberSpecKind, Point, TextMetrics, ThemeKind } from "@csd/contract";
 import { MessageBridge } from "./bridge.js";
 import { menuFor, type MenuAction, type MenuEntry, type SubmenuItem, type Swatch } from "./commands.js";
 import { GestureController, type HitTarget } from "./gestures.js";
@@ -8,6 +8,7 @@ import { renderModel, type Provisional } from "./render.js";
 import { keepExisting, select } from "./selection.js";
 import { DEPENDENCY_SOURCES, formOf, settingsEdit } from "./settingsForm.js";
 import { MULTIPLICITIES, memberEdit, memberFormOf } from "./memberForm.js";
+import { ACCESSES, ACCESSORS, KIND_LABELS, PRIMITIVES, draftOf, formEdit, kindsOf, newDraft, optionsFor, preview as previewLine, problemOf, typeChoices, type MemberDraft } from "./memberSpecForm.js";
 import { CANVAS_CSS } from "./styles.js";
 import { toDom } from "./svg.js";
 import { fit, IDENTITY, pan, PanDrag, pansWith, toDiagram, transform, zoomAt, type Viewport } from "./viewport.js";
@@ -24,6 +25,29 @@ export interface CanvasOptions {
 }
 
 const STYLE_ID = "csd-canvas-styles";
+
+/** The *Other…* entry of a type picker. */
+const OTHER = "\u0000other";
+
+/** A member line or member edge with its spec, by member id. */
+function memberOf(model: DiagramModel, id: string): { id: string; spec?: MemberSpec | undefined } | undefined {
+  const line = model.boxes.flatMap((b) => b.compartments.flatMap((c) => c.lines)).find((l) => l.id === id);
+  return line ?? model.edges.filter((e) => e.member === id).map((e) => ({ id, spec: e.spec }))[0];
+}
+
+/** The `+` part of a compartment (`add:attributes`) → the kind a new member gets. */
+function presetOf(part: string): MemberSpecKind | undefined {
+  switch (part) {
+    case "add:attributes":
+      return "property";
+    case "add:operations":
+      return "method";
+    case "add:literals":
+      return "literal";
+    default:
+      return undefined;
+  }
+}
 
 /** Measures the text metrics, sends `ready`, then draws every `model` it receives (diagram-contract 7). */
 export function createCanvas(element: HTMLElement, postMessage: (message: CanvasMessage) => void, options: CanvasOptions = {}): Canvas {
@@ -104,6 +128,7 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
   }
 
   function closeMenu(): void {
+    pendingForm = undefined;
     menu?.remove();
     menu = undefined;
     closeFlyout();
@@ -188,6 +213,9 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
         break;
       case "settings":
         showSettings();
+        break;
+      case "memberForm":
+        showMemberForm(action.box, action.member, action.preset);
         break;
     }
   }
@@ -456,6 +484,289 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
     name.select();
   }
 
+
+  /** The open member form while its edit is on the way: a model closes it, a rejection shows the engine's message in it (T-0087). */
+  let pendingForm: { fail(message: string): void } | undefined;
+
+  /** T-0087: *Add Member* / *Edit Member* (D-145–D-147). OK sends one edit and keeps the form open until the engine answers. */
+  function showMemberForm(boxId: string, memberId: string | undefined, preset: MemberSpecKind | undefined, at?: Point): void {
+    const model = bridge.model;
+    const box = model?.boxes.find((b) => b.id === boxId);
+    if (model === undefined || box === undefined) {
+      return;
+    }
+
+    const existing = memberId === undefined ? undefined : memberOf(model, memberId);
+    if (memberId !== undefined && existing?.spec === undefined) {
+      return;
+    }
+
+    closeMenu();
+    const draft: MemberDraft = existing?.spec !== undefined ? draftOf(existing.spec, box) : newDraft(box, preset);
+    const types = typeChoices(model.typeNames);
+    menu = document.createElement("div");
+    const form = menu;
+    form.className = "csd-menu csd-settings csd-member-form";
+    form.setAttribute("role", "dialog");
+    form.setAttribute("aria-modal", "true");
+    form.setAttribute("aria-labelledby", "csd-member-form-heading");
+    const heading = document.createElement("div");
+    heading.className = "csd-settings-heading";
+    heading.id = "csd-member-form-heading";
+    heading.textContent = existing === undefined ? `Add Member to ${box.header.name}` : `Edit ${draft.name}`;
+
+    const row = (label: string, ...controls: HTMLElement[]) => {
+      const element = document.createElement("label");
+      element.className = "csd-settings-row";
+      const caption = document.createElement("span");
+      caption.textContent = label;
+      element.append(caption, ...controls);
+      return element;
+    };
+    const select = <T extends string>(values: readonly { value: T; label: string }[], current: T, change: (value: T) => void) => {
+      const element = document.createElement("select");
+      for (const v of values) {
+        element.add(new Option(v.label, v.value, false, v.value === current));
+      }
+
+      element.addEventListener("change", () => {
+        change(element.value as T);
+        update();
+      });
+      return element;
+    };
+    const check = (label: string, current: boolean, change: (value: boolean) => void) => {
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = current;
+      box.addEventListener("change", () => {
+        change(box.checked);
+        update();
+      });
+      const element = document.createElement("label");
+      element.className = "csd-settings-check";
+      element.append(box, ` ${label}`);
+      return { element, box };
+    };
+    /** A type picker: the diagram's types, then primitives, then *Other…* with a text box (D-147). */
+    const typePicker = (current: string, change: (value: string) => void, allowVoid = false) => {
+      const wrap = document.createElement("div");
+      wrap.className = "csd-type-picker";
+      const list = document.createElement("select");
+      const own = types.filter((t) => !PRIMITIVES.includes(t));
+      const group = (label: string, names: readonly string[]) => {
+        if (names.length === 0) {
+          return;
+        }
+
+        const element = document.createElement("optgroup");
+        element.label = label;
+        for (const name of names) {
+          element.append(new Option(name, name));
+        }
+
+        list.append(element);
+      };
+      if (allowVoid || current === "void") {
+        list.append(new Option("void", "void"));
+      }
+
+      group("Diagram", own);
+      group("Primitives", PRIMITIVES);
+      list.append(new Option("Other…", OTHER));
+      const other = document.createElement("input");
+      other.spellcheck = false;
+      other.placeholder = "C# type, e.g. Dictionary<string, int>";
+      const known = current === "void" || types.includes(current);
+      list.value = known ? current : OTHER;
+      other.value = known ? "" : current;
+      other.hidden = known;
+      list.addEventListener("change", () => {
+        other.hidden = list.value !== OTHER;
+        change(list.value === OTHER ? other.value : list.value);
+        if (!other.hidden) {
+          other.focus();
+        }
+
+        update();
+      });
+      other.addEventListener("input", () => {
+        change(other.value);
+        update();
+      });
+      wrap.append(list, other);
+      return wrap;
+    };
+
+    const kindRow = row("Kind", select(kindsOf(box).map((k) => ({ value: k, label: KIND_LABELS[k] })), draft.kind, (k) => {
+      if (draft.kind !== "method" && k === "method" && draft.type === "string") {
+        draft.type = "void";
+      } else if (draft.kind === "method" && k !== "method" && draft.type === "void") {
+        draft.type = "string";
+      }
+
+      draft.kind = k;
+      rebuild();
+    }));
+    const name = document.createElement("input");
+    name.value = draft.name;
+    name.spellcheck = false;
+    name.addEventListener("input", () => {
+      draft.name = name.value;
+      update();
+    });
+    const body = document.createElement("div");
+    const preview = document.createElement("code");
+    preview.className = "csd-member-preview";
+    const error = document.createElement("div");
+    error.className = "csd-form-error";
+    error.setAttribute("role", "alert");
+    const ok = document.createElement("button");
+    ok.textContent = existing === undefined ? "Add" : "OK";
+    const cancel = document.createElement("button");
+    cancel.textContent = "Cancel";
+    const buttons = document.createElement("div");
+    buttons.className = "csd-settings-buttons";
+    buttons.append(ok, cancel);
+
+    /** The rows that depend on the kind. */
+    function rebuild(): void {
+      const options = optionsFor(box!, draft.kind);
+      body.replaceChildren();
+      if (options.access) {
+        body.append(row("Access", select(ACCESSES.map((a) => ({ value: a, label: a })), draft.access, (a) => (draft.access = a))));
+      }
+
+      if (options.type) {
+        body.append(row(draft.kind === "method" ? "Returns" : "Type", typePicker(draft.type, (t) => (draft.type = t), draft.kind === "method")));
+      }
+
+      if (options.multiplicity) {
+        body.append(row("Multiplicity", select(MULTIPLICITIES, draft.multiplicity, (m) => (draft.multiplicity = m))));
+      }
+
+      if (options.accessors) {
+        body.append(row("Accessors", select(ACCESSORS, draft.accessors, (a) => (draft.accessors = a))));
+      }
+
+      if (options.modifiers.length > 0) {
+        body.append(row("Modifier", select(options.modifiers.map((m) => ({ value: m, label: m })), options.modifiers.includes(draft.modifier) ? draft.modifier : "none", (m) => (draft.modifier = m))));
+      }
+
+      const flags = document.createElement("div");
+      flags.className = "csd-member-flags";
+      if (options.isStatic) {
+        const s = check("static", draft.isStatic || options.staticLocked, (v) => (draft.isStatic = v));
+        s.box.disabled = options.staticLocked;
+        flags.append(s.element);
+      }
+
+      if (options.isReadonly) {
+        flags.append(check("readonly", draft.isReadonly, (v) => (draft.isReadonly = v)).element);
+      }
+
+      if (flags.childElementCount > 0) {
+        body.append(flags);
+      }
+
+      if (options.parameters) {
+        const fieldset = document.createElement("fieldset");
+        const legend = document.createElement("legend");
+        legend.textContent = "Parameters";
+        fieldset.append(legend);
+        draft.parameters.forEach((p, i) => {
+          const line = document.createElement("div");
+          line.className = "csd-parameter";
+          const pName = document.createElement("input");
+          pName.value = p.name;
+          pName.placeholder = "name";
+          pName.spellcheck = false;
+          pName.addEventListener("input", () => {
+            p.name = pName.value;
+            update();
+          });
+          const remove = document.createElement("button");
+          remove.textContent = "×";
+          remove.title = "Remove parameter";
+          remove.addEventListener("click", () => {
+            draft.parameters.splice(i, 1);
+            rebuild();
+          });
+          line.append(typePicker(p.type, (t) => (p.type = t)), pName, remove);
+          fieldset.append(line);
+        });
+        const add = document.createElement("button");
+        add.textContent = "Add parameter";
+        add.addEventListener("click", () => {
+          draft.parameters.push({ name: `p${draft.parameters.length + 1}`, type: "string" });
+          rebuild();
+        });
+        fieldset.append(add);
+        body.append(fieldset);
+      }
+
+      update();
+    }
+
+    function update(): void {
+      preview.textContent = previewLine(draft, box!, existing?.spec);
+      if (pendingForm === undefined) {
+        error.textContent = "";
+      }
+    }
+
+    const submit = () => {
+      if (pendingForm !== undefined) {
+        return;
+      }
+
+      const problem = problemOf(draft, box);
+      if (problem !== undefined) {
+        error.textContent = problem;
+        return;
+      }
+
+      const edit = formEdit(draft, box, existing === undefined ? undefined : { id: existing.id, spec: existing.spec });
+      if (edit === undefined) {
+        closeMenu();
+        return;
+      }
+
+      ok.disabled = true;
+      error.textContent = "";
+      pendingForm = {
+        fail(message: string) {
+          pendingForm = undefined;
+          ok.disabled = false;
+          error.textContent = message;
+        },
+      };
+      bridge.sendEdit(edit);
+    };
+    ok.addEventListener("click", submit);
+    cancel.addEventListener("click", closeMenu);
+    form.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeMenu();
+      } else if (e.key === "Enter" && !(e.target instanceof HTMLButtonElement) && !(e.target instanceof HTMLSelectElement)) {
+        e.preventDefault();
+        submit();
+      }
+    });
+
+    form.append(heading, kindRow, row("Name", name), body, preview, error, buttons);
+    rebuild();
+    root.appendChild(form);
+    const left = at?.x ?? 16;
+    const top = at?.y ?? 16;
+    form.style.maxHeight = `${root.clientHeight - 16}px`;
+    form.style.overflowY = "auto";
+    form.style.left = `${Math.max(0, Math.min(left, root.clientWidth - form.offsetWidth))}px`;
+    form.style.top = `${Math.max(0, Math.min(top, root.clientHeight - form.offsetHeight))}px`;
+    name.focus();
+    name.select();
+  }
+
   const onPointerDown = (e: PointerEvent) => {
     if (menu !== undefined && !inMenu(e.target)) {
       closeMenu();
@@ -485,8 +796,24 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
       return;
     }
 
+    // T-0087: the + on a compartment of the selected box opens Add Member with that kind.
+    if (target?.part.startsWith("add:") === true) {
+      showMemberForm(target.id, undefined, presetOf(target.part), screenPoint(e));
+      return;
+    }
+
     const now = Date.now();
     const double = target !== undefined && target.id === lastClick.id && now - lastClick.time < 400;
+    // T-0087: double-clicking a member row opens Edit Member.
+    if (double && target.part === "member" && memberOf(bridge.model, target.id)?.spec !== undefined) {
+      lastClick = { time: 0, id: "" };
+      const owner = bridge.model.boxes.find((b) => target.id.startsWith(`${b.id}::`));
+      if (owner !== undefined) {
+        showMemberForm(owner.id, target.id, undefined, screenPoint(e));
+        return;
+      }
+    }
+
     // A third click starts over, so a triple-click is not two double-clicks.
     lastClick = double ? { time: 0, id: "" } : { time: now, id: target?.id ?? "" };
     gesture = new GestureController(bridge.model, 3 / viewport.zoom, metrics.charWidth);
@@ -644,6 +971,15 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
   return {
     receive(message: HostMessage): void {
       const changed = bridge.receive(message);
+      // T-0087: the member form waits for the engine; the next model means it was applied, a rejection is shown in the form.
+      if (pendingForm !== undefined) {
+        if (changed.modelChanged) {
+          closeMenu();
+        } else if (message.type === "editRejected") {
+          pendingForm.fail(bridge.rejection ?? "The change could not be applied.");
+        }
+      }
+
       if (changed.modelChanged && bridge.model !== undefined) {
         selection = keepExisting(selection, bridge.model);
       }

@@ -1,5 +1,6 @@
 // Draws a DiagramModel as a virtual SVG tree (diagram-contract 4; D-46, D-47).
 import type { Box, DiagramModel, Edge, EdgeKind, EdgeLabel, Note, Point, Rect, TextMetrics } from "@csd/contract";
+import { kindsOf } from "./memberSpecForm.js";
 import { isCorner } from "./routeEditing.js";
 import { h, num, pathData, type SvgNode } from "./svg.js";
 
@@ -161,6 +162,24 @@ function renderBox(box: Box, metrics: TextMetrics, selected: boolean, selection:
 
   if (box.doc !== undefined) {
     children.unshift(h("title", {}, [], box.doc));
+  }
+
+  if (selected && kindsOf(box).length > 0) {
+    // T-0087: a + on each compartment's separator (and at the bottom when there is none) opens Add Member with that kind.
+    const plus = (cx: number, cy: number, part: string, label: string) =>
+      h("g", { class: "csd-add-member", "data-id": box.id, "data-part": part }, [
+        h("title", {}, [], label),
+        h("circle", { cx: num(cx), cy: num(cy), r: 6, "data-id": box.id, "data-part": part }),
+        h("path", { d: `M${num(cx - 3)} ${num(cy)}H${num(cx + 3)}M${num(cx)} ${num(cy - 3)}V${num(cy + 3)}`, "data-id": box.id, "data-part": part }),
+      ]);
+    const shown = box.collapsed ? [] : box.compartments;
+    for (const compartment of shown) {
+      children.push(plus(x + width - 12, y + compartment.top, `add:${compartment.kind}`, compartment.kind === "operations" ? "Add method" : compartment.kind === "literals" ? "Add literal" : "Add member"));
+    }
+
+    if (shown.length === 0) {
+      children.push(plus(x + width / 2, y + height, "add:", "Add member"));
+    }
   }
 
   if (selected) {

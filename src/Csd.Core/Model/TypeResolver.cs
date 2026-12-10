@@ -1,4 +1,3 @@
-
 namespace Csd.Core.Model;
 
 /// <summary>

@@ -11,8 +11,13 @@ internal static class AddBaseTypeHandler
 {
     public static string Add(AddBaseTypeEdit edit, EditContext c)
     {
-        var (_, type, _) = Elements.Find(c, edit.Box);
-        var (_, @base, _) = Elements.Find(c, edit.Base);
+        var (_, type, typeMember) = Elements.Find(c, edit.Box);
+        var (_, @base, baseMember) = Elements.Find(c, edit.Base);
+        if (typeMember is not null || baseMember is not null)
+        {
+            throw EditFailure.Invalid("addBaseType takes two box ids.");
+        }
+
         var resolver = new TypeResolver(c.Model);
         Check(type, @base, resolver);
 
@@ -70,6 +75,15 @@ internal static class AddBaseTypeHandler
             }
         }
 
+        // A type nested in the box cannot be its base either (C# reports a circular base).
+        for (var outer = @base.ContainingTypeId; outer is not null; outer = resolver.Find(outer)?.ContainingTypeId)
+        {
+            if (outer == type.Id)
+            {
+                throw EditFailure.Invalid($"'{@base.Name}' is nested in '{type.Name}'; it cannot be its base.");
+            }
+        }
+
         if (Reaches(@base, type.Id, resolver, []))
         {
             throw EditFailure.Invalid($"'{@base.Name}' already derives from '{type.Name}'; this would make a cycle.");
@@ -77,24 +91,23 @@ internal static class AddBaseTypeHandler
     }
 
     /// <summary>
-    /// True if the first base is a class: a declared class or record, or, for a type not declared in the file, a name that does not
-    /// look like an interface (<c>I</c> and a capital letter, D-166).
+    /// True if any part has a class base: a declared class or record anywhere in the list, or a first base (of any part) not declared in the
+    /// file whose name does not look like an interface's (<c>I</c> and a capital letter, D-166).
     /// </summary>
     private static bool HasClassBase(TypeDecl type, IReadOnlyList<string?> bases, TypeResolver resolver)
     {
-        if (type.BaseTypes.Count == 0)
+        if (bases.OfType<string>().Any(id => resolver.Find(id)?.Kind is TypeKind.Class or TypeKind.Record))
         {
-            return false;
+            return true;
         }
 
-        if (bases[0] is { } id)
+        static string Plain(string text) => string.Concat(text.Where(ch => !char.IsWhiteSpace(ch)));
+        var firsts = type.Parts.OfType<TypeDeclarationSyntax>().Select(p => p.BaseList?.Types.FirstOrDefault()?.Type.ToString()).OfType<string>().Select(Plain).ToHashSet(StringComparer.Ordinal);
+        return type.BaseTypes.Where((b, i) => bases[i] is null && firsts.Contains(Plain(b.Text))).Any(b =>
         {
-            return resolver.Find(id)?.Kind is TypeKind.Class or TypeKind.Record;
-        }
-
-        var name = type.BaseTypes[0].Name;
-        var simple = name[(name.LastIndexOf('.') + 1)..];
-        return !(simple.Length > 1 && simple[0] == 'I' && char.IsUpper(simple[1]));
+            var simple = b.Name[(b.Name.LastIndexOf('.') + 1)..];
+            return !(simple.Length > 1 && simple[0] == 'I' && char.IsUpper(simple[1]));
+        });
     }
 
     private static bool Reaches(TypeDecl from, string target, TypeResolver resolver, HashSet<string> seen)

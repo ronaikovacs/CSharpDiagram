@@ -104,6 +104,37 @@ public class AddBaseTypeTests
         Assert.Contains("class Y : O.N { }", Apply(text, new AddBaseTypeEdit("S.Y", "S.O.N")), StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("partial class A : IX { }\npartial class A : B { }")]
+    [InlineData("partial class A : IX { }\npartial class A : Exception { }")]
+    public void AClassBaseInAnotherPartCounts(string parts)
+    {
+        var text = $"namespace S;\n{parts}\ninterface IX {{ }}\nclass B {{ }}\nclass C {{ }}\n";
+
+        Assert.Equal(ErrorCodes.InvalidEdit, Fail(text, new AddBaseTypeEdit("S.A", "S.C")).Code);
+    }
+
+    [Theory]
+    [InlineData("S.O", "S.O.N")]
+    [InlineData("S.O::M()", "S.X")]
+    public void NestedBasesAndMemberIdsAreRejected(string box, string @base)
+    {
+        const string text = "namespace S;\nclass O { class N { } void M(); }\nclass X { }\n";
+
+        Assert.Equal(ErrorCodes.InvalidEdit, Fail(text, new AddBaseTypeEdit(box, @base)).Code);
+    }
+
+    [Theory]
+    [InlineData("record struct P(int X);", "S.P", "record struct P(int X) : IX;")]
+    [InlineData("class P(int x) { }", "S.P", "class P(int x) : IX { }")]
+    [InlineData("class P // note\r\n{\r\n}", "S.P", "class P : IX // note\r\n{")]
+    public void MoreDeclarationShapes(string declaration, string box, string expected)
+    {
+        var text = $"namespace S;\n{declaration}\ninterface IX {{ }}\n";
+
+        Assert.Contains(expected, Apply(text, new AddBaseTypeEdit(box, "S.IX")), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void CyclesAreRejected()
     {

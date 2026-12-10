@@ -1,12 +1,13 @@
 // Pointer gestures on hit targets (D-47) → provisional geometry while dragging (5.3, D-48) and one CanvasEdit at the end.
 // Pure: points are diagram coordinates; the canvas feeds it from DOM events.
 import type { Box, CanvasEdit, DiagramModel, Edge, Point, Rect } from "@csd/contract";
+import { boxAt } from "./connect.js";
 import { markerLength, type Provisional } from "./render.js";
 import { type RouteEnds, followBox, insertStep, isCorner, moveCorner, moveSegment, simplePath, simplify, slideOnBox, snapOnSide, straightBetween, straightenCorner } from "./routeEditing.js";
 
 export interface HitTarget {
   id: string;
-  /** `box`, `header`, `member`, `resize`, `segment:<i>`, `corner:<i>`, `end:from`, `end:to`, `label`, `multiplicity`, `note`. */
+  /** `box`, `header`, `member`, `resize`, `connect`, `add:<compartment>`, `segment:<i>`, `corner:<i>`, `end:from`, `end:to`, `label`, `multiplicity`, `note`. */
   part: string;
 }
 
@@ -23,6 +24,8 @@ export type GestureResult =
   | { kind: "click"; target: HitTarget | undefined; additive: boolean }
   /** T-0077: a double-click on a member edge's role name or multiplicity opens the member popup. */
   | { kind: "memberPopup"; edge: Edge }
+  /** T-0088: a line drawn from a box's connector handle and dropped on a box (the same one included). */
+  | { kind: "connect"; source: string; target: string }
   | { kind: "edit"; edit: CanvasEdit; provisional: Provisional };
 
 /** Smallest box size a resize can produce, in diagram units. */
@@ -42,7 +45,8 @@ type Drag =
   | { kind: "end"; edge: Edge; end: "from" | "to" }
   | { kind: "segment"; edge: Edge; index: number; step: boolean }
   | { kind: "corner"; edge: Edge; index: number }
-  | { kind: "select" };
+  | { kind: "select" }
+  | { kind: "connect"; box: Box; from: Point };
 
 export class GestureController {
   private drag: Drag | undefined;
@@ -116,6 +120,10 @@ export class GestureController {
     }
 
     this.moved = true;
+    if (this.drag.kind === "connect") {
+      return { link: { from: this.drag.from, to: point, over: boxAt(this.model, point)?.id } };
+    }
+
     return this.outcome(point, delta)?.provisional;
   }
 
@@ -128,6 +136,12 @@ export class GestureController {
 
     // Whole diagram units: the edits are written into the .csd text.
     const delta = { x: Math.round(point.x - this.start.x), y: Math.round(point.y - this.start.y) };
+    if (drag.kind === "connect") {
+      // Dropping on empty canvas (or not dragging at all) does nothing.
+      const target = this.moved ? boxAt(this.model, point) : undefined;
+      return target === undefined ? { kind: "none" } : { kind: "connect", source: drag.box.id, target: target.id };
+    }
+
     if (!this.moved && Math.hypot(delta.x, delta.y) < this.clickTolerance) {
       if (drag.kind === "segment" && this.modifiers.double && !this.modifiers.alt) {
         return this.straightenOrReset(drag.edge);
@@ -167,6 +181,10 @@ export class GestureController {
       // Dragging a member line moves its box.
       const owner = this.model.boxes.find((b) => b.compartments.some((c) => c.lines.some((l) => l.id === id)));
       return owner === undefined ? undefined : { kind: "moveBox", box: owner };
+    }
+
+    if (part === "connect" && box !== undefined) {
+      return { kind: "connect", box, from: this.start };
     }
 
     if (part === "resize" && box !== undefined) {

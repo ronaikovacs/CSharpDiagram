@@ -1,5 +1,6 @@
 // createCanvas: the DOM side of the canvas. Everything else (rendering, gestures, menus, messages) is pure.
-import type { CanvasMessage, DiagramModel, Edge, HostMessage, MemberSpec, MemberSpecKind, Point, TextMetrics, ThemeKind } from "@csd/contract";
+import type { Box, CanvasMessage, DiagramModel, Edge, HostMessage, MemberSpec, MemberSpecKind, Point, TextMetrics, ThemeKind } from "@csd/contract";
+import { CONNECT_LABELS, associationEdit, baseTypeEdit, connectOptions, defaultMemberName, typeNameOf, type ConnectKind } from "./connect.js";
 import { MessageBridge } from "./bridge.js";
 import { menuFor, type MenuAction, type MenuEntry, type SubmenuItem, type Swatch } from "./commands.js";
 import { GestureController, type HitTarget } from "./gestures.js";
@@ -767,6 +768,196 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
     name.select();
   }
 
+
+  /** T-0088 (D-150): a small picture of the line ending for each kind, drawn with the theme's text colour. */
+  function endingPicture(kind: ConnectKind): SVGSVGElement {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("width", "48");
+    svg.setAttribute("height", "16");
+    svg.setAttribute("viewBox", "0 0 48 16");
+    svg.setAttribute("aria-hidden", "true");
+    const path = (d: string, cls?: string, dashed = false) => {
+      const p = document.createElementNS(ns, "path");
+      p.setAttribute("d", d);
+      if (cls !== undefined) {
+        p.setAttribute("class", cls);
+      }
+
+      if (dashed) {
+        p.setAttribute("stroke-dasharray", "4 3");
+      }
+
+      svg.append(p);
+    };
+    switch (kind) {
+      case "association":
+        path("M4 8H44");
+        path("M36 3L44 8L36 13");
+        break;
+      case "aggregation":
+        path("M4 8L12 3L20 8L12 13Z");
+        path("M20 8H44");
+        break;
+      case "composition":
+        path("M4 8L12 3L20 8L12 13Z", "csd-filled-shape");
+        path("M20 8H44");
+        break;
+      case "generalization":
+        path("M4 8H32");
+        path("M32 2L44 8L32 14Z");
+        break;
+      case "realization":
+        path("M4 8H32", undefined, true);
+        path("M32 2L44 8L32 14Z");
+        break;
+    }
+
+    return svg;
+  }
+
+  /** T-0088: the drop menu: one picture per valid kind (D-150); association kinds ask for the name first (D-151). */
+  function showConnectMenu(sourceId: string, targetId: string, at: Point): void {
+    const model = bridge.model;
+    const source = model?.boxes.find((b) => b.id === sourceId);
+    const target = model?.boxes.find((b) => b.id === targetId);
+    if (model === undefined || source === undefined || target === undefined) {
+      return;
+    }
+
+    const kinds = connectOptions(model, source, target);
+    if (kinds.length === 0) {
+      return;
+    }
+
+    closeMenu();
+    menu = document.createElement("div");
+    const element = menu;
+    element.className = "csd-menu csd-connect-menu";
+    element.setAttribute("role", "menu");
+    element.setAttribute("aria-label", `Connect ${typeNameOf(source)} to ${typeNameOf(target)}`);
+    for (const kind of kinds) {
+      const button = document.createElement("button");
+      button.setAttribute("role", "menuitem");
+      button.title = CONNECT_LABELS[kind];
+      button.setAttribute("aria-label", CONNECT_LABELS[kind]);
+      button.append(endingPicture(kind));
+      button.addEventListener("click", () => {
+        if (kind === "generalization" || kind === "realization") {
+          closeMenu();
+          bridge.sendEdit(baseTypeEdit(source, target));
+        } else {
+          showAssociationPopup(source, target, kind, at);
+        }
+      });
+      element.append(button);
+    }
+
+    element.addEventListener("keydown", (e) => {
+      const buttons = Array.from(element.querySelectorAll("button"));
+      const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+      if (e.key === "Escape") {
+        closeMenu();
+      } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        buttons[(index + (e.key === "ArrowRight" ? 1 : buttons.length - 1)) % buttons.length]?.focus();
+        e.preventDefault();
+      }
+    });
+    root.appendChild(element);
+    element.style.left = `${Math.max(0, Math.min(at.x, root.clientWidth - element.offsetWidth))}px`;
+    element.style.top = `${Math.max(0, Math.min(at.y, root.clientHeight - element.offsetHeight))}px`;
+    element.querySelector("button")?.focus();
+  }
+
+  /** D-151: name and multiplicity before anything is written; OK sends one `addMember` and waits like the member form. */
+  function showAssociationPopup(source: Box, target: Box, kind: "association" | "aggregation" | "composition", at: Point): void {
+    const model = bridge.model;
+    if (model === undefined) {
+      return;
+    }
+
+    closeMenu();
+    menu = document.createElement("div");
+    const popup = menu;
+    popup.className = "csd-menu csd-settings csd-member-popup";
+    popup.setAttribute("role", "dialog");
+    popup.setAttribute("aria-label", `${CONNECT_LABELS[kind]} to ${typeNameOf(target)}`);
+    const heading = document.createElement("div");
+    heading.className = "csd-settings-heading";
+    heading.append(endingPicture(kind), ` ${typeNameOf(source)} → ${typeNameOf(target)}`);
+    const name = document.createElement("input");
+    name.value = defaultMemberName(model, source, target);
+    name.spellcheck = false;
+    const nameRow = document.createElement("label");
+    nameRow.className = "csd-settings-row";
+    const caption = document.createElement("span");
+    caption.textContent = "Name";
+    nameRow.append(caption, name);
+    const multiplicity = document.createElement("fieldset");
+    const legend = document.createElement("legend");
+    legend.textContent = "Multiplicity";
+    multiplicity.append(legend);
+    const group = `csd-multiplicity-${Math.random().toString(36).slice(2)}`;
+    const radios = MULTIPLICITIES.map((m) => {
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = group;
+      radio.checked = m.value === (kind === "association" ? "one" : "many");
+      const row = document.createElement("label");
+      row.className = "csd-settings-check";
+      row.append(radio, ` ${m.label}`);
+      multiplicity.append(row);
+      return { value: m.value, radio };
+    });
+    const error = document.createElement("div");
+    error.className = "csd-form-error";
+    error.setAttribute("role", "alert");
+    const ok = document.createElement("button");
+    ok.textContent = "Add";
+    const cancel = document.createElement("button");
+    cancel.textContent = "Cancel";
+    const submit = () => {
+      if (pendingForm !== undefined) {
+        return;
+      }
+
+      if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name.value.trim())) {
+        error.textContent = name.value.trim() === "" ? "Enter a name." : `'${name.value.trim()}' is not a valid name.`;
+        return;
+      }
+
+      ok.disabled = true;
+      error.textContent = "";
+      pendingForm = {
+        fail(message: string) {
+          pendingForm = undefined;
+          ok.disabled = false;
+          error.textContent = message;
+        },
+      };
+      bridge.sendEdit(associationEdit(source, target, kind, name.value, radios.find((r) => r.radio.checked)?.value ?? "one"));
+    };
+    ok.addEventListener("click", submit);
+    cancel.addEventListener("click", closeMenu);
+    popup.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeMenu();
+      } else if (e.key === "Enter" && !(e.target instanceof HTMLButtonElement)) {
+        e.preventDefault();
+        submit();
+      }
+    });
+    const buttons = document.createElement("div");
+    buttons.className = "csd-settings-buttons";
+    buttons.append(ok, cancel);
+    popup.append(heading, nameRow, multiplicity, error, buttons);
+    root.appendChild(popup);
+    popup.style.left = `${Math.max(0, Math.min(at.x, root.clientWidth - popup.offsetWidth))}px`;
+    popup.style.top = `${Math.max(0, Math.min(at.y, root.clientHeight - popup.offsetHeight))}px`;
+    name.focus();
+    name.select();
+  }
+
   const onPointerDown = (e: PointerEvent) => {
     if (menu !== undefined && !inMenu(e.target)) {
       closeMenu();
@@ -873,6 +1064,8 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
     dragFeedback = undefined;
     if (result.kind === "click") {
       selection = select(selection, result.target?.id, result.additive);
+    } else if (result.kind === "connect") {
+      showConnectMenu(result.source, result.target, screenPoint(e));
     } else if (result.kind === "memberPopup") {
       showMemberPopup(result.edge, { x: e.clientX - root.getBoundingClientRect().left, y: e.clientY - root.getBoundingClientRect().top });
     } else if (result.kind === "edit") {

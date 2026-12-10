@@ -3,7 +3,7 @@ id: T-0088
 type: task
 phase: 12-adding-members
 module: canvas
-status: todo
+status: review
 priority: high
 depends-on: [T-0082, T-0087]
 ---
@@ -18,6 +18,14 @@ See [phase 12](../plan/12-adding-members.md).
 
 ## Acceptance criteria
 
-- [ ] Dragging a box still moves it; dropping on empty canvas cancels.
-- [ ] Only valid kinds are shown for the pair; self-associations allowed.
-- [ ] Gesture tests; checked in the dev harness.
+- [x] Dragging a box still moves it; dropping on empty canvas cancels.
+- [x] Only valid kinds are shown for the pair; self-associations allowed.
+- [x] Gesture tests; checked in the dev harness.
+
+## Notes
+
+- `connect.ts` (pure): valid kinds per pair, default member name, `addMember` / `addBaseType`. `GestureController` has a `connect` drag (part `connect`) with a dashed line and the box under it highlighted; a drop on a box gives a `connect` result, elsewhere nothing.
+- The handle sits on the right border at the header's middle; CSS shows it while the box is hovered or selected.
+- Drop menu: one picture per kind (open arrow, hollow diamond, filled diamond, hollow triangle solid or dashed), names only as tooltips; arrow keys move between them.
+- Association kinds open the name/multiplicity popup (name: the target's name made unique, D-151); multiplicity defaults to 1 for association and * for aggregation/composition (D-171). OK sends one `addMember` and waits like the member form.
+- Checked in the dev harness: drag from Application to IButton shows the line, the menu offers association, aggregation, composition and implements; composition sends `addMember` with `edgeKind: composition` and `List` multiplicity.

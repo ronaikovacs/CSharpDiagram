@@ -1,12 +1,11 @@
-using Csd.Core.Model;
 
-namespace Csd.Core.Diagram.Internal;
+namespace Csd.Core.Model;
 
 /// <summary>
 /// Resolves a written type name to a type declared in the file (csd-syntax 4.4 <i>Matching</i>): nested types of the
 /// context and its containers, the enclosing namespaces, <c>using</c> directives and aliases in scope, generic arity.
 /// </summary>
-internal sealed class TypeResolver(CsdModel model)
+public sealed class TypeResolver(CsdModel model)
 {
     private const string GlobalPrefix = "global::";
 

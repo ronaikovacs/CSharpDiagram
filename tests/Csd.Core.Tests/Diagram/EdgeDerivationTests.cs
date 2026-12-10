@@ -75,7 +75,7 @@ public class EdgeDerivationTests
         Assert.Equal(("association:S.Order::Lines", EdgeKind.Association, "S.Order", "S.Line", "S.Order::Lines"), (edge.Id, edge.Kind, edge.Source, edge.Target, edge.Member));
         Assert.Equal(new EdgeOrigin(edge.Id, "S.Order::Lines", null), origin);
         var model = CsdParser.Parse($"namespace S; class Order {{ public {type} Lines {{ get; }} }} class Line {{}}");
-        var derived = Assert.Single(new Csd.Core.Diagram.Internal.EdgeDeriver(model, new Csd.Core.Diagram.Internal.TypeResolver(model), new Csd.Core.Diagram.Internal.VisibilityResolver(model, []), []).Derive());
+        var derived = Assert.Single(new Csd.Core.Diagram.Internal.EdgeDeriver(model, new Csd.Core.Model.TypeResolver(model), new Csd.Core.Diagram.Internal.VisibilityResolver(model, []), []).Derive());
         Assert.Equal((multiplicity, qualifier, "- Lines".Replace("-", "+", StringComparison.Ordinal)), (derived.Multiplicity, derived.Qualifier, derived.RoleName));
     }
 

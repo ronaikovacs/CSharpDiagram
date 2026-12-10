@@ -62,8 +62,9 @@ export class PanDrag {
   }
 }
 
-/** Shows `bounds` centred in a `width` × `height` view with `margin` screen pixels around it; never zooms in beyond 1. */
-/** `top` is kept free above the diagram (the palette bar), on top of the margin. */
+/** Shows `bounds` centred in a `width` × `height` view with `margin` screen pixels around it; never zooms in beyond 1.
+ * `top` is kept free above the diagram (the palette bar), on top of the margin.
+ */
 export function fit(bounds: Rect, width: number, height: number, margin = 20, top = 0): Viewport {
   const free = height - top;
   if (bounds.width <= 0 || bounds.height <= 0 || width <= 0 || free <= 0) {

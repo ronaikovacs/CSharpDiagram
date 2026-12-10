@@ -46,7 +46,8 @@ export function typeNameProblem(name: string): string | undefined {
     return "Enter a name.";
   }
 
-  return /^[A-Za-z_][A-Za-z0-9_]*$/.test(trimmed) ? undefined : `'${trimmed}' is not a valid name.`;
+  // Unicode letters as C# allows them (`Ügyfél`); the engine checks the rest.
+  return /^[\p{L}_][\p{L}\p{Mn}\p{Mc}\p{Nd}\p{Pc}]*$/u.test(trimmed) ? undefined : `'${trimmed}' is not a valid name.`;
 }
 
 /** `addType` at the clicked point (diagram coordinates, rounded; the engine snaps them to the grid). */

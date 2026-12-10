@@ -149,10 +149,15 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
   }
 
   function closeMenu(): void {
+    // Focus inside the closing popup goes back to the canvas, so keys (Delete after adding a type) still reach it.
+    const hadFocus = menu?.contains(document.activeElement) === true || flyout?.contains(document.activeElement) === true;
     pendingForm = undefined;
     menu?.remove();
     menu = undefined;
     closeFlyout();
+    if (hadFocus) {
+      root.focus();
+    }
   }
 
   let flyout: HTMLDivElement | undefined;
@@ -1258,6 +1263,12 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
   const onContextMenu = (e: MouseEvent) => {
     // Inside a popup the webview's own menu (copy, paste) applies; typed values are kept.
     if (inMenu(e.target)) {
+      return;
+    }
+
+    // The palette bar has no menu; the diagram behind it is not the target.
+    if (e.target instanceof Node && palette.contains(e.target)) {
+      e.preventDefault();
       return;
     }
 

@@ -42,6 +42,8 @@ describe("palette (D-179)", () => {
     expect(typeNameProblem("Order Line")).toBe("'Order Line' is not a valid name.");
     expect(typeNameProblem(" Order ")).toBeUndefined();
     expect(typeNameProblem("class")).toBeUndefined();
+    expect(typeNameProblem("Ügyfél")).toBeUndefined();
+    expect(typeNameProblem("Order-Line")).toBe("'Order-Line' is not a valid name.");
   });
 
   it("sends addType with the trimmed name at the rounded diagram point", () => {

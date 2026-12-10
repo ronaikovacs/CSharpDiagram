@@ -16,12 +16,14 @@ public partial class SpecCoverageTests
         "DiagramModel", "CanvasSize", "Box", "BoxHeader", "TypeKind", "Compartment", "CompartmentKind", "MemberLine",
         "Edge", "EdgeKind", "Anchor", "EdgeLabel", "LabelRole", "TextAnchor", "Qualifier", "Note", "HiddenElement",
         "DiagramSettings", "MemberStyle", "DependencySourceKind", "TypeShape", "Access",
+        "MemberSpec", "ParameterSpec", "MemberSpecKind", "MemberModifier", "PropertyAccessors",
         // 5.1
         "CanvasEdit", "MoveBoxEdit", "ResizeBoxEdit", "ResetSizeEdit", "SetCollapsedEdit", "SetColorEdit", "RerouteEdgeEdit",
         "ResetRouteEdit", "SetAnchorEdit", "ResetAnchorEdit", "MoveLabelEdit", "SetEdgeKindEdit", "AddNoteEdit", "MoveNoteEdit",
         "SetNoteTextEdit", "DeleteNoteEdit", "HideEdit", "ShowEdit", "BatchEdit", "AnchorEnd", "MemberEdgeKind",
         "SetTitleEdit", "SetMemberStyleEdit", "SetDependenciesEdit", "SetScopeEdit", "RenameMemberEdit", "SetMultiplicityEdit",
         "SetAccessEdit", "SetTypeKindEdit", "Multiplicity",
+        "AddMemberEdit", "EditMemberEdit", "DeleteMemberEdit", "AddBaseTypeEdit",
         // 6.2, 6.3
         "InitializeParams", "InitializeResult", "RenderParams", "RenderResult", "EditParams", "EditSettings", "TypeLevelEdgeForm",
         "EditResult", "RenamedId", "ExportParams", "ExportFormat", "ExportResult", "Diagnostic", "DiagnosticSeverity",

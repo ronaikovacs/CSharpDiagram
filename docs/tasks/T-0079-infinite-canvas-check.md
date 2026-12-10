@@ -3,7 +3,7 @@ id: T-0079
 type: chore
 phase: 11-diagram-authoring
 module: canvas
-status: review
+status: done
 priority: low
 depends-on: []
 ---

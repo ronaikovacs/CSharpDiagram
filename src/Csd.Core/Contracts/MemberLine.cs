@@ -9,6 +9,7 @@ namespace Csd.Core.Contracts;
 /// <param name="Source">The declaration, for "Go to Code".</param>
 /// <param name="Access">As written, or the C# default (e.g. public in an interface).</param>
 /// <param name="Doc">Doc comment summary as plain text, for tooltips.</param>
+/// <param name="Spec">The member as the member form shows it; absent when <c>editMember</c> / <c>deleteMember</c> do not apply.</param>
 /// <param name="NoEdge">True if the member is listed only because of <c>NoEdge</c>; without it the member would be an edge (D-90).</param>
 public sealed record MemberLine(
     string Id,
@@ -19,4 +20,5 @@ public sealed record MemberLine(
     Range Source,
     Access Access,
     string? Doc = null,
-    bool? NoEdge = null);
+    bool? NoEdge = null,
+    MemberSpec? Spec = null);

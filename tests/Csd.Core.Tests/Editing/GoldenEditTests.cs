@@ -113,6 +113,9 @@ public class GoldenEditTests
     {
         var kinds = typeof(CanvasEdit).GetCustomAttributes(typeof(JsonDerivedTypeAttribute), false).Cast<JsonDerivedTypeAttribute>().Select(a => a.DerivedType).ToHashSet();
 
+        // Phase 12 edits get their golden cases with their engine tasks (T-0084..T-0086).
+        kinds.ExceptWith([typeof(AddMemberEdit), typeof(EditMemberEdit), typeof(DeleteMemberEdit), typeof(AddBaseTypeEdit)]);
+
         static IEnumerable<CanvasEdit> Flatten(CanvasEdit e) => e is BatchEdit b ? b.Edits.SelectMany(Flatten).Prepend(e) : [e];
         Assert.Subset(Cases.SelectMany(c => Flatten(c.Edit)).Select(e => e.GetType()).ToHashSet(), kinds);
     }

@@ -47,6 +47,8 @@ export interface Box {
   doc?: string;
   /** The kind as offered by the Kind menu; absent for enums and delegates. */
   shape?: TypeShape;
+  /** The member kinds `addMember` accepts for this type; absent: none. */
+  memberKinds?: MemberSpecKind[];
 }
 
 /** The header of a box (diagram-contract 4.1). */
@@ -88,6 +90,10 @@ export type CanvasEdit =
   | SetMultiplicityEdit
   | SetAccessEdit
   | SetTypeKindEdit
+  | AddMemberEdit
+  | EditMemberEdit
+  | DeleteMemberEdit
+  | AddBaseTypeEdit
   | BatchEdit;
 
 /** Move a box; writes `Position`. */
@@ -315,6 +321,42 @@ export interface SetTypeKindEdit {
   shape: TypeShape;
 }
 
+/** Add a member to a type (D-145–D-148). */
+export interface AddMemberEdit {
+  kind: "addMember";
+  /** Type id. */
+  box: string;
+  /** The new member. */
+  member: MemberSpec;
+  /** Aggregation or composition also writes the kind attribute; association writes none; never `none`. */
+  edgeKind?: MemberEdgeKind;
+}
+
+/** Rewrite a member's declaration from a spec (D-149). */
+export interface EditMemberEdit {
+  kind: "editMember";
+  /** Member id. */
+  member: string;
+  /** The member as it should be. */
+  spec: MemberSpec;
+}
+
+/** Remove a member's declaration (D-149). */
+export interface DeleteMemberEdit {
+  kind: "deleteMember";
+  /** Member id. */
+  member: string;
+}
+
+/** Add a type to another type's base list (D-152). */
+export interface AddBaseTypeEdit {
+  kind: "addBaseType";
+  /** Type id of the derived type. */
+  box: string;
+  /** Type id of the base class or interface. */
+  base: string;
+}
+
 /** Several edits as one undo step, applied in order against the original text (diagram-contract 5.2). */
 export interface BatchEdit {
   kind: "batch";
@@ -460,6 +502,8 @@ export interface DiagramModel {
   title?: string;
   /** Fixed canvas size from `Canvas(…)`; otherwise the canvas grows to fit. */
   canvas?: CanvasSize;
+  /** Type names declared or used in the file, sorted, for the member form (D-147). */
+  typeNames?: string[];
 }
 
 /** File settings, for the Diagram Settings popup (diagram-contract 4). */
@@ -506,6 +550,8 @@ export interface Edge {
   access?: Access;
   /** Member edges: true if `setMultiplicity` applies. */
   canSetMultiplicity?: boolean;
+  /** Member edges: the member as the member form shows it. */
+  spec?: MemberSpec;
 }
 
 /** The kind of an edge; it decides markers and line style (diagram-contract 4.2). */
@@ -549,8 +595,10 @@ export interface EditResult {
   documentVersion: number;
   /** Non-overlapping text edits, sorted by position. */
   edits: TextEdit[];
-  /** Ids changed by `renameMember`: the member, its edge, its notes. */
+  /** Ids changed by `renameMember` / `editMember`: the member, its edge, its notes. */
   renamed?: RenamedId[];
+  /** Ids of new elements (`addMember`: the member and its edge). */
+  added?: string[];
 }
 
 /** App settings for `diagram/edit` (diagram-contract 6.2). */
@@ -707,7 +755,39 @@ export interface MemberLine {
   doc?: string;
   /** True if the member is listed only because of `NoEdge`; without it the member would be an edge (D-90). */
   noEdge?: boolean;
+  /** The member as the member form shows it; absent when `editMember` / `deleteMember` do not apply. */
+  spec?: MemberSpec;
 }
+
+/** The inheritance modifier of a member. */
+export type MemberModifier = "none" | "abstract" | "virtual" | "override";
+
+/** A member as the member form shows and edits it (diagram-contract 4.1, D-145): read from the model for `editMember`, sent with `addMember` and `editMember`. */
+export interface MemberSpec {
+  /** Field, property, method, event or enum literal. */
+  kind: MemberSpecKind;
+  /** The C# identifier. */
+  name: string;
+  /** The access; interface members and enum literals: the C# default, never written. */
+  access: Access;
+  /** The full C# type as written (not the element type); a method's return type (`void` when absent); an event's delegate type; absent for literals. */
+  type?: string;
+  /** Fields and properties: applied to `Type` as `setMultiplicity` does; in the model, the current one if it is 1, 0..1 or *. */
+  multiplicity?: Multiplicity;
+  /** True for `static`, also for `const` fields; `editMember` keeps `const` while it stays true. */
+  isStatic?: boolean;
+  /** `abstract`, `virtual` or `override`. */
+  modifier?: MemberModifier;
+  /** Fields only: `readonly`. */
+  isReadonly?: boolean;
+  /** Properties only: the accessor list. */
+  accessors?: PropertyAccessors;
+  /** Methods only: the parameters in order. */
+  parameters?: ParameterSpec[];
+}
+
+/** The member kinds the member form offers (diagram-contract 4.1). */
+export type MemberSpecKind = "field" | "property" | "method" | "event" | "literal";
 
 /** How members are written in boxes (diagram-contract 4, csd-syntax 3.6). */
 export type MemberStyle = "uml" | "cSharp";
@@ -729,6 +809,14 @@ export interface Note {
   connector?: Point[];
 }
 
+/** One method parameter in a `MemberSpec`. */
+export interface ParameterSpec {
+  /** The parameter name. */
+  name: string;
+  /** The C# type as written, without `ref` / `out` / `in` / `params`. */
+  type: string;
+}
+
 /** A point in diagram units; origin top-left (diagram-contract 3.1). */
 export interface Point {
   /** Horizontal position. */
@@ -744,6 +832,9 @@ export interface Position {
   /** 0-based UTF-16 column. */
   character: number;
 }
+
+/** The accessor list of a property. */
+export type PropertyAccessors = "get" | "getSet" | "getInit";
 
 /** Version of the component contract (docs/diagram-contract.md) implemented by this build. */
 export const ProtocolVersion = {

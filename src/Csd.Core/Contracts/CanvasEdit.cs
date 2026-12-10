@@ -32,6 +32,10 @@ namespace Csd.Core.Contracts;
 [JsonDerivedType(typeof(SetMultiplicityEdit), "setMultiplicity")]
 [JsonDerivedType(typeof(SetAccessEdit), "setAccess")]
 [JsonDerivedType(typeof(SetTypeKindEdit), "setTypeKind")]
+[JsonDerivedType(typeof(AddMemberEdit), "addMember")]
+[JsonDerivedType(typeof(EditMemberEdit), "editMember")]
+[JsonDerivedType(typeof(DeleteMemberEdit), "deleteMember")]
+[JsonDerivedType(typeof(AddBaseTypeEdit), "addBaseType")]
 [JsonDerivedType(typeof(BatchEdit), "batch")]
 public abstract record CanvasEdit;
 
@@ -163,3 +167,23 @@ public sealed record SetAccessEdit(string Element, Access Access) : CanvasEdit;
 /// <param name="Box">Type id.</param>
 /// <param name="Shape">The new kind.</param>
 public sealed record SetTypeKindEdit(string Box, TypeShape Shape) : CanvasEdit;
+
+/// <summary>Add a member to a type (D-145–D-148).</summary>
+/// <param name="Box">Type id.</param>
+/// <param name="Member">The new member.</param>
+/// <param name="EdgeKind">Aggregation or composition also writes the kind attribute; association writes none; never <c>none</c>.</param>
+public sealed record AddMemberEdit(string Box, MemberSpec Member, MemberEdgeKind? EdgeKind = null) : CanvasEdit;
+
+/// <summary>Rewrite a member's declaration from a spec (D-149).</summary>
+/// <param name="Member">Member id.</param>
+/// <param name="Spec">The member as it should be.</param>
+public sealed record EditMemberEdit(string Member, MemberSpec Spec) : CanvasEdit;
+
+/// <summary>Remove a member's declaration (D-149).</summary>
+/// <param name="Member">Member id.</param>
+public sealed record DeleteMemberEdit(string Member) : CanvasEdit;
+
+/// <summary>Add a type to another type's base list (D-152).</summary>
+/// <param name="Box">Type id of the derived type.</param>
+/// <param name="Base">Type id of the base class or interface.</param>
+public sealed record AddBaseTypeEdit(string Box, string Base) : CanvasEdit;

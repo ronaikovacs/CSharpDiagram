@@ -219,6 +219,12 @@ export class DiagramSession {
     if (!(await document.applyEdits(result.edits))) {
       this.post({ type: "editRejected", reason: "invalid", message: "The edit could not be applied to the document." });
       await this.resend();
+      return;
+    }
+
+    if (result.added !== undefined && result.added.length > 0) {
+      // D-156: new members are selected once the text has them; the canvas keeps the ids when the new model arrives.
+      this.post({ type: "select", ids: result.added });
     }
 
     // Applied: the document change triggers documentChanged, which delivers the new model (2.3 step 6).

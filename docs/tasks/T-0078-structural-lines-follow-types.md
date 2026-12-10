@@ -3,7 +3,7 @@ id: T-0078
 type: task
 phase: 11-diagram-authoring
 module: diagram
-status: review
+status: done
 priority: medium
 depends-on: [T-0069]
 ---

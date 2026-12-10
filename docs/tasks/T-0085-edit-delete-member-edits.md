@@ -3,7 +3,7 @@ id: T-0085
 type: task
 phase: 12-adding-members
 module: editing
-status: todo
+status: review
 priority: high
 depends-on: [T-0082]
 ---
@@ -18,7 +18,14 @@ See [phase 12](../plan/12-adding-members.md).
 
 ## Acceptance criteria
 
-- [ ] Changing kind (field ↔ property) keeps name, type and attributes that still apply.
-- [ ] Deleting one variable of a multi-variable field keeps the others.
-- [ ] Rejected for synthesized members and record parameters.
-- [ ] Unit tests and golden edit cases.
+- [x] Changing kind (field ↔ property) keeps name, type and attributes that still apply.
+- [x] Deleting one variable of a multi-variable field keeps the others.
+- [x] Rejected for synthesized members and record parameters.
+- [x] Unit tests and golden edit cases.
+
+## Notes
+
+- `EditMemberHandler`: `editMember` replaces the declaration from its modifiers to its end, so the doc comment and attribute lists stay. Kept while the kind stays the same (D-161): initializers, `const`, other modifiers, accessor lists and expression bodies (unless `accessors` changes), method type parameters, constraints, bodies and, per parameter name, modifiers, attributes and defaults.
+- A field declaring several variables is split; attributes are copied to the new declaration.
+- `deleteMember` removes the declaration with its doc comment and attributes; one variable or enum literal with its separator; on a one-line body only the declaration.
+- `renamed` for `editMember`: old id paired with the one new id in its type, edges paired by kind, notes by index.

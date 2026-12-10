@@ -770,11 +770,11 @@ export interface MemberSpec {
   name: string;
   /** The access; interface members and enum literals: the C# default, never written. */
   access: Access;
-  /** The C# type as written; a method's return type (`void` when absent); absent for literals. */
+  /** The full C# type as written (not the element type); a method's return type (`void` when absent); an event's delegate type; absent for literals. */
   type?: string;
   /** Fields and properties: applied to `Type` as `setMultiplicity` does; in the model, the current one if it is 1, 0..1 or *. */
   multiplicity?: Multiplicity;
-  /** True for `static` (and `const` in the model). */
+  /** True for `static`, also for `const` fields; `editMember` keeps `const` while it stays true. */
   isStatic?: boolean;
   /** `abstract`, `virtual` or `override`. */
   modifier?: MemberModifier;
@@ -813,7 +813,7 @@ export interface Note {
 export interface ParameterSpec {
   /** The parameter name. */
   name: string;
-  /** The C# type as written. */
+  /** The C# type as written, without `ref` / `out` / `in` / `params`. */
   type: string;
 }
 

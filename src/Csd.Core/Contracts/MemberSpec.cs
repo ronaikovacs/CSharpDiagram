@@ -7,9 +7,9 @@ namespace Csd.Core.Contracts;
 /// <param name="Kind">Field, property, method, event or enum literal.</param>
 /// <param name="Name">The C# identifier.</param>
 /// <param name="Access">The access; interface members and enum literals: the C# default, never written.</param>
-/// <param name="Type">The C# type as written; a method's return type (<c>void</c> when absent); absent for literals.</param>
+/// <param name="Type">The full C# type as written (not the element type); a method's return type (<c>void</c> when absent); an event's delegate type; absent for literals.</param>
 /// <param name="Multiplicity">Fields and properties: applied to <paramref name="Type"/> as <c>setMultiplicity</c> does; in the model, the current one if it is 1, 0..1 or *.</param>
-/// <param name="IsStatic">True for <c>static</c> (and <c>const</c> in the model).</param>
+/// <param name="IsStatic">True for <c>static</c>, also for <c>const</c> fields; <c>editMember</c> keeps <c>const</c> while it stays true.</param>
 /// <param name="Modifier"><c>abstract</c>, <c>virtual</c> or <c>override</c>.</param>
 /// <param name="IsReadonly">Fields only: <c>readonly</c>.</param>
 /// <param name="Accessors">Properties only: the accessor list.</param>
@@ -28,7 +28,7 @@ public sealed record MemberSpec(
 
 /// <summary>One method parameter in a <see cref="MemberSpec"/>.</summary>
 /// <param name="Name">The parameter name.</param>
-/// <param name="Type">The C# type as written.</param>
+/// <param name="Type">The C# type as written, without <c>ref</c> / <c>out</c> / <c>in</c> / <c>params</c>.</param>
 public sealed record ParameterSpec(string Name, string Type);
 
 /// <summary>The member kinds the member form offers (diagram-contract 4.1).</summary>

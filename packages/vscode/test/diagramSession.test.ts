@@ -132,7 +132,7 @@ describe("DiagramSession", () => {
   it("added ids from the engine are selected (D-153)", async () => {
     const s = setup({ edit: (p) => Promise.resolve({ documentVersion: p.documentVersion, edits: [anEdit], added: ["S.T::b"] }) });
     await ready(s);
-    await s.session.receive({ type: "edit", documentVersion: 1, edit: { kind: "deleteMember", member: "S.T::a" } });
+    await s.session.receive({ type: "edit", documentVersion: 1, edit: { kind: "addMember", box: "S.T", member: { kind: "field", name: "b", access: "private", type: "int" } } });
     expect(s.posted.at(-1)).toEqual({ type: "select", ids: ["S.T::b"] });
     expect(s.applied).toEqual([[anEdit]]);
   });

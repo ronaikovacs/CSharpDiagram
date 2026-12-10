@@ -4,6 +4,7 @@ import { CONNECT_LABELS, associationEdit, baseTypeEdit, connectOptions, defaultM
 import { MessageBridge } from "./bridge.js";
 import { menuFor, type MenuAction, type MenuEntry, type SubmenuItem, type Swatch } from "./commands.js";
 import { GestureController, type HitTarget } from "./gestures.js";
+import { deletionFor } from "./deletion.js";
 import { measureMetrics } from "./metrics.js";
 import { renderModel, type Provisional } from "./render.js";
 import { keepExisting, select } from "./selection.js";
@@ -1147,12 +1148,11 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
       dragFeedback = undefined;
       draw();
     } else if ((e.key === "Delete" || e.key === "Backspace") && bridge.model !== undefined && !bridge.greyed) {
-      // Delete removes selected notes; other elements are hidden via the menu, not deleted.
-      const notes = bridge.model.notes.filter((n) => selection.has(n.id));
-      if (notes.length === 1) {
-        bridge.sendEdit({ kind: "deleteNote", note: notes[0]!.id });
-      } else if (notes.length > 1) {
-        bridge.sendEdit({ kind: "batch", edits: notes.map((n) => ({ kind: "deleteNote", note: n.id })) });
+      // D-176: everything deletable in the selection, in one batch (one undo step).
+      const edit = deletionFor(bridge.model, selection);
+      if (edit !== undefined) {
+        e.preventDefault();
+        bridge.sendEdit(edit);
       }
     } else if (e.key === "0" && (e.ctrlKey || e.metaKey) && bridge.model !== undefined) {
       viewport = fit(bridge.model.bounds, root.clientWidth, root.clientHeight);

@@ -97,7 +97,7 @@ describe("menuFor", () => {
       { id: `${NS}Secret`, name: "Secret" },
     ];
     const menu = menuFor({ ...model, hidden }, { id: `${NS}Application`, part: "box" }, at);
-    expect(labels(menu).slice(-2)).toEqual(["Show Application._button", "Hide"]);
+    expect(labels(menu).slice(-3)).toEqual(["Show Application._button", "Hide", "Delete Type"]);
     expect(edits(menu)).toContainEqual({ kind: "show", element: `${NS}Application::_button` });
   });
 
@@ -123,9 +123,19 @@ describe("menuFor", () => {
     expect(edits(menu)).toContainEqual({ kind: "hide", element: aggregation.member });
   });
 
-  it("type-level edges have no kind entries", () => {
+  it("type-level edges have no kind entries; inheritance edges offer Remove Base Type (D-177)", () => {
     const realization = model.edges.find((e) => e.id === `realization:${NS}WinFactory->IGuiFactory`)!;
-    expect(edits(menuFor(model, { id: realization.id, part: "segment:0" }, at)).map((e) => e.kind)).toEqual(["resetRoute", "resetAnchor"]);
+    const menu = menuFor(model, { id: realization.id, part: "segment:0" }, at);
+    expect(edits(menu).map((e) => e.kind)).toEqual(["resetRoute", "resetAnchor", "removeBaseType"]);
+    expect(labels(menu).slice(-2)).toEqual(["-", "Remove Base Type"]);
+    expect(edits(menu).at(-1)).toEqual({ kind: "removeBaseType", edge: realization.id });
+    const dependency = model.edges.find((e) => e.kind === "dependency")!;
+    expect(labels(menuFor(model, { id: dependency.id, part: "segment:0" }, at))).not.toContain("Remove Base Type");
+  });
+
+  it("boxes offer Delete Type last", () => {
+    const box = model.boxes[0]!;
+    expect(edits(menuFor(model, { id: box.id, part: "box" }, at)).at(-1)).toEqual({ kind: "deleteType", box: box.id });
   });
 
   it("notes: edit text and delete", () => {

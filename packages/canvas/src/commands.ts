@@ -142,6 +142,7 @@ export function menuFor(model: DiagramModel, target: HitTarget | undefined, at: 
       "separator",
       ...hiddenMembers.map((hidden): MenuEntry => ({ label: `Show ${hidden.name}`, action: { kind: "edit", edit: { kind: "show", element: hidden.id } } })),
       { label: "Hide", action: { kind: "edit", edit: { kind: "hide", element: box.id } } },
+      { label: "Delete Type", action: { kind: "edit", edit: { kind: "deleteType", box: box.id } } },
     ];
   }
 
@@ -180,6 +181,14 @@ export function menuFor(model: DiagramModel, target: HitTarget | undefined, at: 
       }
 
       entries.push({ label: "Hide Member", action: { kind: "edit", edit: { kind: "hide", element: member } } });
+    }
+
+    if (edge.kind === "generalization" || edge.kind === "realization") {
+      if (entries.length > 0) {
+        entries.push("separator");
+      }
+
+      entries.push({ label: "Remove Base Type", action: { kind: "edit", edit: { kind: "removeBaseType", edge: edge.id } } });
     }
 
     return entries;

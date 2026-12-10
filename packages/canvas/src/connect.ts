@@ -30,7 +30,8 @@ const inheritable = (box: Box) => box.kind !== "enum" && box.kind !== "delegate"
 export function connectOptions(model: DiagramModel, source: Box, target: Box): ConnectKind[] {
   const kinds: ConnectKind[] = [];
   const memberKinds = kindsOf(source);
-  if (memberKinds.includes("property") || memberKinds.includes("field")) {
+  // A static class cannot be a member's type.
+  if ((memberKinds.includes("property") || memberKinds.includes("field")) && target.shape !== "staticClass") {
     kinds.push("association", "aggregation", "composition");
   }
 
@@ -39,7 +40,7 @@ export function connectOptions(model: DiagramModel, source: Box, target: Box): C
   }
 
   const bases = model.edges.filter((e) => e.source === source.id && (e.kind === "generalization" || e.kind === "realization"));
-  if (bases.some((e) => e.target === target.id)) {
+  if (bases.some((e) => e.target === target.id) || derivesFrom(model, target.id, source.id)) {
     return kinds;
   }
 
@@ -56,9 +57,44 @@ export function connectOptions(model: DiagramModel, source: Box, target: Box): C
   return kinds;
 }
 
-/** The type name to write for `box`: its header name without a visibility symbol. */
+/** True if `from` reaches `to` through the base-type lines on the diagram (adding `to → from` would make a cycle). */
+function derivesFrom(model: DiagramModel, from: string, to: string): boolean {
+  const seen = new Set<string>();
+  const walk = (id: string): boolean => {
+    if (id === to) {
+      return true;
+    }
+
+    if (seen.has(id)) {
+      return false;
+    }
+
+    seen.add(id);
+    return model.edges.some((e) => e.source === id && (e.kind === "generalization" || e.kind === "realization") && walk(e.target));
+  };
+  return walk(from);
+}
+
+/** The type name shown for `box`: its header name without a visibility symbol. */
 export function typeNameOf(box: Box): string {
   return box.header.name.replace(/^[+\-#~] /, "");
+}
+
+/** The id's container (namespace or containing type), e.g. `Shop.Data` for `Shop.Data.Line`. */
+const containerOf = (id: string) => id.slice(0, Math.max(0, id.lastIndexOf(".")));
+
+/**
+ * The type to write in `source` for `target`: the bare name when both sit in the same namespace or type, else the name qualified
+ * from the box id (arity markers removed, type parameters as the header shows them), so it resolves without a using.
+ */
+export function typeReference(source: Box, target: Box): string {
+  const shown = typeNameOf(target);
+  if (containerOf(source.id) === containerOf(target.id) || !target.id.includes(".")) {
+    return shown;
+  }
+
+  const generic = shown.indexOf("<");
+  return target.id.replace(/`\d+/g, "") + (generic < 0 ? "" : shown.slice(generic));
 }
 
 /** D-151: the target's name (without type arguments), made unique among the source's members and not the source's own name. */
@@ -68,6 +104,7 @@ export function defaultMemberName(model: DiagramModel, source: Box, target: Box)
     typeNameOf(source).replace(/<.*$/, "").replace(/^.*\./, ""),
     ...source.compartments.flatMap((c) => c.lines).map((l) => memberName(l.id)),
     ...model.edges.filter((e) => e.member?.startsWith(`${source.id}::`) === true).map((e) => memberName(e.member!)),
+    ...model.hidden.filter((h) => h.id.startsWith(`${source.id}::`)).map((h) => memberName(h.id)),
   ]);
   if (!taken.has(base)) {
     return base;
@@ -96,7 +133,7 @@ export function associationEdit(source: Box, target: Box, kind: MemberEdgeKind, 
       kind: "property",
       name: name.trim(),
       access: "public",
-      type: typeNameOf(target),
+      type: typeReference(source, target),
       ...(multiplicity === "one" ? {} : { multiplicity }),
       ...(source.shape === "staticClass" ? { isStatic: true } : {}),
       accessors: "getSet",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { associationEdit, baseTypeEdit, boxAt, connectOptions, defaultMemberName } from "../src/connect";
+import { associationEdit, baseTypeEdit, boxAt, connectOptions, defaultMemberName, typeReference } from "../src/connect";
 import { GestureController } from "../src/gestures";
 import { abstractFactory, NS } from "./fixture";
 
@@ -40,6 +40,24 @@ describe("connect", () => {
     const b = box("IButton").bounds;
     expect(boxAt(model, { x: b.x + 2, y: b.y + 2 })?.id).toBe(NS + "IButton");
     expect(boxAt(model, { x: -500, y: -500 })).toBeUndefined();
+  });
+});
+
+describe("connect review fixes", () => {
+  it("does not offer inheritance that would make a cycle", () => {
+    expect(connectOptions(model, box("IGuiFactory"), box("WinFactory"))).not.toContain("generalization");
+    expect(connectOptions(model, box("IGuiFactory"), box("WinFactory"))).not.toContain("realization");
+  });
+
+  it("qualifies a type from another namespace", () => {
+    const other = { ...box("IButton"), id: "Other.Ui.Widget`1", header: { ...box("IButton").header, name: "Widget<T>" } };
+    expect(typeReference(box("Application"), other)).toBe("Other.Ui.Widget<T>");
+    expect(typeReference(box("Application"), box("IButton"))).toBe("IButton");
+  });
+
+  it("offers no association to a static class", () => {
+    const util = { ...box("Application"), shape: "staticClass" as const };
+    expect(connectOptions(model, box("Application"), util)).toEqual([]);
   });
 });
 

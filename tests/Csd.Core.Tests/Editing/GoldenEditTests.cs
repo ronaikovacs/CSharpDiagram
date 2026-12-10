@@ -70,6 +70,8 @@ public class GoldenEditTests
             Assert.DoesNotContain(Box(m, Application).Compartments.SelectMany(c => c.Lines), l => l.Id == Application + "::Paint()")),
         ("addBaseType", new AddBaseTypeEdit(Ns + "AppConfig", Ns + "IButton"), m =>
             Assert.Contains(m.Edges, e => e.Kind == EdgeKind.Realization && e.Source == Ns + "AppConfig" && e.Target == Ns + "IButton")),
+        ("addType", new AddTypeEdit(NewTypeShape.AbstractClass, "Widget", 40, 600), m =>
+            Assert.Equal((40d, 600d, true), (Box(m, Ns + "Widget").Bounds.X, Box(m, Ns + "Widget").Bounds.Y, Box(m, Ns + "Widget").Header.Italic))),
         ("batch", new BatchEdit([new MoveBoxEdit(Ns + "WinFactory", 400, 260), new MoveBoxEdit(Ns + "MacFactory", 680, 260)]), m =>
             Assert.Equal((400d, 680d), (Box(m, Ns + "WinFactory").Bounds.X, Box(m, Ns + "MacFactory").Bounds.X))),
     ];
@@ -121,8 +123,8 @@ public class GoldenEditTests
     {
         var kinds = typeof(CanvasEdit).GetCustomAttributes(typeof(JsonDerivedTypeAttribute), false).Cast<JsonDerivedTypeAttribute>().Select(a => a.DerivedType).ToHashSet();
 
-        // Phase 13 edits get their golden cases with their engine tasks (T-0092, T-0093).
-        kinds.ExceptWith([typeof(AddTypeEdit), typeof(DeleteTypeEdit), typeof(RemoveBaseTypeEdit)]);
+        // The other phase 13 edits get their golden cases with their engine task (T-0093).
+        kinds.ExceptWith([typeof(DeleteTypeEdit), typeof(RemoveBaseTypeEdit)]);
 
         static IEnumerable<CanvasEdit> Flatten(CanvasEdit e) => e is BatchEdit b ? b.Edits.SelectMany(Flatten).Prepend(e) : [e];
         Assert.Subset(Cases.SelectMany(c => Flatten(c.Edit)).Select(e => e.GetType()).ToHashSet(), kinds);

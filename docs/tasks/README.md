@@ -158,8 +158,8 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 
 | Id | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
-| [T-0091](T-0091-type-edits-spec-and-contract.md) | task | Spec and contract for `addType`, `deleteType`, `removeBaseType` | review | high | — |
-| [T-0092](T-0092-add-type-edit.md) | task | Engine: `addType` | todo | high | T-0091 |
+| [T-0091](T-0091-type-edits-spec-and-contract.md) | task | Spec and contract for `addType`, `deleteType`, `removeBaseType` | done | high | — |
+| [T-0092](T-0092-add-type-edit.md) | task | Engine: `addType` | review | high | T-0091 |
 | [T-0093](T-0093-delete-type-edits.md) | task | Engine: `deleteType` and `removeBaseType` | todo | high | T-0091 |
 | [T-0094](T-0094-delete-key.md) | task | Canvas: Delete key on the selection, *Delete Type* and *Remove Base Type* entries | todo | high | T-0091 |
 | [T-0095](T-0095-type-palette.md) | task | Canvas: palette bar, placing mode and name popup | todo | high | T-0091, T-0094 |

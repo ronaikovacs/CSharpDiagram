@@ -36,6 +36,7 @@ internal static class Handlers
         [typeof(EditMemberEdit)] = (e, c) => EditMemberHandler.Edit((EditMemberEdit)e, c),
         [typeof(AddBaseTypeEdit)] = (e, c) => AddBaseTypeHandler.Add((AddBaseTypeEdit)e, c),
         [typeof(DeleteMemberEdit)] = (e, c) => EditMemberHandler.Delete((DeleteMemberEdit)e, c),
+        [typeof(AddTypeEdit)] = (e, c) => TypeHandlers.Add((AddTypeEdit)e, c),
     };
 
     /// <summary>The text after <paramref name="edit"/>.</summary>

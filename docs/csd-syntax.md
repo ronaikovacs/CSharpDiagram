@@ -113,7 +113,7 @@ public class Order { ... }
 | `protected internal`, `private protected` | `#` (both shown as protected, the closest UML visibility) |
 | `static` | underlined |
 | `abstract` | italic |
-Interface members are public: they are written without an access modifier (`public` is allowed). `private`, `protected` or `internal` on an interface member is an **error** (CSD0016); the diagram shows the member as written (D-174).
+Interface members are public: they are written without an access modifier (`public` is allowed). `private`, `protected` or `internal` on an interface member is an **error** (CSD0016); the diagram shows the member as written. *Edit Member…* on the diagram rewrites it without the keyword (D-174).
 
 ### 3.4 Real C# attributes
 

@@ -76,6 +76,31 @@ public class FieldSplitTests
     }
 
     [Fact]
+    public void NoteEditsOnAMemberSplitItsDeclaration()
+    {
+        Assert.Matches(@"\n    \[Note\(""n"", -?\d+, -?\d+\)\]\n    public int X;\n    public int Y;\n", Apply(Text, new AddNoteEdit("S.Order::X", "n", 10, 10)));
+
+        const string noted = "namespace S;\nclass C\n{\n    [Csd.Note(\"n\", 1, 1)] int a, b;\n}\n";
+        var moved = Apply(noted, new MoveNoteEdit("note:S.C::b#0", 300, 300));
+        Assert.Contains("    [Csd.Note(\"n\", 1, 1)] int a;\n", moved, StringComparison.Ordinal);
+        Assert.DoesNotContain("int a, b", moved, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void CommentsNextToAVariableStayWithIt()
+    {
+        const string text = "namespace S;\nclass C\n{\n    int a, /* keep */ b, // first\n        c; // tail\n}\n";
+
+        Assert.Equal("namespace S;\nclass C\n{\n    public int a; /* keep */\n    int b; // first\n    int c; // tail\n}\n", Apply(text, new SetAccessEdit("S.C::a", Access.Public)));
+    }
+
+    [Fact]
+    public void ADeclarationAfterOtherCodeUsesTheLinesIndentation()
+    {
+        Assert.Equal("namespace S;\n  class C { public int a;\n  int b; }\n", Apply("namespace S;\n  class C { int a, b; }\n", new SetAccessEdit("S.C::a", Access.Public)));
+    }
+
+    [Fact]
     public void TheResultHasNoTextEditsOutsideTheDeclaration()
     {
         var outcome = EditApplier.Apply(Text, new SetAccessEdit("S.Order::X", Access.Private), Settings, TextMetrics.Default);

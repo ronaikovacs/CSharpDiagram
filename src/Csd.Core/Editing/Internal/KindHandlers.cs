@@ -41,10 +41,11 @@ internal static class KindHandlers
 
         // D-174: interface members are public, so a type with other members cannot become one.
         if (edit.Shape == TypeShape.Interface && type.Kind != Contracts.TypeKind.Interface
-            && type.Members.FirstOrDefault(m => !m.IsSynthesized && m.Visibility != Visibility.Public && !m.Name.Contains('.', StringComparison.Ordinal)
-                && !(m.Kind == MemberKind.Constructor && m.IsStatic)) is { } hidden)
+            && type.Members.FirstOrDefault(m => !m.IsSynthesized && !m.Name.Contains('.', StringComparison.Ordinal) && !(m.Kind == MemberKind.Constructor && m.IsStatic)
+                && (m.Visibility != Visibility.Public || HasAccessorAccess(m))) is { } hidden)
         {
-            throw EditFailure.Invalid($"'{type.Name}.{hidden.Name}' is {hidden.Visibility.ToString().ToLowerInvariant()}; interface members are public. Make it public first.");
+            var what = hidden.Visibility == Visibility.Public ? "has an accessor that is not public" : "is " + Words(hidden.Visibility);
+            throw EditFailure.Invalid($"'{type.Name}.{hidden.Name}' {what}; interface members are public. Make it public first.");
         }
 
         var source = c.Model.Tree.GetText();
@@ -69,6 +70,16 @@ internal static class KindHandlers
             .Where(m => !(m is ConstructorDeclarationSyntax ctor && ctor.Modifiers.Any(SyntaxKind.StaticKeyword)))
             .SelectMany(m => AccessHandlers.Changes(m, "public"));
     }
+
+    private static bool HasAccessorAccess(MemberDecl member) =>
+        member.Syntax is BasePropertyDeclarationSyntax { AccessorList: { } list } && list.Accessors.Any(a => a.Modifiers.Any(t => t.Kind() is SyntaxKind.PrivateKeyword or SyntaxKind.ProtectedKeyword or SyntaxKind.InternalKeyword));
+
+    private static string Words(Visibility visibility) => visibility switch
+    {
+        Visibility.ProtectedInternal => "protected internal",
+        Visibility.PrivateProtected => "private protected",
+        _ => visibility.ToString().ToLowerInvariant(),
+    };
 
     private static IEnumerable<TextChange> Changes(TypeDeclarationSyntax part, TypeShape shape)
     {

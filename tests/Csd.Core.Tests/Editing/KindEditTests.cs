@@ -95,6 +95,8 @@ public class KindEditTests
     [InlineData("int x; public int Y;", "'C.x' is private")]
     [InlineData("public int Y; protected void M();", "'C.M' is protected")]
     [InlineData("public int Y; internal event System.Action E;", "'C.E' is internal")]
+    [InlineData("protected internal int Y;", "'C.Y' is protected internal")]
+    [InlineData("public int Y { get; private set; }", "'C.Y' has an accessor that is not public")]
     public void ATypeWithMembersThatAreNotPublicCannotBecomeAnInterface(string members, string message)
     {
         var error = Fail($"namespace S;\npublic class C {{ {members} }}\n", new SetTypeKindEdit("S.C", TypeShape.Interface));

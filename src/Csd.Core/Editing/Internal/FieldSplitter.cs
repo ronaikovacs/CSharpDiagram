@@ -1,5 +1,7 @@
 using Csd.Core.Contracts;
 using Csd.Core.Model;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
@@ -51,6 +53,10 @@ internal static class FieldSplitter
             ResetAnchorEdit e => e.Edge,
             MoveLabelEdit e => e.Edge,
             SetEdgeKindEdit e => e.Edge,
+            AddNoteEdit e => e.Owner,
+            MoveNoteEdit e => NoteOwner(c, e.Note),
+            SetNoteTextEdit e => NoteOwner(c, e.Note),
+            DeleteNoteEdit e => NoteOwner(c, e.Note),
             _ => null,
         };
         if (id is null)
@@ -65,6 +71,8 @@ internal static class FieldSplitter
         }
     }
 
+    private static string? NoteOwner(EditContext c, string note) => c.Diagram.Model.Notes.FirstOrDefault(n => n.Id == note)?.Owner;
+
     private static MemberDecl? Member(EditContext c, string id)
     {
         var split = id.IndexOf("::", StringComparison.Ordinal);
@@ -73,7 +81,8 @@ internal static class FieldSplitter
 
     /// <summary>
     /// <c>[A] public int x = 1, y;</c> → <c>[A] public int x = 1;</c> and <c>[A] public int y;</c> on the next line, at the same
-    /// indentation. The doc comment and the comments before the declaration stay with the first one.
+    /// indentation. The doc comment and the comments before the declaration stay with the first one; a comment next to a
+    /// variable goes to the end of its declaration.
     /// </summary>
     private static TextChange Split(BaseFieldDeclarationSyntax declaration, SourceText source, string newline)
     {
@@ -81,8 +90,14 @@ internal static class FieldSplitter
         var head = source.ToString(TextSpan.FromBounds(declaration.SpanStart, variables[0].SpanStart));
         var line = source.Lines.GetLineFromPosition(declaration.SpanStart);
         var before = source.ToString(TextSpan.FromBounds(line.Start, declaration.SpanStart));
-        var indent = before.Trim().Length == 0 ? before : "";
-        var pieces = variables.Select(v => head + v + ";");
+        var lineText = source.ToString(line.Span);
+        var indent = before.Trim().Length == 0 ? before : lineText[..(lineText.Length - lineText.TrimStart().Length)];
+        var pieces = variables.Select((v, i) => head + v + ";" + Comments(v.GetLeadingTrivia().Concat(v.GetTrailingTrivia())
+            .Concat(i < variables.SeparatorCount ? variables.GetSeparator(i).TrailingTrivia : default)));
         return new TextChange(declaration.Span, string.Join(newline + indent, pieces));
     }
+
+    private static string Comments(IEnumerable<SyntaxTrivia> trivia) => string.Concat(trivia
+        .Where(t => t.IsKind(SyntaxKind.SingleLineCommentTrivia) || t.IsKind(SyntaxKind.MultiLineCommentTrivia))
+        .Select(t => " " + t));
 }

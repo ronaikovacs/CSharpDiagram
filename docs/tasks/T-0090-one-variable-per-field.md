@@ -29,4 +29,5 @@ See [phase 12](../plan/12-adding-members.md).
 ## Notes
 
 - `FieldSplitter` (Editing.Internal) runs before the handler; the handler then works on the split text. The split code inside `editMember` / `deleteMember` is gone.
-- The doc comment stays with the first declaration of a split; attributes are copied to each.
+- The doc comment stays with the first declaration of a split; attributes are copied to each; comments next to a variable follow it.
+- Reviewer: note edits were not split (blocker, fixed); comments, indentation after other code, accessor access and the `protected internal` wording fixed. Known limits in D-175.

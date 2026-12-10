@@ -138,6 +138,7 @@ interface DiagramSettings {
 ```ts
 type TypeKind = "class" | "interface" | "struct" | "record" | "recordStruct" | "enum" | "delegate";
 type TypeShape = "class" | "abstractClass" | "staticClass" | "interface" | "struct" | "record" | "recordStruct";
+type NewTypeShape = TypeShape | "enum";   // the palette's kinds (addType, D-181)
 type Access = "public" | "private" | "protected" | "internal" | "protectedInternal" | "privateProtected";
 
 interface Box {
@@ -306,6 +307,9 @@ type CanvasEdit =
   | { kind: "editMember";    member: string; spec: MemberSpec }                  // rewrites the declaration
   | { kind: "deleteMember";  member: string }                                    // removes the declaration
   | { kind: "addBaseType";   box: string; base: string }                         // adds a type (box id) to the base list
+  | { kind: "removeBaseType"; edge: string }                                    // removes a generalization / realization from the base list
+  | { kind: "addType";       shape: NewTypeShape; name: string; x: number; y: number }  // a new empty type with Position
+  | { kind: "deleteType";    box: string }                                       // removes the type
   | { kind: "batch";         edits: CanvasEdit[] };                              // one undo step
 ```
 
@@ -335,6 +339,9 @@ Coordinates are rounded to whole units. The engine may snap them to a grid if th
 - `editMember` rewrites the member's declaration from the spec: kind, access, modifiers, name, type, accessors, parameters. Everything the spec does not describe is kept (D-161): attributes (diagram attributes included), the doc comment and the position in the type; other modifiers (`sealed`, `new`, `required`, `async`, `extern`, `volatile`, `unsafe`); `const` while `isStatic` stays true; the accessor list as written (accessor access, bodies) while `accessors` is unchanged; a body, expression body or initializer while the kind stays the same; a method's type parameters and constraints; and a parameter's `ref` / `out` / `in` / `params` and default value while a parameter of the same name remains. The same checks as `addMember` apply (the member's own name does not clash). A change of kind, name or parameter types changes the member's id; the result's `renamed` lists the changed ids that exist before and after (a member that starts or stops being an edge has no edge id on one side). Members whose `spec` is absent in the model return `invalidEdit`: synthesized members, record primary-constructor parameters, explicit interface implementations, partial members, constructors, operators, indexers (D-159).
 - `deleteMember` removes the declaration with its attributes and doc comment. The same members as for `editMember` return `invalidEdit`.
 - `addBaseType` adds the type `base` (a box id) to the base list of `box`, written as the type's name relative to `box`'s namespace (with its type parameters, as the header shows them). A class base is written first and only on a class or record without one; an interface on any class, struct, record or interface. `invalidEdit`: the type itself, a type already in the list, a base that would make a cycle, enums, delegates and static classes as either end, a struct as the base, and a class base on a struct or interface or on a type that already has one (D-152). A first base not declared in the file counts as a class unless its name looks like an interface's (`I` and a capital letter, D-166). When the short name would mean another type from `box`, the name is written in full with `global::`. Rules only the compiler checks are not checked, as in csd-syntax 3.2: a sealed base, a record deriving from a class, type arguments the derived type does not declare.
+- `removeBaseType` removes the base-list entry that `edge` (a generalization or realization edge id) is drawn for, on every partial part that lists it, with its base-constructor arguments (`B(…)`). A list left empty loses its `:`; constraints stay. Type-level `From` / `To` / `Draw` attributes for that target on the type are removed too. `invalidEdit`: an unknown id or any other edge kind (D-177).
+- `addType` writes `[Position(x, y)]` and an empty `public` declaration: `class`, `abstract class`, `static class`, `interface`, `struct`, `record`, `record struct` or `enum`, with `{ }` as its body. It goes after the last top-level type, in that type's namespace (file-scoped, block or global), separated by a blank line; with no type in the file, at the end of the file (nothing else is added). When the new name is a diagram attribute's name (csd-syntax 4.2), the attribute is written qualified (`[Csd.Position(…)]`, csd-syntax 3.6). `invalidEdit`: a name that is not a C# identifier (keywords and `@` included), or the name of a type with arity 0 already declared in that namespace (D-179, D-180). The result's `added` lists the new box's id.
+- `deleteType` removes every part of the type in the file, with its attributes (layout, notes, `Hide`), doc comment and nested types. Every base-list entry of the other types that names the type or one of its nested types is removed as `removeBaseType` does (structural match as in csd-syntax 4.6: qualified, `global::` and aliases; type arguments ignored). Members, parameters, `Include` / `Exclude` patterns and other text naming the type are left as written; a namespace left empty stays (D-178). Nested types and delegates can be deleted too.
 - `batch` is applied in order, each edit to the text left by the previous one (ids are resolved again after each); the engine returns one non-overlapping `TextEdit[]` from the original text to the final text. If one edit fails, the whole batch fails with no edits.
 
 ### 5.3 Feedback while dragging
@@ -404,7 +411,7 @@ interface EditResult {
   documentVersion: number;       // echoed; the edits apply to this version's text
   edits: TextEdit[];             // non-overlapping, sorted by position
   renamed?: { from: string; to: string }[];  // ids changed by renameMember / editMember: the member, its edge, its notes
-  added?: string[];              // ids of new elements (addMember: the member and its edge)
+  added?: string[];              // ids of new elements (addMember: the member and its edge; addType: the box)
 }
 ```
 

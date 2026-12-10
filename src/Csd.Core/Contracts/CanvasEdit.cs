@@ -36,6 +36,9 @@ namespace Csd.Core.Contracts;
 [JsonDerivedType(typeof(EditMemberEdit), "editMember")]
 [JsonDerivedType(typeof(DeleteMemberEdit), "deleteMember")]
 [JsonDerivedType(typeof(AddBaseTypeEdit), "addBaseType")]
+[JsonDerivedType(typeof(AddTypeEdit), "addType")]
+[JsonDerivedType(typeof(DeleteTypeEdit), "deleteType")]
+[JsonDerivedType(typeof(RemoveBaseTypeEdit), "removeBaseType")]
 [JsonDerivedType(typeof(BatchEdit), "batch")]
 public abstract record CanvasEdit;
 
@@ -187,3 +190,18 @@ public sealed record DeleteMemberEdit(string Member) : CanvasEdit;
 /// <param name="Box">Type id of the derived type.</param>
 /// <param name="Base">Type id of the base class or interface.</param>
 public sealed record AddBaseTypeEdit(string Box, string Base) : CanvasEdit;
+
+/// <summary>Add an empty <c>public</c> type with <c>Position</c> at the given point (D-179, D-180).</summary>
+/// <param name="Shape">The kind of the new type.</param>
+/// <param name="Name">The type's C# identifier.</param>
+/// <param name="X">Left edge of the new box.</param>
+/// <param name="Y">Top edge of the new box.</param>
+public sealed record AddTypeEdit(NewTypeShape Shape, string Name, double X, double Y) : CanvasEdit;
+
+/// <summary>Remove a type, and remove it from the other types' base lists (D-177, D-178).</summary>
+/// <param name="Box">Type id.</param>
+public sealed record DeleteTypeEdit(string Box) : CanvasEdit;
+
+/// <summary>Remove the base-list entry a generalization or realization edge is drawn for (D-177).</summary>
+/// <param name="Edge">Id of the generalization or realization edge.</param>
+public sealed record RemoveBaseTypeEdit(string Edge) : CanvasEdit;

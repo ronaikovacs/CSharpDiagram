@@ -63,6 +63,12 @@ function describeEdit(edit: CanvasEdit): string {
       return `delete ${edit.member}`;
     case "addBaseType":
       return `${edit.box} derives from ${edit.base}`;
+    case "removeBaseType":
+      return `remove base of ${edit.edge}`;
+    case "addType":
+      return `add ${edit.shape} ${edit.name} at ${edit.x},${edit.y}`;
+    case "deleteType":
+      return `delete ${edit.box}`;
     case "batch":
       return edit.edits.map(describeEdit).join("; ");
     default: {

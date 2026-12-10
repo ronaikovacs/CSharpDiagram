@@ -94,6 +94,9 @@ export type CanvasEdit =
   | EditMemberEdit
   | DeleteMemberEdit
   | AddBaseTypeEdit
+  | AddTypeEdit
+  | DeleteTypeEdit
+  | RemoveBaseTypeEdit
   | BatchEdit;
 
 /** Move a box; writes `Position`. */
@@ -355,6 +358,33 @@ export interface AddBaseTypeEdit {
   box: string;
   /** Type id of the base class or interface. */
   base: string;
+}
+
+/** Add an empty `public` type with `Position` at the given point (D-179, D-180). */
+export interface AddTypeEdit {
+  kind: "addType";
+  /** The kind of the new type. */
+  shape: NewTypeShape;
+  /** The type's C# identifier. */
+  name: string;
+  /** Left edge of the new box. */
+  x: number;
+  /** Top edge of the new box. */
+  y: number;
+}
+
+/** Remove a type, and remove it from the other types' base lists (D-177, D-178). */
+export interface DeleteTypeEdit {
+  kind: "deleteType";
+  /** Type id. */
+  box: string;
+}
+
+/** Remove the base-list entry a generalization or realization edge is drawn for (D-177). */
+export interface RemoveBaseTypeEdit {
+  kind: "removeBaseType";
+  /** Id of the generalization or realization edge. */
+  edge: string;
 }
 
 /** Several edits as one undo step, applied in order against the original text (diagram-contract 5.2). */
@@ -794,6 +824,9 @@ export type MemberStyle = "uml" | "cSharp";
 
 /** A member's multiplicity as set from the diagram (diagram-contract 5.2, D-102). */
 export type Multiplicity = "one" | "zeroOrOne" | "many";
+
+/** The kind of a type added from the palette (diagram-contract 5.1, D-179, D-181): the Kind menu's kinds plus `enum`. */
+export type NewTypeShape = "class" | "abstractClass" | "staticClass" | "interface" | "struct" | "record" | "recordStruct" | "enum";
 
 /** A note (diagram-contract 4.3). */
 export interface Note {

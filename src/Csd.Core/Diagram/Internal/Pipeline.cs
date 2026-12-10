@@ -33,8 +33,8 @@ internal sealed class Pipeline(CsdModel model, TextMetrics metrics, Cancellation
         cancellationToken.ThrowIfCancellationRequested();
 
         var labelPlacer = new LabelPlacer(measurer);
-        var members = model.Types.SelectMany(t => t.Members).GroupBy(m => m.Id, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
-        var contractEdges = edges.Select((e, i) => ToEdge(e, routes[i], labelPlacer, e.Member is not null && members.TryGetValue(e.Member, out var m) ? m : null)).ToList();
+        var members = model.Types.SelectMany(t => t.Members.Select(m => (Member: m, Owner: t))).GroupBy(p => p.Member.Id, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+        var contractEdges = edges.Select((e, i) => ToEdge(e, routes[i], labelPlacer, e.Member is not null && members.TryGetValue(e.Member, out var m) ? m : default)).ToList();
         var roleNames = contractEdges
             .Where(e => e.Member is not null && e.Labels.Any(l => l.Role == LabelRole.RoleName))
             .ToDictionary(e => e.Member!, e => labelPlacer.Bounds(e.Labels.First(l => l.Role == LabelRole.RoleName)), StringComparer.Ordinal);
@@ -48,13 +48,15 @@ internal sealed class Pipeline(CsdModel model, TextMetrics metrics, Cancellation
             visibility.HiddenElements(),
             AuthoringState.Settings(model),
             model.File.Title,
-            model.File.Canvas);
+            model.File.Canvas,
+            AuthoringState.TypeNames(model));
         var ordered = _diagnostics.OrderBy(d => d.Range.Start.Line).ThenBy(d => d.Range.Start.Character).ToList();
         return new DiagramResult(diagram, ordered, [.. edges.Select(e => e.Origin)]);
     }
 
-    private static Edge ToEdge(DerivedEdge edge, Route route, LabelPlacer labels, MemberDecl? member)
+    private static Edge ToEdge(DerivedEdge edge, Route route, LabelPlacer labels, (MemberDecl Member, TypeDecl Owner) owned)
     {
+        var member = owned.Member;
         var (placed, qualifier) = labels.Place(edge, route.Points, route.From.Side, route.To.Side);
         return new Edge(
             edge.Id,
@@ -70,7 +72,8 @@ internal sealed class Pipeline(CsdModel model, TextMetrics metrics, Cancellation
             edge.Draw?.Path,
             qualifier,
             member is null ? null : AuthoringState.ToAccess(member.Visibility),
-            member is null || edge.Kind is not (EdgeKind.Association or EdgeKind.Aggregation or EdgeKind.Composition) ? null : qualifier is null);
+            member is null || edge.Kind is not (EdgeKind.Association or EdgeKind.Aggregation or EdgeKind.Composition) ? null : qualifier is null,
+            member is null ? null : AuthoringState.Spec(member, owned.Owner));
     }
 
     private static Rect Offset(Rect r, Rect box) => r with { X = box.X + r.X, Y = box.Y + r.Y };

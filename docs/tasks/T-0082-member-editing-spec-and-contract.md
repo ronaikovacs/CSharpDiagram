@@ -3,7 +3,7 @@ id: T-0082
 type: task
 phase: 12-adding-members
 module: contracts
-status: review
+status: done
 priority: high
 depends-on: []
 ---

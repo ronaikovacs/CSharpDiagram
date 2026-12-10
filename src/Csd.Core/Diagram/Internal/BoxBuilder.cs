@@ -33,7 +33,7 @@ internal sealed class BoxBuilder(CsdModel model, VisibilityResolver visibility, 
                 {
                     var text = formatter.Format(member);
                     widest = Math.Max(widest, measurer.Width(text));
-                    lines.Add(new MemberLine(member.Id, text, member.IsAbstract, member.IsStatic, top + ((lines.Count + 1) * _m.LineHeight), member.Source, AuthoringState.ToAccess(member.Visibility), member.Doc, edges.ListedForNoEdge(type, member) ? true : null));
+                    lines.Add(new MemberLine(member.Id, text, member.IsAbstract, member.IsStatic, top + ((lines.Count + 1) * _m.LineHeight), member.Source, AuthoringState.ToAccess(member.Visibility), member.Doc, edges.ListedForNoEdge(type, member) ? true : null, AuthoringState.Spec(member, type)));
                 }
 
                 compartments.Add(new Compartment(kind, top, lines));
@@ -59,7 +59,8 @@ internal sealed class BoxBuilder(CsdModel model, VisibilityResolver visibility, 
             AuthoringState.ToAccess(type.Visibility),
             color?.Value.ToLowerInvariant(),
             type.Doc,
-            AuthoringState.Shape(type));
+            AuthoringState.Shape(type),
+            AuthoringState.MemberKinds(type));
     }
 
     /// <summary>Non-empty compartments in drawing order. Members drawn as edges and hidden members are not listed (3.6).</summary>

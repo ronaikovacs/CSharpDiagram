@@ -48,7 +48,14 @@
                     "character": 27
                   }
                 },
-                "access": "public"
+                "access": "public",
+                "spec": {
+                  "kind": "method",
+                  "name": "CreateButton",
+                  "access": "public",
+                  "type": "IButton",
+                  "parameters": []
+                }
               },
               {
                 "id": "Examples.AbstractFactory.IGuiFactory::CreateCheckbox()",
@@ -66,7 +73,14 @@
                     "character": 31
                   }
                 },
-                "access": "public"
+                "access": "public",
+                "spec": {
+                  "kind": "method",
+                  "name": "CreateCheckbox",
+                  "access": "public",
+                  "type": "ICheckbox",
+                  "parameters": []
+                }
               }
             ]
           }
@@ -83,7 +97,12 @@
         },
         "access": "public",
         "doc": "The abstract factory interface declares a set of methods that return different abstract products. These products are called a family and are related by a high-level theme or concept. Products of one family are usually able to collaborate among themselves. A family of products may have several variants, but the products of one variant are incompatible with the products of another variant.",
-        "shape": "interface"
+        "shape": "interface",
+        "memberKinds": [
+          "property",
+          "method",
+          "event"
+        ]
       },
       {
         "id": "Examples.AbstractFactory.WinFactory",
@@ -123,7 +142,14 @@
                     "character": 34
                   }
                 },
-                "access": "public"
+                "access": "public",
+                "spec": {
+                  "kind": "method",
+                  "name": "CreateButton",
+                  "access": "public",
+                  "type": "IButton",
+                  "parameters": []
+                }
               },
               {
                 "id": "Examples.AbstractFactory.WinFactory::CreateCheckbox()",
@@ -141,7 +167,14 @@
                     "character": 38
                   }
                 },
-                "access": "public"
+                "access": "public",
+                "spec": {
+                  "kind": "method",
+                  "name": "CreateCheckbox",
+                  "access": "public",
+                  "type": "ICheckbox",
+                  "parameters": []
+                }
               }
             ]
           }
@@ -159,7 +192,13 @@
         "access": "public",
         "fill": "aliceblue",
         "doc": "Concrete factories produce a family of products that belong to a single variant. The factory guarantees that the resulting products are compatible. Signatures of the concrete factory\u0027s methods return an abstract product, while inside the method a concrete product is instantiated.",
-        "shape": "class"
+        "shape": "class",
+        "memberKinds": [
+          "field",
+          "property",
+          "method",
+          "event"
+        ]
       },
       {
         "id": "Examples.AbstractFactory.MacFactory",
@@ -199,7 +238,14 @@
                     "character": 34
                   }
                 },
-                "access": "public"
+                "access": "public",
+                "spec": {
+                  "kind": "method",
+                  "name": "CreateButton",
+                  "access": "public",
+                  "type": "IButton",
+                  "parameters": []
+                }
               },
               {
                 "id": "Examples.AbstractFactory.MacFactory::CreateCheckbox()",
@@ -217,7 +263,14 @@
                     "character": 38
                   }
                 },
-                "access": "public"
+                "access": "public",
+                "spec": {
+                  "kind": "method",
+                  "name": "CreateCheckbox",
+                  "access": "public",
+                  "type": "ICheckbox",
+                  "parameters": []
+                }
               }
             ]
           }
@@ -235,7 +288,13 @@
         "access": "public",
         "fill": "honeydew",
         "doc": "Each concrete factory has a corresponding product variant.",
-        "shape": "class"
+        "shape": "class",
+        "memberKinds": [
+          "field",
+          "property",
+          "method",
+          "event"
+        ]
       },
       {
         "id": "Examples.AbstractFactory.IButton",
@@ -276,7 +335,14 @@
                     "character": 17
                   }
                 },
-                "access": "public"
+                "access": "public",
+                "spec": {
+                  "kind": "method",
+                  "name": "Paint",
+                  "access": "public",
+                  "type": "void",
+                  "parameters": []
+                }
               }
             ]
           }
@@ -293,7 +359,12 @@
         },
         "access": "public",
         "doc": "Each distinct product of a product family should have a base interface. All variants of the product must implement this interface.",
-        "shape": "interface"
+        "shape": "interface",
+        "memberKinds": [
+          "property",
+          "method",
+          "event"
+        ]
       },
       {
         "id": "Examples.AbstractFactory.WinButton",
@@ -334,7 +405,14 @@
                   }
                 },
                 "access": "public",
-                "doc": "Renders a button in Windows style."
+                "doc": "Renders a button in Windows style.",
+                "spec": {
+                  "kind": "method",
+                  "name": "Paint",
+                  "access": "public",
+                  "type": "void",
+                  "parameters": []
+                }
               }
             ]
           }
@@ -352,7 +430,13 @@
         "access": "public",
         "fill": "aliceblue",
         "doc": "Concrete products are created by corresponding concrete factories.",
-        "shape": "class"
+        "shape": "class",
+        "memberKinds": [
+          "field",
+          "property",
+          "method",
+          "event"
+        ]
       },
       {
         "id": "Examples.AbstractFactory.MacButton",
@@ -393,7 +477,14 @@
                   }
                 },
                 "access": "public",
-                "doc": "Renders a button in macOS style."
+                "doc": "Renders a button in macOS style.",
+                "spec": {
+                  "kind": "method",
+                  "name": "Paint",
+                  "access": "public",
+                  "type": "void",
+                  "parameters": []
+                }
               }
             ]
           }
@@ -410,7 +501,13 @@
         },
         "access": "public",
         "fill": "honeydew",
-        "shape": "class"
+        "shape": "class",
+        "memberKinds": [
+          "field",
+          "property",
+          "method",
+          "event"
+        ]
       },
       {
         "id": "Examples.AbstractFactory.ICheckbox",
@@ -451,7 +548,14 @@
                     "character": 17
                   }
                 },
-                "access": "public"
+                "access": "public",
+                "spec": {
+                  "kind": "method",
+                  "name": "Paint",
+                  "access": "public",
+                  "type": "void",
+                  "parameters": []
+                }
               }
             ]
           }
@@ -468,7 +572,12 @@
         },
         "access": "public",
         "doc": "The base interface of another product. All products can interact with each other, but proper interaction is possible only between products of the same concrete variant.",
-        "shape": "interface"
+        "shape": "interface",
+        "memberKinds": [
+          "property",
+          "method",
+          "event"
+        ]
       },
       {
         "id": "Examples.AbstractFactory.WinCheckbox",
@@ -509,7 +618,14 @@
                   }
                 },
                 "access": "public",
-                "doc": "Renders a checkbox in Windows style."
+                "doc": "Renders a checkbox in Windows style.",
+                "spec": {
+                  "kind": "method",
+                  "name": "Paint",
+                  "access": "public",
+                  "type": "void",
+                  "parameters": []
+                }
               }
             ]
           }
@@ -526,7 +642,13 @@
         },
         "access": "public",
         "fill": "aliceblue",
-        "shape": "class"
+        "shape": "class",
+        "memberKinds": [
+          "field",
+          "property",
+          "method",
+          "event"
+        ]
       },
       {
         "id": "Examples.AbstractFactory.MacCheckbox",
@@ -567,7 +689,14 @@
                   }
                 },
                 "access": "public",
-                "doc": "Renders a checkbox in macOS style."
+                "doc": "Renders a checkbox in macOS style.",
+                "spec": {
+                  "kind": "method",
+                  "name": "Paint",
+                  "access": "public",
+                  "type": "void",
+                  "parameters": []
+                }
               }
             ]
           }
@@ -584,7 +713,13 @@
         },
         "access": "public",
         "fill": "honeydew",
-        "shape": "class"
+        "shape": "class",
+        "memberKinds": [
+          "field",
+          "property",
+          "method",
+          "event"
+        ]
       },
       {
         "id": "Examples.AbstractFactory.Application",
@@ -642,7 +777,14 @@
                     "character": 27
                   }
                 },
-                "access": "public"
+                "access": "public",
+                "spec": {
+                  "kind": "method",
+                  "name": "CreateUI",
+                  "access": "public",
+                  "type": "void",
+                  "parameters": []
+                }
               },
               {
                 "id": "Examples.AbstractFactory.Application::Paint()",
@@ -660,7 +802,14 @@
                     "character": 24
                   }
                 },
-                "access": "public"
+                "access": "public",
+                "spec": {
+                  "kind": "method",
+                  "name": "Paint",
+                  "access": "public",
+                  "type": "void",
+                  "parameters": []
+                }
               }
             ]
           }
@@ -677,7 +826,13 @@
         },
         "access": "public",
         "doc": "The client code works with factories and products only through abstract types: IGuiFactory, IButton and ICheckbox. This lets you pass any factory or product subclass to the client code without breaking it.",
-        "shape": "class"
+        "shape": "class",
+        "memberKinds": [
+          "field",
+          "property",
+          "method",
+          "event"
+        ]
       },
       {
         "id": "Examples.AbstractFactory.AppConfig",
@@ -710,7 +865,13 @@
         },
         "access": "public",
         "doc": "Application settings read at startup.",
-        "shape": "record"
+        "shape": "record",
+        "memberKinds": [
+          "field",
+          "property",
+          "method",
+          "event"
+        ]
       },
       {
         "id": "Examples.AbstractFactory.ApplicationConfigurator",
@@ -750,7 +911,14 @@
                     "character": 30
                   }
                 },
-                "access": "public"
+                "access": "public",
+                "spec": {
+                  "kind": "method",
+                  "name": "Main",
+                  "access": "public",
+                  "type": "Application",
+                  "parameters": []
+                }
               },
               {
                 "id": "Examples.AbstractFactory.ApplicationConfigurator::ReadApplicationConfigFile()",
@@ -768,7 +936,15 @@
                     "character": 57
                   }
                 },
-                "access": "private"
+                "access": "private",
+                "spec": {
+                  "kind": "method",
+                  "name": "ReadApplicationConfigFile",
+                  "access": "private",
+                  "type": "AppConfig",
+                  "isStatic": true,
+                  "parameters": []
+                }
               }
             ]
           }
@@ -785,7 +961,13 @@
         },
         "access": "public",
         "doc": "The application picks the factory type depending on the current configuration or environment settings and creates it at runtime (usually at the initialization stage).",
-        "shape": "class"
+        "shape": "class",
+        "memberKinds": [
+          "field",
+          "property",
+          "method",
+          "event"
+        ]
       }
     ],
     "edges": [
@@ -1079,7 +1261,15 @@
         ],
         "member": "Examples.AbstractFactory.Application::_factory",
         "access": "private",
-        "canSetMultiplicity": true
+        "canSetMultiplicity": true,
+        "spec": {
+          "kind": "field",
+          "name": "_factory",
+          "access": "private",
+          "type": "IGuiFactory",
+          "multiplicity": "one",
+          "isReadonly": true
+        }
       },
       {
         "id": "aggregation:Examples.AbstractFactory.Application::_button",
@@ -1149,7 +1339,14 @@
           760
         ],
         "access": "private",
-        "canSetMultiplicity": true
+        "canSetMultiplicity": true,
+        "spec": {
+          "kind": "field",
+          "name": "_button",
+          "access": "private",
+          "type": "IButton?",
+          "multiplicity": "zeroOrOne"
+        }
       },
       {
         "id": "dependency:Examples.AbstractFactory.IGuiFactory-\u003EIButton",
@@ -1365,6 +1562,21 @@
       ],
       "exclude": []
     },
-    "title": "Abstract Factory"
+    "title": "Abstract Factory",
+    "typeNames": [
+      "AppConfig",
+      "Application",
+      "ApplicationConfigurator",
+      "IButton",
+      "ICheckbox",
+      "IGuiFactory",
+      "MacButton",
+      "MacCheckbox",
+      "MacFactory",
+      "WinButton",
+      "WinCheckbox",
+      "WinFactory",
+      "string"
+    ]
   }
 }

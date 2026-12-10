@@ -3,7 +3,7 @@ id: T-0091
 type: task
 phase: 13-adding-types
 module: contracts
-status: review
+status: done
 priority: high
 depends-on: []
 ---

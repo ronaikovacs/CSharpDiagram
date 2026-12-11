@@ -37,6 +37,8 @@ export interface MemberDraft {
 /** Which controls the form shows for `box` and the draft's kind (D-146: only valid options). */
 export interface FormOptions {
   kinds: MemberSpecKind[];
+  /** False for constructors: the name is the type's (D-184). */
+  name: boolean;
   /** False in interfaces and enums: no access modifier is written. */
   access: boolean;
   /** False for literals; forced on in a static class (`staticLocked`). */
@@ -62,10 +64,29 @@ export function kindsOf(box: Box): MemberSpecKind[] {
   return box.kind === "enum" ? ["literal"] : box.kind === "delegate" ? [] : isInterface(box) ? ["property", "method", "event"] : ["field", "property", "method", "event"];
 }
 
+/** The kinds the form offers: an existing member keeps to or away from constructor (the engine cannot change that kind, D-184). */
+export function formKinds(box: Box, existing?: MemberSpec): MemberSpecKind[] {
+  const kinds = kindsOf(box);
+  if (existing === undefined) {
+    return kinds;
+  }
+
+  return existing.kind === "constructor" ? ["constructor"] : kinds.filter((k) => k !== "constructor");
+}
+
+/**
+ * The type's own name, also a constructor's: the last part of the box id without its arity (`Ns.Outer`1.Inner` → `Inner`,
+ * `Ns.Repo`1` → `Repo`). The header can differ (`+ Order` with type visibility, `Outer.Inner` for a nested type).
+ */
+export function constructorName(box: Box): string {
+  return (box.id.split(".").pop() ?? box.id).replace(/`\d+$/, "");
+}
+
 export function optionsFor(box: Box, kind: MemberSpecKind): FormOptions {
   const literal = kind === "literal";
+  const constructor = kind === "constructor";
   const modifiers: MemberModifier[] =
-    isInterface(box) || literal || kind === "field" || isStaticClass(box)
+    isInterface(box) || literal || constructor || kind === "field" || isStaticClass(box)
       ? []
       : box.kind === "struct" || box.kind === "recordStruct"
         ? ["none", "override"]
@@ -74,15 +95,16 @@ export function optionsFor(box: Box, kind: MemberSpecKind): FormOptions {
           : ["none", "virtual", "override"];
   return {
     kinds: kindsOf(box),
+    name: !constructor,
     access: !isInterface(box) && !literal,
-    isStatic: !literal,
+    isStatic: !literal && !constructor,
     staticLocked: isStaticClass(box),
     modifiers,
     isReadonly: kind === "field",
     accessors: kind === "property",
-    type: !literal,
+    type: !literal && !constructor,
     multiplicity: kind === "field" || kind === "property",
-    parameters: kind === "method",
+    parameters: kind === "method" || constructor,
   };
 }
 
@@ -125,7 +147,7 @@ export function specOf(draft: MemberDraft, box: Box, original?: MemberSpec): Mem
   const options = optionsFor(box, draft.kind);
   // An access the menu can't show (protected internal) stays as it was while "protected" is kept.
   const access = original !== undefined && draft.access === "protected" && (original.access === "protectedInternal" || original.access === "privateProtected") ? original.access : draft.access;
-  const spec: MemberSpec = { kind: draft.kind, name: draft.name.trim(), access };
+  const spec: MemberSpec = { kind: draft.kind, name: options.name ? draft.name.trim() : constructorName(box), access };
   if (options.type) {
     spec.type = draft.type.trim();
   }
@@ -166,11 +188,11 @@ const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
 export function problemOf(draft: MemberDraft, box: Box): string | undefined {
   const options = optionsFor(box, draft.kind);
   const name = draft.name.trim();
-  if (name === "") {
+  if (options.name && name === "") {
     return "Enter a name.";
   }
 
-  if (!IDENTIFIER.test(name)) {
+  if (options.name && !IDENTIFIER.test(name)) {
     return `'${name}' is not a valid name.`;
   }
 
@@ -226,6 +248,11 @@ export function preview(draft: MemberDraft, box: Box, original?: MemberSpec): st
     words.push(spec.access === "protectedInternal" ? "protected internal" : spec.access === "privateProtected" ? "private protected" : spec.access);
   }
 
+  const parameters = () => (spec.parameters ?? []).map((p) => `${p.type || "?"} ${p.name || "?"}`).join(", ");
+  if (spec.kind === "constructor") {
+    return `${[...words, name].join(" ")}(${parameters()});`;
+  }
+
   if (spec.isStatic === true) {
     words.push("static");
   }
@@ -249,7 +276,7 @@ export function preview(draft: MemberDraft, box: Box, original?: MemberSpec): st
     case "property":
       return `${head} ${ACCESSORS.find((a) => a.value === spec.accessors)?.label ?? "{ get; set; }"}`;
     case "method":
-      return `${head}(${(spec.parameters ?? []).map((p) => `${p.type || "?"} ${p.name || "?"}`).join(", ")});`;
+      return `${head}(${parameters()});`;
     default:
       return `${head};`;
   }

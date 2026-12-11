@@ -1,5 +1,5 @@
 // createCanvas: the DOM side of the canvas. Everything else (rendering, gestures, menus, messages) is pure.
-import type { Box, CanvasMessage, DiagramModel, Edge, HostMessage, MemberSpec, MemberSpecKind, NewTypeShape, Point, TextMetrics, ThemeKind } from "@csd/contract";
+import type { Box, CanvasEdit, CanvasMessage, DiagramModel, Edge, HostMessage, MemberSpec, MemberSpecKind, NewTypeShape, Point, TextMetrics, ThemeKind } from "@csd/contract";
 import { CONNECT_LABELS, associationEdit, baseTypeEdit, connectOptions, defaultMemberName, typeNameOf, type ConnectKind } from "./connect.js";
 import { MessageBridge } from "./bridge.js";
 import { menuFor, type MenuAction, type MenuEntry, type SubmenuItem, type Swatch } from "./commands.js";
@@ -11,7 +11,7 @@ import { renderModel, type Provisional } from "./render.js";
 import { keepExisting, select } from "./selection.js";
 import { DEPENDENCY_SOURCES, formOf, settingsEdit } from "./settingsForm.js";
 import { MULTIPLICITIES, memberEdit, memberFormOf } from "./memberForm.js";
-import { ACCESSES, ACCESSORS, KIND_LABELS, PRIMITIVES, draftOf, formEdit, kindsOf, newDraft, optionsFor, preview as previewLine, problemOf, typeChoices, type MemberDraft } from "./memberSpecForm.js";
+import { ACCESSES, ACCESSORS, KIND_LABELS, PRIMITIVES, constructorName, draftOf, formEdit, formKinds, newDraft, optionsFor, preview as previewLine, problemOf, typeChoices, type MemberDraft } from "./memberSpecForm.js";
 import { CANVAS_CSS } from "./styles.js";
 import { toDom } from "./svg.js";
 import { fit, IDENTITY, pan, PanDrag, pansWith, toDiagram, transform, zoomAt, type Viewport } from "./viewport.js";
@@ -218,6 +218,9 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
     flyout.style.top = `${Math.max(0, Math.min(r.top - base.top - 4, root.clientHeight - flyout.offsetHeight))}px`;
   }
 
+  /** Where the last menu opened (screen coordinates); popups started from it open there. */
+  let menuAt: Point = { x: 16, y: 16 };
+
   function run(action: MenuAction): void {
     closeMenu();
     switch (action.kind) {
@@ -243,11 +246,15 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
       case "memberForm":
         showMemberForm(action.box, action.member, action.preset);
         break;
+      case "rename":
+        showRenamePopup(action.box, menuAt);
+        break;
     }
   }
 
   function showMenu(entries: MenuEntry[], at: Point): void {
     closeMenu();
+    menuAt = at;
     if (entries.length === 0) {
       return;
     }
@@ -624,7 +631,7 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
       return wrap;
     };
 
-    const kindRow = row("Kind", select(kindsOf(box).map((k) => ({ value: k, label: KIND_LABELS[k] })), draft.kind, (k) => {
+    const kindRow = row("Kind", select(formKinds(box, existing?.spec).map((k) => ({ value: k, label: KIND_LABELS[k] })), draft.kind, (k) => {
       if (draft.kind !== "method" && k === "method" && draft.type === "string") {
         draft.type = "void";
       } else if (draft.kind === "method" && k !== "method" && draft.type === "void") {
@@ -658,6 +665,9 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
     /** The rows that depend on the kind. */
     function rebuild(): void {
       const options = optionsFor(box!, draft.kind);
+      // D-184: a constructor's name is the type's, shown but not editable.
+      name.disabled = !options.name;
+      name.value = options.name ? draft.name : constructorName(box!);
       body.replaceChildren();
       if (options.access) {
         body.append(row("Access", select(ACCESSES.map((a) => ({ value: a, label: a })), draft.access, (a) => (draft.access = a))));
@@ -806,8 +816,13 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
     place();
     fit.observe(form);
     fit.observe(root);
-    name.focus();
-    name.select();
+    // A constructor's name is read-only: focus the first control that can change, so Enter and Escape reach the form.
+    if (name.disabled) {
+      (body.querySelector<HTMLElement>("select, input, button") ?? form.querySelector<HTMLElement>("select"))?.focus();
+    } else {
+      name.focus();
+      name.select();
+    }
   }
 
 
@@ -1093,17 +1108,33 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
       return;
     }
 
+    showNamePopup(`New ${kind.label}`, defaultTypeName(model, kind.shape), at, (name) => addTypeEdit(kind.shape, name, point));
+  }
+
+  /** D-183: *Rename…* and a double-click on the header; the selection follows the box through `renamed`. */
+  function showRenamePopup(boxId: string, at: Point): void {
+    const box = bridge.model?.boxes.find((b) => b.id === boxId);
+    if (box === undefined) {
+      return;
+    }
+
+    const current = constructorName(box);
+    showNamePopup(`Rename ${current}`, current, at, (name) => (name.trim() === current ? undefined : { kind: "renameType", box: box.id, name: name.trim() }));
+  }
+
+  /** A name popup: OK sends the edit (none: just closes) and stays open until the engine answers; a rejection shows in it. */
+  function showNamePopup(title: string, initial: string, at: Point, edit: (name: string) => CanvasEdit | undefined): void {
     closeMenu();
     menu = document.createElement("div");
     const popup = menu;
     popup.className = "csd-menu csd-settings csd-member-popup";
     popup.setAttribute("role", "dialog");
-    popup.setAttribute("aria-label", `New ${kind.label}`);
+    popup.setAttribute("aria-label", title);
     const heading = document.createElement("div");
     heading.className = "csd-settings-heading";
-    heading.textContent = `New ${kind.label}`;
+    heading.textContent = title;
     const name = document.createElement("input");
-    name.value = defaultTypeName(model, kind.shape);
+    name.value = initial;
     name.spellcheck = false;
     const nameRow = document.createElement("label");
     nameRow.className = "csd-settings-row";
@@ -1128,6 +1159,13 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
         return;
       }
 
+      const change = edit(name.value);
+      if (change === undefined) {
+        closeMenu();
+        root.focus();
+        return;
+      }
+
       ok.disabled = true;
       error.textContent = "";
       pendingForm = {
@@ -1137,7 +1175,7 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
           error.textContent = message;
         },
       };
-      bridge.sendEdit(addTypeEdit(kind.shape, name.value, point));
+      bridge.sendEdit(change);
     };
     ok.addEventListener("click", submit);
     cancel.addEventListener("click", closeMenu);
@@ -1203,6 +1241,7 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
 
     // T-0087: the + on a compartment of the selected box opens Add Member with that kind.
     if (target?.part.startsWith("add:") === true) {
+      e.preventDefault();
       showMemberForm(target.id, undefined, presetOf(target.part), screenPoint(e));
       return;
     }
@@ -1211,12 +1250,22 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
     const double = target !== undefined && target.id === lastClick.id && now - lastClick.time < 400;
     // T-0087: double-clicking a member row opens Edit Member.
     if (double && target.part === "member" && memberOf(bridge.model, target.id)?.spec !== undefined) {
+      // The browser would focus the canvas after this handler, taking focus away from the form.
+      e.preventDefault();
       lastClick = { time: 0, id: "" };
       const owner = bridge.model.boxes.find((b) => target.id.startsWith(`${b.id}::`));
       if (owner !== undefined) {
         showMemberForm(owner.id, target.id, undefined, screenPoint(e));
         return;
       }
+    }
+
+    // D-183: double-clicking a box's header renames the type.
+    if (double && target.part === "header" && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      lastClick = { time: 0, id: "" };
+      showRenamePopup(target.id, screenPoint(e));
+      return;
     }
 
     // A third click starts over, so a triple-click is not two double-clicks.

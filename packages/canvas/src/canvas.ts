@@ -1,11 +1,12 @@
 // createCanvas: the DOM side of the canvas. Everything else (rendering, gestures, menus, messages) is pure.
-import type { Box, CanvasMessage, DiagramModel, Edge, HostMessage, MemberSpec, MemberSpecKind, Point, TextMetrics, ThemeKind } from "@csd/contract";
+import type { Box, CanvasMessage, DiagramModel, Edge, HostMessage, MemberSpec, MemberSpecKind, NewTypeShape, Point, TextMetrics, ThemeKind } from "@csd/contract";
 import { CONNECT_LABELS, associationEdit, baseTypeEdit, connectOptions, defaultMemberName, typeNameOf, type ConnectKind } from "./connect.js";
 import { MessageBridge } from "./bridge.js";
 import { menuFor, type MenuAction, type MenuEntry, type SubmenuItem, type Swatch } from "./commands.js";
 import { GestureController, type HitTarget } from "./gestures.js";
 import { deletionFor } from "./deletion.js";
 import { measureMetrics } from "./metrics.js";
+import { PALETTE, addTypeEdit, defaultTypeName, typeNameProblem, type PaletteKind } from "./palette.js";
 import { renderModel, type Provisional } from "./render.js";
 import { keepExisting, select } from "./selection.js";
 import { DEPENDENCY_SOURCES, formOf, settingsEdit } from "./settingsForm.js";
@@ -27,6 +28,9 @@ export interface CanvasOptions {
 }
 
 const STYLE_ID = "csd-canvas-styles";
+
+/** Room kept above the diagram when fitting it, so the palette bar does not cover it. */
+const PALETTE_ROOM = 40;
 
 /** The *Other…* entry of a type picker. */
 const OTHER = "\u0000other";
@@ -68,6 +72,13 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
   status.className = "csd-status";
   status.hidden = true;
   root.appendChild(status);
+  // D-179: one button per kind; click one, then click the canvas to place the new type.
+  const palette = document.createElement("div");
+  palette.className = "csd-palette";
+  palette.setAttribute("role", "toolbar");
+  palette.setAttribute("aria-label", "Add type");
+  palette.hidden = true;
+  root.appendChild(palette);
   element.appendChild(root);
 
   const metrics = options.metrics ?? measureMetrics(document);
@@ -83,6 +94,8 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
   let svg: Element | undefined;
   let menu: HTMLElement | undefined;
   let lastClick = { time: 0, id: "" };
+  /** The palette kind waiting for a click on the canvas. */
+  let placing: NewTypeShape | undefined;
 
   const screenPoint = (e: MouseEvent): Point => {
     const r = root.getBoundingClientRect();
@@ -100,7 +113,7 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
     const model = bridge.model;
     if (model !== undefined) {
       if (!fitted) {
-        viewport = fit(model.bounds, root.clientWidth, root.clientHeight);
+        viewport = fit(model.bounds, root.clientWidth, root.clientHeight, undefined, PALETTE_ROOM);
         fitted = root.clientWidth > 0;
       }
 
@@ -124,16 +137,27 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
       svg = next;
     }
 
+    // Hidden while greyed (a parse error) or before the first model; placing mode ends with it.
+    palette.hidden = model === undefined || bridge.greyed;
+    if (palette.hidden && placing !== undefined) {
+      setPlacing(undefined);
+    }
+
     const message = bridge.status();
     status.hidden = message === undefined;
     status.textContent = message ?? "";
   }
 
   function closeMenu(): void {
+    // Focus inside the closing popup goes back to the canvas, so keys (Delete after adding a type) still reach it.
+    const hadFocus = menu?.contains(document.activeElement) === true || flyout?.contains(document.activeElement) === true;
     pendingForm = undefined;
     menu?.remove();
     menu = undefined;
     closeFlyout();
+    if (hadFocus) {
+      root.focus();
+    }
   }
 
   let flyout: HTMLDivElement | undefined;
@@ -205,7 +229,7 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
         break;
       case "fit":
         if (bridge.model !== undefined) {
-          viewport = fit(bridge.model.bounds, root.clientWidth, root.clientHeight);
+          viewport = fit(bridge.model.bounds, root.clientWidth, root.clientHeight, undefined, PALETTE_ROOM);
           draw();
         }
 
@@ -976,18 +1000,161 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
     name.select();
   }
 
+  function setPlacing(shape: NewTypeShape | undefined): void {
+    placing = shape;
+    root.classList.toggle("csd-placing", shape !== undefined);
+    for (const button of Array.from(palette.querySelectorAll("button"))) {
+      button.setAttribute("aria-pressed", String(button.dataset.shape === shape));
+    }
+  }
+
+  /** The button's icon: a small box with the kind's letter, italic for abstract and underlined for static (as the header). */
+  function kindPicture(kind: PaletteKind): SVGSVGElement {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("width", "24");
+    svg.setAttribute("height", "18");
+    svg.setAttribute("viewBox", "0 0 24 18");
+    svg.setAttribute("aria-hidden", "true");
+    const rect = document.createElementNS(ns, "rect");
+    rect.setAttribute("x", "1.5");
+    rect.setAttribute("y", "1.5");
+    rect.setAttribute("width", "21");
+    rect.setAttribute("height", "15");
+    rect.setAttribute("rx", kind.shape === "struct" || kind.shape === "recordStruct" ? "4" : "0");
+    if (kind.shape === "interface") {
+      rect.setAttribute("stroke-dasharray", "3 2");
+    }
+
+    const text = document.createElementNS(ns, "text");
+    text.setAttribute("x", "12");
+    text.setAttribute("y", "13");
+    text.setAttribute("text-anchor", "middle");
+    if (kind.italic === true) {
+      text.setAttribute("font-style", "italic");
+    }
+
+    if (kind.underline === true) {
+      text.setAttribute("text-decoration", "underline");
+    }
+
+    text.textContent = kind.glyph;
+    svg.append(rect, text);
+    return svg;
+  }
+
+  for (const kind of PALETTE) {
+    const button = document.createElement("button");
+    button.dataset.shape = kind.shape;
+    button.title = `Add ${kind.label}`;
+    button.setAttribute("aria-label", `Add ${kind.label}`);
+    button.setAttribute("aria-pressed", "false");
+    button.append(kindPicture(kind));
+    // The active kind's button cancels placing mode; another kind switches to it.
+    button.addEventListener("click", () => {
+      closeMenu();
+      setPlacing(placing === kind.shape ? undefined : kind.shape);
+      root.focus();
+    });
+    palette.append(button);
+  }
+
+  /** D-179: the new type's name; OK sends `addType` and waits like the member form (the host selects the new box). */
+  function showTypeNamePopup(kind: PaletteKind, at: Point, point: Point): void {
+    const model = bridge.model;
+    if (model === undefined) {
+      return;
+    }
+
+    closeMenu();
+    menu = document.createElement("div");
+    const popup = menu;
+    popup.className = "csd-menu csd-settings csd-member-popup";
+    popup.setAttribute("role", "dialog");
+    popup.setAttribute("aria-label", `New ${kind.label}`);
+    const heading = document.createElement("div");
+    heading.className = "csd-settings-heading";
+    heading.textContent = `New ${kind.label}`;
+    const name = document.createElement("input");
+    name.value = defaultTypeName(model, kind.shape);
+    name.spellcheck = false;
+    const nameRow = document.createElement("label");
+    nameRow.className = "csd-settings-row";
+    const caption = document.createElement("span");
+    caption.textContent = "Name";
+    nameRow.append(caption, name);
+    const error = document.createElement("div");
+    error.className = "csd-form-error";
+    error.setAttribute("role", "alert");
+    const ok = document.createElement("button");
+    ok.textContent = "OK";
+    const cancel = document.createElement("button");
+    cancel.textContent = "Cancel";
+    const submit = () => {
+      if (pendingForm !== undefined) {
+        return;
+      }
+
+      const problem = typeNameProblem(name.value);
+      if (problem !== undefined) {
+        error.textContent = problem;
+        return;
+      }
+
+      ok.disabled = true;
+      error.textContent = "";
+      pendingForm = {
+        fail(message: string) {
+          pendingForm = undefined;
+          ok.disabled = false;
+          error.textContent = message;
+        },
+      };
+      bridge.sendEdit(addTypeEdit(kind.shape, name.value, point));
+    };
+    ok.addEventListener("click", submit);
+    cancel.addEventListener("click", closeMenu);
+    popup.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeMenu();
+        root.focus();
+      } else if (e.key === "Enter" && !(e.target instanceof HTMLButtonElement)) {
+        e.preventDefault();
+        submit();
+      }
+    });
+    const buttons = document.createElement("div");
+    buttons.className = "csd-settings-buttons";
+    buttons.append(ok, cancel);
+    popup.append(heading, nameRow, error, buttons);
+    root.appendChild(popup);
+    popup.style.left = `${Math.max(0, Math.min(at.x, root.clientWidth - popup.offsetWidth))}px`;
+    popup.style.top = `${Math.max(0, Math.min(at.y, root.clientHeight - popup.offsetHeight))}px`;
+    name.focus();
+    name.select();
+  }
+
   const onPointerDown = (e: PointerEvent) => {
     if (menu !== undefined && !inMenu(e.target)) {
       closeMenu();
     }
 
-    if (inMenu(e.target) || bridge.model === undefined) {
+    if (inMenu(e.target) || bridge.model === undefined || (e.target instanceof Node && palette.contains(e.target))) {
       return;
     }
 
     root.focus();
     const target = targetOf(e);
     suppressMenu = false;
+    // D-179: in placing mode a left click anywhere on the canvas, on a box too, places the new type there.
+    const kind = PALETTE.find((k) => k.shape === placing);
+    if (kind !== undefined && e.button === 0 && !bridge.greyed) {
+      e.preventDefault();
+      setPlacing(undefined);
+      showTypeNamePopup(kind, screenPoint(e), diagramPoint(e));
+      return;
+    }
+
     if (pansWith(e.button)) {
       panning = new PanDrag(screenPoint(e));
       root.setPointerCapture(e.pointerId);
@@ -1099,6 +1266,12 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
       return;
     }
 
+    // The palette bar has no menu; the diagram behind it is not the target.
+    if (e.target instanceof Node && palette.contains(e.target)) {
+      e.preventDefault();
+      return;
+    }
+
     e.preventDefault();
     if (suppressMenu || panning?.dragged) {
       suppressMenu = false;
@@ -1143,6 +1316,7 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
 
     if (e.key === "Escape") {
       closeMenu();
+      setPlacing(undefined);
       gesture?.cancel();
       gesture = undefined;
       dragFeedback = undefined;
@@ -1155,7 +1329,7 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
         bridge.sendEdit(edit);
       }
     } else if (e.key === "0" && (e.ctrlKey || e.metaKey) && bridge.model !== undefined) {
-      viewport = fit(bridge.model.bounds, root.clientWidth, root.clientHeight);
+      viewport = fit(bridge.model.bounds, root.clientWidth, root.clientHeight, undefined, PALETTE_ROOM);
       draw();
     }
   };

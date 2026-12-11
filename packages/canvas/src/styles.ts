@@ -103,5 +103,16 @@ export const CANVAS_CSS = `
 .csd-settings button { font: inherit; padding: 2px 12px; border: 1px solid var(--vscode-button-border, transparent);
   background: var(--vscode-button-secondaryBackground, var(--csd-box)); color: var(--vscode-button-secondaryForeground, var(--csd-fg)); }
 .csd-settings button:first-child { background: var(--vscode-button-background, var(--csd-accent)); color: var(--vscode-button-foreground, #fff); }
+.csd-palette { position: absolute; left: 8px; top: 8px; z-index: 5; display: flex; gap: 2px; padding: 2px;
+  background: var(--vscode-editorWidget-background, var(--csd-box)); border: 1px solid var(--vscode-editorWidget-border, var(--csd-line));
+  border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+.csd-palette[hidden] { display: none; }
+.csd-palette button { display: flex; align-items: center; justify-content: center; width: 30px; height: 26px; padding: 0;
+  background: transparent; color: var(--csd-fg); border: 1px solid transparent; border-radius: 3px; cursor: pointer; }
+.csd-palette button:hover, .csd-palette button:focus-visible { border-color: var(--csd-accent); outline: none; }
+.csd-palette button[aria-pressed="true"] { background: var(--vscode-toolbar-activeBackground, rgba(127,127,127,0.25)); border-color: var(--csd-accent); }
+.csd-palette rect { fill: var(--csd-box); stroke: currentColor; stroke-width: 1.2; }
+.csd-palette text { fill: currentColor; font: bold 10px sans-serif; }
+.csd-placing, .csd-placing .csd-diagram * { cursor: crosshair !important; }
 .csd-menu-separator { height: 1px; margin: 4px 0; background: var(--vscode-menu-separatorBackground, var(--csd-line)); }
 `;

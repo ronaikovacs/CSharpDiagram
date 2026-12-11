@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GestureController } from "../src/gestures";
-import { PanDrag, pansWith } from "../src/viewport";
+import { fit, PanDrag, pansWith } from "../src/viewport";
 import { abstractFactory, NS } from "./fixture";
 
 describe("edit coordinates", () => {
@@ -29,5 +29,17 @@ describe("panning (D-68)", () => {
     expect(drag.dragged).toBe(true);
     drag.move({ x: 10, y: 10 });
     expect(drag.dragged).toBe(true);
+  });
+});
+
+describe("fit", () => {
+  it("keeps the room for the palette bar free above the diagram", () => {
+    const bounds = { x: 0, y: 0, width: 100, height: 100 };
+    expect(fit(bounds, 400, 300)).toEqual({ zoom: 1, offsetX: 150, offsetY: 100 });
+    // 40 above, the rest centred: (300 - 40 - 100) / 2 + 40.
+    expect(fit(bounds, 400, 300, 20, 40)).toEqual({ zoom: 1, offsetX: 150, offsetY: 120 });
+    // A short view shrinks the diagram into what is left below the bar.
+    expect(fit(bounds, 400, 180, 20, 40).zoom).toBe(1);
+    expect(fit(bounds, 400, 160, 20, 40).zoom).toBeCloseTo(0.8);
   });
 });

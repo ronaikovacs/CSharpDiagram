@@ -1,0 +1,355 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg class="csd-diagram" viewBox="0 0 2389.25 1116" width="2389.25" height="1116" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" xmlns="http://www.w3.org/2000/svg">
+  <title>UML class diagrams</title>
+  <defs>
+    <marker id="csd-triangle" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M0,0 L12,6 L0,12 z" class="csd-marker-hollow" />
+    </marker>
+    <marker id="csd-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10" class="csd-marker-open" />
+    </marker>
+    <marker id="csd-diamond" viewBox="0 0 16 10" refX="16" refY="5" markerWidth="16" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M0,5 L8,0 L16,5 L8,10 z" class="csd-marker-hollow" />
+    </marker>
+    <marker id="csd-diamond-filled" viewBox="0 0 16 10" refX="16" refY="5" markerWidth="16" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M0,5 L8,0 L16,5 L8,10 z" class="csd-marker-filled" />
+    </marker>
+    <marker id="csd-nesting" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <g>
+        <circle cx="6" cy="6" r="5.5" class="csd-marker-hollow" />
+        <path d="M0.5,6 H11.5 M6,0.5 V11.5" class="csd-marker-open" />
+      </g>
+    </marker>
+    <style><![CDATA[
+.csd-diagram text { fill: #222222; white-space: pre; }
+.csd-box-shape { fill: #ffffff; stroke: #444444; stroke-width: 1; }
+.csd-separator { stroke: #444444; stroke-width: 1; }
+.csd-name { font-weight: bold; }
+.csd-diagram .csd-stereotype { fill: #666666; }
+.csd-filled text { fill: #222222; }
+.csd-diagram .csd-filled .csd-stereotype { fill: #555555; }
+.csd-italic { font-style: italic; }
+.csd-underline { text-decoration: underline; }
+.csd-line { fill: none; stroke: #444444; stroke-width: 1; }
+.csd-dashed { stroke-dasharray: 6 4; }
+.csd-marker-hollow { fill: #ffffff; stroke: #444444; stroke-width: 1; }
+.csd-marker-filled { fill: #444444; stroke: #444444; stroke-width: 1; }
+.csd-marker-open { fill: none; stroke: #444444; stroke-width: 1; }
+.csd-qualifier { fill: #ffffff; stroke: #444444; }
+.csd-label { font-size: 0.95em; }
+.csd-note-shape { fill: #fff8c4; stroke: #a89a3c; }
+.csd-note-connector { fill: none; stroke: #a89a3c; stroke-dasharray: 3 3; }
+]]></style>
+  </defs>
+  <rect x="0" y="0" width="2389.25" height="1116" class="csd-background" fill="#ffffff" />
+  <g class="csd-content">
+    <g class="csd-edges">
+      <g class="csd-edge csd-edge-composition">
+        <path d="M1054.3,300 L1148,300 L1148,289.304 L1160,289.304" class="csd-line" marker-start="url(#csd-diamond-filled)" />
+        <text x="1154" y="305.304" text-anchor="end" class="csd-label">- _comments</text>
+        <text x="1154" y="283.304" text-anchor="end" class="csd-label">*</text>
+      </g>
+      <g class="csd-edge csd-edge-nesting">
+        <path d="M1054.3,330 L1148,330 L1148,318.696 L1160,318.696" class="csd-line" marker-start="url(#csd-nesting)" />
+      </g>
+      <g class="csd-edge csd-edge-association">
+        <path d="M700,1021.312 L628,1021.312 L628,644 L736.012,644 L736.012,632" class="csd-line" marker-end="url(#csd-arrow)" />
+        <text x="730.012" y="658" text-anchor="end" class="csd-label">+ Type</text>
+        <text x="742.012" y="658" text-anchor="start" class="csd-label">0..1</text>
+      </g>
+      <g class="csd-edge csd-edge-generalization">
+        <path d="M630.675,480 L630.675,372 L907.15,372 L907.15,360" class="csd-line" marker-end="url(#csd-triangle)" />
+      </g>
+      <g class="csd-edge csd-edge-composition">
+        <path d="M525.338,632 L525.338,748 L600.25,748 L600.25,805.288 L588.25,805.288" class="csd-line" marker-start="url(#csd-diamond-filled)" />
+        <text x="594.25" y="821.288" text-anchor="start" class="csd-label">- _attributes</text>
+        <text x="594.25" y="799.288" text-anchor="start" class="csd-label">*</text>
+      </g>
+      <g class="csd-edge csd-edge-composition">
+        <path d="M841.35,594 L853.35,594 L853.35,748 L829.5,748 L829.5,760" class="csd-line" marker-start="url(#csd-diamond-filled)" />
+        <text x="823.5" y="754" text-anchor="end" class="csd-label">- _operations</text>
+        <text x="835.5" y="754" text-anchor="start" class="csd-label">*</text>
+      </g>
+      <g class="csd-edge csd-edge-generalization">
+        <path d="M267.75,424 L408,424 L408,540.8 L420,540.8" class="csd-line" marker-end="url(#csd-triangle)" />
+      </g>
+      <g class="csd-edge csd-edge-generalization">
+        <path d="M267.75,532 L374.125,532 L374.125,571.2 L420,571.2" class="csd-line" marker-end="url(#csd-triangle)" />
+      </g>
+      <g class="csd-edge csd-edge-generalization">
+        <path d="M328.25,660 L408,660 L408,601.6 L420,601.6" class="csd-line" marker-end="url(#csd-triangle)" />
+      </g>
+      <g class="csd-edge csd-edge-realization">
+        <path d="M588.25,850.712 L614.125,850.712 L614.125,1042.688 L700,1042.688" class="csd-line csd-dashed" marker-end="url(#csd-triangle)" />
+      </g>
+      <g class="csd-edge csd-edge-association">
+        <path d="M444.125,896 L444.125,1048 L406.75,1048" class="csd-line" marker-end="url(#csd-arrow)" />
+        <text x="422.75" y="1064" text-anchor="start" class="csd-label">+ Aggregation</text>
+      </g>
+      <g class="csd-edge csd-edge-composition">
+        <path d="M1019,828 L1068,828 L1068,794.632 L1080,794.632" class="csd-line" marker-start="url(#csd-diamond-filled)" />
+        <text x="1074" y="810.632" text-anchor="end" class="csd-label">- _parameters</text>
+        <text x="1074" y="788.632" text-anchor="end" class="csd-label">*</text>
+      </g>
+      <g class="csd-edge csd-edge-association">
+        <path d="M640,828 L614.125,828 L614.125,652 L630.675,652 L630.675,632" class="csd-line" marker-end="url(#csd-arrow)" />
+        <text x="624.675" y="658" text-anchor="end" class="csd-label">+ ReturnType</text>
+        <text x="636.675" y="658" text-anchor="start" class="csd-label">0..1</text>
+      </g>
+      <g class="csd-edge csd-edge-realization">
+        <path d="M1080,829.368 L1031,829.368 L1031,1032 L958,1032" class="csd-line csd-dashed" marker-end="url(#csd-triangle)" />
+      </g>
+      <g class="csd-edge csd-edge-generalization">
+        <path d="M1300,429.6 L907.15,429.6 L907.15,360" class="csd-line" marker-end="url(#csd-triangle)" />
+      </g>
+      <g class="csd-edge csd-edge-association">
+        <path d="M1300,458.4 L853.35,458.4 L853.35,556 L841.35,556" class="csd-line" marker-end="url(#csd-arrow)" />
+        <text x="857.35" y="572" text-anchor="start" class="csd-label">+ Source</text>
+      </g>
+      <g class="csd-edge csd-edge-association">
+        <path d="M1300,448.8 L870.675,448.8 L870.675,518 L841.35,518" class="csd-line" marker-end="url(#csd-arrow)" />
+        <text x="857.35" y="534" text-anchor="start" class="csd-label">+ Target</text>
+      </g>
+      <g class="csd-edge csd-edge-generalization">
+        <path d="M1207.475,560 L1207.475,444 L1300,444" class="csd-line" marker-end="url(#csd-triangle)" />
+      </g>
+      <g class="csd-edge csd-edge-association">
+        <path d="M900,618.696 L870.675,618.696 L870.675,740 L395.987,740 L395.987,760" class="csd-line" marker-end="url(#csd-arrow)" />
+        <text x="389.987" y="744" text-anchor="end" class="csd-label">+ SourceEnd</text>
+      </g>
+      <g class="csd-edge csd-edge-association">
+        <path d="M900,589.304 L888,589.304 L888,732 L492.263,732 L492.263,760" class="csd-line" marker-end="url(#csd-arrow)" />
+        <text x="486.263" y="744" text-anchor="end" class="csd-label">+ TargetEnd</text>
+      </g>
+      <g class="csd-edge csd-edge-generalization">
+        <path d="M1740.425,560 L1740.425,444 L1654.8,444" class="csd-line" marker-end="url(#csd-triangle)" />
+      </g>
+      <g class="csd-edge csd-edge-generalization">
+        <path d="M2164.625,560 L2164.625,480 L1477.4,480 L1477.4,468" class="csd-line" marker-end="url(#csd-triangle)" />
+      </g>
+      <g class="csd-edge csd-edge-composition">
+        <path d="M394.8,141.384 L407.4,141.384 L407.4,510.4 L420,510.4" class="csd-line" marker-start="url(#csd-diamond-filled)" />
+        <text x="414" y="526.4" text-anchor="end" class="csd-label">- _classifiers</text>
+        <text x="414" y="504.4" text-anchor="end" class="csd-label">*</text>
+      </g>
+      <g class="csd-edge csd-edge-composition">
+        <path d="M394.8,90.616 L456,90.616 L456,439.2 L1300,439.2" class="csd-line" marker-start="url(#csd-diamond-filled)" />
+        <text x="1294" y="455.2" text-anchor="end" class="csd-label">- _relationships</text>
+        <text x="1294" y="433.2" text-anchor="end" class="csd-label">*</text>
+      </g>
+      <g class="csd-edge csd-edge-dependency">
+        <path d="M1054.3,270 L1148,270 L1148,112 L1560,112" class="csd-line csd-dashed" marker-end="url(#csd-arrow)" />
+      </g>
+    </g>
+    <g class="csd-boxes">
+      <g class="csd-box csd-kind-enum">
+        <title>How far an element can be seen from outside its owner.</title>
+        <rect x="1760" y="760" width="94.65" height="112" class="csd-box-shape" />
+        <text x="1807.325" y="775.85" text-anchor="middle" class="csd-stereotype">«enumeration»</text>
+        <text x="1807.325" y="791.85" text-anchor="middle" class="csd-name">Visibility</text>
+        <line x1="1760" y1="800" x2="1854.65" y2="800" class="csd-separator" />
+        <text x="1768" y="816" class="csd-member">Public</text>
+        <text x="1768" y="832" class="csd-member">Protected</text>
+        <text x="1768" y="848" class="csd-member">Package</text>
+        <text x="1768" y="864" class="csd-member">Private</text>
+      </g>
+      <g class="csd-box csd-kind-enum">
+        <title>Whether the owner of an association end holds the other end as a part.</title>
+        <rect x="300" y="1000" width="106.75" height="96" class="csd-box-shape" />
+        <text x="353.375" y="1015.85" text-anchor="middle" class="csd-stereotype">«enumeration»</text>
+        <text x="353.375" y="1031.85" text-anchor="middle" class="csd-name">AggregationKind</text>
+        <line x1="300" y1="1040" x2="406.75" y2="1040" class="csd-separator" />
+        <text x="308" y="1056" class="csd-member">None</text>
+        <text x="308" y="1072" class="csd-member">Shared</text>
+        <text x="308" y="1088" class="csd-member">Composite</text>
+      </g>
+      <g class="csd-box csd-kind-recordStruct">
+        <title>How many instances an end or a typed element may have: 1, 0..1, *, 1..*.</title>
+        <rect x="1440" y="760" width="264.05" height="152" class="csd-box-shape" />
+        <text x="1572.025" y="775.85" text-anchor="middle" class="csd-stereotype">«record struct»</text>
+        <text x="1572.025" y="791.85" text-anchor="middle" class="csd-name">Multiplicity</text>
+        <line x1="1440" y1="800" x2="1704.05" y2="800" class="csd-separator" />
+        <text x="1448" y="816" class="csd-member">+ Lower : int {readOnly}</text>
+        <text x="1448" y="832" class="csd-member">+ Upper : int? {readOnly}</text>
+        <text x="1448" y="848" class="csd-member csd-underline">+ One : Multiplicity</text>
+        <text x="1448" y="864" class="csd-member csd-underline">+ Many : Multiplicity</text>
+        <line x1="1440" y1="872" x2="1704.05" y2="872" class="csd-separator" />
+        <text x="1448" y="888" class="csd-member">+ Multiplicity(Lower : int, Upper : int?)</text>
+        <text x="1448" y="904" class="csd-member">+ ToString() : string</text>
+      </g>
+      <g class="csd-box csd-kind-interface">
+        <title>Visits every kind of element (double dispatch, so new operations need no change to the elements).</title>
+        <rect x="1560" y="40" width="300.35" height="144" class="csd-box-shape" />
+        <text x="1710.175" y="55.85" text-anchor="middle" class="csd-stereotype">«interface»</text>
+        <text x="1710.175" y="71.85" text-anchor="middle" class="csd-name">IElementVisitor</text>
+        <line x1="1560" y1="80" x2="1860.35" y2="80" class="csd-separator" />
+        <text x="1568" y="96" class="csd-member">+ VisitClass(element : UmlClass)</text>
+        <text x="1568" y="112" class="csd-member">+ VisitInterface(element : UmlInterface)</text>
+        <text x="1568" y="128" class="csd-member">+ VisitEnumeration(element : Enumeration)</text>
+        <text x="1568" y="144" class="csd-member">+ VisitAssociation(element : Association)</text>
+        <text x="1568" y="160" class="csd-member">+ VisitGeneralization(element : Generalization)</text>
+        <text x="1568" y="176" class="csd-member">+ VisitRealization(element : Realization)</text>
+      </g>
+      <g class="csd-box csd-kind-class">
+        <title>Anything a diagram can show.</title>
+        <rect x="760" y="240" width="294.3" height="120" class="csd-box-shape" />
+        <text x="907.15" y="255.85" text-anchor="middle" class="csd-name csd-italic">Element</text>
+        <line x1="760" y1="264" x2="1054.3" y2="264" class="csd-separator" />
+        <text x="768" y="280" class="csd-member">+ Name : string</text>
+        <text x="768" y="296" class="csd-member">+ Comments : IReadOnlyList&lt;Comment&gt; {readOnly}</text>
+        <line x1="760" y1="304" x2="1054.3" y2="304" class="csd-separator" />
+        <text x="768" y="320" class="csd-member"># Element(name : string)</text>
+        <text x="768" y="336" class="csd-member">+ Annotate(text : string)</text>
+        <text x="768" y="352" class="csd-member csd-italic">+ Accept(visitor : IElementVisitor)</text>
+      </g>
+      <g class="csd-box csd-kind-record">
+        <title>A note attached to an element.</title>
+        <rect x="1160" y="260" width="173.3" height="88" class="csd-box-shape" />
+        <text x="1246.65" y="275.85" text-anchor="middle" class="csd-stereotype">«record»</text>
+        <text x="1246.65" y="291.85" text-anchor="middle" class="csd-name">Comment</text>
+        <line x1="1160" y1="300" x2="1333.3" y2="300" class="csd-separator" />
+        <text x="1168" y="316" class="csd-member">+ Text : string {readOnly}</text>
+        <line x1="1160" y1="324" x2="1333.3" y2="324" class="csd-separator" />
+        <text x="1168" y="340" class="csd-member">+ Comment(Text : string)</text>
+      </g>
+      <g class="csd-box csd-kind-interface">
+        <title>An element with a type and a multiplicity.</title>
+        <rect x="700" y="1000" width="258" height="64" class="csd-box-shape" />
+        <text x="829" y="1015.85" text-anchor="middle" class="csd-stereotype">«interface»</text>
+        <text x="829" y="1031.85" text-anchor="middle" class="csd-name">ITypedElement</text>
+        <line x1="700" y1="1040" x2="958" y2="1040" class="csd-separator" />
+        <text x="708" y="1056" class="csd-member">+ Multiplicity : Multiplicity {readOnly}</text>
+      </g>
+      <g class="csd-box csd-kind-class">
+        <title>A class, interface or enumeration: a box on the diagram.</title>
+        <rect x="420" y="480" width="421.35" height="152" class="csd-box-shape" />
+        <text x="630.675" y="495.85" text-anchor="middle" class="csd-name csd-italic">Classifier</text>
+        <line x1="420" y1="504" x2="841.35" y2="504" class="csd-separator" />
+        <text x="428" y="520" class="csd-member">+ Visibility : Visibility</text>
+        <text x="428" y="536" class="csd-member">+ IsAbstract : bool</text>
+        <text x="428" y="552" class="csd-member">+ Attributes : IReadOnlyList&lt;Property&gt; {readOnly}</text>
+        <text x="428" y="568" class="csd-member">+ Operations : IReadOnlyList&lt;Operation&gt; {readOnly}</text>
+        <line x1="420" y1="576" x2="841.35" y2="576" class="csd-separator" />
+        <text x="428" y="592" class="csd-member"># Classifier(name : string)</text>
+        <text x="428" y="608" class="csd-member">+ AddAttribute(name : string, type : Classifier) : Property</text>
+        <text x="428" y="624" class="csd-member">+ AddOperation(name : string, returnType : Classifier?) : Operation</text>
+      </g>
+      <g class="csd-box csd-kind-class">
+        <rect x="40" y="380" width="227.75" height="88" class="csd-box-shape" />
+        <text x="153.875" y="395.85" text-anchor="middle" class="csd-name">UmlClass</text>
+        <line x1="40" y1="404" x2="267.75" y2="404" class="csd-separator" />
+        <text x="48" y="420" class="csd-member">+ IsStatic : bool</text>
+        <line x1="40" y1="428" x2="267.75" y2="428" class="csd-separator" />
+        <text x="48" y="444" class="csd-member">+ UmlClass(name : string)</text>
+        <text x="48" y="460" class="csd-member">+ Accept(visitor : IElementVisitor)</text>
+      </g>
+      <g class="csd-box csd-kind-class">
+        <rect x="40" y="500" width="227.75" height="64" class="csd-box-shape" />
+        <text x="153.875" y="515.85" text-anchor="middle" class="csd-name">UmlInterface</text>
+        <line x1="40" y1="524" x2="267.75" y2="524" class="csd-separator" />
+        <text x="48" y="540" class="csd-member">+ UmlInterface(name : string)</text>
+        <text x="48" y="556" class="csd-member">+ Accept(visitor : IElementVisitor)</text>
+      </g>
+      <g class="csd-box csd-kind-class">
+        <rect x="40" y="600" width="288.25" height="120" class="csd-box-shape" />
+        <text x="184.125" y="615.85" text-anchor="middle" class="csd-name">Enumeration</text>
+        <line x1="40" y1="624" x2="328.25" y2="624" class="csd-separator" />
+        <text x="48" y="640" class="csd-member">- _literals : List&lt;string&gt;</text>
+        <text x="48" y="656" class="csd-member">+ Literals : IReadOnlyList&lt;string&gt; {readOnly}</text>
+        <line x1="40" y1="664" x2="328.25" y2="664" class="csd-separator" />
+        <text x="48" y="680" class="csd-member">+ Enumeration(name : string)</text>
+        <text x="48" y="696" class="csd-member">+ AddLiteral(literal : string)</text>
+        <text x="48" y="712" class="csd-member">+ Accept(visitor : IElementVisitor)</text>
+      </g>
+      <g class="csd-box csd-kind-class">
+        <title>An attribute of a classifier, or the end of an association.</title>
+        <rect x="300" y="760" width="288.25" height="136" class="csd-box-shape" />
+        <text x="444.125" y="775.85" text-anchor="middle" class="csd-name">Property</text>
+        <line x1="300" y1="784" x2="588.25" y2="784" class="csd-separator" />
+        <text x="308" y="800" class="csd-member">+ Name : string</text>
+        <text x="308" y="816" class="csd-member">+ Type : Classifier?</text>
+        <text x="308" y="832" class="csd-member">+ Multiplicity : Multiplicity</text>
+        <text x="308" y="848" class="csd-member">+ Visibility : Visibility</text>
+        <text x="308" y="864" class="csd-member">+ IsStatic : bool</text>
+        <line x1="300" y1="872" x2="588.25" y2="872" class="csd-separator" />
+        <text x="308" y="888" class="csd-member">+ Property(name : string, type : Classifier?)</text>
+      </g>
+      <g class="csd-box csd-kind-class">
+        <rect x="640" y="760" width="379" height="136" class="csd-box-shape" />
+        <text x="829.5" y="775.85" text-anchor="middle" class="csd-name">Operation</text>
+        <line x1="640" y1="784" x2="1019" y2="784" class="csd-separator" />
+        <text x="648" y="800" class="csd-member">+ Name : string</text>
+        <text x="648" y="816" class="csd-member">+ Visibility : Visibility</text>
+        <text x="648" y="832" class="csd-member">+ IsAbstract : bool</text>
+        <text x="648" y="848" class="csd-member">+ Parameters : IReadOnlyList&lt;Parameter&gt; {readOnly}</text>
+        <line x1="640" y1="856" x2="1019" y2="856" class="csd-separator" />
+        <text x="648" y="872" class="csd-member">+ Operation(name : string, returnType : Classifier?)</text>
+        <text x="648" y="888" class="csd-member">+ AddParameter(name : string, type : Classifier) : Parameter</text>
+      </g>
+      <g class="csd-box csd-kind-class">
+        <rect x="1080" y="760" width="288.25" height="104" class="csd-box-shape" />
+        <text x="1224.125" y="775.85" text-anchor="middle" class="csd-name">Parameter</text>
+        <line x1="1080" y1="784" x2="1368.25" y2="784" class="csd-separator" />
+        <text x="1088" y="800" class="csd-member">+ Name : string {readOnly}</text>
+        <text x="1088" y="816" class="csd-member">+ Type : Classifier? {readOnly}</text>
+        <text x="1088" y="832" class="csd-member">+ Multiplicity : Multiplicity</text>
+        <line x1="1080" y1="840" x2="1368.25" y2="840" class="csd-separator" />
+        <text x="1088" y="856" class="csd-member">+ Parameter(name : string, type : Classifier)</text>
+      </g>
+      <g class="csd-box csd-kind-class">
+        <title>A line between two classifiers.</title>
+        <rect x="1300" y="420" width="354.8" height="48" class="csd-box-shape" />
+        <text x="1477.4" y="435.85" text-anchor="middle" class="csd-name csd-italic">Relationship</text>
+        <line x1="1300" y1="444" x2="1654.8" y2="444" class="csd-separator" />
+        <text x="1308" y="460" class="csd-member"># Relationship(source : Classifier, target : Classifier)</text>
+      </g>
+      <g class="csd-box csd-kind-class">
+        <title>A structural link; its two ends say how many instances take part and who owns whom.</title>
+        <rect x="900" y="560" width="614.95" height="88" class="csd-box-shape" />
+        <text x="1207.475" y="575.85" text-anchor="middle" class="csd-name">Association</text>
+        <line x1="900" y1="584" x2="1514.95" y2="584" class="csd-separator" />
+        <text x="908" y="600" class="csd-member">+ IsNavigable : bool</text>
+        <line x1="900" y1="608" x2="1514.95" y2="608" class="csd-separator" />
+        <text x="908" y="624" class="csd-member">+ Association(sourceEnd : Property, targetEnd : Property, source : Classifier, target : Classifier)</text>
+        <text x="908" y="640" class="csd-member">+ Accept(visitor : IElementVisitor)</text>
+      </g>
+      <g class="csd-box csd-kind-class">
+        <title>"Is a": the source inherits from the target.</title>
+        <rect x="1560" y="560" width="360.85" height="64" class="csd-box-shape" />
+        <text x="1740.425" y="575.85" text-anchor="middle" class="csd-name">Generalization</text>
+        <line x1="1560" y1="584" x2="1920.85" y2="584" class="csd-separator" />
+        <text x="1568" y="600" class="csd-member">+ Generalization(specific : UmlClass, general : UmlClass)</text>
+        <text x="1568" y="616" class="csd-member">+ Accept(visitor : IElementVisitor)</text>
+      </g>
+      <g class="csd-box csd-kind-class">
+        <title>The source class implements the target interface.</title>
+        <rect x="1960" y="560" width="409.25" height="64" class="csd-box-shape" />
+        <text x="2164.625" y="575.85" text-anchor="middle" class="csd-name">Realization</text>
+        <line x1="1960" y1="584" x2="2369.25" y2="584" class="csd-separator" />
+        <text x="1968" y="600" class="csd-member">+ Realization(implementation : UmlClass, contract : UmlInterface)</text>
+        <text x="1968" y="616" class="csd-member">+ Accept(visitor : IElementVisitor)</text>
+      </g>
+      <g class="csd-box csd-kind-class">
+        <title>A class diagram: owns its classifiers and the relationships between them.</title>
+        <rect x="40" y="40" width="354.8" height="152" class="csd-box-shape" />
+        <text x="217.4" y="55.85" text-anchor="middle" class="csd-name">ClassDiagram</text>
+        <line x1="40" y1="64" x2="394.8" y2="64" class="csd-separator" />
+        <text x="48" y="80" class="csd-member">+ Title : string</text>
+        <text x="48" y="96" class="csd-member">+ Classifiers : IReadOnlyList&lt;Classifier&gt; {readOnly}</text>
+        <text x="48" y="112" class="csd-member">+ Relationships : IReadOnlyList&lt;Relationship&gt; {readOnly}</text>
+        <line x1="40" y1="120" x2="394.8" y2="120" class="csd-separator" />
+        <text x="48" y="136" class="csd-member">+ ClassDiagram(title : string)</text>
+        <text x="48" y="152" class="csd-member">+ Add&lt;T&gt;(classifier : T) : T</text>
+        <text x="48" y="168" class="csd-member">+ Connect(relationship : Relationship)</text>
+        <text x="48" y="184" class="csd-member">+ Accept(visitor : IElementVisitor)</text>
+      </g>
+    </g>
+    <g class="csd-notes">
+      <g class="csd-note">
+        <path d="M460,60 H861.25 L869.25,68 V100 H460 Z M861.25,60 V68 H869.25" class="csd-note-shape" />
+        <text x="468" y="75.85" class="csd-note-text">Read it as a class diagram of class diagrams:</text>
+        <text x="468" y="91.85" class="csd-note-text">every box here is itself a Classifier, every line a Relationship.</text>
+      </g>
+    </g>
+  </g>
+</svg>

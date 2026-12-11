@@ -186,4 +186,71 @@ public class RenameTypeTests
         Assert.DoesNotContain(renamed, r => r.From == "S.C");
         Assert.DoesNotContain(renamed, r => r.From == "S.C::Owner" || r.From == "association:S.C::Owner");
     }
+
+    // --- review cases (T-0099) -----------------------------------------------------------
+
+    [Fact]
+    public void ANestedTypeOfAGenericTypeIsRenamedThroughItsQualifier()
+    {
+        const string body = "public class O<T> { public class I { } }\npublic class C { public O<int>.I X; }\n";
+        Assert.Equal("public class O<T> { public class J { } }\npublic class C { public O<int>.J X; }\n", Rename(body, "S.O`1.I", "J"));
+    }
+
+    [Fact]
+    public void ANamespaceWithTheTypesNameIsNotARename()
+    {
+        const string text = "using Csd;\nusing A;\n\nnamespace A;\n\npublic class A { }\npublic class C : A { }\n";
+        Assert.Equal("using Csd;\nusing A;\n\nnamespace A;\n\npublic class B { }\npublic class C : B { }\n", Apply(text, new RenameTypeEdit("A.A", "B")));
+    }
+
+    [Fact]
+    public void ANestedTypeMayNotTakeItsContainersName()
+    {
+        Assert.Contains("containing type", Refused("public class O { public class A { } }\n", "S.O.A", "O"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ATypeParameterWithTheNewNameIsNotCaptured()
+    {
+        const string body = "public class A { }\npublic class C<B> { public B Y; public A Z; }\n";
+        // `A` in C<B> would become the type parameter B: refused. Without it, the type parameter B is left alone.
+        Assert.Contains("would change what a reference", Refused(body, "S.A", "B"), StringComparison.Ordinal);
+        Assert.Equal("public class B { }\npublic class C<B> { public B Y; }\n", Rename("public class A { }\npublic class C<B> { public B Y; }\n", "S.A", "B"));
+    }
+
+    [Fact]
+    public void CaptureInAStringFormIsRefused()
+    {
+        const string body = "public interface A { }\n[To(\"A\", Side.Bottom, 0.5)]\npublic class C : A { public class B { } }\n";
+        Assert.Contains("would change what", Refused(body, "S.A", "B"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AttributeShortNamesAreRenamed()
+    {
+        const string body = "public class FooAttribute : System.Attribute { }\n[Foo]\npublic class C { [Foo, FooAttribute] public int X; }\n";
+        Assert.Equal("public class BarAttribute : System.Attribute { }\n[Bar]\npublic class C { [Bar, BarAttribute] public int X; }\n", Rename(body, "S.FooAttribute", "BarAttribute"));
+        Assert.Equal("public class Baz : System.Attribute { }\n[Baz]\npublic class C { [Baz, Baz] public int X; }\n", Rename(body, "S.FooAttribute", "Baz"));
+    }
+
+    [Fact]
+    public void RenamedPairsIdsByStructure()
+    {
+        const string text = "using Csd;\n\nnamespace S;\n\npublic class A { public class N { public int A; } }\npublic class C { public void M(A a, T.A b); }\n";
+        var renamed = EditApplier.Apply(text, new RenameTypeEdit("S.A", "B"), Settings, TextMetrics.Default).Renamed!;
+
+        Assert.Contains(new RenamedId("S.A.N::A", "S.B.N::A"), renamed);
+        Assert.Contains(new RenamedId("S.C::M(A,T.A)", "S.C::M(B,T.A)"), renamed);
+    }
+
+    [Fact]
+    public void RenamedFollowsABatchOfRenames()
+    {
+        const string text = "using Csd;\n\nnamespace S;\n\npublic class A { }\npublic class C : A { }\n";
+        var batch = new BatchEdit([new RenameTypeEdit("S.A", "B"), new RenameTypeEdit("S.B", "D")]);
+        var renamed = EditApplier.Apply(text, batch, Settings, TextMetrics.Default).Renamed!;
+
+        Assert.Contains(new RenamedId("S.A", "S.D"), renamed);
+        Assert.Contains(new RenamedId("generalization:S.C->A", "generalization:S.C->D"), renamed);
+    }
 }

@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Csd.Core.Contracts;
 using Csd.Core.Diagram;
 using Csd.Core.Model;
@@ -25,51 +24,79 @@ internal static class Renames
     }
 
     /// <summary>
-    /// Every id before the edit that is gone afterwards and, with the old type name replaced by the new one as a whole word, exists
-    /// afterwards. Ids are built from the text, and the text changed exactly where the type is named.
+    /// Pairs by structure, not by text: types by the renames applied in order (a type and its nested types move with it); members of
+    /// each type in file order (a rename adds or removes none); edges by kind, ends and member; notes and hidden elements by owner.
     /// </summary>
     private static IReadOnlyList<RenamedId> TypeRenames(string text, string final, IReadOnlyList<RenameTypeEdit> renames, TextMetrics metrics, CancellationToken cancellationToken)
     {
         var beforeModel = CsdParser.Parse(text, cancellationToken);
-        var names = new List<(string From, string To)>();
+        var afterModel = CsdParser.Parse(final, cancellationToken);
+
+        // Original type id → id after all renames so far.
+        var types = beforeModel.Types.ToDictionary(t => t.Id, t => t.Id, StringComparer.Ordinal);
         foreach (var rename in renames)
         {
-            // Later renames in a batch name boxes by their ids at that point; the name before is enough for the word replacement.
-            var id = names.Aggregate(rename.Box, (current, n) => Word(n.From).Replace(current, n.To));
-            var from = beforeModel.Types.FirstOrDefault(t => t.Id == id || t.Id == rename.Box)?.Name;
-            if (from is not null)
+            if (types.FirstOrDefault(p => p.Value == rename.Box).Key is not { } original)
             {
-                names.Add((from, rename.Name));
+                continue;
+            }
+
+            var type = beforeModel.FindType(original)!;
+            var arity = type.TypeParameters.Count == 0 ? "" : $"`{type.TypeParameters.Count}";
+            var current = rename.Box;
+            var container = current[..Math.Max(0, current.Length - type.Name.Length - arity.Length - 1)];
+            var moved = (container.Length == 0 ? "" : container + ".") + rename.Name + arity;
+            foreach (var key in types.Keys.ToList())
+            {
+                var id = types[key];
+                types[key] = id == current ? moved : id.StartsWith(current + ".", StringComparison.Ordinal) ? moved + id[current.Length..] : id;
             }
         }
 
-        var before = Ids(beforeModel, metrics, cancellationToken);
-        var after = Ids(CsdParser.Parse(final, cancellationToken), metrics, cancellationToken);
-        var result = new List<RenamedId>();
-        foreach (var id in before.Where(id => !after.Contains(id)).Order(StringComparer.Ordinal))
+        var members = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var type in beforeModel.Types)
         {
-            var moved = names.Aggregate(id, (current, n) => Word(n.From).Replace(current, n.To));
-            if (moved != id && after.Contains(moved))
+            if (afterModel.FindType(types[type.Id]) is not { } after || after.Members.Count != type.Members.Count)
             {
-                result.Add(new RenamedId(id, moved));
+                continue;
+            }
+
+            foreach (var (old, now) in type.Members.Zip(after.Members))
+            {
+                if (old.Kind == now.Kind && (old.Name == now.Name || old.Kind == MemberKind.Constructor))
+                {
+                    members[old.Id] = now.Id;
+                }
             }
         }
 
-        return result;
-    }
+        string Map(string id) => types.GetValueOrDefault(id) ?? members.GetValueOrDefault(id) ?? id;
+        var result = types.Concat(members).Where(p => p.Key != p.Value).Select(p => new RenamedId(p.Key, p.Value)).ToList();
 
-    /// <summary>Ids of types, members (also hidden and collapsed ones), edges and notes.</summary>
-    private static HashSet<string> Ids(CsdModel model, TextMetrics metrics, CancellationToken cancellationToken)
-    {
-        var diagram = DiagramBuilder.Build(model, metrics, cancellationToken).Model;
-        var ids = model.Types.Select(t => t.Id).Concat(model.Types.SelectMany(t => t.Members).Select(m => m.Id)).ToHashSet(StringComparer.Ordinal);
-        ids.UnionWith(diagram.Edges.Select(e => e.Id));
-        ids.UnionWith(diagram.Notes.Select(n => n.Id));
-        ids.UnionWith(diagram.Hidden.Select(h => h.Id));
-        return ids;
-    }
+        var oldDiagram = DiagramBuilder.Build(beforeModel, metrics, cancellationToken).Model;
+        var newDiagram = DiagramBuilder.Build(afterModel, metrics, cancellationToken).Model;
+        foreach (var edge in oldDiagram.Edges)
+        {
+            var member = edge.Member is null ? null : Map(edge.Member);
+            var matches = newDiagram.Edges.Where(e => e.Kind == edge.Kind && e.Source == Map(edge.Source) && e.Target == Map(edge.Target) && e.Member == member).ToList();
+            if (matches.Count == 1 && matches[0].Id != edge.Id)
+            {
+                result.Add(new RenamedId(edge.Id, matches[0].Id));
+            }
+        }
 
-    private static Regex Word(string name) => new($@"(?<![A-Za-z0-9_]){Regex.Escape(name)}(?![A-Za-z0-9_])", RegexOptions.CultureInvariant);
+        var noteIds = newDiagram.Notes.Select(n => n.Id).ToHashSet(StringComparer.Ordinal);
+        foreach (var note in oldDiagram.Notes.Where(n => Map(n.Owner) != n.Owner))
+        {
+            var moved = $"note:{Map(note.Owner)}{note.Id[$"note:{note.Owner}".Length..]}";
+            if (noteIds.Contains(moved))
+            {
+                result.Add(new RenamedId(note.Id, moved));
+            }
+        }
+
+        return [.. result.DistinctBy(r => r.From)];
+    }
 
     private static IReadOnlyList<RenamedId>? Renamed(string text, IReadOnlyList<RenameMemberEdit> renames, TextMetrics metrics, CancellationToken cancellationToken)
     {

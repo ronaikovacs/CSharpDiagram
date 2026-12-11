@@ -13,6 +13,8 @@ namespace Csd.Core.Editing.Internal;
 /// </summary>
 internal static partial class TypeRenamer
 {
+    private const string Suffix = "Attribute";
+
     public static string Rename(string text, CsdModel model, TypeDecl type, string name)
     {
         Check(model, type, name);
@@ -40,14 +42,16 @@ internal static partial class TypeRenamer
         var root = model.Tree.GetRoot();
         foreach (var node in root.DescendantNodes(descendIntoTrivia: true).OfType<SimpleNameSyntax>())
         {
-            if (node.Identifier.ValueText == type.Name && finder.Resolve(node) == oldId)
+            // `[Foo]` names `FooAttribute`; it is written without the suffix again when the new name has one.
+            var shortForm = References.InAttributeName(node) && node.Identifier.ValueText + Suffix == type.Name;
+            if ((node.Identifier.ValueText == type.Name || shortForm) && finder.Resolve(node) == oldId)
             {
-                changes.Add(new TextChange(node.Identifier.Span, name));
+                changes.Add(new TextChange(node.Identifier.Span, shortForm && name.EndsWith(Suffix, StringComparison.Ordinal) && name.Length > Suffix.Length ? name[..^Suffix.Length] : name));
                 references.Add(node.Identifier.SpanStart);
             }
         }
 
-        changes.AddRange(finder.StringReferences(type.Name, oldId).Select(span => new TextChange(span, name)));
+        changes.AddRange(finder.StringNames(type.Name).Where(n => n.Id == oldId).Select(n => new TextChange(n.Span, name)));
         changes = [.. changes.DistinctBy(c => c.Span.Start).OrderBy(c => c.Span.Start)];
         var result = model.Tree.GetText().WithChanges(changes).ToString();
         CheckCapture(model, finder, type.Name, name, oldId, newId, changes, references, result);
@@ -74,9 +78,17 @@ internal static partial class TypeRenamer
             throw EditFailure.Invalid($"A type named '{name}' already exists in {where}.");
         }
 
-        if (type.ContainingTypeId is { } containing && model.FindType(containing) is { } outerType && outerType.Members.Any(m => m.Name == name))
+        if (type.ContainingTypeId is { } containing && model.FindType(containing) is { } outerType)
         {
-            throw EditFailure.Invalid($"'{outerType.Name}' already has a member named '{name}'.");
+            if (outerType.Name == name)
+            {
+                throw EditFailure.Invalid($"A nested type cannot have the name of its containing type '{name}'.");
+            }
+
+            if (outerType.Members.Any(m => m.Name == name))
+            {
+                throw EditFailure.Invalid($"'{outerType.Name}' already has a member named '{name}'.");
+            }
         }
 
         // CS0542 (a member named like its type), CS0694 (a type parameter named like its type); constructors take the new name.
@@ -111,10 +123,21 @@ internal static partial class TypeRenamer
         }
 
         var renamed = references.ToHashSet();
+        var shortName = newName.EndsWith(Suffix, StringComparison.Ordinal) && newName.Length > Suffix.Length ? newName[..^Suffix.Length] : null;
         foreach (var node in model.Tree.GetRoot().DescendantNodes(descendIntoTrivia: true).OfType<SimpleNameSyntax>())
         {
-            if (node.Identifier.ValueText == newName && !renamed.Contains(node.Identifier.SpanStart)
-                && Moved(before.Resolve(node)) != At(Map(node.Identifier.SpanStart)))
+            var spelled = node.Identifier.ValueText == newName || (shortName is not null && node.Identifier.ValueText == shortName && References.InAttributeName(node));
+            if (spelled && !renamed.Contains(node.Identifier.SpanStart) && Moved(before.Resolve(node)) != At(Map(node.Identifier.SpanStart)))
+            {
+                throw EditFailure.Invalid($"Renaming '{oldName}' to '{newName}' would change what '{newName}' refers to elsewhere in the file.");
+            }
+        }
+
+        // The same for type names in the string forms of diagram attributes.
+        var strings = after.StringNames(newName).ToDictionary(n => n.Span.Start, n => n.Id);
+        foreach (var (span, id) in before.StringNames(newName))
+        {
+            if (Moved(id) != strings.GetValueOrDefault(Map(span.Start)))
             {
                 throw EditFailure.Invalid($"Renaming '{oldName}' to '{newName}' would change what '{newName}' refers to elsewhere in the file.");
             }
@@ -146,7 +169,19 @@ internal static partial class TypeRenamer
         /// <summary>The id of the declared type the name (with the qualifiers written before it) stands for, or null.</summary>
         public string? Resolve(SimpleNameSyntax node)
         {
+            // Namespace names: in a namespace declaration and in a plain `using N;`.
+            if (node.FirstAncestorOrSelf<BaseNamespaceDeclarationSyntax>() is { } ns && ns.Name.Span.Contains(node.Span)
+                || node.FirstAncestorOrSelf<UsingDirectiveSyntax>() is { Alias: null } u && u.StaticKeyword.IsKind(SyntaxKind.None))
+            {
+                return null;
+            }
+
             if (Qualifier(node) is not { } qualifier)
+            {
+                return null;
+            }
+
+            if (qualifier.Length == 0 && TypeParameters(node).Contains(node.Identifier.ValueText))
             {
                 return null;
             }
@@ -160,11 +195,30 @@ internal static partial class TypeRenamer
             }
 
             var arity = node is GenericNameSyntax generic ? generic.TypeArgumentList.Arguments.Count : 0;
-            return Find(qualifier + node.Identifier.ValueText, arity, context, node);
+            return Find(qualifier + node.Identifier.ValueText, arity, context, node)
+                ?? (InAttributeName(node) ? Find(qualifier + node.Identifier.ValueText + Suffix, arity, context, node) : null);
         }
 
-        /// <summary>Type names in the string forms of type-level diagram attributes (<c>From("T")</c>, <c>Draw("Ns.T&lt;U&gt;", …)</c>).</summary>
-        public IEnumerable<TextSpan> StringReferences(string name, string id)
+        /// <summary>The last name of an attribute's name (<c>Foo</c> in <c>[Ns.Foo(…)]</c>), which may stand for <c>FooAttribute</c>.</summary>
+        public static bool InAttributeName(SimpleNameSyntax node) =>
+            node.Parent is AttributeSyntax a ? a.Name == node : node.Parent is QualifiedNameSyntax q && q.Right == node && q.Parent is AttributeSyntax qa && qa.Name == q;
+
+        /// <summary>Type parameters of the types, methods and delegates around the node.</summary>
+        private static HashSet<string> TypeParameters(SyntaxNode node) =>
+            node.Ancestors().SelectMany(a => a switch
+            {
+                TypeDeclarationSyntax t => t.TypeParameterList?.Parameters ?? default,
+                MethodDeclarationSyntax m => m.TypeParameterList?.Parameters ?? default,
+                DelegateDeclarationSyntax d => d.TypeParameterList?.Parameters ?? default,
+                LocalFunctionStatementSyntax f => f.TypeParameterList?.Parameters ?? default,
+                _ => default(SeparatedSyntaxList<TypeParameterSyntax>),
+            }).Select(p => p.Identifier.ValueText).ToHashSet(StringComparer.Ordinal);
+
+        /// <summary>
+        /// Every <paramref name="name"/> in the string forms of type-level diagram attributes (<c>From("T")</c>, <c>Draw("Ns.T&lt;U&gt;", …)</c>),
+        /// with the id of the declared type it stands for (null if none).
+        /// </summary>
+        public IEnumerable<(TextSpan Span, string? Id)> StringNames(string name)
         {
             foreach (var attribute in model.Tree.GetRoot().DescendantNodes().OfType<AttributeSyntax>())
             {
@@ -192,16 +246,19 @@ internal static partial class TypeRenamer
 
                     var qualifier = Regex.Match(content[..match.Index], @"(?:[A-Za-z_][A-Za-z0-9_]*\.)*$").Value;
                     var arity = Arity(content[(match.Index + match.Length)..]);
-                    if (Find(qualifier + name, arity, Context(attribute), attribute) == id)
-                    {
-                        yield return new TextSpan(token.SpanStart + 1 + match.Index, match.Length);
-                    }
+                    yield return (new TextSpan(token.SpanStart + 1 + match.Index, match.Length), Find(qualifier + name, arity, Context(attribute), attribute));
                 }
             }
         }
 
         private string? Find(string written, int arity, TypeDecl? context, SyntaxNode node)
         {
+            if (written.Contains('`', StringComparison.Ordinal) && arity > 0)
+            {
+                // A generic qualifier (`O`1.I`) makes the resolver take the name as an id: the arity goes into the name.
+                (written, arity) = ($"{written}`{arity}", 0);
+            }
+
             var args = Enumerable.Range(0, arity).Select(_ => new TypeRef("object", [], false, 0, "object")).ToList();
             var reference = new TypeRef(written, args, false, 0, written);
             if (context is not null)
@@ -245,13 +302,20 @@ internal static partial class TypeRenamer
             return null;
         }
 
+        private readonly Dictionary<SyntaxNode, HashSet<string>> _locals = [];
+
         /// <summary>Parameters and locals declared in the member (or lambda) the node is in; scopes inside it are not told apart.</summary>
-        private static HashSet<string> Locals(SyntaxNode node)
+        private HashSet<string> Locals(SyntaxNode node)
         {
             var scope = node.Ancestors().FirstOrDefault(a => a is BaseMethodDeclarationSyntax or BasePropertyDeclarationSyntax or AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax);
             if (scope is null)
             {
                 return [];
+            }
+
+            if (_locals.TryGetValue(scope, out var cached))
+            {
+                return cached;
             }
 
             var names = new HashSet<string>(StringComparer.Ordinal);
@@ -272,6 +336,7 @@ internal static partial class TypeRenamer
                 }
             }
 
+            _locals[scope] = names;
             return names;
         }
 
@@ -312,6 +377,7 @@ internal static partial class TypeRenamer
 
         private static string? Dotted(SyntaxNode node) => node switch
         {
+            GenericNameSyntax g => $"{g.Identifier.ValueText}`{g.Arity}",
             SimpleNameSyntax s => s.Identifier.ValueText,
             QualifiedNameSyntax q => Dotted(q.Left) is { } l && Dotted(q.Right) is { } r ? $"{l}.{r}" : null,
             AliasQualifiedNameSyntax { Alias.Identifier.ValueText: "global" } a => Dotted(a.Name) is { } n ? "global::" + n : null,

@@ -1,6 +1,6 @@
 # Phase 13 — Adding and deleting types from the diagram
 
-> Code: `Csd.Core.Contracts`, `Csd.Core.Editing`, `packages/canvas` · Status: **planned** (2026-12-10)
+> Code: `Csd.Core.Contracts`, `Csd.Core.Editing`, `packages/canvas` · Status: **signed off** 2026-12-11 (released in v0.3.0)
 
 ## Goal
 

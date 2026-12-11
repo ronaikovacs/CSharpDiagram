@@ -71,12 +71,13 @@ internal static class AuthoringState
         TypeKind.Enum => [MemberSpecKind.Literal],
         TypeKind.Delegate => null,
         TypeKind.Interface => [MemberSpecKind.Property, MemberSpecKind.Method, MemberSpecKind.Event],
-        _ => [MemberSpecKind.Field, MemberSpecKind.Property, MemberSpecKind.Method, MemberSpecKind.Event],
+        _ when type.IsStatic => [MemberSpecKind.Field, MemberSpecKind.Property, MemberSpecKind.Method, MemberSpecKind.Event],
+        _ => [MemberSpecKind.Field, MemberSpecKind.Property, MemberSpecKind.Constructor, MemberSpecKind.Method, MemberSpecKind.Event],
     };
 
     /// <summary>
     /// The member as the member form shows it (diagram-contract 4.1); null where <c>editMember</c> / <c>deleteMember</c> do not apply:
-    /// synthesized members, record parameters, explicit interface implementations, partial members, constructors, operators and indexers (D-159, D-161).
+    /// synthesized members, record parameters, explicit interface implementations, partial members, static constructors, operators and indexers (D-159, D-161, D-184).
     /// </summary>
     public static MemberSpec? Spec(MemberDecl member, TypeDecl owner)
     {
@@ -87,6 +88,7 @@ internal static class AuthoringState
             MemberKind.Method => MemberSpecKind.Method,
             MemberKind.Event => MemberSpecKind.Event,
             MemberKind.EnumLiteral => MemberSpecKind.Literal,
+            MemberKind.Constructor when !member.IsStatic => MemberSpecKind.Constructor,
             _ => (MemberSpecKind?)null,
         };
         if (kind is not { } k || member.IsSynthesized || member.Name.Contains('.', StringComparison.Ordinal) || member.Modifiers.Contains("partial"))
@@ -96,7 +98,7 @@ internal static class AuthoringState
 
         var modifiers = member.Modifiers;
         // `abstract override` keeps override; interface members are implicitly abstract or virtual (D-162).
-        var modifier = owner.Kind == TypeKind.Interface ? null
+        var modifier = owner.Kind == TypeKind.Interface || k == MemberSpecKind.Constructor ? null
             : modifiers.Contains("override") ? MemberModifier.Override
             : modifiers.Contains("abstract") ? MemberModifier.Abstract
             : modifiers.Contains("virtual") ? MemberModifier.Virtual
@@ -105,13 +107,13 @@ internal static class AuthoringState
             k,
             member.Name,
             ToAccess(member.Visibility),
-            k == MemberSpecKind.Literal ? null : member.Type?.Text ?? "void",
+            k is MemberSpecKind.Literal or MemberSpecKind.Constructor ? null : member.Type?.Text ?? "void",
             k is MemberSpecKind.Field or MemberSpecKind.Property && member.Type is { } type ? Multiplicity(type) : null,
             member.IsStatic ? true : null,
             modifier,
             k == MemberSpecKind.Field && modifiers.Contains("readonly") ? true : null,
             k == MemberSpecKind.Property ? Accessors(member.Accessors) : null,
-            k == MemberSpecKind.Method ? [.. member.Parameters.Select(p => new ParameterSpec(p.Name, p.Type.Text))] : null);
+            k is MemberSpecKind.Method or MemberSpecKind.Constructor ? [.. member.Parameters.Select(p => new ParameterSpec(p.Name, p.Type.Text))] : null);
     }
 
     /// <summary>Type names declared or used in the file, sorted, for the member form's type picker (D-147).</summary>

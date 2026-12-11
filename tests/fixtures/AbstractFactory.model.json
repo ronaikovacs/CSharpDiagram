@@ -196,6 +196,7 @@
         "memberKinds": [
           "field",
           "property",
+          "constructor",
           "method",
           "event"
         ]
@@ -292,6 +293,7 @@
         "memberKinds": [
           "field",
           "property",
+          "constructor",
           "method",
           "event"
         ]
@@ -434,6 +436,7 @@
         "memberKinds": [
           "field",
           "property",
+          "constructor",
           "method",
           "event"
         ]
@@ -505,6 +508,7 @@
         "memberKinds": [
           "field",
           "property",
+          "constructor",
           "method",
           "event"
         ]
@@ -646,6 +650,7 @@
         "memberKinds": [
           "field",
           "property",
+          "constructor",
           "method",
           "event"
         ]
@@ -717,6 +722,7 @@
         "memberKinds": [
           "field",
           "property",
+          "constructor",
           "method",
           "event"
         ]
@@ -759,7 +765,18 @@
                     "character": 44
                   }
                 },
-                "access": "public"
+                "access": "public",
+                "spec": {
+                  "kind": "constructor",
+                  "name": "Application",
+                  "access": "public",
+                  "parameters": [
+                    {
+                      "name": "factory",
+                      "type": "IGuiFactory"
+                    }
+                  ]
+                }
               },
               {
                 "id": "Examples.AbstractFactory.Application::CreateUI()",
@@ -830,6 +847,7 @@
         "memberKinds": [
           "field",
           "property",
+          "constructor",
           "method",
           "event"
         ]
@@ -869,6 +887,7 @@
         "memberKinds": [
           "field",
           "property",
+          "constructor",
           "method",
           "event"
         ]
@@ -965,6 +984,7 @@
         "memberKinds": [
           "field",
           "property",
+          "constructor",
           "method",
           "event"
         ]

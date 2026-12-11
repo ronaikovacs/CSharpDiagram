@@ -66,6 +66,11 @@ public class GoldenEditTests
             Assert.Contains(m.Edges, e => e.Member == Application + "::Checkboxes" && e.Kind == EdgeKind.Aggregation)),
         ("editMember", new EditMemberEdit(Application + "::CreateUI()", new MemberSpec(MemberSpecKind.Method, "BuildUI", Access.Protected, "void", Modifier: MemberModifier.Virtual, Parameters: [])), m =>
             Assert.Contains(Box(m, Application).Compartments.SelectMany(c => c.Lines), l => l.Id == Application + "::BuildUI()")),
+        ("addMember constructor", new AddMemberEdit(Application, new MemberSpec(MemberSpecKind.Constructor, "Application", Access.Public, Parameters: [])), m =>
+            Assert.Contains(Box(m, Application).Compartments.SelectMany(c => c.Lines), l => l.Id == Application + "::Application()" && l.Spec?.Kind == MemberSpecKind.Constructor)),
+        ("editMember constructor", new EditMemberEdit(Application + "::Application(IGuiFactory)", new MemberSpec(MemberSpecKind.Constructor, "Application", Access.Protected,
+            Parameters: [new ParameterSpec("factory", "IGuiFactory"), new ParameterSpec("theme", "string")])), m =>
+            Assert.Contains(Box(m, Application).Compartments.SelectMany(c => c.Lines), l => l.Id == Application + "::Application(IGuiFactory,string)" && l.Access == Access.Protected)),
         ("deleteMember", new DeleteMemberEdit(Application + "::Paint()"), m =>
             Assert.DoesNotContain(Box(m, Application).Compartments.SelectMany(c => c.Lines), l => l.Id == Application + "::Paint()")),
         ("addBaseType", new AddBaseTypeEdit(Ns + "AppConfig", Ns + "IButton"), m =>

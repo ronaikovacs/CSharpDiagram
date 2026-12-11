@@ -28,7 +28,9 @@ internal static class AddMemberHandler
         var text = source.WithChanges(change).ToString();
         if (MemberWriter.HasNewDuplicate(type, text))
         {
-            throw EditFailure.Invalid($"'{type.Name}' already has a member '{spec.Name}' with this signature.");
+            throw EditFailure.Invalid(spec.Kind == MemberSpecKind.Constructor
+                ? $"'{type.Name}' already has a constructor with these parameter types."
+                : $"'{type.Name}' already has a member '{spec.Name}' with this signature.");
         }
 
         if (edit.EdgeKind is MemberEdgeKind.Aggregation or MemberEdgeKind.Composition)
@@ -41,7 +43,10 @@ internal static class AddMemberHandler
         return text;
     }
 
-    /// <summary>D-148: after the last member of the same kind in the first part, otherwise at the end of the body.</summary>
+    /// <summary>
+    /// D-148: after the last member of the same kind in the first part, otherwise at the end of the body.
+    /// A constructor with none before it goes before the first method (D-184).
+    /// </summary>
     private static TextChange Insert(TypeDeclarationSyntax part, string declaration, MemberSpecKind kind, SourceText source)
     {
         var newline = source.ToString().Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
@@ -54,9 +59,15 @@ internal static class AddMemberHandler
 
         var oneLine = Line(source, part.OpenBraceToken.SpanStart) == Line(source, part.CloseBraceToken.SpanStart);
         var sameKind = part.Members.LastOrDefault(m => KindOf(m) == kind);
+        var beforeMethod = sameKind is null && kind == MemberSpecKind.Constructor ? part.Members.FirstOrDefault(m => KindOf(m) == MemberSpecKind.Method) : null;
         if (oneLine)
         {
             // `class T { int A; }` stays on one line.
+            if (beforeMethod is not null)
+            {
+                return new TextChange(new TextSpan(beforeMethod.SpanStart, 0), declaration + " ");
+            }
+
             var at = sameKind?.Span.End ?? (part.Members.LastOrDefault()?.Span.End ?? part.OpenBraceToken.Span.End);
             return new TextChange(new TextSpan(at, 0), " " + declaration);
         }
@@ -66,6 +77,15 @@ internal static class AddMemberHandler
         if (sameKind is not null)
         {
             return new TextChange(new TextSpan(EndOfLine(source, sameKind.Span.End), 0), $"{newline}{memberIndent}{declaration}");
+        }
+
+        if (beforeMethod is not null)
+        {
+            // Above the method's doc comment and other comments directly above it.
+            var comment = beforeMethod.GetLeadingTrivia().FirstOrDefault(t => t.IsKind(SyntaxKind.SingleLineCommentTrivia) || t.IsKind(SyntaxKind.MultiLineCommentTrivia)
+                || t.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) || t.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia));
+            var methodLine = source.Lines.GetLineFromPosition(comment == default ? beforeMethod.SpanStart : comment.SpanStart);
+            return new TextChange(new TextSpan(methodLine.Start, 0), $"{memberIndent}{declaration}{newline}");
         }
 
         var lineStart = source.Lines[Line(source, part.CloseBraceToken.SpanStart)].Start;
@@ -111,6 +131,7 @@ internal static class AddMemberHandler
         PropertyDeclarationSyntax => MemberSpecKind.Property,
         EventFieldDeclarationSyntax or EventDeclarationSyntax => MemberSpecKind.Event,
         MethodDeclarationSyntax => MemberSpecKind.Method,
+        ConstructorDeclarationSyntax => MemberSpecKind.Constructor,
         _ => null,
     };
 

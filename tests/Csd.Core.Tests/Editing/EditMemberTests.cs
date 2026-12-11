@@ -126,7 +126,7 @@ public class EditMemberTests
 
     [Theory]
     [InlineData("record R(int X);", "S.R::X")]
-    [InlineData("class C { public C() { } }", "S.C::C()")]
+    [InlineData("class C { static C() { } }", "S.C::C()")]
     [InlineData("partial class C { public partial void M(); }", "S.C::M()")]
     public void MembersWithoutSpecAreRejected(string body, string member)
     {

@@ -53,7 +53,7 @@ Canvas:
   - *Delete Type* in the box menu.
   - *Remove Base Type* in the menu of a generalization or realization line.
 - **Palette bar:**
-  - A small bar at the top left of the canvas, with one button per kind: class, abstract class, static class, interface, struct, record, record struct, enum. Each button has an icon and a tooltip.
+  - A small bar at the top left of the canvas with buttons with visible text: *+ Class*, *+ Interface*, *+ Enum* and *+ Other*, which lists the remaining kinds (D-182, after the user's check on 2026-12-11; first built with eight icon buttons).
   - Clicking a kind enters placing mode: the cursor becomes a crosshair, the next click on the canvas places the box, and Escape or clicking the kind again cancels.
   - The click opens a small name popup at that point. The name defaults to the kind's label made unique (`Class1`, `Interface1`, …). OK sends `addType`, and the new box is selected.
   - The bar is hidden while the diagram is greyed (parse error).
@@ -66,6 +66,7 @@ Canvas:
 | D-177 | Types and generalization/realization lines are deletable (the user's choice, 2026-12-10). Removing a base by deleting its line replaces the *Later* item of phase 12. | Editing, Canvas |
 | D-178 | Deleting a type removes it from other types' base lists; members typed with it, and other text naming it, stay as written (the user's choice, 2026-12-10). | Editing |
 | D-179 | New boxes come from a palette bar: click a kind, click the canvas, name it in a popup (the user's choice, 2026-12-10). The declaration is `public`, empty, with `Position` at the click point. | Canvas, Editing |
+| D-182 | The palette has labelled buttons: class, interface, enum, and *Other* for the rest; see [phase 14](14-renaming-and-constructors.md). | Canvas |
 | D-180 | A new type goes after the last top-level type, in its namespace (file-scoped or block); with none, at the end of the file. `invalidEdit` for a name that is not a C# identifier (keywords, `@`) or that a non-generic type in that namespace already has; a name equal to a diagram attribute's gets `Csd.`-qualified attributes. | Editing |
 | D-181 | The contract changes are additive and the protocol stays 0.1. `NewTypeShape` adds `enum` to `TypeShape` without changing `setTypeKind`. | Contracts |
 

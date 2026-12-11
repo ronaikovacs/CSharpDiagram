@@ -3,7 +3,7 @@ id: T-0095
 type: task
 phase: 13-adding-types
 module: canvas
-status: review
+status: done
 priority: high
 depends-on: [T-0091, T-0094]
 ---

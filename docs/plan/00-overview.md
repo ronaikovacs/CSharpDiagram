@@ -1,6 +1,6 @@
 # Plan — Overview
 
-> Status: **Plan signed off 2026-12-05 (M0)** · Phase 02 Contracts signed off 2026-12-06 (M1) · Phases 03–07 signed off 2026-12-07 (M2) · Phase 08 VS Code extension signed off 2026-12-07 (M3) · Phase 09 Conversion signed off 2026-12-08 (M4) · Phase 10 Export signed off 2026-12-08 (M5, v1 release candidate; v0.1.1 released; v0.1.2 released 2026-12-08) · Phase 99 Maintenance in progress · Phase 11 signed off 2026-12-10 (M6; v0.2.0 released 2026-12-10) · Phase 12 signed off 2026-12-10 (M7; shipped in v0.2.0; fixes from its check in v0.2.1) · Phase 13 planned 2026-12-10 · Phases for v1 of the VS Code extension. Scope: [vision.md](../vision.md). Structure: [architecture.md](../architecture.md).
+> Status: **Plan signed off 2026-12-05 (M0)** · Phase 02 Contracts signed off 2026-12-06 (M1) · Phases 03–07 signed off 2026-12-07 (M2) · Phase 08 VS Code extension signed off 2026-12-07 (M3) · Phase 09 Conversion signed off 2026-12-08 (M4) · Phase 10 Export signed off 2026-12-08 (M5, v1 release candidate; v0.1.1 released; v0.1.2 released 2026-12-08) · Phase 99 Maintenance in progress · Phase 11 signed off 2026-12-10 (M6; v0.2.0 released 2026-12-10) · Phase 12 signed off 2026-12-10 (M7; shipped in v0.2.0; fixes from its check in v0.2.1) · Phase 13 planned 2026-12-10 · Phase 14 planned 2026-12-11 (one release with 13) · Phases for v1 of the VS Code extension. Scope: [vision.md](../vision.md). Structure: [architecture.md](../architecture.md).
 
 ## Phases
 
@@ -19,6 +19,7 @@
 | 11 | Editing settings from the diagram | [11-diagram-authoring.md](11-diagram-authoring.md) | 10, v0.1.2 | M6 Everyday settings editable from the diagram |
 | 12 | Adding, editing and deleting members | [12-adding-members.md](12-adding-members.md) | 11 | M7 Members added and changed from the diagram |
 | 13 | Adding and deleting types | [13-adding-types.md](13-adding-types.md) | 12 | M8 A diagram built from an empty file |
+| 14 | Renaming types, constructors, association arrows | [14-renaming-and-constructors.md](14-renaming-and-constructors.md) | 13 | M8 (released with 13) |
 | 99 | Maintenance | [99-maintenance.md](99-maintenance.md) | M5 | |
 
 Order follows dependencies and risk: the contract first (everything depends on it), then the engine pipeline in data-flow order, with the canvas built in parallel against fixtures. Conversion and Export come last because the editor is usable without them. Each of them adds its own Service method, JSON-RPC method and VS Code command on top of phases 06 and 08.

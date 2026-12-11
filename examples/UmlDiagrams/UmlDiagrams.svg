@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg class="csd-diagram" viewBox="0 0 1270.6 1338" width="1270.6" height="1338" font-family="Consolas, 'Cascadia Mono', monospace" font-size="11" xmlns="http://www.w3.org/2000/svg">
+  <title>UML 2.5 diagram types</title>
+  <defs>
+    <marker id="csd-triangle" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M0,0 L12,6 L0,12 z" class="csd-marker-hollow" />
+    </marker>
+    <marker id="csd-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10" class="csd-marker-open" />
+    </marker>
+    <marker id="csd-diamond" viewBox="0 0 16 10" refX="16" refY="5" markerWidth="16" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M0,5 L8,0 L16,5 L8,10 z" class="csd-marker-hollow" />
+    </marker>
+    <marker id="csd-diamond-filled" viewBox="0 0 16 10" refX="16" refY="5" markerWidth="16" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M0,5 L8,0 L16,5 L8,10 z" class="csd-marker-filled" />
+    </marker>
+    <marker id="csd-nesting" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <g>
+        <circle cx="6" cy="6" r="5.5" class="csd-marker-hollow" />
+        <path d="M0.5,6 H11.5 M6,0.5 V11.5" class="csd-marker-open" />
+      </g>
+    </marker>
+    <style><![CDATA[
+.csd-diagram text { fill: #222222; white-space: pre; }
+.csd-box-shape { fill: #ffffff; stroke: #444444; stroke-width: 1; }
+.csd-separator { stroke: #444444; stroke-width: 1; }
+.csd-name { font-weight: bold; }
+.csd-diagram .csd-stereotype { fill: #666666; }
+.csd-filled text { fill: #222222; }
+.csd-diagram .csd-filled .csd-stereotype { fill: #555555; }
+.csd-italic { font-style: italic; }
+.csd-underline { text-decoration: underline; }
+.csd-line { fill: none; stroke: #444444; stroke-width: 1; }
+.csd-dashed { stroke-dasharray: 6 4; }
+.csd-marker-hollow { fill: #ffffff; stroke: #444444; stroke-width: 1; }
+.csd-marker-filled { fill: #444444; stroke: #444444; stroke-width: 1; }
+.csd-marker-open { fill: none; stroke: #444444; stroke-width: 1; }
+.csd-qualifier { fill: #ffffff; stroke: #444444; }
+.csd-label { font-size: 0.95em; }
+.csd-note-shape { fill: #fff8c4; stroke: #a89a3c; }
+.csd-note-connector { fill: none; stroke: #a89a3c; stroke-dasharray: 3 3; }
+]]></style>
+  </defs>
+  <rect x="0" y="0" width="1270.6" height="1338" class="csd-background" fill="#ffffff" />
+  <g class="csd-content">
+    <g class="csd-edges">
+      <g class="csd-edge csd-edge-generalization">
+        <path d="M187.825,220 L187.825,140 L475.725,140 L475.725,128" class="csd-line" marker-end="url(#csd-triangle)" />
+      </g>
+      <g class="csd-edge csd-edge-generalization">
+        <path d="M160,372 L120,372 L120,268" class="csd-line" marker-end="url(#csd-triangle)" />
+      </g>
+      <g class="csd-edge csd-edge-generalization">
+        <path d="M160,502 L120,502 L120,268" class="csd-line" marker-end="url(#csd-triangle)" />
+      </g>
+      <g class="csd-edge csd-edge-generalization">
+        <path d="M160,624 L120,624 L120,268" class="csd-line" marker-end="url(#csd-triangle)" />
+      </g>
+      <g class="csd-edge csd-edge-generalization">
+        <path d="M160,762 L120,762 L120,268" class="csd-line" marker-end="url(#csd-triangle)" />
+      </g>
+      <g class="csd-edge csd-edge-generalization">
+        <path d="M160,892 L120,892 L120,268" class="csd-line" marker-end="url(#csd-triangle)" />
+      </g>
+      <g class="csd-edge csd-edge-generalization">
+        <path d="M160,1022 L120,1022 L120,268" class="csd-line" marker-end="url(#csd-triangle)" />
+      </g>
+      <g class="csd-edge csd-edge-generalization">
+        <path d="M160,1144 L120,1144 L120,268" class="csd-line" marker-end="url(#csd-triangle)" />
+      </g>
+      <g class="csd-edge csd-edge-generalization">
+        <path d="M824.8,220 L824.8,140 L475.725,140 L475.725,128" class="csd-line" marker-end="url(#csd-triangle)" />
+      </g>
+      <g class="csd-edge csd-edge-generalization">
+        <path d="M800,372 L760,372 L760,268" class="csd-line" marker-end="url(#csd-triangle)" />
+      </g>
+      <g class="csd-edge csd-edge-generalization">
+        <path d="M800,502 L760,502 L760,268" class="csd-line" marker-end="url(#csd-triangle)" />
+      </g>
+      <g class="csd-edge csd-edge-generalization">
+        <path d="M800,632 L760,632 L760,268" class="csd-line" marker-end="url(#csd-triangle)" />
+      </g>
+      <g class="csd-edge csd-edge-generalization">
+        <path d="M800,746 L760,746 L760,268" class="csd-line" marker-end="url(#csd-triangle)" />
+      </g>
+      <g class="csd-edge csd-edge-generalization">
+        <path d="M920,884 L880,884 L880,782" class="csd-line" marker-end="url(#csd-triangle)" />
+      </g>
+      <g class="csd-edge csd-edge-generalization">
+        <path d="M920,1014 L880,1014 L880,782" class="csd-line" marker-end="url(#csd-triangle)" />
+      </g>
+      <g class="csd-edge csd-edge-generalization">
+        <path d="M920,1144 L880,1144 L880,782" class="csd-line" marker-end="url(#csd-triangle)" />
+      </g>
+      <g class="csd-edge csd-edge-generalization">
+        <path d="M920,1274 L880,1274 L880,782" class="csd-line" marker-end="url(#csd-triangle)" />
+      </g>
+    </g>
+    <g class="csd-boxes">
+      <g class="csd-box csd-kind-class">
+        <title>Any UML diagram: a view of part of a model.</title>
+        <rect x="380" y="40" width="191.45" height="88" class="csd-box-shape" />
+        <text x="475.725" y="55.85" text-anchor="middle" class="csd-name csd-italic">Diagram</text>
+        <line x1="380" y1="64" x2="571.45" y2="64" class="csd-separator" />
+        <text x="388" y="80" class="csd-member">+ Name : string</text>
+        <text x="388" y="96" class="csd-member csd-italic">+ Purpose : string {readOnly}<title>The question the diagram answers.</title></text>
+        <line x1="380" y1="104" x2="571.45" y2="104" class="csd-separator" />
+        <text x="388" y="120" class="csd-member"># Diagram(name : string)</text>
+      </g>
+      <g class="csd-box csd-kind-class">
+        <title>Shows what the system is made of, independent of time.</title>
+        <rect x="80" y="220" width="215.65" height="48" class="csd-box-shape" />
+        <text x="187.825" y="235.85" text-anchor="middle" class="csd-name csd-italic">StructureDiagram</text>
+        <line x1="80" y1="244" x2="295.65" y2="244" class="csd-separator" />
+        <text x="88" y="260" class="csd-member"># StructureDiagram(name : string)</text>
+      </g>
+      <g class="csd-box csd-kind-class">
+        <rect x="160" y="320" width="312.45" height="104" class="csd-box-shape" />
+        <text x="316.225" y="335.85" text-anchor="middle" class="csd-name">ClassDiagram</text>
+        <line x1="160" y1="344" x2="472.45" y2="344" class="csd-separator" />
+        <text x="168" y="360" class="csd-member">+ Classes : IReadOnlyList&lt;string&gt; {readOnly}</text>
+        <text x="168" y="376" class="csd-member">+ Associations : IReadOnlyList&lt;string&gt; {readOnly}</text>
+        <text x="168" y="392" class="csd-member">+ Purpose : string {readOnly}</text>
+        <line x1="160" y1="400" x2="472.45" y2="400" class="csd-separator" />
+        <text x="168" y="416" class="csd-member">+ ClassDiagram(name : string)</text>
+      </g>
+      <g class="csd-box csd-kind-class">
+        <rect x="160" y="450" width="294.3" height="104" class="csd-box-shape" />
+        <text x="307.15" y="465.85" text-anchor="middle" class="csd-name">ObjectDiagram</text>
+        <line x1="160" y1="474" x2="454.3" y2="474" class="csd-separator" />
+        <text x="168" y="490" class="csd-member">+ Instances : IReadOnlyList&lt;string&gt; {readOnly}</text>
+        <text x="168" y="506" class="csd-member">+ Links : IReadOnlyList&lt;string&gt; {readOnly}</text>
+        <text x="168" y="522" class="csd-member">+ Purpose : string {readOnly}</text>
+        <line x1="160" y1="530" x2="454.3" y2="530" class="csd-separator" />
+        <text x="168" y="546" class="csd-member">+ ObjectDiagram(name : string)</text>
+      </g>
+      <g class="csd-box csd-kind-class">
+        <rect x="160" y="580" width="288.25" height="88" class="csd-box-shape" />
+        <text x="304.125" y="595.85" text-anchor="middle" class="csd-name">PackageDiagram</text>
+        <line x1="160" y1="604" x2="448.25" y2="604" class="csd-separator" />
+        <text x="168" y="620" class="csd-member">+ Packages : IReadOnlyList&lt;string&gt; {readOnly}</text>
+        <text x="168" y="636" class="csd-member">+ Purpose : string {readOnly}</text>
+        <line x1="160" y1="644" x2="448.25" y2="644" class="csd-separator" />
+        <text x="168" y="660" class="csd-member">+ PackageDiagram(name : string)</text>
+      </g>
+      <g class="csd-box csd-kind-class">
+        <rect x="160" y="710" width="300.35" height="104" class="csd-box-shape" />
+        <text x="310.175" y="725.85" text-anchor="middle" class="csd-name">ComponentDiagram</text>
+        <line x1="160" y1="734" x2="460.35" y2="734" class="csd-separator" />
+        <text x="168" y="750" class="csd-member">+ Components : IReadOnlyList&lt;string&gt; {readOnly}</text>
+        <text x="168" y="766" class="csd-member">+ Interfaces : IReadOnlyList&lt;string&gt; {readOnly}</text>
+        <text x="168" y="782" class="csd-member">+ Purpose : string {readOnly}</text>
+        <line x1="160" y1="790" x2="460.35" y2="790" class="csd-separator" />
+        <text x="168" y="806" class="csd-member">+ ComponentDiagram(name : string)</text>
+      </g>
+      <g class="csd-box csd-kind-class">
+        <rect x="160" y="840" width="270.1" height="104" class="csd-box-shape" />
+        <text x="295.05" y="855.85" text-anchor="middle" class="csd-name">CompositeStructureDiagram</text>
+        <line x1="160" y1="864" x2="430.1" y2="864" class="csd-separator" />
+        <text x="168" y="880" class="csd-member">+ Parts : IReadOnlyList&lt;string&gt; {readOnly}</text>
+        <text x="168" y="896" class="csd-member">+ Ports : IReadOnlyList&lt;string&gt; {readOnly}</text>
+        <text x="168" y="912" class="csd-member">+ Purpose : string {readOnly}</text>
+        <line x1="160" y1="920" x2="430.1" y2="920" class="csd-separator" />
+        <text x="168" y="936" class="csd-member">+ CompositeStructureDiagram(name : string)</text>
+      </g>
+      <g class="csd-box csd-kind-class">
+        <rect x="160" y="970" width="294.3" height="104" class="csd-box-shape" />
+        <text x="307.15" y="985.85" text-anchor="middle" class="csd-name">DeploymentDiagram</text>
+        <line x1="160" y1="994" x2="454.3" y2="994" class="csd-separator" />
+        <text x="168" y="1010" class="csd-member">+ Nodes : IReadOnlyList&lt;string&gt; {readOnly}</text>
+        <text x="168" y="1026" class="csd-member">+ Artifacts : IReadOnlyList&lt;string&gt; {readOnly}</text>
+        <text x="168" y="1042" class="csd-member">+ Purpose : string {readOnly}</text>
+        <line x1="160" y1="1050" x2="454.3" y2="1050" class="csd-separator" />
+        <text x="168" y="1066" class="csd-member">+ DeploymentDiagram(name : string)</text>
+      </g>
+      <g class="csd-box csd-kind-class">
+        <rect x="160" y="1100" width="306.4" height="88" class="csd-box-shape" />
+        <text x="313.2" y="1115.85" text-anchor="middle" class="csd-name">ProfileDiagram</text>
+        <line x1="160" y1="1124" x2="466.4" y2="1124" class="csd-separator" />
+        <text x="168" y="1140" class="csd-member">+ Stereotypes : IReadOnlyList&lt;string&gt; {readOnly}</text>
+        <text x="168" y="1156" class="csd-member">+ Purpose : string {readOnly}</text>
+        <line x1="160" y1="1164" x2="466.4" y2="1164" class="csd-separator" />
+        <text x="168" y="1180" class="csd-member">+ ProfileDiagram(name : string)</text>
+      </g>
+      <g class="csd-box csd-kind-class">
+        <title>Shows how the system behaves: what happens, in which order, in response to what.</title>
+        <rect x="720" y="220" width="209.6" height="48" class="csd-box-shape" />
+        <text x="824.8" y="235.85" text-anchor="middle" class="csd-name csd-italic">BehaviorDiagram</text>
+        <line x1="720" y1="244" x2="929.6" y2="244" class="csd-separator" />
+        <text x="728" y="260" class="csd-member"># BehaviorDiagram(name : string)</text>
+      </g>
+      <g class="csd-box csd-kind-class">
+        <rect x="800" y="320" width="288.25" height="104" class="csd-box-shape" />
+        <text x="944.125" y="335.85" text-anchor="middle" class="csd-name">UseCaseDiagram</text>
+        <line x1="800" y1="344" x2="1088.25" y2="344" class="csd-separator" />
+        <text x="808" y="360" class="csd-member">+ Actors : IReadOnlyList&lt;string&gt; {readOnly}</text>
+        <text x="808" y="376" class="csd-member">+ UseCases : IReadOnlyList&lt;string&gt; {readOnly}</text>
+        <text x="808" y="392" class="csd-member">+ Purpose : string {readOnly}</text>
+        <line x1="800" y1="400" x2="1088.25" y2="400" class="csd-separator" />
+        <text x="808" y="416" class="csd-member">+ UseCaseDiagram(name : string)</text>
+      </g>
+      <g class="csd-box csd-kind-class">
+        <rect x="800" y="450" width="294.3" height="104" class="csd-box-shape" />
+        <text x="947.15" y="465.85" text-anchor="middle" class="csd-name">ActivityDiagram</text>
+        <line x1="800" y1="474" x2="1094.3" y2="474" class="csd-separator" />
+        <text x="808" y="490" class="csd-member">+ Actions : IReadOnlyList&lt;string&gt; {readOnly}</text>
+        <text x="808" y="506" class="csd-member">+ Swimlanes : IReadOnlyList&lt;string&gt; {readOnly}</text>
+        <text x="808" y="522" class="csd-member">+ Purpose : string {readOnly}</text>
+        <line x1="800" y1="530" x2="1094.3" y2="530" class="csd-separator" />
+        <text x="808" y="546" class="csd-member">+ ActivityDiagram(name : string)</text>
+      </g>
+      <g class="csd-box csd-kind-class">
+        <rect x="800" y="580" width="306.4" height="104" class="csd-box-shape" />
+        <text x="953.2" y="595.85" text-anchor="middle" class="csd-name">StateMachineDiagram</text>
+        <line x1="800" y1="604" x2="1106.4" y2="604" class="csd-separator" />
+        <text x="808" y="620" class="csd-member">+ States : IReadOnlyList&lt;string&gt; {readOnly}</text>
+        <text x="808" y="636" class="csd-member">+ Transitions : IReadOnlyList&lt;string&gt; {readOnly}</text>
+        <text x="808" y="652" class="csd-member">+ Purpose : string {readOnly}</text>
+        <line x1="800" y1="660" x2="1106.4" y2="660" class="csd-separator" />
+        <text x="808" y="676" class="csd-member">+ StateMachineDiagram(name : string)</text>
+      </g>
+      <g class="csd-box csd-kind-class">
+        <title>A behavior diagram that shows how participants work together by exchanging messages.</title>
+        <rect x="800" y="710" width="294.3" height="72" class="csd-box-shape" />
+        <text x="947.15" y="725.85" text-anchor="middle" class="csd-name csd-italic">InteractionDiagram</text>
+        <line x1="800" y1="734" x2="1094.3" y2="734" class="csd-separator" />
+        <text x="808" y="750" class="csd-member">+ Lifelines : IReadOnlyList&lt;string&gt; {readOnly}</text>
+        <line x1="800" y1="758" x2="1094.3" y2="758" class="csd-separator" />
+        <text x="808" y="774" class="csd-member"># InteractionDiagram(name : string)</text>
+      </g>
+      <g class="csd-box csd-kind-class">
+        <rect x="920" y="840" width="288.25" height="88" class="csd-box-shape" />
+        <text x="1064.125" y="855.85" text-anchor="middle" class="csd-name">SequenceDiagram</text>
+        <line x1="920" y1="864" x2="1208.25" y2="864" class="csd-separator" />
+        <text x="928" y="880" class="csd-member">+ Messages : IReadOnlyList&lt;string&gt; {readOnly}</text>
+        <text x="928" y="896" class="csd-member">+ Purpose : string {readOnly}</text>
+        <line x1="920" y1="904" x2="1208.25" y2="904" class="csd-separator" />
+        <text x="928" y="920" class="csd-member">+ SequenceDiagram(name : string)</text>
+      </g>
+      <g class="csd-box csd-kind-class">
+        <rect x="920" y="970" width="270.1" height="88" class="csd-box-shape" />
+        <text x="1055.05" y="985.85" text-anchor="middle" class="csd-name">CommunicationDiagram</text>
+        <line x1="920" y1="994" x2="1190.1" y2="994" class="csd-separator" />
+        <text x="928" y="1010" class="csd-member">+ Links : IReadOnlyList&lt;string&gt; {readOnly}</text>
+        <text x="928" y="1026" class="csd-member">+ Purpose : string {readOnly}</text>
+        <line x1="920" y1="1034" x2="1190.1" y2="1034" class="csd-separator" />
+        <text x="928" y="1050" class="csd-member">+ CommunicationDiagram(name : string)</text>
+      </g>
+      <g class="csd-box csd-kind-class">
+        <rect x="920" y="1100" width="330.6" height="88" class="csd-box-shape" />
+        <text x="1085.3" y="1115.85" text-anchor="middle" class="csd-name">TimingDiagram</text>
+        <line x1="920" y1="1124" x2="1250.6" y2="1124" class="csd-separator" />
+        <text x="928" y="1140" class="csd-member">+ TimeConstraints : IReadOnlyList&lt;string&gt; {readOnly}</text>
+        <text x="928" y="1156" class="csd-member">+ Purpose : string {readOnly}</text>
+        <line x1="920" y1="1164" x2="1250.6" y2="1164" class="csd-separator" />
+        <text x="928" y="1180" class="csd-member">+ TimingDiagram(name : string)</text>
+      </g>
+      <g class="csd-box csd-kind-class">
+        <rect x="920" y="1230" width="312.45" height="88" class="csd-box-shape" />
+        <text x="1076.225" y="1245.85" text-anchor="middle" class="csd-name">InteractionOverviewDiagram</text>
+        <line x1="920" y1="1254" x2="1232.45" y2="1254" class="csd-separator" />
+        <text x="928" y="1270" class="csd-member">+ Interactions : IReadOnlyList&lt;string&gt; {readOnly}</text>
+        <text x="928" y="1286" class="csd-member">+ Purpose : string {readOnly}</text>
+        <line x1="920" y1="1294" x2="1232.45" y2="1294" class="csd-separator" />
+        <text x="928" y="1310" class="csd-member">+ InteractionOverviewDiagram(name : string)</text>
+      </g>
+    </g>
+    <g class="csd-notes">
+      <g class="csd-note">
+        <path d="M700,40 H980.25 L988.25,48 V96 H700 Z M980.25,40 V48 H988.25" class="csd-note-shape" />
+        <text x="708" y="55.85" class="csd-note-text">UML 2.5 has 14 diagram types in two families.</text>
+        <text x="708" y="71.85" class="csd-note-text">Abstract classes (italic) are categories;</text>
+        <text x="708" y="87.85" class="csd-note-text">the others are the diagrams you draw.</text>
+      </g>
+    </g>
+  </g>
+</svg>

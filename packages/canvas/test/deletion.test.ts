@@ -41,9 +41,13 @@ describe("deletionFor (D-176)", () => {
   });
 
   it("undeletable items are ignored", () => {
-    expect(del(`dependency:${NS}IGuiFactory->IButton`, `${NS}Application::Application(IGuiFactory)`)).toBeUndefined();
+    expect(del(`dependency:${NS}IGuiFactory->IButton`)).toBeUndefined();
     expect(del()).toBeUndefined();
     expect(del(`dependency:${NS}IGuiFactory->IButton`, `${NS}AppConfig`)).toEqual({ kind: "deleteType", box: `${NS}AppConfig` });
+  });
+
+  it("instance constructors have a spec and can be deleted (D-184)", () => {
+    expect(del(`dependency:${NS}IGuiFactory->IButton`, `${NS}Application::Application(IGuiFactory)`)).toEqual({ kind: "deleteMember", member: `${NS}Application::Application(IGuiFactory)` });
   });
 
   it("a member selected as a line and as an edge is deleted once", () => {

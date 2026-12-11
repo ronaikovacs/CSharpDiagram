@@ -24,6 +24,14 @@ describe("member popup (T-0077)", () => {
     expect(memberFormOf({ ...edge, labels: [label("multiplicity", "1..*")] }).multiplicity).toBeUndefined();
   });
 
+  it("without a multiplicity label, the spec's multiplicity is the current one (D-186: a derived 1 is not drawn)", () => {
+    const spec = { kind: "field" as const, name: "_peer", access: "private" as const, type: "B", multiplicity: "one" as const };
+    const noLabel = { ...edge, labels: [label("roleName", "- _peer")], spec };
+    expect(memberFormOf(noLabel).multiplicity).toBe("one");
+    expect(memberEdit(noLabel, { name: "_peer", multiplicity: "one" })).toBeUndefined();
+    expect(memberEdit(noLabel, { name: "_peer", multiplicity: "many" })).toEqual({ kind: "setMultiplicity", member: "S.A::_peer", multiplicity: "many" });
+  });
+
   it("sends nothing when nothing changed", () => {
     expect(memberEdit(edge, { name: " _peer ", multiplicity: "zeroOrOne" })).toBeUndefined();
   });

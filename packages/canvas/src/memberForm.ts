@@ -13,11 +13,16 @@ export interface MemberForm {
   multiplicity: Multiplicity | undefined;
 }
 
-/** The member's name (from its id, D-108: the name is primary) and the multiplicity the edge shows. */
+/**
+ * The member's name (from its id, D-108: the name is primary) and the multiplicity the edge shows; without a multiplicity
+ * label (a derived 1 is not drawn, D-186) the one in the member's spec.
+ */
 export function memberFormOf(edge: Edge): MemberForm {
   const member = edge.member ?? "";
   const text = edge.labels.find((l) => l.role === "multiplicity")?.text;
-  const multiplicity = text === "1" ? "one" : text === "0..1" ? "zeroOrOne" : text === "*" || text === "0..*" ? "many" : undefined;
+  const multiplicity =
+    text === undefined ? edge.spec?.multiplicity
+    : text === "1" ? "one" : text === "0..1" ? "zeroOrOne" : text === "*" || text === "0..*" ? "many" : undefined;
   return { name: member.slice(member.indexOf("::") + 2), multiplicity };
 }
 

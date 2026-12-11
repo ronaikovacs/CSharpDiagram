@@ -1266,17 +1266,6 @@
             "anchor": "start",
             "underline": false,
             "moved": true
-          },
-          {
-            "role": "multiplicity",
-            "text": "1",
-            "position": {
-              "x": 514,
-              "y": 74
-            },
-            "anchor": "end",
-            "underline": false,
-            "moved": false
           }
         ],
         "member": "Examples.AbstractFactory.Application::_factory",

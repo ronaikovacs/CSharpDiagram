@@ -63,9 +63,8 @@
         <path d="M1141.275,540 L1141.275,456 L1057.785,456 L1057.785,444" class="csd-line csd-dashed" marker-end="url(#csd-triangle)" />
       </g>
       <g class="csd-edge csd-edge-association">
-        <path d="M300,93.28 L508,93.28 L508,80 L520,80" class="csd-line" />
+        <path d="M300,93.28 L508,93.28 L508,80 L520,80" class="csd-line" marker-end="url(#csd-arrow)" />
         <text x="396.64" y="81.28" text-anchor="start" class="csd-label">factory</text>
-        <text x="514" y="74" text-anchor="end" class="csd-label">1</text>
       </g>
       <g class="csd-edge csd-edge-aggregation">
         <path d="M170,40 L170,20 L930,20 L1041.275,20 L1041.275,40" class="csd-line" marker-start="url(#csd-diamond)" />

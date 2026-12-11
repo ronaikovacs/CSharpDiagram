@@ -1,7 +1,10 @@
 # CSD documentation
 
+**Using CSD?** Start with the [user guide](guide/Home.md): installation, a first diagram, the editor and the file format, for readers.
+
 | Document | Contents |
 |---|---|
+| [guide/](guide/Home.md) | User guide: install, use, learn the `.csd` format |
 | [vision.md](vision.md) | Purpose, users, v1 functions, non-goals, glossary |
 | [csd-syntax.md](csd-syntax.md) | The `.csd` file format (version 0.1) |
 | [diagram-contract.md](diagram-contract.md) | Messages between engine, canvas and host (protocol 0.1) |

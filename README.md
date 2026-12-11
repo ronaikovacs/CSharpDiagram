@@ -2,7 +2,7 @@
 
 UML class diagrams written as C#. A `.csd` file holds C# type declarations plus layout attributes; the VS Code extension opens it as a drag-and-drop diagram.
 
-Status: planning. Start with [docs/README.md](docs/README.md).
+**[User guide](docs/guide/Home.md)**: install the extension, make a first diagram, learn the format. Developer docs: [docs/README.md](docs/README.md).
 
 ## Build
 

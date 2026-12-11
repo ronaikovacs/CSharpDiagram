@@ -1,0 +1,54 @@
+# Code and Diagrams
+
+CSD can start a diagram from your existing C# code and keep it in step later. Your `.cs` files are only read, never changed.
+
+| Command | Where | What it does |
+|---|---|---|
+| **Create .csd** | right-click a `.cs` file or folder in the Explorer | makes a new diagram from that code |
+| **Add to Diagram** | right-click `.cs` files or folders in the Explorer | adds their types to the diagram you have open |
+| **Update from Code** | editor title bar of a diagram | refreshes the diagram from the code, keeping your layout |
+| **Open as Code** | editor title bar of a diagram | shows the `.csd` as text |
+| **Reveal in Diagram** | right-click in the text of a `.csd` | goes back to the diagram |
+| **Export as SVG** | editor title bar of a diagram | saves a picture |
+
+All commands are also in the Command Palette (`Ctrl+Shift+P`) under **CSD:**.
+
+## Make a diagram from code
+
+1. In the Explorer, right-click a `.cs` file or a folder → **Create .csd**.
+2. Choose where to save the `.csd` (it suggests the same folder and name).
+3. The diagram opens. Boxes are placed in a grid; drag them where you want.
+
+What CSD keeps and drops:
+
+| Kept | Dropped |
+|---|---|
+| types, members, signatures | method and property bodies |
+| XML doc comments (shown as tooltips) | field initializers (`const` values stay) |
+| generics and constraints | real attributes like `[Obsolete]` |
+| nested types | static constructors, finalizers |
+
+Records are written out: `record OrderLine(Product Product, int Quantity)` becomes a record with two `{ get; init; }` properties and a constructor, so you can put attributes on each property.
+
+## Choose which types are in the diagram
+
+Big folders give big diagrams. Two ways to trim:
+
+- **Hide** boxes you don't need (right-click → **Hide**). They stay in the file.
+- Set **Include** / **Exclude** patterns in **Diagram Settings…**, e.g. include `Shop.Orders.*`, exclude `Shop.Orders.Internal.*`. **Update from Code** then brings in only those.
+
+## Keep the diagram up to date
+
+When the code changes, click **Update from Code**. CSD reads the code again and:
+
+- keeps positions, routes, notes and colours of everything it finds again;
+- adds new types and members (new boxes are placed in a free spot);
+- removes what is gone from the code.
+
+Types are matched by their full name, members by name and parameter types. **A rename in the code looks like "removed + added"**, so the renamed box loses its layout and is placed again.
+
+## Edit the text directly
+
+The `.csd` is plain C#, so you can always edit it by hand: **Open as Code**, type, switch back. The diagram follows the text. Problems (like a typo in an attribute) show in VS Code's **Problems** panel.
+
+To learn the format, read [CSD Files Explained](CSD-Files-Explained.md).

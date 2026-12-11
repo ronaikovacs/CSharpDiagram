@@ -16,7 +16,8 @@ internal static class MemberWriter
         TypeKind.Enum => kind == MemberSpecKind.Literal,
         TypeKind.Delegate => false,
         TypeKind.Interface => kind is MemberSpecKind.Property or MemberSpecKind.Method or MemberSpecKind.Event,
-        _ => kind is not MemberSpecKind.Literal,
+        // Constructors are accepted from T-0100 on (D-184); until then they are not in memberKinds either.
+        _ => kind is not (MemberSpecKind.Literal or MemberSpecKind.Constructor),
     };
 
     /// <summary>Rejects a spec the type cannot take; <paramref name="self"/> is the edited member, whose own name does not clash.</summary>

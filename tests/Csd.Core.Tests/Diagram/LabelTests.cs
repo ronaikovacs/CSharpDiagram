@@ -21,8 +21,9 @@ public class LabelTests
 
         Assert.Equal(
             [
-                new EdgeLabel(LabelRole.RoleName, "- _lines", new Point(end.X - 6, end.Y + M.LineHeight), TextAnchor.End, false, false),
-                new EdgeLabel(LabelRole.Multiplicity, "*", new Point(end.X - 6, end.Y - 6), TextAnchor.End, false, false),
+                // Past the association's arrow head (10 long, D-185).
+                new EdgeLabel(LabelRole.RoleName, "- _lines", new Point(end.X - 16, end.Y + M.LineHeight), TextAnchor.End, false, false),
+                new EdgeLabel(LabelRole.Multiplicity, "*", new Point(end.X - 16, end.Y - 6), TextAnchor.End, false, false),
             ],
             edge.Labels);
     }
@@ -33,7 +34,31 @@ public class LabelTests
         var edge = EdgeOf("[Position(500, 100)] class T { [From(Side.Left), To(Side.Right)] public L L { get; } } [Position(100, 100)] class L {}");
         var end = edge.Points[^1];
 
-        Assert.All(edge.Labels, l => Assert.Equal((TextAnchor.Start, end.X + 6), (l.Anchor, l.Position.X)));
+        Assert.All(edge.Labels, l => Assert.Equal((TextAnchor.Start, end.X + 16), (l.Anchor, l.Position.X)));
+    }
+
+    [Fact]
+    public void TheOwnerEndIsNotShifted()
+    {
+        var edge = EdgeOf("[Position(100, 100)] class T { [Association(\"*\", \"0..1\"), From(Side.Right), To(Side.Left)] public List<L> L { get; } } [Position(500, 100)] class L {}");
+
+        Assert.Equal(edge.Points[0].X + 6, edge.Labels.Single(l => l.Role == LabelRole.OwnerMultiplicity).Position.X);
+    }
+
+    [Fact]
+    public void WithoutAnArrowHeadLabelsStayAtTheBorder()
+    {
+        var edge = EdgeOf("[Position(100, 100)] class T { [Composition, From(Side.Right), To(Side.Left)] public List<L> L { get; } } [Position(500, 100)] class L {}");
+
+        Assert.All(edge.Labels, l => Assert.Equal(edge.Points[^1].X - 6, l.Position.X));
+    }
+
+    [Fact]
+    public void ADerivedOneIsNotShownAnExplicitOneIs()
+    {
+        // D-186.
+        Assert.DoesNotContain(EdgeOf("class T { public L L { get; } } class L {}").Labels, l => l.Role == LabelRole.Multiplicity);
+        Assert.Contains(EdgeOf("class T { [Aggregation(\"1\")] public L L { get; } } class L {}").Labels, l => l.Role == LabelRole.Multiplicity && l.Text == "1");
     }
 
     [Fact]
@@ -41,11 +66,11 @@ public class LabelTests
     {
         var down = EdgeOf("[Position(100, 100)] class T { [From(Side.Bottom), To(Side.Top)] public L? L { get; } } [Position(100, 400)] class L {}");
         var end = down.Points[^1];
-        Assert.Equal(new Point(end.X - 6, end.Y - 6), down.Labels[0].Position);
-        Assert.Equal((TextAnchor.Start, new Point(end.X + 6, end.Y - 6), "0..1"), (down.Labels[1].Anchor, down.Labels[1].Position, down.Labels[1].Text));
+        Assert.Equal(new Point(end.X - 6, end.Y - 16), down.Labels[0].Position);
+        Assert.Equal((TextAnchor.Start, new Point(end.X + 6, end.Y - 16), "0..1"), (down.Labels[1].Anchor, down.Labels[1].Position, down.Labels[1].Text));
 
         var up = EdgeOf("[Position(100, 400)] class T { [From(Side.Top), To(Side.Bottom)] public L L { get; } } [Position(100, 100)] class L {}");
-        Assert.Equal(up.Points[^1].Y + M.LineHeight, up.Labels[0].Position.Y);
+        Assert.Equal(up.Points[^1].Y + M.LineHeight + 10, up.Labels[0].Position.Y);
     }
 
     [Fact]

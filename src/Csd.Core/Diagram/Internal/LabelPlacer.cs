@@ -12,6 +12,9 @@ internal sealed class LabelPlacer(TextMeasurer measurer)
     /// <summary>Distance between a label and the line or the box border.</summary>
     private const double Offset = 6;
 
+    /// <summary>Length of the open arrow head at a plain association's target (D-185, as <c>csd-arrow</c> in the canvas and export).</summary>
+    private const double ArrowLength = 10;
+
     private readonly TextMetrics _m = measurer.Metrics;
 
     /// <param name="edge">The edge.</param>
@@ -26,7 +29,8 @@ internal sealed class LabelPlacer(TextMeasurer measurer)
             return (labels, null);
         }
 
-        var targetEnd = new EndInfo(points[^1], toSide);
+        // Labels at the target start past a plain association's arrow head.
+        var targetEnd = new EndInfo(points[^1], toSide, edge.Kind == EdgeKind.Association ? ArrowLength : 0);
         if (edge.Label is { } moved)
         {
             var mid = Midpoint(points);
@@ -74,18 +78,19 @@ internal sealed class LabelPlacer(TextMeasurer measurer)
     private EdgeLabel Slot(LabelRole role, string text, EndInfo end, bool first, bool underline)
     {
         var p = end.Point;
+        var past = end.Clearance;
         Point position;
         TextAnchor anchor;
         if (end.Side is Side.Left or Side.Right)
         {
             var outside = end.Side == Side.Left ? -Offset : Offset;
             anchor = end.Side == Side.Left ? TextAnchor.End : TextAnchor.Start;
-            position = new Point(p.X + outside, first ? p.Y + _m.LineHeight : p.Y - Offset);
+            position = new Point(p.X + outside + (end.Side == Side.Left ? -past : past), first ? p.Y + _m.LineHeight : p.Y - Offset);
         }
         else
         {
             anchor = first ? TextAnchor.End : TextAnchor.Start;
-            var y = end.Side == Side.Top ? p.Y - Offset : p.Y + _m.LineHeight;
+            var y = end.Side == Side.Top ? p.Y - Offset - past : p.Y + _m.LineHeight + past;
             position = new Point(first ? p.X - Offset : p.X + Offset, y);
         }
 
@@ -133,5 +138,8 @@ internal sealed class LabelPlacer(TextMeasurer measurer)
         return points[^1];
     }
 
-    private sealed record EndInfo(Point Point, Side Side);
+    /// <param name="Point">Where the edge meets the box.</param>
+    /// <param name="Side">The box side.</param>
+    /// <param name="Clearance">How far a marker reaches out from the box along the edge; labels start past it.</param>
+    private sealed record EndInfo(Point Point, Side Side, double Clearance = 0);
 }

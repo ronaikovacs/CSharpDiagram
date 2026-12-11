@@ -113,7 +113,8 @@ internal sealed class EdgeDeriver(CsdModel model, TypeResolver resolver, Visibil
             var edge = new DerivedEdge(id, kind, type.Id, target.Id, new EdgeOrigin(id, member.Id, null))
             {
                 Member = member.Id,
-                Multiplicity = kindAttribute?.Multiplicity ?? unwrapped.Multiplicity,
+                // D-186: a derived 1 is not drawn; an explicit one is drawn as written.
+                Multiplicity = kindAttribute?.Multiplicity ?? (unwrapped.Multiplicity == "1" ? null : unwrapped.Multiplicity),
                 OwnerMultiplicity = kindAttribute?.OwnerMultiplicity,
                 Qualifier = unwrapped.Key is { } key ? $"key : {key.Text}" : null,
                 RoleName = $"{Symbols.Of(member.Visibility)} {MemberFormatter.Shown(member)}",

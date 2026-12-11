@@ -46,7 +46,7 @@ const MARKERS: Record<EdgeKind, [string | undefined, string | undefined]> = {
   generalization: [undefined, "csd-triangle"],
   realization: [undefined, "csd-triangle"],
   dependency: [undefined, "csd-arrow"],
-  association: [undefined, undefined],
+  association: [undefined, "csd-arrow"], // D-185
   aggregation: ["csd-diamond", undefined],
   composition: ["csd-diamond-filled", undefined],
   nesting: ["csd-nesting", undefined],

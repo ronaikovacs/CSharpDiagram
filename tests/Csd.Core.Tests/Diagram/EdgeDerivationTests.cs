@@ -58,7 +58,7 @@ public class EdgeDerivationTests
     }
 
     [Theory]
-    [InlineData("Line", "1", null)]
+    [InlineData("Line", null, null)] // D-186: a derived 1 is not drawn
     [InlineData("Line?", "0..1", null)]
     [InlineData("Line[]", "*", null)]
     [InlineData("IEnumerable<Line>", "*", null)]
@@ -67,7 +67,7 @@ public class EdgeDerivationTests
     [InlineData("HashSet<Line>", "*", null)]
     [InlineData("Dictionary<string, Line>", "0..1", "key : string")]
     [InlineData("IReadOnlyDictionary<Guid, List<Line>>", "*", "key : Guid")]
-    public void Associations(string type, string multiplicity, string? qualifier)
+    public void Associations(string type, string? multiplicity, string? qualifier)
     {
         var result = Build($"class Order {{ public {type} Lines {{ get; }} }} class Line {{}}");
 

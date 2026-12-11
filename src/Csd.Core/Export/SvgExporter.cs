@@ -52,7 +52,7 @@ public static class SvgExporter
         [EdgeKind.Generalization] = (null, "csd-triangle"),
         [EdgeKind.Realization] = (null, "csd-triangle"),
         [EdgeKind.Dependency] = (null, "csd-arrow"),
-        [EdgeKind.Association] = (null, null),
+        [EdgeKind.Association] = (null, "csd-arrow"),
         [EdgeKind.Aggregation] = ("csd-diamond", null),
         [EdgeKind.Composition] = ("csd-diamond-filled", null),
         [EdgeKind.Nesting] = ("csd-nesting", null),

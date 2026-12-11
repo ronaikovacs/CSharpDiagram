@@ -49,7 +49,8 @@ describe("renderModel", () => {
     expect(aggregation.attrs.class).not.toContain("csd-dashed");
     const dependency = line(`dependency:${NS}IGuiFactory->IButton`);
     expect(dependency.attrs["marker-end"]).toBe("url(#csd-arrow)");
-    expect(line(`association:${NS}Application::_factory`).attrs["marker-end"]).toBeUndefined();
+    expect(line(`association:${NS}Application::_factory`).attrs["marker-end"]).toBe("url(#csd-arrow)"); // D-185
+    expect(aggregation.attrs["marker-end"]).toBeUndefined();
   });
 
   it("gives every segment a hit target and only role names a label target", () => {

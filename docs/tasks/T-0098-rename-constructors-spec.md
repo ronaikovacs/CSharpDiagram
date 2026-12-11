@@ -3,7 +3,7 @@ id: T-0098
 type: task
 phase: 14-renaming-and-constructors
 module: contracts
-status: review
+status: done
 priority: high
 depends-on: []
 ---

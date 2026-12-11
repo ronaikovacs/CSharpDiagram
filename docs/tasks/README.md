@@ -170,8 +170,8 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 
 | Id | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
-| [T-0098](T-0098-rename-constructors-spec.md) | task | Spec and contract: `renameType`, constructor specs, association arrow, multiplicity 1 | review | high | — |
-| [T-0099](T-0099-rename-type-edit.md) | task | Engine: `renameType` | todo | high | T-0098 |
+| [T-0098](T-0098-rename-constructors-spec.md) | task | Spec and contract: `renameType`, constructor specs, association arrow, multiplicity 1 | done | high | — |
+| [T-0099](T-0099-rename-type-edit.md) | task | Engine: `renameType` | review | high | T-0098 |
 | [T-0100](T-0100-constructor-specs.md) | task | Engine: constructor specs, `addMember` / `editMember` for constructors | todo | high | T-0098, T-0099 |
 | [T-0101](T-0101-association-arrow-multiplicity.md) | task | Diagram, export, canvas: association arrow head, multiplicity 1 hidden | todo | medium | T-0098 |
 | [T-0102](T-0102-rename-and-constructor-ui.md) | task | Canvas: *Rename…* and double-click on the name; *Constructor* in the member form | todo | high | T-0098, T-0101 |
@@ -193,6 +193,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0066](T-0066-draw-touching-fixed-side.md) | bug | Drawn route touching a fixed side off its position | done | high | T-0065 |
 | [T-0067](T-0067-straighten-and-snap-siblings.md) | task | Straighten lines between overlapping boxes; snap to sibling lines | done | medium | T-0066 |
 | [T-0068](T-0068-double-click-straighten-colour-grid.md) | task | Straighten on double-click; colour submenu grid | done | medium | T-0067 |
+| [T-0104](T-0104-edit-pipeline-performance.md) | bug | Edits are quadratic in the file size | todo | medium | — |
 
 ## Bugs
 

@@ -7,17 +7,28 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace Csd.Core.Editing.Internal;
 
-/// <summary>Type edits (diagram-contract 5.2): <c>addType</c>, <c>deleteType</c>, <c>removeBaseType</c>.</summary>
+/// <summary>Type edits (diagram-contract 5.2): <c>addType</c>, <c>deleteType</c>, <c>removeBaseType</c>, <c>renameType</c>.</summary>
 internal static class TypeHandlers
 {
     /// <summary>Contextual keywords C# does not allow as a type name (CS9029 and others).</summary>
     private static readonly HashSet<string> NotTypeNames = new(StringComparer.Ordinal) { "record", "required", "file", "scoped", "var", "dynamic", "_" };
 
+    /// <summary>A C# identifier that may name a type: no keyword, no <c>@</c>, none of the contextual keywords types cannot have.</summary>
+    public static bool IsTypeName(string name) =>
+        SyntaxFacts.IsValidIdentifier(name) && SyntaxFacts.GetKeywordKind(name) == SyntaxKind.None && !NotTypeNames.Contains(name);
+
+    /// <summary>Renames the type and every reference to it in the file (D-183).</summary>
+    public static string Rename(RenameTypeEdit edit, EditContext c)
+    {
+        var type = c.Model.FindType(edit.Box) ?? throw EditFailure.Invalid($"Unknown box '{edit.Box}'.");
+        return TypeRenamer.Rename(c.Text, c.Model, type, edit.Name);
+    }
+
     /// <summary>A new empty <c>public</c> type with <c>[Position(x, y)]</c> after the last top-level type (D-179, D-180).</summary>
     public static string Add(AddTypeEdit edit, EditContext c)
     {
         var name = edit.Name;
-        if (!SyntaxFacts.IsValidIdentifier(name) || SyntaxFacts.GetKeywordKind(name) != SyntaxKind.None || NotTypeNames.Contains(name))
+        if (!IsTypeName(name))
         {
             throw EditFailure.Invalid($"'{name}' is not a valid type name.");
         }

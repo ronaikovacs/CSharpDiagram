@@ -170,8 +170,8 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 
 | Id | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
-| [T-0098](T-0098-rename-constructors-spec.md) | task | Spec and contract: `renameType`, constructor specs, association arrow, multiplicity 1 | review | high | — |
-| [T-0099](T-0099-rename-type-edit.md) | task | Engine: `renameType` | todo | high | T-0098 |
+| [T-0098](T-0098-rename-constructors-spec.md) | task | Spec and contract: `renameType`, constructor specs, association arrow, multiplicity 1 | done | high | — |
+| [T-0099](T-0099-rename-type-edit.md) | task | Engine: `renameType` | review | high | T-0098 |
 | [T-0100](T-0100-constructor-specs.md) | task | Engine: constructor specs, `addMember` / `editMember` for constructors | todo | high | T-0098, T-0099 |
 | [T-0101](T-0101-association-arrow-multiplicity.md) | task | Diagram, export, canvas: association arrow head, multiplicity 1 hidden | todo | medium | T-0098 |
 | [T-0102](T-0102-rename-and-constructor-ui.md) | task | Canvas: *Rename…* and double-click on the name; *Constructor* in the member form | todo | high | T-0098, T-0101 |

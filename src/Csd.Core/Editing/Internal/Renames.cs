@@ -1,10 +1,14 @@
+using System.Text.RegularExpressions;
 using Csd.Core.Contracts;
 using Csd.Core.Diagram;
 using Csd.Core.Model;
 
 namespace Csd.Core.Editing.Internal;
 
-/// <summary>The ids a <c>renameMember</c> or <c>editMember</c> changes (diagram-contract 6.2 <c>renamed</c>, D-110): the member, its edges, its notes.</summary>
+/// <summary>
+/// The ids a <c>renameMember</c> or <c>editMember</c> changes (diagram-contract 6.2 <c>renamed</c>, D-110): the member, its edges, its notes;
+/// and those a <c>renameType</c> changes: every id that names the type (D-183).
+/// </summary>
 internal static class Renames
 {
     public static IReadOnlyList<RenamedId>? Of(string text, string final, CanvasEdit edit, TextMetrics metrics, CancellationToken cancellationToken)
@@ -14,9 +18,58 @@ internal static class Renames
         var renames = Flatten(edit).OfType<RenameMemberEdit>().ToList();
         var renamed = Renamed(text, renames, metrics, cancellationToken) ?? [];
         var edited = edits.Count > 0 ? Edited(text, final, edits, [.. renamed.Select(r => r.To)], metrics, cancellationToken) ?? [] : [];
-        var all = renamed.Concat(edited).ToList();
+        var types = Flatten(edit).OfType<RenameTypeEdit>().ToList();
+        var typeRenames = types.Count > 0 ? TypeRenames(text, final, types, metrics, cancellationToken) : [];
+        var all = renamed.Concat(edited).Concat(typeRenames).ToList();
         return all.Count == 0 ? null : all;
     }
+
+    /// <summary>
+    /// Every id before the edit that is gone afterwards and, with the old type name replaced by the new one as a whole word, exists
+    /// afterwards. Ids are built from the text, and the text changed exactly where the type is named.
+    /// </summary>
+    private static IReadOnlyList<RenamedId> TypeRenames(string text, string final, IReadOnlyList<RenameTypeEdit> renames, TextMetrics metrics, CancellationToken cancellationToken)
+    {
+        var beforeModel = CsdParser.Parse(text, cancellationToken);
+        var names = new List<(string From, string To)>();
+        foreach (var rename in renames)
+        {
+            // Later renames in a batch name boxes by their ids at that point; the name before is enough for the word replacement.
+            var id = names.Aggregate(rename.Box, (current, n) => Word(n.From).Replace(current, n.To));
+            var from = beforeModel.Types.FirstOrDefault(t => t.Id == id || t.Id == rename.Box)?.Name;
+            if (from is not null)
+            {
+                names.Add((from, rename.Name));
+            }
+        }
+
+        var before = Ids(beforeModel, metrics, cancellationToken);
+        var after = Ids(CsdParser.Parse(final, cancellationToken), metrics, cancellationToken);
+        var result = new List<RenamedId>();
+        foreach (var id in before.Where(id => !after.Contains(id)).Order(StringComparer.Ordinal))
+        {
+            var moved = names.Aggregate(id, (current, n) => Word(n.From).Replace(current, n.To));
+            if (moved != id && after.Contains(moved))
+            {
+                result.Add(new RenamedId(id, moved));
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>Ids of types, members (also hidden and collapsed ones), edges and notes.</summary>
+    private static HashSet<string> Ids(CsdModel model, TextMetrics metrics, CancellationToken cancellationToken)
+    {
+        var diagram = DiagramBuilder.Build(model, metrics, cancellationToken).Model;
+        var ids = model.Types.Select(t => t.Id).Concat(model.Types.SelectMany(t => t.Members).Select(m => m.Id)).ToHashSet(StringComparer.Ordinal);
+        ids.UnionWith(diagram.Edges.Select(e => e.Id));
+        ids.UnionWith(diagram.Notes.Select(n => n.Id));
+        ids.UnionWith(diagram.Hidden.Select(h => h.Id));
+        return ids;
+    }
+
+    private static Regex Word(string name) => new($@"(?<![A-Za-z0-9_]){Regex.Escape(name)}(?![A-Za-z0-9_])", RegexOptions.CultureInvariant);
 
     private static IReadOnlyList<RenamedId>? Renamed(string text, IReadOnlyList<RenameMemberEdit> renames, TextMetrics metrics, CancellationToken cancellationToken)
     {

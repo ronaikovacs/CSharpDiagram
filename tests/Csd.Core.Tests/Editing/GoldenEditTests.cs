@@ -76,6 +76,8 @@ public class GoldenEditTests
             Assert.DoesNotContain(m.Edges, e => e.Id == Realization)),
         ("deleteType", new DeleteTypeEdit(Ns + "ICheckbox"), m =>
             Assert.True(m.Boxes.All(b => b.Id != Ns + "ICheckbox") && m.Edges.All(e => e.Target != Ns + "ICheckbox"))),
+        ("renameType", new RenameTypeEdit(Ns + "IButton", "IControl"), m =>
+            Assert.True(m.Boxes.Any(b => b.Id == Ns + "IControl") && m.Edges.Any(e => e.Target == Ns + "IControl" && e.Kind == EdgeKind.Realization))),
         ("batch", new BatchEdit([new MoveBoxEdit(Ns + "WinFactory", 400, 260), new MoveBoxEdit(Ns + "MacFactory", 680, 260)]), m =>
             Assert.Equal((400d, 680d), (Box(m, Ns + "WinFactory").Bounds.X, Box(m, Ns + "MacFactory").Bounds.X))),
     ];
@@ -126,9 +128,6 @@ public class GoldenEditTests
     public void GoldenFileCoversEveryEditKind()
     {
         var kinds = typeof(CanvasEdit).GetCustomAttributes(typeof(JsonDerivedTypeAttribute), false).Cast<JsonDerivedTypeAttribute>().Select(a => a.DerivedType).ToHashSet();
-
-        // Phase 14: renameType gets its golden case with its engine task (T-0099).
-        kinds.ExceptWith([typeof(RenameTypeEdit)]);
 
         static IEnumerable<CanvasEdit> Flatten(CanvasEdit e) => e is BatchEdit b ? b.Edits.SelectMany(Flatten).Prepend(e) : [e];
         Assert.Subset(Cases.SelectMany(c => Flatten(c.Edit)).Select(e => e.GetType()).ToHashSet(), kinds);

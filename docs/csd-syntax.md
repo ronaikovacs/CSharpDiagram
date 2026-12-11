@@ -296,7 +296,7 @@ Everything about a member's edge except its kind comes from the model:
 | Source end | The type that declares the member |
 | Target end | The member's type, unwrapped as in 5.1 (`T?`, arrays, collections → `T`) |
 | Role name | The member name with its visibility symbol (3.3), e.g. `- _button`, shown at the target end. `static` members are underlined. Since the member is not listed in the box (3.6), the role name is where it appears |
-| Target multiplicity | The member's type (5.1): `1`, `0..1` or `*` |
+| Target multiplicity | The member's type (5.1): `0..1` or `*`; `1` is the default and is not shown (D-186) |
 | Owner multiplicity | Not shown |
 | Kind | Association, unless `Aggregation` or `Composition` is given |
 
@@ -304,7 +304,7 @@ Rules:
 
 - A member may carry at most one of `Association`, `Aggregation`, `Composition` and `NoEdge`.
 - Format 0.1 only: the optional arguments override what the model cannot express precisely. In 0.2 they give warning CSD0014 and are ignored, as is the text of `Label`.
-  - `multiplicity` replaces the derived target multiplicity, e.g. `"1..*"` for a list that is never empty.
+  - `multiplicity` replaces the derived target multiplicity, e.g. `"1..*"` for a list that is never empty. It is shown as written, `"1"` included.
   - `ownerMultiplicity` adds a multiplicity at the owning type's end, e.g. `"1"`.
   - `null` keeps the derived value.
 
@@ -515,7 +515,7 @@ Types that are referenced but not declared in the `.csd` (e.g. `Guid`, or `Custo
 | Event of type `T` | No association; dependency source `EventType` (5.3) | — |
 | Method parameter, return type, … | Dependency, hidden by default (5.3) | — |
 
-For associations, the multiplicity is the one at the member type's end. Ends, role name and kind are described in 4.3.
+For associations, the multiplicity is the one at the member type's end; a derived `1` is not drawn (D-186). A plain association is drawn with an open arrow head at the member type's end, showing that the owner refers to it (D-185); aggregation and composition show only their diamond at the owner's end. Ends, role name and kind are described in 4.3.
 
 **Qualified associations.** The qualifier is drawn as a small box on the owner's side of the edge, containing `key : K` (`K` as written). `V` is unwrapped as in the other rows, e.g. `Dictionary<string, List<OrderLine>>` → `OrderLine`, multiplicity `*`. `K` does not create an edge of its own. `Aggregation`, `Composition` and the multiplicity overrides (4.3) work as for other associations.
 

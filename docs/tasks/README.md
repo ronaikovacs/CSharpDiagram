@@ -164,13 +164,13 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0094](T-0094-delete-key.md) | task | Canvas: Delete key on the selection, *Delete Type* and *Remove Base Type* entries | done | high | T-0091 |
 | [T-0095](T-0095-type-palette.md) | task | Canvas: palette bar, placing mode and name popup | done | high | T-0091, T-0094 |
 | [T-0096](T-0096-types-end-to-end.md) | chore | First look in VS Code (check and release moved to T-0103) | done | medium | T-0092, T-0093, T-0094, T-0095 |
-| [T-0097](T-0097-palette-text-buttons.md) | task | Canvas: palette with labelled buttons and + Other | review | high | T-0095 |
+| [T-0097](T-0097-palette-text-buttons.md) | task | Canvas: palette with labelled buttons and + Other | done | high | T-0095 |
 
 ## Phase 14 — Renaming types, constructors, association arrows (planned 2026-12-11)
 
 | Id | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
-| [T-0098](T-0098-rename-constructors-spec.md) | task | Spec and contract: `renameType`, constructor specs, association arrow, multiplicity 1 | todo | high | — |
+| [T-0098](T-0098-rename-constructors-spec.md) | task | Spec and contract: `renameType`, constructor specs, association arrow, multiplicity 1 | review | high | — |
 | [T-0099](T-0099-rename-type-edit.md) | task | Engine: `renameType` | todo | high | T-0098 |
 | [T-0100](T-0100-constructor-specs.md) | task | Engine: constructor specs, `addMember` / `editMember` for constructors | todo | high | T-0098, T-0099 |
 | [T-0101](T-0101-association-arrow-multiplicity.md) | task | Diagram, export, canvas: association arrow head, multiplicity 1 hidden | todo | medium | T-0098 |

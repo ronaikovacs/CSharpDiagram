@@ -4,7 +4,7 @@ import type { Access, Box, CanvasEdit, MemberLine, MemberModifier, MemberSpec, M
 /** Common primitives offered after the diagram's own types (D-147). */
 export const PRIMITIVES: readonly string[] = ["string", "int", "bool", "double", "decimal", "long", "float", "char", "byte", "object", "DateTime", "Guid", "TimeSpan"];
 
-export const KIND_LABELS: Readonly<Record<MemberSpecKind, string>> = { field: "Field", property: "Property", method: "Method", event: "Event", literal: "Literal" };
+export const KIND_LABELS: Readonly<Record<MemberSpecKind, string>> = { field: "Field", property: "Property", method: "Method", constructor: "Constructor", event: "Event", literal: "Literal" };
 
 export const ACCESSES: readonly Access[] = ["public", "private", "protected", "internal"];
 

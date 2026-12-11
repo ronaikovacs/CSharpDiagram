@@ -69,6 +69,8 @@ function describeEdit(edit: CanvasEdit): string {
       return `add ${edit.shape} ${edit.name} at ${edit.x},${edit.y}`;
     case "deleteType":
       return `delete ${edit.box}`;
+    case "renameType":
+      return `rename ${edit.box} to ${edit.name}`;
     case "batch":
       return edit.edits.map(describeEdit).join("; ");
     default: {

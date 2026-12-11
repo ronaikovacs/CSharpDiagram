@@ -49,6 +49,8 @@ public class CanvasEditTests
         { new AddTypeEdit(NewTypeShape.RecordStruct, "Point", 10, 20), """{"kind":"addType","shape":"recordStruct","name":"Point","x":10,"y":20}""" },
         { new DeleteTypeEdit("A"), """{"kind":"deleteType","box":"A"}""" },
         { new RemoveBaseTypeEdit("generalization:A->B"), """{"kind":"removeBaseType","edge":"generalization:A->B"}""" },
+        { new RenameTypeEdit("A", "B"), """{"kind":"renameType","box":"A","name":"B"}""" },
+        { new AddMemberEdit("A", new MemberSpec(MemberSpecKind.Constructor, "A", Access.Public, Parameters: [new ParameterSpec("x", "int")])), """{"kind":"addMember","box":"A","member":{"kind":"constructor","name":"A","access":"public","parameters":[{"name":"x","type":"int"}]}}""" },
         { new BatchEdit([new MoveBoxEdit("A", 1, 2), new HideEdit("B")]), """{"kind":"batch","edits":[{"kind":"moveBox","box":"A","x":1,"y":2},{"kind":"hide","element":"B"}]}""" },
     };
 
@@ -79,7 +81,7 @@ public class CanvasEditTests
         var covered = Cases().Select(row => row[0].GetType());
 
         Assert.Equal(kinds.OrderBy(t => t.Name), covered.Distinct().OrderBy(t => t.Name));
-        Assert.Equal(33, kinds.Count());
+        Assert.Equal(34, kinds.Count());
     }
 
     [Fact]

@@ -3,7 +3,7 @@ id: T-0102
 type: task
 phase: 14-renaming-and-constructors
 module: canvas
-status: todo
+status: review
 priority: high
 depends-on: [T-0098, T-0101]
 ---
@@ -18,6 +18,12 @@ See [phase 14](../plan/14-renaming-and-constructors.md).
 
 ## Acceptance criteria
 
-- [ ] Rename keeps the box selected (through `renamed`); a rejection shows in the popup.
-- [ ] Constructor in the member form: access and parameters only.
-- [ ] Tests; checked in the dev harness.
+- [x] Rename keeps the box selected (through `renamed`); a rejection shows in the popup.
+- [x] Constructor in the member form: access and parameters only.
+- [x] Tests; checked in the dev harness.
+
+## Notes
+
+- *Rename…* in the box menu and a double-click on the box header (name or stereotype line) open a name popup, the same popup the palette uses for new types (now shared). OK sends `renameType` and waits for the engine; a rejection shows in the popup. The unchanged name just closes it. The selection follows the box through `renamed` (existing code).
+- The member form: *Constructor* shows access and parameters; the name is the box's name without type parameters, shown read-only. Editing a constructor offers only *Constructor*; editing another member does not offer it (the engine cannot change that kind).
+- Checked in the dev harness: the header double-click sends `renameType`; editing the constructor sends `editMember` with `kind: constructor`, access and parameters.

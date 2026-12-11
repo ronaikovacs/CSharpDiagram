@@ -1,7 +1,7 @@
 import type { Box, MemberSpec } from "@csd/contract";
 import { describe, expect, it } from "vitest";
 import { menuFor } from "../src/commands";
-import { draftOf, formEdit, kindsOf, newDraft, optionsFor, preview, problemOf, specOf, typeChoices, typeText } from "../src/memberSpecForm";
+import { constructorName, draftOf, formEdit, formKinds, kindsOf, newDraft, optionsFor, preview, problemOf, specOf, typeChoices, typeText } from "../src/memberSpecForm";
 import { abstractFactory, NS } from "./fixture";
 
 const box = (kind: Box["kind"], shape?: Box["shape"], memberKinds?: Box["memberKinds"]): Box => ({
@@ -122,5 +122,37 @@ describe("member form review fixes", () => {
     const b = box("class", "class");
     const spec: MemberSpec = { kind: "field", name: "_a", access: "protectedInternal", type: "int" };
     expect(preview(draftOf(spec, b), b, spec)).toBe("protected internal int _a;");
+  });
+
+  describe("constructors (D-184)", () => {
+    const kinds: Box["memberKinds"] = ["field", "property", "constructor", "method", "event"];
+    const generic = { ...box("class", "class", kinds), id: "S.Repo`1", header: { name: "Repo<T>", italic: false, underline: false } };
+
+    it("show only access and parameters; the name is the type's without type parameters", () => {
+      const options = optionsFor(generic, "constructor");
+      expect(options).toMatchObject({ name: false, access: true, type: false, multiplicity: false, isStatic: false, modifiers: [], parameters: true, accessors: false, isReadonly: false });
+      const draft = { ...newDraft(generic, "constructor"), name: "ignored", parameters: [{ name: "id", type: "int" }] };
+      expect(constructorName(generic)).toBe("Repo");
+      expect(specOf(draft, generic)).toEqual({ kind: "constructor", name: "Repo", access: "public", parameters: [{ name: "id", type: "int" }] });
+      expect(problemOf({ ...draft, name: "" }, generic)).toBeUndefined();
+      expect(preview(draft, generic)).toBe("public Repo(int id);");
+    });
+
+    it("an existing member keeps to or away from constructor", () => {
+      const ctor: MemberSpec = { kind: "constructor", name: "T", access: "public", parameters: [] };
+      const method: MemberSpec = { kind: "method", name: "M", access: "public", type: "void", parameters: [] };
+      const b = box("class", "class", kinds);
+      expect(formKinds(b)).toEqual(kinds);
+      expect(formKinds(b, ctor)).toEqual(["constructor"]);
+      expect(formKinds(b, method)).toEqual(["field", "property", "method", "event"]);
+    });
+
+    it("an edited constructor sends access and parameters; unchanged sends nothing", () => {
+      const ctor: MemberSpec = { kind: "constructor", name: "T", access: "public", parameters: [{ name: "a", type: "int" }] };
+      const b = box("class", "class", kinds);
+      const existing = { id: "S.T::T(int)", spec: ctor };
+      expect(formEdit(draftOf(ctor, b), b, existing)).toBeUndefined();
+      expect(formEdit({ ...draftOf(ctor, b), access: "protected" }, b, existing)).toEqual({ kind: "editMember", member: "S.T::T(int)", spec: { ...ctor, access: "protected" } });
+    });
   });
 });

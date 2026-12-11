@@ -3,7 +3,7 @@ id: T-0101
 type: task
 phase: 14-renaming-and-constructors
 module: diagram
-status: review
+status: done
 priority: medium
 depends-on: [T-0098]
 ---

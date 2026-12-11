@@ -39,6 +39,7 @@ namespace Csd.Core.Contracts;
 [JsonDerivedType(typeof(AddTypeEdit), "addType")]
 [JsonDerivedType(typeof(DeleteTypeEdit), "deleteType")]
 [JsonDerivedType(typeof(RemoveBaseTypeEdit), "removeBaseType")]
+[JsonDerivedType(typeof(RenameTypeEdit), "renameType")]
 [JsonDerivedType(typeof(BatchEdit), "batch")]
 public abstract record CanvasEdit;
 
@@ -201,6 +202,11 @@ public sealed record AddTypeEdit(NewTypeShape Shape, string Name, double X, doub
 /// <summary>Remove a type, and remove it from the other types' base lists (D-177, D-178).</summary>
 /// <param name="Box">Type id.</param>
 public sealed record DeleteTypeEdit(string Box) : CanvasEdit;
+
+/// <summary>Rename a type and every reference to it in the file (D-183).</summary>
+/// <param name="Box">Type id.</param>
+/// <param name="Name">The new C# identifier.</param>
+public sealed record RenameTypeEdit(string Box, string Name) : CanvasEdit;
 
 /// <summary>Remove the base-list entry a generalization or realization edge is drawn for (D-177).</summary>
 /// <param name="Edge">Id of the generalization or realization edge.</param>

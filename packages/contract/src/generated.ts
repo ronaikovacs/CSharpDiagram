@@ -97,6 +97,7 @@ export type CanvasEdit =
   | AddTypeEdit
   | DeleteTypeEdit
   | RemoveBaseTypeEdit
+  | RenameTypeEdit
   | BatchEdit;
 
 /** Move a box; writes `Position`. */
@@ -385,6 +386,15 @@ export interface RemoveBaseTypeEdit {
   kind: "removeBaseType";
   /** Id of the generalization or realization edge. */
   edge: string;
+}
+
+/** Rename a type and every reference to it in the file (D-183). */
+export interface RenameTypeEdit {
+  kind: "renameType";
+  /** Type id. */
+  box: string;
+  /** The new C# identifier. */
+  name: string;
 }
 
 /** Several edits as one undo step, applied in order against the original text (diagram-contract 5.2). */
@@ -794,13 +804,13 @@ export type MemberModifier = "none" | "abstract" | "virtual" | "override";
 
 /** A member as the member form shows and edits it (diagram-contract 4.1, D-145): read from the model for `editMember`, sent with `addMember` and `editMember`. */
 export interface MemberSpec {
-  /** Field, property, method, event or enum literal. */
+  /** Field, property, method, constructor, event or enum literal. */
   kind: MemberSpecKind;
-  /** The C# identifier. */
+  /** The C# identifier; constructors: the type's name (without type parameters). */
   name: string;
   /** The access; interface members and enum literals: the C# default, never written. */
   access: Access;
-  /** The full C# type as written (not the element type); a method's return type (`void` when absent); an event's delegate type; absent for literals. */
+  /** The full C# type as written (not the element type); a method's return type (`void` when absent); an event's delegate type; absent for literals and constructors. */
   type?: string;
   /** Fields and properties: applied to `Type` as `setMultiplicity` does; in the model, the current one if it is 1, 0..1 or *. */
   multiplicity?: Multiplicity;
@@ -812,12 +822,12 @@ export interface MemberSpec {
   isReadonly?: boolean;
   /** Properties only: the accessor list. */
   accessors?: PropertyAccessors;
-  /** Methods only: the parameters in order. */
+  /** Methods and constructors: the parameters in order. */
   parameters?: ParameterSpec[];
 }
 
 /** The member kinds the member form offers (diagram-contract 4.1). */
-export type MemberSpecKind = "field" | "property" | "method" | "event" | "literal";
+export type MemberSpecKind = "field" | "property" | "method" | "constructor" | "event" | "literal";
 
 /** How members are written in boxes (diagram-contract 4, csd-syntax 3.6). */
 export type MemberStyle = "uml" | "cSharp";
@@ -842,7 +852,7 @@ export interface Note {
   connector?: Point[];
 }
 
-/** One method parameter in a `MemberSpec`. */
+/** One method or constructor parameter in a `MemberSpec`. */
 export interface ParameterSpec {
   /** The parameter name. */
   name: string;

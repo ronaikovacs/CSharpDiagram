@@ -137,6 +137,15 @@ public class AddMemberTests
     }
 
     [Fact]
+    public void ConstructorsAreNotAcceptedYet()
+    {
+        // D-184: from T-0100 on; until then a constructor spec must not be written as another kind.
+        var spec = new MemberSpec(MemberSpecKind.Constructor, "Order", Access.Public, Type: "int");
+
+        Assert.Equal(ErrorCodes.InvalidEdit, Fail(Text, new AddMemberEdit("S.Order", spec)).Code);
+    }
+
+    [Fact]
     public void AnEdgeKindNeedsAFieldOrProperty()
     {
         var spec = new MemberSpec(MemberSpecKind.Method, "M", Access.Public);

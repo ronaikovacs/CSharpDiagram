@@ -56,6 +56,24 @@ public class DiagramModelTests
     }
 
     [Fact]
+    public void ConstructorSpecHasNoTypeAndRoundTrips()
+    {
+        // D-184: a constructor's spec carries access and parameters; its name is the type's name.
+        const string json =
+            """
+            {"id":"Shop.Order::Order(Guid)","text":"+ Order(id : Guid)","italic":false,"underline":false,"baseline":44,
+             "source":{"start":{"line":1,"character":2},"end":{"line":1,"character":9}},"access":"public",
+             "spec":{"kind":"constructor","name":"Order","access":"public","parameters":[{"name":"id","type":"Guid"}]}}
+            """;
+
+        var line = Read<MemberLine>(json);
+
+        Assert.Equal(MemberSpecKind.Constructor, line.Spec!.Kind);
+        Assert.Null(line.Spec.Type);
+        AssertJson(json, Write(line));
+    }
+
+    [Fact]
     public void EdgeWithAllOptionalsRoundTrips()
     {
         const string json =

@@ -1,6 +1,6 @@
 # Phase 14 — Renaming types, constructors, association arrows
 
-> Code: `Csd.Core.Contracts`, `Csd.Core.Model`, `Csd.Core.Diagram`, `Csd.Core.Editing`, `Csd.Core.Export`, `packages/canvas` · Status: **in progress** (planned and approved 2026-12-11)
+> Code: `Csd.Core.Contracts`, `Csd.Core.Model`, `Csd.Core.Diagram`, `Csd.Core.Editing`, `Csd.Core.Export`, `packages/canvas` · Status: **signed off** 2026-12-11 (released in v0.3.0)
 
 ## Goal
 

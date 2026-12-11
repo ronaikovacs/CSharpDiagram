@@ -3,7 +3,7 @@ id: T-0102
 type: task
 phase: 14-renaming-and-constructors
 module: canvas
-status: review
+status: done
 priority: high
 depends-on: [T-0098, T-0101]
 ---

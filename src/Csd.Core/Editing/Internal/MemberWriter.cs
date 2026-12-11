@@ -195,7 +195,8 @@ internal static class MemberWriter
     public static bool HasNewDuplicate(TypeDecl before, string text)
     {
         // Record positional properties and primary constructors are synthesized but written by the user.
-        static Dictionary<string, int> Counts(TypeDecl type) => type.Members.Where(m => !m.IsSynthesized || m.Kind is MemberKind.Property or MemberKind.Constructor)
+        // A static constructor may share its id with a parameterless instance constructor.
+        static Dictionary<string, int> Counts(TypeDecl type) => type.Members.Where(m => (!m.IsSynthesized || m.Kind is MemberKind.Property or MemberKind.Constructor) && !(m.Kind == MemberKind.Constructor && m.IsStatic))
             .GroupBy(m => m.Id, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal);
         var old = Counts(before);
         if (CsdParser.Parse(text).FindType(before.Id) is not { } after)

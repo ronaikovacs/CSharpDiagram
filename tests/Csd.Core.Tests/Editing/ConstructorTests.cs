@@ -143,4 +143,25 @@ public class ConstructorTests
     {
         Assert.Equal("public class T\n{\n    public int A;\n}\n", Apply(Head + "public class T\n{\n    public int A;\n    /// <summary>Makes one.</summary>\n    public T(int a) { A = a; }\n}\n", new DeleteMemberEdit("S.T::T(int)"))[Head.Length..]);
     }
+
+    [Fact]
+    public void AStaticConstructorDoesNotClashWithTheInstanceConstructor()
+    {
+        Assert.Equal("public class T { static T() { } public T(); }\n", Add("public class T { static T() { } }\n", "S.T", Ctor("T", Access.Public)));
+        Assert.Equal("public class T { static T() { } protected T() { } }\n", Edit("public class T { static T() { } public T() { } }\n", "S.T::T()", Ctor("T", Access.Protected)));
+    }
+
+    [Fact]
+    public void LineBreaksBeforeTheInitializerStay()
+    {
+        const string body = "public class T\n{\n    public T(int a)\n        : this()\n    {\n    }\n\n    public T() { }\n}\n";
+        Assert.Equal("public class T\n{\n    protected T(long a)\n        : this()\n    {\n    }\n\n    public T() { }\n}\n", Edit(body, "S.T::T(int)", Ctor("T", Access.Protected, ("a", "long"))));
+    }
+
+    [Fact]
+    public void ExpressionBodiesAndCrlfStay()
+    {
+        var text = (Head + "public class T\n{\n    public int A;\n    public T(int a) => A = a;\n}\n").Replace("\n", "\r\n", StringComparison.Ordinal);
+        Assert.Equal(text.Replace("public T(int a)", "internal T(int a, int b)", StringComparison.Ordinal), Apply(text, new EditMemberEdit("S.T::T(int)", Ctor("T", Access.Internal, ("a", "int"), ("b", "int")))));
+    }
 }

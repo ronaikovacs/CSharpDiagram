@@ -136,14 +136,19 @@ internal static class EditMemberHandler
             return $"{attributes}{modifiers}{p.Type.Trim()} {p.Name}{(before.Default is { } d ? " " + d : "")}";
         });
         var constraints = generic is null ? "" : string.Concat(generic.ConstraintClauses.Select(cl => " " + cl));
-        constraints += method is ConstructorDeclarationSyntax { Initializer: { } initializer } ? " " + initializer : "";
-        // The line break before a block body stays as written.
-        var header = method.Body?.GetFirstToken().GetPreviousToken() ?? default;
-        var gap = method.Body is { } b && header != default && header.TrailingTrivia.Concat(b.GetLeadingTrivia()).All(t => t.IsKind(SyntaxKind.WhitespaceTrivia) || t.IsKind(SyntaxKind.EndOfLineTrivia))
-            ? header.TrailingTrivia.ToFullString() + b.GetLeadingTrivia().ToFullString()
-            : " ";
-        var body = method.Body is { } block ? gap + block : method.ExpressionBody is { } arrow ? " " + arrow + ";" : ";";
+        constraints += method is ConstructorDeclarationSyntax { Initializer: { } initializer } ? Gap(initializer) + initializer : "";
+        var body = method.Body is { } block ? Gap(block) + block : method.ExpressionBody is { } arrow ? " " + arrow + ";" : ";";
         return $"{head}({string.Join(", ", parameters)}){constraints}{body}";
+    }
+
+    /// <summary>The whitespace before a body or constructor initializer as written (a line break stays), otherwise one space.</summary>
+    private static string Gap(SyntaxNode node)
+    {
+        var previous = node.GetFirstToken().GetPreviousToken();
+        var trivia = previous.TrailingTrivia.Concat(node.GetLeadingTrivia()).ToList();
+        return trivia.Count > 0 && trivia.All(t => t.IsKind(SyntaxKind.WhitespaceTrivia) || t.IsKind(SyntaxKind.EndOfLineTrivia))
+            ? string.Concat(trivia.Select(t => t.ToFullString()))
+            : " ";
     }
 
     private static string Modifiers(string written, TypeDecl type, IReadOnlyList<string> kept, bool isConst)

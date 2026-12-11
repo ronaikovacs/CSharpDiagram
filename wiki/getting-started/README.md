@@ -1,3 +1,5 @@
+[← CSD wiki](../README.md)
+
 # Getting Started
 
 In about 10 minutes you build this small diagram from an empty file, and see how it is stored.
@@ -9,7 +11,7 @@ In about 10 minutes you build this small diagram from an empty file, and see how
 └──────────────┘          └──────────────┘
 ```
 
-You need the extension installed ([Installation](Installation.md)).
+You need the extension installed ([Installation](../installation/README.md)).
 
 ## 1. Create an empty diagram
 
@@ -76,6 +78,6 @@ This is the whole diagram. Change `Total` to `Amount` in the text, switch back t
 
 ## Next steps
 
-- Start from existing code instead of an empty file: [Code and Diagrams](Code-and-Diagrams.md).
-- All the things you can do on the canvas: [Working with Diagrams](Working-with-Diagrams.md).
-- Learn the file format: [CSD Files Explained](CSD-Files-Explained.md).
+- Start from existing code instead of an empty file: [Code and Diagrams](../code-and-diagrams/README.md).
+- All the things you can do on the canvas: [Working with Diagrams](../editor/README.md).
+- Learn the file format: [CSD Files Explained](../csd-files/README.md).

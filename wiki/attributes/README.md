@@ -1,8 +1,10 @@
+[← CSD wiki](../README.md)
+
 # Attribute Cheat Sheet
 
 All diagram attributes, on one page. They need `using Csd;` at the top of the file. Attributes without arguments are written without parentheses: `[Hide]`.
 
-New to the format? Start with [CSD Files Explained](CSD-Files-Explained.md).
+New to the format? Start with [CSD Files Explained](../csd-files/README.md).
 
 ## Whole diagram — `[diagram: …]`
 
@@ -81,4 +83,4 @@ Sources: `Parameter`, `ReturnType`, `ConstructorParameter`, `GenericConstraint`,
 | `MemberStyleKind` | `Uml`, `CSharp` |
 | `DependencySource` | see above (combine with `\|`) |
 
-Full rules and edge cases: [csd-syntax.md, section 4](../csd-syntax.md#4-diagram-attributes).
+Full rules and edge cases: [csd-syntax.md, section 4](../../docs/csd-syntax.md#4-diagram-attributes).

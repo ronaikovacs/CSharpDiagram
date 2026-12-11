@@ -4,21 +4,21 @@
 
 A `.csd` file is a C# file with type declarations and a few layout attributes. VS Code opens it as a diagram you can drag around. Every change you make in the diagram is written back into the C# text, so the file stays readable, diffable and easy to review.
 
-![A diagram made with CSD](../../examples/UmlDiagrams/UmlDiagrams.svg)
+![A diagram made with CSD](../examples/UmlDiagrams/UmlDiagrams.svg)
 
 ## Start here
 
 | I want to… | Read |
 |---|---|
-| install the extension | [Installation](Installation.md) |
-| make my first diagram in 10 minutes | [Getting Started](Getting-Started.md) |
-| find out how to do something in the diagram | [Working with Diagrams](Working-with-Diagrams.md) |
-| look up a mouse or keyboard action | [Mouse and Keyboard](Mouse-and-Keyboard.md) |
-| turn existing C# code into a diagram | [Code and Diagrams](Code-and-Diagrams.md) |
-| understand what is inside a `.csd` file | [CSD Files Explained](CSD-Files-Explained.md) |
-| know why a line is (or isn't) drawn | [How Relationships Are Drawn](How-Relationships-Are-Drawn.md) |
-| look up an attribute | [Attribute Cheat Sheet](Attribute-Cheat-Sheet.md) |
-| fix a problem | [Troubleshooting and FAQ](Troubleshooting-and-FAQ.md) |
+| install the extension | [Installation](installation/README.md) |
+| make my first diagram in 10 minutes | [Getting Started](getting-started/README.md) |
+| find out how to do something in the diagram | [Working with Diagrams](editor/README.md) |
+| look up a mouse or keyboard action | [Mouse and Keyboard](shortcuts/README.md) |
+| turn existing C# code into a diagram | [Code and Diagrams](code-and-diagrams/README.md) |
+| understand what is inside a `.csd` file | [CSD Files Explained](csd-files/README.md) |
+| know why a line is (or isn't) drawn | [How Relationships Are Drawn](relationships/README.md) |
+| look up an attribute | [Attribute Cheat Sheet](attributes/README.md) |
+| fix a problem | [Troubleshooting and FAQ](troubleshooting/README.md) |
 
 ## The idea in 30 seconds
 
@@ -47,4 +47,4 @@ public class OrderLine { public int Quantity { get; } }
 
 ## Where the details live
 
-This guide is for learning and looking things up. The exact rules are in the specification: [csd-syntax.md](../csd-syntax.md) for the file format.
+This guide is for learning and looking things up. The exact rules are in the specification: [csd-syntax.md](../docs/csd-syntax.md) for the file format.

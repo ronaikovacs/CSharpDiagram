@@ -1,3 +1,5 @@
+[← CSD wiki](../README.md)
+
 # CSD Files Explained
 
 You never *have* to write a `.csd` by hand: the diagram writes it for you. But it's plain C#, and knowing how it works makes reviews and quick fixes easy. This page walks through one file from top to bottom.
@@ -98,7 +100,7 @@ The member lines follow UML by default:
 
 `+` public, `-` private, `#` protected, `~` internal. Prefer C# style (`+ Guid Id { get; }`)? Set **Member style** in **Diagram Settings…**.
 
-Notice that `Buyer` and `Lines` are **not** listed in `Order`'s box: they are drawn as lines. Why and when: [How Relationships Are Drawn](How-Relationships-Are-Drawn.md).
+Notice that `Buyer` and `Lines` are **not** listed in `Order`'s box: they are drawn as lines. Why and when: [How Relationships Are Drawn](../relationships/README.md).
 
 ## Lines you have shaped by hand
 
@@ -119,5 +121,5 @@ You'll rarely write these yourself; it helps to recognise them in a diff.
 
 ## Next
 
-- Every attribute on one page: [Attribute Cheat Sheet](Attribute-Cheat-Sheet.md).
-- The precise rules: [csd-syntax.md](../csd-syntax.md).
+- Every attribute on one page: [Attribute Cheat Sheet](../attributes/README.md).
+- The precise rules: [csd-syntax.md](../../docs/csd-syntax.md).

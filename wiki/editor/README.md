@@ -1,8 +1,10 @@
+[← CSD wiki](../README.md)
+
 # Working with Diagrams
 
 How to do things on the canvas, grouped by what you work on. Most actions are in the **right-click menu** of the thing you want to change. Every change is one VS Code undo step (`Ctrl+Z`).
 
-For a one-page list of gestures, see [Mouse and Keyboard](Mouse-and-Keyboard.md).
+For a one-page list of gestures, see [Mouse and Keyboard](../shortcuts/README.md).
 
 **On this page:** [Moving around](#moving-around) · [Types (boxes)](#types-boxes) · [Members](#members) · [Lines](#lines) · [Notes](#notes) · [Hiding things](#hiding-things) · [Diagram settings](#diagram-settings) · [Exporting](#exporting)
 
@@ -74,7 +76,7 @@ The form shows a preview of the C# line it will write. `Enter` saves, `Esc` canc
 
 ### Rename a member drawn as a line
 
-A property like `Customer Buyer` is drawn as a line, not as a text row (see [How Relationships Are Drawn](How-Relationships-Are-Drawn.md)). Double-click its **role name** (`+ Buyer`) or its **multiplicity** next to the line. The popup changes the name and the multiplicity: `1`, `0..1` or `*`. CSD rewrites the C# type for you (`Customer`, `Customer?`, `List<Customer>`).
+A property like `Customer Buyer` is drawn as a line, not as a text row (see [How Relationships Are Drawn](../relationships/README.md)). Double-click its **role name** (`+ Buyer`) or its **multiplicity** next to the line. The popup changes the name and the multiplicity: `1`, `0..1` or `*`. CSD rewrites the C# type for you (`Customer`, `Customer?`, `List<Customer>`).
 
 ## Lines
 

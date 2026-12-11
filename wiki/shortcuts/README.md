@@ -1,3 +1,5 @@
+[← CSD wiki](../README.md)
+
 # Mouse and Keyboard
 
 Everything you can do with the mouse and keyboard on the canvas, on one page. Use your browser's find (`Ctrl+F`) to search it.

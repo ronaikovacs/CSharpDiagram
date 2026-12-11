@@ -1,3 +1,5 @@
+[← CSD wiki](../README.md)
+
 # Troubleshooting and FAQ
 
 ## Something is wrong
@@ -8,7 +10,7 @@
 | ".NET could not be installed" | Check the internet connection and click **Retry**, or install the [.NET 10 runtime](https://dotnet.microsoft.com/download/dotnet/10.0) yourself. |
 | The diagram is grey and doesn't react | The text has a syntax error. Open the **Problems** panel (`Ctrl+Shift+M`), fix the line, and the diagram comes back. |
 | The diagram stops updating | Command Palette → **CSD: Restart Engine**. |
-| A box or line is missing | It may be hidden: right-click the background (or the box) → **Show …**. For lines, see [How Relationships Are Drawn](How-Relationships-Are-Drawn.md#faq). |
+| A box or line is missing | It may be hidden: right-click the background (or the box) → **Show …**. For lines, see [How Relationships Are Drawn](../relationships/README.md#faq). |
 | Edits are slow in a very large file | A known limit for files with hundreds of members; it is being worked on. Splitting the diagram into several `.csd` files helps. |
 | Anything else | **View → Output**, choose **CSD** in the list, and include that log when you report the problem. |
 
@@ -30,7 +32,7 @@ They stay. A change on the canvas rewrites only the attribute or line it touches
 Yes. Each `.csd` is one view. Make one per topic, each with its own selection of types and layout.
 
 **Why are some properties lines and others text?**
-A property whose type is a box in the same diagram is drawn as a line; the rest are text. See [How Relationships Are Drawn](How-Relationships-Are-Drawn.md).
+A property whose type is a box in the same diagram is drawn as a line; the rest are text. See [How Relationships Are Drawn](../relationships/README.md).
 
 **Can I show a property as text even though its type is in the diagram?**
 Right-click its line → **No Edge**.
@@ -45,4 +47,4 @@ Class diagrams only.
 Not yet. VS Code is the first host; a Visual Studio extension is planned and will use the same engine.
 
 **Where are the exact rules of the format?**
-In the specification: [csd-syntax.md](../csd-syntax.md).
+In the specification: [csd-syntax.md](../../docs/csd-syntax.md).

@@ -1,3 +1,5 @@
+[← CSD wiki](../README.md)
+
 # Installation
 
 You need **VS Code 1.100 or later** on Windows, macOS or Linux. Everything else is set up for you.
@@ -25,7 +27,7 @@ Open any `.csd` file, for example `examples/UmlDiagrams/UmlDiagrams.csd` from th
 
 The first time, CSD may download the **.NET 10 runtime** (it shows a progress message; it takes about 10 seconds). If .NET 10 or later is already installed, it is used and nothing is downloaded.
 
-When the boxes appear, you are done. Next: [Getting Started](Getting-Started.md).
+When the boxes appear, you are done. Next: [Getting Started](../getting-started/README.md).
 
 ## Updating
 
@@ -43,4 +45,4 @@ Extensions view → **C# Diagram (CSD)** → **Uninstall**. Your `.csd` files ar
 | A message that .NET could not be installed | Check your internet connection, then click **Retry** in the message. Or install the [.NET 10 runtime](https://dotnet.microsoft.com/download/dotnet/10.0) yourself. |
 | The diagram stays grey or empty | Run **CSD: Restart Engine** from the Command Palette (`Ctrl+Shift+P`). |
 
-More in [Troubleshooting and FAQ](Troubleshooting-and-FAQ.md).
+More in [Troubleshooting and FAQ](../troubleshooting/README.md).

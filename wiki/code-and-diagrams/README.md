@@ -1,3 +1,5 @@
+[← CSD wiki](../README.md)
+
 # Code and Diagrams
 
 CSD can start a diagram from your existing C# code and keep it in step later. Your `.cs` files are only read, never changed.
@@ -51,4 +53,4 @@ Types are matched by their full name, members by name and parameter types. **A r
 
 The `.csd` is plain C#, so you can always edit it by hand: **Open as Code**, type, switch back. The diagram follows the text. Problems (like a typo in an attribute) show in VS Code's **Problems** panel.
 
-To learn the format, read [CSD Files Explained](CSD-Files-Explained.md).
+To learn the format, read [CSD Files Explained](../csd-files/README.md).

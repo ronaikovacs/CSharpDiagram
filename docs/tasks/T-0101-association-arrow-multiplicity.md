@@ -29,5 +29,6 @@ See [phase 14](../plan/14-renaming-and-constructors.md).
 - Canvas and export use the existing `csd-arrow` marker (the dependency's) at the target of plain associations; the export parity test and the SVG golden cover it.
 - A derived multiplicity `1` gives no label; an explicit one (`[Aggregation("1")]`, format 0.1 `Association("1")`) is drawn as written.
 - D-189: target labels of a plain association start past the arrow head (10 along the line, the marker's length) instead of moving further sideways; aggregation and composition labels stay where they were.
-- The member popup takes the multiplicity from the label when there is one, otherwise from the edge's `spec`.
+- The member popup takes the multiplicity from the edge's `spec` (diagram-contract 4.2), the label only for members without one.
 - Checked in the dev harness: the arrow is drawn at `IGuiFactory`, no `1` label.
+- Review: no blockers; minors applied (spec first in the popup, D-188/D-189 in the phase table, tests for the owner end and an override label). `ArrowLength` in LabelPlacer repeats the marker size; the label tests catch a change.

@@ -38,6 +38,14 @@ public class LabelTests
     }
 
     [Fact]
+    public void TheOwnerEndIsNotShifted()
+    {
+        var edge = EdgeOf("[Position(100, 100)] class T { [Association(\"*\", \"0..1\"), From(Side.Right), To(Side.Left)] public List<L> L { get; } } [Position(500, 100)] class L {}");
+
+        Assert.Equal(edge.Points[0].X + 6, edge.Labels.Single(l => l.Role == LabelRole.OwnerMultiplicity).Position.X);
+    }
+
+    [Fact]
     public void WithoutAnArrowHeadLabelsStayAtTheBorder()
     {
         var edge = EdgeOf("[Position(100, 100)] class T { [Composition, From(Side.Right), To(Side.Left)] public List<L> L { get; } } [Position(500, 100)] class L {}");

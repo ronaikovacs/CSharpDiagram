@@ -53,6 +53,8 @@ Canvas:
 | D-185 | A plain association has an open arrow head at the target; aggregation and composition only a diamond (the user's choice, 2026-12-11). | Diagram, Export, Canvas |
 | D-186 | A derived multiplicity of `1` is not shown. | Diagram |
 | D-187 | Phases 13 and 14 ship in one release (the user's choice, 2026-12-11); the check of phase 13 (T-0096) is folded into T-0103. | — |
+| D-188 | `memberKinds` lists `constructor` after `property` (the compartment order); not for static classes (night decision, T-0100). | Diagram, Canvas |
+| D-189 | Target labels of a plain association start past the arrow head (10 along the line) instead of moving further sideways (night decision, T-0101). | Diagram |
 
 ## Tasks
 

@@ -32,6 +32,14 @@ describe("member popup (T-0077)", () => {
     expect(memberEdit(noLabel, { name: "_peer", multiplicity: "many" })).toEqual({ kind: "setMultiplicity", member: "S.A::_peer", multiplicity: "many" });
   });
 
+  it("the spec wins over a label written as an override", () => {
+    // `[Association("1")] public B? _peer`: the type says 0..1, so picking 1 writes it.
+    const spec = { kind: "field" as const, name: "_peer", access: "private" as const, type: "B?", multiplicity: "zeroOrOne" as const };
+    const overridden = { ...edge, labels: [label("multiplicity", "1")], spec };
+    expect(memberFormOf(overridden).multiplicity).toBe("zeroOrOne");
+    expect(memberEdit(overridden, { name: "_peer", multiplicity: "one" })).toEqual({ kind: "setMultiplicity", member: "S.A::_peer", multiplicity: "one" });
+  });
+
   it("sends nothing when nothing changed", () => {
     expect(memberEdit(edge, { name: " _peer ", multiplicity: "zeroOrOne" })).toBeUndefined();
   });

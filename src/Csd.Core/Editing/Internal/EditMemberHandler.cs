@@ -18,6 +18,11 @@ internal static class EditMemberHandler
         var (_, type, member) = Elements.Find(c, edit.Member);
         var old = Editable(member);
         var spec = edit.Spec;
+        if ((old.Kind == MemberKind.Constructor) != (spec.Kind == MemberSpecKind.Constructor))
+        {
+            throw EditFailure.Invalid("A constructor cannot become another kind of member, nor another member a constructor.");
+        }
+
         MemberWriter.Check(spec, type, old, c.Model);
         var source = c.Model.Tree.GetText();
 
@@ -35,7 +40,7 @@ internal static class EditMemberHandler
 
         if (MemberWriter.HasNewDuplicate(type, text))
         {
-            throw EditFailure.Invalid($"'{type.Name}' already has a method '{spec.Name}' with these parameter types.");
+            throw EditFailure.Invalid($"'{type.Name}' already has a {(spec.Kind == MemberSpecKind.Constructor ? "constructor" : "method '" + spec.Name + "'")} with these parameter types.");
         }
 
         return text;
@@ -57,9 +62,10 @@ internal static class EditMemberHandler
     private static MemberDecl Editable(MemberDecl? member)
     {
         if (member is null || member.IsSynthesized || member.Syntax is null || member.Name.Contains('.', StringComparison.Ordinal) || member.Modifiers.Contains("partial")
-            || member.Kind is not (MemberKind.Field or MemberKind.Property or MemberKind.Method or MemberKind.Event or MemberKind.EnumLiteral))
+            || member.Kind is not (MemberKind.Field or MemberKind.Property or MemberKind.Method or MemberKind.Event or MemberKind.EnumLiteral or MemberKind.Constructor)
+            || (member.Kind == MemberKind.Constructor && member.IsStatic))
         {
-            throw EditFailure.Invalid("Only fields, properties, methods, events and enum literals declared in the type can be changed or deleted here.");
+            throw EditFailure.Invalid("Only fields, properties, methods, constructors, events and enum literals declared in the type can be changed or deleted here.");
         }
 
         return member;
@@ -100,19 +106,23 @@ internal static class EditMemberHandler
 
             case (EventDeclarationSyntax @event, _):
                 return written[..^1] + " " + @event.AccessorList;
-            case (MethodDeclarationSyntax method, _):
+            case (BaseMethodDeclarationSyntax method, _):
                 return Method(spec, written, method);
             default:
                 return written;
         }
     }
 
-    /// <summary>A method keeps its type parameters, constraints, body and, per parameter name, modifiers, attributes and defaults (D-161).</summary>
-    private static string Method(MemberSpec spec, string written, MethodDeclarationSyntax method)
+    /// <summary>
+    /// A method keeps its type parameters, constraints, body and, per parameter name, modifiers, attributes and defaults (D-161);
+    /// a constructor its body and <c>: base(…)</c> / <c>: this(…)</c> initializer (D-184).
+    /// </summary>
+    private static string Method(MemberSpec spec, string written, BaseMethodDeclarationSyntax method)
     {
         // The name, not the first parenthesis: the return type may be a tuple.
         var open = written.LastIndexOf(" " + spec.Name + "(", StringComparison.Ordinal) + 1 + spec.Name.Length;
-        var head = written[..open] + (method.TypeParameterList?.ToString() ?? "");
+        var generic = method as MethodDeclarationSyntax;
+        var head = written[..open] + (generic?.TypeParameterList?.ToString() ?? "");
         var parameters = (spec.Parameters ?? []).Select(p =>
         {
             var before = method.ParameterList.Parameters.FirstOrDefault(o => o.Identifier.ValueText == p.Name);
@@ -125,9 +135,20 @@ internal static class EditMemberHandler
             var modifiers = string.Concat(before.Modifiers.Select(m => m.ValueText + " "));
             return $"{attributes}{modifiers}{p.Type.Trim()} {p.Name}{(before.Default is { } d ? " " + d : "")}";
         });
-        var constraints = string.Concat(method.ConstraintClauses.Select(cl => " " + cl));
-        var body = method.Body is { } block ? " " + block : method.ExpressionBody is { } arrow ? " " + arrow + ";" : ";";
+        var constraints = generic is null ? "" : string.Concat(generic.ConstraintClauses.Select(cl => " " + cl));
+        constraints += method is ConstructorDeclarationSyntax { Initializer: { } initializer } ? Gap(initializer) + initializer : "";
+        var body = method.Body is { } block ? Gap(block) + block : method.ExpressionBody is { } arrow ? " " + arrow + ";" : ";";
         return $"{head}({string.Join(", ", parameters)}){constraints}{body}";
+    }
+
+    /// <summary>The whitespace before a body or constructor initializer as written (a line break stays), otherwise one space.</summary>
+    private static string Gap(SyntaxNode node)
+    {
+        var previous = node.GetFirstToken().GetPreviousToken();
+        var trivia = previous.TrailingTrivia.Concat(node.GetLeadingTrivia()).ToList();
+        return trivia.Count > 0 && trivia.All(t => t.IsKind(SyntaxKind.WhitespaceTrivia) || t.IsKind(SyntaxKind.EndOfLineTrivia))
+            ? string.Concat(trivia.Select(t => t.ToFullString()))
+            : " ";
     }
 
     private static string Modifiers(string written, TypeDecl type, IReadOnlyList<string> kept, bool isConst)
@@ -161,6 +182,7 @@ internal static class EditMemberHandler
         MemberKind.Property => MemberSpecKind.Property,
         MemberKind.Method => MemberSpecKind.Method,
         MemberKind.Event => MemberSpecKind.Event,
+        MemberKind.Constructor => MemberSpecKind.Constructor,
         _ => MemberSpecKind.Literal,
     };
 

@@ -16,7 +16,8 @@ internal static class Elements
         }
 
         var owner = c.Model.FindType(id[..split]) ?? throw EditFailure.Invalid($"Unknown element '{id}'.");
-        var member = owner.Members.FirstOrDefault(m => m.Id == id) ?? throw EditFailure.Invalid($"Unknown element '{id}'.");
+        // `static T()` and `T()` share an id: the instance constructor is meant (only it can be edited, D-184).
+        var member = owner.Members.Where(m => m.Id == id).OrderBy(m => m.Kind == MemberKind.Constructor && m.IsStatic).FirstOrDefault() ?? throw EditFailure.Invalid($"Unknown element '{id}'.");
         return (new Owner.Member(owner.Id, member.Id), owner, member);
     }
 

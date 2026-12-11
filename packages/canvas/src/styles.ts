@@ -111,6 +111,9 @@ export const CANVAS_CSS = `
   background: transparent; color: var(--csd-fg); border: 1px solid transparent; border-radius: 3px; cursor: pointer; }
 .csd-palette button:hover, .csd-palette button:focus-visible { border-color: var(--csd-accent); outline: none; }
 .csd-palette button[aria-pressed="true"] { background: var(--vscode-toolbar-activeBackground, rgba(127,127,127,0.25)); border-color: var(--csd-accent); }
+.csd-other-kinds { min-width: 140px; }
+.csd-other-kinds .csd-menu-item { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: transparent; border: none; }
+.csd-other-kinds .csd-menu-item:focus-visible { outline: none; background: var(--vscode-menu-selectionBackground, var(--csd-accent)); color: var(--vscode-menu-selectionForeground, #fff); }
 .csd-placing, .csd-placing .csd-diagram * { cursor: crosshair !important; }
 .csd-menu-separator { height: 1px; margin: 4px 0; background: var(--vscode-menu-separatorBackground, var(--csd-line)); }
 `;

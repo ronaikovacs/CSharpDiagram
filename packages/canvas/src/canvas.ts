@@ -6,7 +6,7 @@ import { menuFor, type MenuAction, type MenuEntry, type SubmenuItem, type Swatch
 import { GestureController, type HitTarget } from "./gestures.js";
 import { deletionFor } from "./deletion.js";
 import { measureMetrics } from "./metrics.js";
-import { PALETTE, addTypeEdit, defaultTypeName, typeNameProblem, type PaletteKind } from "./palette.js";
+import { OTHER_KINDS, PALETTE, addTypeEdit, defaultTypeName, kindOf, typeNameProblem, type PaletteKind } from "./palette.js";
 import { renderModel, type Provisional } from "./render.js";
 import { keepExisting, select } from "./selection.js";
 import { DEPENDENCY_SOURCES, formOf, settingsEdit } from "./settingsForm.js";
@@ -1003,9 +1003,49 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
   function setPlacing(shape: NewTypeShape | undefined): void {
     placing = shape;
     root.classList.toggle("csd-placing", shape !== undefined);
+    const other = OTHER_KINDS.some((k) => k.shape === shape);
     for (const button of Array.from(palette.querySelectorAll("button"))) {
-      button.setAttribute("aria-pressed", String(button.dataset.shape === shape));
+      button.setAttribute("aria-pressed", String(button.dataset.shape === "other" ? other : button.dataset.shape === shape));
     }
+  }
+
+  /** D-182: the kinds without a button of their own, in a list under *+ Other*; picking one starts placing mode. */
+  function showOtherKinds(button: HTMLButtonElement): void {
+    closeMenu();
+    menu = document.createElement("div");
+    const list = menu;
+    list.className = "csd-menu csd-other-kinds";
+    list.setAttribute("role", "menu");
+    list.setAttribute("aria-label", "Other kinds");
+    for (const kind of OTHER_KINDS) {
+      const item = document.createElement("button");
+      item.className = "csd-menu-item";
+      item.setAttribute("role", "menuitem");
+      item.textContent = kind.label;
+      item.addEventListener("click", () => {
+        closeMenu();
+        setPlacing(kind.shape);
+        root.focus();
+      });
+      list.append(item);
+    }
+
+    list.addEventListener("keydown", (e) => {
+      const items = Array.from(list.querySelectorAll("button"));
+      const index = items.indexOf(document.activeElement as HTMLButtonElement);
+      if (e.key === "Escape") {
+        closeMenu();
+      } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        items[(index + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length]?.focus();
+        e.preventDefault();
+      }
+    });
+    root.appendChild(list);
+    const r = root.getBoundingClientRect();
+    const b = button.getBoundingClientRect();
+    list.style.left = `${Math.max(0, Math.min(b.left - r.left, root.clientWidth - list.offsetWidth))}px`;
+    list.style.top = `${b.bottom - r.top + 2}px`;
+    list.querySelector("button")?.focus();
   }
 
   for (const kind of PALETTE) {
@@ -1019,6 +1059,29 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
       closeMenu();
       setPlacing(placing === kind.shape ? undefined : kind.shape);
       root.focus();
+    });
+    palette.append(button);
+  }
+
+  {
+    const button = document.createElement("button");
+    button.dataset.shape = "other";
+    button.title = "More kinds: abstract class, static class, struct, record, record struct";
+    button.setAttribute("aria-pressed", "false");
+    button.setAttribute("aria-haspopup", "menu");
+    button.textContent = "+ Other";
+    // A second click closes the list, or ends placing mode for a kind picked from it.
+    button.addEventListener("click", () => {
+      if (menu?.classList.contains("csd-other-kinds") === true) {
+        closeMenu();
+        root.focus();
+      } else if (OTHER_KINDS.some((k) => k.shape === placing)) {
+        setPlacing(undefined);
+        root.focus();
+      } else {
+        setPlacing(undefined);
+        showOtherKinds(button);
+      }
     });
     palette.append(button);
   }
@@ -1099,11 +1162,13 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
   }
 
   const onPointerDown = (e: PointerEvent) => {
-    if (menu !== undefined && !inMenu(e.target)) {
+    // Palette buttons close menus in their click handlers (+ Other toggles its list).
+    const onPalette = e.target instanceof Node && palette.contains(e.target);
+    if (menu !== undefined && !inMenu(e.target) && !onPalette) {
       closeMenu();
     }
 
-    if (inMenu(e.target) || bridge.model === undefined || (e.target instanceof Node && palette.contains(e.target))) {
+    if (inMenu(e.target) || bridge.model === undefined || onPalette) {
       return;
     }
 
@@ -1111,7 +1176,7 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
     const target = targetOf(e);
     suppressMenu = false;
     // D-179: in placing mode a left click anywhere on the canvas, on a box too, places the new type there.
-    const kind = PALETTE.find((k) => k.shape === placing);
+    const kind = kindOf(placing);
     if (kind !== undefined && e.button === 0 && !bridge.greyed) {
       e.preventDefault();
       setPlacing(undefined);

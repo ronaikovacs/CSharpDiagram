@@ -164,7 +164,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0094](T-0094-delete-key.md) | task | Canvas: Delete key on the selection, *Delete Type* and *Remove Base Type* entries | done | high | T-0091 |
 | [T-0095](T-0095-type-palette.md) | task | Canvas: palette bar, placing mode and name popup | done | high | T-0091, T-0094 |
 | [T-0096](T-0096-types-end-to-end.md) | chore | First look in VS Code (check and release moved to T-0103) | done | medium | T-0092, T-0093, T-0094, T-0095 |
-| [T-0097](T-0097-palette-text-buttons.md) | task | Canvas: palette with three labelled buttons | review | high | T-0095 |
+| [T-0097](T-0097-palette-text-buttons.md) | task | Canvas: palette with labelled buttons and + Other | review | high | T-0095 |
 
 ## Phase 14 — Renaming types, constructors, association arrows (planned 2026-12-11)
 

@@ -47,7 +47,7 @@ Canvas:
 
 | # | Decision | Module |
 |---|---|---|
-| D-182 | The palette bar has three buttons with visible text: *+ Class*, *+ Interface*, *+ Enum*. Other kinds are chosen afterwards through the box's *Kind* menu; the popup asks only the name (the user's choice, 2026-12-11). Replaces the eight icon buttons of D-179. | Canvas |
+| D-182 | The palette bar has buttons with visible text: *+ Class*, *+ Interface*, *+ Enum* and *+ Other*, which lists the other kinds (abstract class, static class, struct, record, record struct); the popup asks only the name (the user's choices, 2026-12-11). Replaces the eight icon buttons of D-179. | Canvas |
 | D-183 | Renaming a type renames every reference to it in the file (the user's choice, 2026-12-11). | Editing |
 | D-184 | Constructors get a spec and can be added and edited (access, parameters). | Model, Editing, Canvas |
 | D-185 | A plain association has an open arrow head at the target; aggregation and composition only a diamond (the user's choice, 2026-12-11). | Diagram, Export, Canvas |

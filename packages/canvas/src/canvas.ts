@@ -816,8 +816,13 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
     place();
     fit.observe(form);
     fit.observe(root);
-    name.focus();
-    name.select();
+    // A constructor's name is read-only: focus the first control that can change, so Enter and Escape reach the form.
+    if (name.disabled) {
+      (body.querySelector<HTMLElement>("select, input, button") ?? form.querySelector<HTMLElement>("select"))?.focus();
+    } else {
+      name.focus();
+      name.select();
+    }
   }
 
 
@@ -1253,7 +1258,8 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
     }
 
     // D-183: double-clicking a box's header renames the type.
-    if (double && target.part === "header") {
+    if (double && target.part === "header" && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
       lastClick = { time: 0, id: "" };
       showRenamePopup(target.id, screenPoint(e));
       return;

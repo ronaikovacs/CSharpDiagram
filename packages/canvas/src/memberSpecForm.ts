@@ -74,11 +74,12 @@ export function formKinds(box: Box, existing?: MemberSpec): MemberSpecKind[] {
   return existing.kind === "constructor" ? ["constructor"] : kinds.filter((k) => k !== "constructor");
 }
 
-/** A constructor's name: the box's name without type parameters. */
+/**
+ * The type's own name, also a constructor's: the last part of the box id without its arity (`Ns.Outer`1.Inner` → `Inner`,
+ * `Ns.Repo`1` → `Repo`). The header can differ (`+ Order` with type visibility, `Outer.Inner` for a nested type).
+ */
 export function constructorName(box: Box): string {
-  const name = box.header.name;
-  const open = name.indexOf("<");
-  return open < 0 ? name : name.slice(0, open);
+  return (box.id.split(".").pop() ?? box.id).replace(/`\d+$/, "");
 }
 
 export function optionsFor(box: Box, kind: MemberSpecKind): FormOptions {

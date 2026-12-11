@@ -133,6 +133,9 @@ describe("member form review fixes", () => {
       expect(options).toMatchObject({ name: false, access: true, type: false, multiplicity: false, isStatic: false, modifiers: [], parameters: true, accessors: false, isReadonly: false });
       const draft = { ...newDraft(generic, "constructor"), name: "ignored", parameters: [{ name: "id", type: "int" }] };
       expect(constructorName(generic)).toBe("Repo");
+      // The header is not the name: type visibility and nested types.
+      expect(constructorName({ ...generic, id: "S.Order", header: { ...generic.header, name: "+ Order" } })).toBe("Order");
+      expect(constructorName({ ...generic, id: "S.Outer`1.Inner", header: { ...generic.header, name: "Outer<T>.Inner" } })).toBe("Inner");
       expect(specOf(draft, generic)).toEqual({ kind: "constructor", name: "Repo", access: "public", parameters: [{ name: "id", type: "int" }] });
       expect(problemOf({ ...draft, name: "" }, generic)).toBeUndefined();
       expect(preview(draft, generic)).toBe("public Repo(int id);");

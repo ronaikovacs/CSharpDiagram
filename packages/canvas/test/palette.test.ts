@@ -7,14 +7,18 @@ const model = abstractFactory();
 const empty: DiagramModel = { ...model, boxes: [], edges: [], notes: [], hidden: [] };
 
 describe("palette (D-179)", () => {
-  it("offers the eight kinds addType accepts, each once", () => {
-    expect(PALETTE.map((k) => k.shape)).toEqual(["class", "abstractClass", "staticClass", "interface", "struct", "record", "recordStruct", "enum"]);
+  it("offers class, interface and enum (D-182)", () => {
+    expect(PALETTE.map((k) => [k.shape, k.label])).toEqual([
+      ["class", "Class"],
+      ["interface", "Interface"],
+      ["enum", "Enum"],
+    ]);
   });
 
   it("the default name is the kind's stem with the first free number", () => {
     expect(defaultTypeName(empty, "class")).toBe("Class1");
     expect(defaultTypeName(empty, "interface")).toBe("Interface1");
-    expect(defaultTypeName(empty, "recordStruct")).toBe("RecordStruct1");
+    expect(defaultTypeName(empty, "enum")).toBe("Enum1");
   });
 
   it("skips names of shown and hidden types, also generic and nested ones", () => {

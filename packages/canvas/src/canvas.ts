@@ -72,7 +72,7 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
   status.className = "csd-status";
   status.hidden = true;
   root.appendChild(status);
-  // D-179: one button per kind; click one, then click the canvas to place the new type.
+  // D-179, D-182: one labelled button per kind; click one, then click the canvas to place the new type.
   const palette = document.createElement("div");
   palette.className = "csd-palette";
   palette.setAttribute("role", "toolbar");
@@ -1008,48 +1008,12 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
     }
   }
 
-  /** The button's icon: a small box with the kind's letter, italic for abstract and underlined for static (as the header). */
-  function kindPicture(kind: PaletteKind): SVGSVGElement {
-    const ns = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(ns, "svg");
-    svg.setAttribute("width", "24");
-    svg.setAttribute("height", "18");
-    svg.setAttribute("viewBox", "0 0 24 18");
-    svg.setAttribute("aria-hidden", "true");
-    const rect = document.createElementNS(ns, "rect");
-    rect.setAttribute("x", "1.5");
-    rect.setAttribute("y", "1.5");
-    rect.setAttribute("width", "21");
-    rect.setAttribute("height", "15");
-    rect.setAttribute("rx", kind.shape === "struct" || kind.shape === "recordStruct" ? "4" : "0");
-    if (kind.shape === "interface") {
-      rect.setAttribute("stroke-dasharray", "3 2");
-    }
-
-    const text = document.createElementNS(ns, "text");
-    text.setAttribute("x", "12");
-    text.setAttribute("y", "13");
-    text.setAttribute("text-anchor", "middle");
-    if (kind.italic === true) {
-      text.setAttribute("font-style", "italic");
-    }
-
-    if (kind.underline === true) {
-      text.setAttribute("text-decoration", "underline");
-    }
-
-    text.textContent = kind.glyph;
-    svg.append(rect, text);
-    return svg;
-  }
-
   for (const kind of PALETTE) {
     const button = document.createElement("button");
     button.dataset.shape = kind.shape;
-    button.title = `Add ${kind.label}`;
-    button.setAttribute("aria-label", `Add ${kind.label}`);
+    button.title = `Click, then click the diagram to place a new ${kind.label.toLowerCase()}`;
     button.setAttribute("aria-pressed", "false");
-    button.append(kindPicture(kind));
+    button.textContent = `+ ${kind.label}`;
     // The active kind's button cancels placing mode; another kind switches to it.
     button.addEventListener("click", () => {
       closeMenu();

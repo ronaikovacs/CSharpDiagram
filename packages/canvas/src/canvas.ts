@@ -1241,6 +1241,7 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
 
     // T-0087: the + on a compartment of the selected box opens Add Member with that kind.
     if (target?.part.startsWith("add:") === true) {
+      e.preventDefault();
       showMemberForm(target.id, undefined, presetOf(target.part), screenPoint(e));
       return;
     }
@@ -1249,6 +1250,8 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
     const double = target !== undefined && target.id === lastClick.id && now - lastClick.time < 400;
     // T-0087: double-clicking a member row opens Edit Member.
     if (double && target.part === "member" && memberOf(bridge.model, target.id)?.spec !== undefined) {
+      // The browser would focus the canvas after this handler, taking focus away from the form.
+      e.preventDefault();
       lastClick = { time: 0, id: "" };
       const owner = bridge.model.boxes.find((b) => target.id.startsWith(`${b.id}::`));
       if (owner !== undefined) {

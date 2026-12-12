@@ -41,6 +41,8 @@ T-0104 is engine-only and runs in parallel with the canvas tasks. T-0105, T-0106
 | # | Decision | Module |
 |---|---|---|
 | D-190 | The engine caches the models of the last 8 texts and the diagram per model and metrics; results are immutable and deterministic, so the engine stays stateless from the host's view (ADR 0004 allows it). Night decision, T-0104. | Model, Diagram |
+| D-191 | Lines on the same path draw the shared part once, only when they look the same (solid with solid, dashed with dashed); a selected line is drawn whole on top; end markers stay on their own end segment. Canvas and SVG export do the same. Night decision, T-0105. | Canvas, Export |
+| D-192 | The selection rectangle selects boxes and notes wholly inside. Dragging a selected box or note moves every selected box and note in one batch; selected lines and members don't move on their own. Night decision, T-0107. | Canvas |
 
 ## Agents and handoffs
 

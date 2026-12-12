@@ -305,10 +305,25 @@ internal sealed class GridRouter : IEdgeRouter
 
         public (List<Point> Nodes, int Start, int Goal)? Run(List<Terminal> starts, List<Terminal> goals)
         {
+            // Hot path (T-0104): the occupied line of every grid row and column is looked up once, goal nodes are flagged.
+            var rows = new Occupancy.Line?[grid.Height];
+            for (var j = 0; j < grid.Height; j++)
+            {
+                rows[j] = occupied.LineAt(horizontal: true, grid.Y(j * grid.Width));
+            }
+
+            var columns = new Occupancy.Line?[grid.Width];
+            for (var i = 0; i < grid.Width; i++)
+            {
+                columns[i] = occupied.LineAt(horizontal: false, grid.X(i));
+            }
+
+            var isGoal = new bool[grid.Width * grid.Height];
             var goalsAt = new Dictionary<int, List<int>>();
             for (var g = 0; g < goals.Count; g++)
             {
                 var node = grid.Find(goals[g].Stub);
+                isGoal[node] = true;
                 if (!goalsAt.TryGetValue(node, out var list))
                 {
                     goalsAt[node] = list = [];
@@ -343,7 +358,7 @@ internal sealed class GridRouter : IEdgeRouter
                     continue;
                 }
 
-                if (goalsAt.TryGetValue(node, out var here))
+                if (isGoal[node] && goalsAt.TryGetValue(node, out var here))
                 {
                     foreach (var g in here)
                     {
@@ -368,8 +383,10 @@ internal sealed class GridRouter : IEdgeRouter
                         continue;
                     }
 
-                    var (a, b) = (grid.At(node), grid.At(to));
-                    var nextCost = cost + Length(a, b) + occupied.Overlap(a, b) * OverlapPenalty + (next == dir ? 0 : BendPenalty);
+                    var (ax, ay, bx, by) = (grid.X(node), grid.Y(node), grid.X(to), grid.Y(to));
+                    var line = next is Dir.Left or Dir.Right ? rows[node / grid.Width] : columns[node % grid.Width];
+                    var shared = line is null ? 0 : next is Dir.Left or Dir.Right ? line.Covered(Math.Min(ax, bx), Math.Max(ax, bx)) : line.Covered(Math.Min(ay, by), Math.Max(ay, by));
+                    var nextCost = cost + (Math.Abs(ax - bx) + Math.Abs(ay - by)) + shared * OverlapPenalty + (next == dir ? 0 : BendPenalty);
                     var nextState = (to * 4) + (int)next;
                     if (nextCost < _dist[nextState] - 1e-9)
                     {
@@ -396,8 +413,15 @@ internal sealed class GridRouter : IEdgeRouter
 
         private double Heuristic(int node, List<Terminal> goals)
         {
-            var p = grid.At(node);
-            return goals.Min(g => Math.Abs(g.Stub.X - p.X) + Math.Abs(g.Stub.Y - p.Y));
+            // Hot path (T-0104): no allocation per call.
+            var (x, y) = (grid.X(node), grid.Y(node));
+            var min = double.PositiveInfinity;
+            foreach (var g in goals)
+            {
+                min = Math.Min(min, Math.Abs(g.Stub.X - x) + Math.Abs(g.Stub.Y - y));
+            }
+
+            return min;
         }
 
         private static double[] Filled(int length, double value)
@@ -458,6 +482,10 @@ internal sealed class GridRouter : IEdgeRouter
 
         public Point At(int node) => new(_xs[node % Width], _ys[node / Width]);
 
+        public double X(int node) => _xs[node % Width];
+
+        public double Y(int node) => _ys[node / Width];
+
         public int Find(Point p) => (_yIndex[Snap(p.Y)] * Width) + _xIndex[Snap(p.X)];
 
         public int? Step(int node, Dir dir)
@@ -502,40 +530,96 @@ internal sealed class GridRouter : IEdgeRouter
         }
     }
 
-    /// <summary>Segments of earlier edges, per horizontal or vertical line; new segments pay for the length they share.</summary>
+    /// <summary>
+    /// Segments of earlier edges, per horizontal or vertical line; new segments pay for the length they share. Each line keeps
+    /// the integral of its coverage count, so a query is two binary searches instead of a pass over every segment (T-0104).
+    /// </summary>
     private sealed class Occupancy
     {
-        private readonly Dictionary<(bool Horizontal, double At), List<(double From, double To)>> _lines = [];
+        private readonly Dictionary<(bool Horizontal, double At), Line> _lines = [];
 
         public void Add(List<Point> points)
         {
             foreach (var (a, b) in points.Zip(points.Skip(1)))
             {
                 var key = Key(a, b);
-                if (!_lines.TryGetValue(key, out var list))
+                if (!_lines.TryGetValue(key, out var line))
                 {
-                    _lines[key] = list = [];
+                    _lines[key] = line = new Line();
                 }
 
-                list.Add(Interval(a, b));
+                line.Add(Interval(a, b));
             }
         }
 
-        public double Overlap(Point a, Point b)
-        {
-            if (!_lines.TryGetValue(Key(a, b), out var list))
-            {
-                return 0;
-            }
-
-            var (from, to) = Interval(a, b);
-            return list.Sum(s => Math.Max(0, Math.Min(to, s.To) - Math.Max(from, s.From)));
-        }
+        /// <summary>The segments on the horizontal line at y = <paramref name="at"/> (or the vertical one at x), if any.</summary>
+        public Line? LineAt(bool horizontal, double at) => _lines.GetValueOrDefault((horizontal, Snap(at)));
 
         private static (bool, double) Key(Point a, Point b) => Math.Abs(a.Y - b.Y) < Eps ? (true, Snap(a.Y)) : (false, Snap(a.X));
 
         private static (double, double) Interval(Point a, Point b) =>
             Math.Abs(a.Y - b.Y) < Eps ? (Math.Min(a.X, b.X), Math.Max(a.X, b.X)) : (Math.Min(a.Y, b.Y), Math.Max(a.Y, b.Y));
+
+        /// <summary>The segments on one line, as a step function: how many segments cover each stretch between breakpoints.</summary>
+        public sealed class Line
+        {
+            private readonly List<(double From, double To)> _segments = [];
+            private double[] _at = [];
+            private double[] _integral = [];
+            private int[] _count = [];
+            private bool _dirty;
+
+            public void Add((double From, double To) segment)
+            {
+                _segments.Add(segment);
+                _dirty = true;
+            }
+
+            /// <summary>The summed length of [from, to] shared with each segment: the integral of the coverage count.</summary>
+            public double Covered(double from, double to)
+            {
+                if (_dirty)
+                {
+                    Rebuild();
+                }
+
+                return Math.Max(0, Integral(to) - Integral(from));
+            }
+
+            private double Integral(double x)
+            {
+                var i = Array.BinarySearch(_at, x);
+                if (i >= 0)
+                {
+                    return _integral[i];
+                }
+
+                i = ~i - 1;
+                return i < 0 ? 0 : _integral[i] + (_count[i] * (x - _at[i]));
+            }
+
+            private void Rebuild()
+            {
+                var at = _segments.SelectMany(s => new[] { s.From, s.To }).Distinct().Order().ToArray();
+                var delta = new int[at.Length];
+                foreach (var (from, to) in _segments)
+                {
+                    delta[Array.BinarySearch(at, from)]++;
+                    delta[Array.BinarySearch(at, to)]--;
+                }
+
+                (_at, _integral, _count) = (at, new double[at.Length], new int[at.Length]);
+                var count = 0;
+                for (var i = 0; i < at.Length; i++)
+                {
+                    _integral[i] = i == 0 ? 0 : _integral[i - 1] + (_count[i - 1] * (at[i] - at[i - 1]));
+                    count += delta[i];
+                    _count[i] = count;
+                }
+
+                _dirty = false;
+            }
+        }
     }
 
     // --- Requests and geometry ---------------------------------------------------------------

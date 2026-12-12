@@ -3,7 +3,7 @@ id: T-0104
 type: bug
 phase: 15-polish-and-speed
 module: editing
-status: review
+status: done
 priority: medium
 depends-on: []
 ---

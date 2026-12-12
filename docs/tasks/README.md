@@ -194,6 +194,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0067](T-0067-straighten-and-snap-siblings.md) | task | Straighten lines between overlapping boxes; snap to sibling lines | done | medium | T-0066 |
 | [T-0068](T-0068-double-click-straighten-colour-grid.md) | task | Straighten on double-click; colour submenu grid | done | medium | T-0067 |
 | [T-0104](T-0104-edit-pipeline-performance.md) | bug | Edits are quadratic in the file size | todo | medium | — |
+| [T-0105](T-0105-shared-line-parts.md) | task | Draw the shared part of joined lines only once | todo | low | — |
 
 ## Bugs
 

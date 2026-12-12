@@ -48,6 +48,7 @@ internal static class SharedLines
                     continue;
                 }
 
+                // Exact coordinates: the engine writes whole diagram units, so lines on one path have equal coordinates.
                 var key = (dashed, horizontal, horizontal ? a.Y : a.X);
                 var (lo, hi) = (Math.Min(from, to), Math.Max(from, to));
                 own.Add((key, lo, hi));
@@ -96,9 +97,32 @@ internal static class SharedLines
             return false;
         }
 
-        var route = points.Where((p, i) => i == 0 || p.X != points[i - 1].X || p.Y != points[i - 1].Y).ToList();
+        // Same tolerance as VisibleParts, which skips segments shorter than Eps.
+        var route = new List<Point>();
+        foreach (var p in points)
+        {
+            if (route.Count == 0 || Math.Abs(p.X - route[^1].X) >= Eps || Math.Abs(p.Y - route[^1].Y) >= Eps)
+            {
+                route.Add(p);
+            }
+        }
+
         var part = parts[0];
-        return part.Count == route.Count && part.Zip(route).All(z => z.First.X == z.Second.X && z.First.Y == z.Second.Y);
+        return part.Count == route.Count && part.Zip(route).All(z => Math.Abs(z.First.X - z.Second.X) < Eps && Math.Abs(z.First.Y - z.Second.Y) < Eps);
+    }
+
+    /// <summary>The first segment of the route with a length (the last one when <paramref name="atEnd"/>), so an end marker keeps its direction.</summary>
+    public static Point[]? EndSegment(IReadOnlyList<Point> points, bool atEnd)
+    {
+        var ordered = atEnd ? points.Reverse().ToList() : points.ToList();
+        if (ordered.Count == 0)
+        {
+            return null;
+        }
+
+        var first = ordered[0];
+        var next = ordered.FirstOrDefault(p => Math.Abs(p.X - first.X) >= Eps || Math.Abs(p.Y - first.Y) >= Eps);
+        return next is null ? null : atEnd ? [next, first] : [first, next];
     }
 
     private static List<Point> Extend(List<Point>? current, Point a, Point b, List<List<Point>> pieces)

@@ -182,14 +182,14 @@ public static class SvgExporter
                 group.Add(El("path", Attr("d", string.Join(' ', parts.Select(PathData))), Attr("class", lineClass)));
             }
 
-            if (start is not null && points.Count > 1)
+            if (start is not null && SharedLines.EndSegment(points, atEnd: false) is { } first)
             {
-                group.Add(El("path", Attr("d", PathData([points[0], points[1]])), Attr("class", "csd-line csd-marker-carrier"), Attr("marker-start", $"url(#{start})")));
+                group.Add(El("path", Attr("d", PathData(first)), Attr("class", "csd-line csd-marker-carrier"), Attr("marker-start", $"url(#{start})")));
             }
 
-            if (end is not null && points.Count > 1)
+            if (end is not null && SharedLines.EndSegment(points, atEnd: true) is { } last)
             {
-                group.Add(El("path", Attr("d", PathData([points[^2], points[^1]])), Attr("class", "csd-line csd-marker-carrier"), Attr("marker-end", $"url(#{end})")));
+                group.Add(El("path", Attr("d", PathData(last)), Attr("class", "csd-line csd-marker-carrier"), Attr("marker-end", $"url(#{end})")));
             }
         }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isWhole, visibleParts, type LineInput } from "../src/sharedLines";
+import { endSegment, isWhole, visibleParts, type LineInput } from "../src/sharedLines";
 
 const p = (x: number, y: number) => ({ x, y });
 const line = (id: string, dashed: boolean, ...points: [number, number][]): LineInput => ({ id, dashed, points: points.map(([x, y]) => p(x, y)) });
@@ -59,5 +59,17 @@ describe("visibleParts (T-0105)", () => {
     const parts = visibleParts([a]).get("a")!;
     expect(parts).toEqual([[p(0, 0), p(0, 50), p(80, 50)]]);
     expect(isWhole(a.points, parts)).toBe(true);
+  });
+
+  it("treats points closer than the tolerance as one, so such a line still counts as whole", () => {
+    const a = line("a", false, [10, 0], [10, 1e-9], [10, 50]);
+    expect(isWhole(a.points, visibleParts([a]).get("a")!)).toBe(true);
+  });
+
+  it("gives end markers the nearest segment with a length", () => {
+    const pts = [p(0, 0), p(0, 0), p(0, 40), p(30, 40), p(30, 40)];
+    expect(endSegment(pts, false)).toEqual([p(0, 0), p(0, 40)]);
+    expect(endSegment(pts, true)).toEqual([p(0, 40), p(30, 40)]);
+    expect(endSegment([p(1, 1)], true)).toBeUndefined();
   });
 });

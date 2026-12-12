@@ -54,6 +54,7 @@ export function visibleParts(lines: readonly LineInput[], full: ReadonlySet<stri
         continue; // A zero-length segment joins its neighbours.
       }
 
+      // Exact coordinates: the engine writes whole diagram units, so lines on one path have equal coordinates.
       const key = `${line.dashed ? "d" : "s"}${axis}${horizontal ? a.y : a.x}`;
       const lo = Math.min(from, to);
       const hi = Math.max(from, to);
@@ -95,9 +96,29 @@ export function isWhole(points: readonly Point[], parts: readonly Point[][]): bo
     return false;
   }
 
-  const route = points.filter((p, i) => i === 0 || p.x !== points[i - 1]!.x || p.y !== points[i - 1]!.y);
+  // Same tolerance as visibleParts, which skips segments shorter than EPS.
+  const route: Point[] = [];
+  for (const p of points) {
+    const last = route[route.length - 1];
+    if (last === undefined || Math.abs(p.x - last.x) >= EPS || Math.abs(p.y - last.y) >= EPS) {
+      route.push(p);
+    }
+  }
+
   const part = parts[0]!;
-  return part.length === route.length && part.every((p, i) => p.x === route[i]!.x && p.y === route[i]!.y);
+  return part.length === route.length && part.every((p, i) => Math.abs(p.x - route[i]!.x) < EPS && Math.abs(p.y - route[i]!.y) < EPS);
+}
+
+/** The first segment of the route with a length (the last one when `atEnd`), so an end marker keeps its direction. */
+export function endSegment(points: readonly Point[], atEnd: boolean): [Point, Point] | undefined {
+  const ordered = atEnd ? [...points].reverse() : points;
+  const first = ordered[0];
+  const next = ordered.find((p) => first !== undefined && (Math.abs(p.x - first.x) >= EPS || Math.abs(p.y - first.y) >= EPS));
+  if (first === undefined || next === undefined) {
+    return undefined;
+  }
+
+  return atEnd ? [next, first] : [first, next];
 }
 
 function axisOf(a: Point, b: Point): "h" | "v" | undefined {

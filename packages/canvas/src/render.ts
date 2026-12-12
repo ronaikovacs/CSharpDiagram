@@ -3,7 +3,7 @@ import type { Box, DiagramModel, Edge, EdgeKind, EdgeLabel, Note, Point, Rect, T
 import { canConnectFrom } from "./connect.js";
 import { kindsOf } from "./memberSpecForm.js";
 import { isCorner } from "./routeEditing.js";
-import { isWhole, visibleParts } from "./sharedLines.js";
+import { endSegment, isWhole, visibleParts } from "./sharedLines.js";
 import { h, num, pathData, type SvgNode } from "./svg.js";
 
 /** Default text metrics (diagram-contract 8). */
@@ -81,9 +81,11 @@ export function renderModel(model: DiagramModel, view: RenderView): SvgNode {
   const width = Math.max(model.canvas?.width ?? 0, b.x + b.width) + MARGIN - minX;
   const height = Math.max(model.canvas?.height ?? 0, b.y + b.height) + MARGIN - minY;
   const boxes = model.boxes.map((box) => ({ ...box, bounds: view.provisional?.boxes?.get(box.id) ?? box.bounds }));
-  // T-0105: the shared part of lines on the same path is drawn once; selected lines are drawn whole, on top.
+  // T-0105: the shared part of lines on the same path is drawn once; selected lines are drawn whole, on top (the unselected
+  // line under one then draws the shared part too, hidden by the highlight).
+  const edges = edgesInOrder(model.edges, selection);
   const parts = visibleParts(
-    edgesInOrder(model.edges, selection).map((e) => ({ id: e.id, points: view.provisional?.edges?.get(e.id) ?? e.points, dashed: DASHED.has(e.kind) })),
+    edges.map((e) => ({ id: e.id, points: view.provisional?.edges?.get(e.id) ?? e.points, dashed: DASHED.has(e.kind) })),
     new Set(model.edges.filter((e) => selection.has(e.id)).map((e) => e.id)),
   );
 
@@ -100,7 +102,7 @@ export function renderModel(model: DiagramModel, view: RenderView): SvgNode {
       ...(model.title === undefined ? [] : [h("title", {}, [], model.title)]),
       markerDefs(),
       h("g", { class: "csd-content", transform: view.transform }, [
-        h("g", { class: "csd-edges" }, edgesInOrder(model.edges, selection).map((e) => renderEdge(e, selection, view.provisional, parts.get(e.id)))),
+        h("g", { class: "csd-edges" }, edges.map((e) => renderEdge(e, selection, view.provisional, parts.get(e.id)))),
         h("g", { class: "csd-boxes" }, boxes.map((box) => renderBox(box, metrics, selection.has(box.id), selection))),
         h("g", { class: "csd-notes" }, model.notes.map((n) => renderNote(n, metrics, selection.has(n.id), view.provisional))),
         // Edge handles on top: a line end lies on a box border, so under the boxes it could not be grabbed.
@@ -255,12 +257,14 @@ function renderEdge(edge: Edge, selection: ReadonlySet<string>, provisional: Pro
       children.push(h("path", { d: parts.map((p) => pathData(p)).join(" "), class: lineClass }));
     }
 
-    if (start !== undefined && points.length > 1) {
-      children.push(h("path", { d: pathData([points[0]!, points[1]!]), class: "csd-line csd-marker-carrier", "marker-start": `url(#${start})` }));
+    const first = endSegment(points, false);
+    const last = endSegment(points, true);
+    if (start !== undefined && first !== undefined) {
+      children.push(h("path", { d: pathData(first), class: "csd-line csd-marker-carrier", "marker-start": `url(#${start})` }));
     }
 
-    if (end !== undefined && points.length > 1) {
-      children.push(h("path", { d: pathData([points[points.length - 2]!, points[points.length - 1]!]), class: "csd-line csd-marker-carrier", "marker-end": `url(#${end})` }));
+    if (end !== undefined && last !== undefined) {
+      children.push(h("path", { d: pathData(last), class: "csd-line csd-marker-carrier", "marker-end": `url(#${end})` }));
     }
   }
 

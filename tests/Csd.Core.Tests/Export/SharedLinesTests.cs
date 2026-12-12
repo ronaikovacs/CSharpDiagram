@@ -53,4 +53,20 @@ public sealed class SharedLinesTests
         var b = Line(true, (20, 0), (80, 0));
         Assert.Empty(SharedLines.VisibleParts([a, b])[1]);
     }
+
+    [Fact]
+    public void Points_closer_than_the_tolerance_count_as_one()
+    {
+        var a = Line(false, (10, 0), (10, 1e-9), (10, 50));
+        Assert.True(SharedLines.IsWhole(a.Points, SharedLines.VisibleParts([a])[0]));
+    }
+
+    [Fact]
+    public void End_markers_get_the_nearest_segment_with_a_length()
+    {
+        var points = Line(false, (0, 0), (0, 0), (0, 40), (30, 40), (30, 40)).Points;
+        Assert.Equal([new Point(0, 0), new Point(0, 40)], SharedLines.EndSegment(points, atEnd: false)!);
+        Assert.Equal([new Point(0, 40), new Point(30, 40)], SharedLines.EndSegment(points, atEnd: true)!);
+        Assert.Null(SharedLines.EndSegment([new Point(1, 1)], atEnd: true));
+    }
 }

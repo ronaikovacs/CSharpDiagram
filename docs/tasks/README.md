@@ -177,6 +177,20 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0102](T-0102-rename-and-constructor-ui.md) | task | Canvas: *Rename…* and double-click on the name; *Constructor* in the member form | done | high | T-0098, T-0101 |
 | [T-0103](T-0103-phases-13-14-end-to-end.md) | chore | End-to-end check of phases 13 and 14 in VS Code, and release | done | medium | T-0097, T-0099, T-0100, T-0101, T-0102 |
 
+## Phase 15 — Polish and speed (planned 2026-12-12)
+
+| Id | Type | Title | Status | Priority | Depends on |
+|---|---|---|---|---|---|
+| [T-0104](T-0104-edit-pipeline-performance.md) | bug | Edits are quadratic in the file size | todo | medium | — |
+| [T-0105](T-0105-shared-line-parts.md) | task | Draw the shared part of joined lines only once | todo | low | — |
+| [T-0106](T-0106-hover-shows-plus.md) | task | Hovering a box shows its + icons | todo | low | — |
+| [T-0107](T-0107-selection-rectangle.md) | task | Selection rectangle; move several boxes at once | todo | medium | T-0106 |
+| [T-0108](T-0108-phase-15-end-to-end.md) | review | End-to-end check of phase 15 in VS Code, and release 0.4.0 | todo | medium | T-0104 … T-0107 |
+
+## Phases 16–18 (planned 2026-12-12)
+
+Tasks are created when each phase starts: [16 Auto-arrange and pulling in types](../plan/16-layout-and-growing.md), [17 Mermaid export and C# skeletons](../plan/17-export-and-skeletons.md), [18 Public release](../plan/18-public-release.md).
+
 ## Phase 99 — Maintenance
 
 | Id | Type | Title | Status | Priority | Depends on |
@@ -193,8 +207,6 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0066](T-0066-draw-touching-fixed-side.md) | bug | Drawn route touching a fixed side off its position | done | high | T-0065 |
 | [T-0067](T-0067-straighten-and-snap-siblings.md) | task | Straighten lines between overlapping boxes; snap to sibling lines | done | medium | T-0066 |
 | [T-0068](T-0068-double-click-straighten-colour-grid.md) | task | Straighten on double-click; colour submenu grid | done | medium | T-0067 |
-| [T-0104](T-0104-edit-pipeline-performance.md) | bug | Edits are quadratic in the file size | todo | medium | — |
-| [T-0105](T-0105-shared-line-parts.md) | task | Draw the shared part of joined lines only once | todo | low | — |
 
 ## Bugs
 

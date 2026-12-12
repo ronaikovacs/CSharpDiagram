@@ -1,7 +1,7 @@
 ---
 id: T-0105
 type: task
-phase: 99-maintenance
+phase: 15-polish-and-speed
 module: canvas
 status: todo
 priority: low

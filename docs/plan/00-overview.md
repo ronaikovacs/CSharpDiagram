@@ -20,6 +20,10 @@
 | 12 | Adding, editing and deleting members | [12-adding-members.md](12-adding-members.md) | 11 | M7 Members added and changed from the diagram |
 | 13 | Adding and deleting types | [13-adding-types.md](13-adding-types.md) | 12 | M8 A diagram built from an empty file |
 | 14 | Renaming types, constructors, association arrows | [14-renaming-and-constructors.md](14-renaming-and-constructors.md) | 13 | M8 (released with 13) |
+| 15 | Polish and speed | [15-polish-and-speed.md](15-polish-and-speed.md) | 14 | M9 Fast, smooth editing (v0.4.0) |
+| 16 | Auto-arrange and pulling in types | [16-layout-and-growing.md](16-layout-and-growing.md) | 15 | M10 (v0.5.0) |
+| 17 | Mermaid export and C# skeletons | [17-export-and-skeletons.md](17-export-and-skeletons.md) | 15 | M11 (v0.6.0) |
+| 18 | Public release on the VS Code Marketplace | [18-public-release.md](18-public-release.md) | 15–17 | M12 v1.0.0 on the Marketplace |
 | 99 | Maintenance | [99-maintenance.md](99-maintenance.md) | M5 | |
 
 Order follows dependencies and risk: the contract first (everything depends on it), then the engine pipeline in data-flow order, with the canvas built in parallel against fixtures. Conversion and Export come last because the editor is usable without them. Each of them adds its own Service method, JSON-RPC method and VS Code command on top of phases 06 and 08.

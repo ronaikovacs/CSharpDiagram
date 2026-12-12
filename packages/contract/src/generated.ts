@@ -98,6 +98,7 @@ export type CanvasEdit =
   | DeleteTypeEdit
   | RemoveBaseTypeEdit
   | RenameTypeEdit
+  | ArrangeEdit
   | BatchEdit;
 
 /** Move a box; writes `Position`. */
@@ -395,6 +396,13 @@ export interface RenameTypeEdit {
   box: string;
   /** The new C# identifier. */
   name: string;
+}
+
+/** Lay out boxes in layers, base types above derived types (T-0110, ADR 0010): writes `Position` for each and resets `Draw`, `From` and `To` of the lines touching them (D-193). The arranged boxes keep the top-left corner of their bounds (D-194). */
+export interface ArrangeEdit {
+  kind: "arrange";
+  /** Type ids of the boxes to arrange; absent: every visible box. */
+  boxes?: string[];
 }
 
 /** Several edits as one undo step, applied in order against the original text (diagram-contract 5.2). */

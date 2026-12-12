@@ -83,6 +83,8 @@ public class GoldenEditTests
             Assert.True(m.Boxes.All(b => b.Id != Ns + "ICheckbox") && m.Edges.All(e => e.Target != Ns + "ICheckbox"))),
         ("renameType", new RenameTypeEdit(Ns + "IButton", "IControl"), m =>
             Assert.True(m.Boxes.Any(b => b.Id == Ns + "IControl") && m.Edges.Any(e => e.Target == Ns + "IControl" && e.Kind == EdgeKind.Realization))),
+        ("arrange", new ArrangeEdit([Ns + "IGuiFactory", Ns + "WinFactory", Ns + "MacFactory"]), m =>
+            Assert.True(Box(m, Ns + "IGuiFactory").Bounds.Y + Box(m, Ns + "IGuiFactory").Bounds.Height <= Box(m, Ns + "WinFactory").Bounds.Y)),
         ("batch", new BatchEdit([new MoveBoxEdit(Ns + "WinFactory", 400, 260), new MoveBoxEdit(Ns + "MacFactory", 680, 260)]), m =>
             Assert.Equal((400d, 680d), (Box(m, Ns + "WinFactory").Bounds.X, Box(m, Ns + "MacFactory").Bounds.X))),
     ];

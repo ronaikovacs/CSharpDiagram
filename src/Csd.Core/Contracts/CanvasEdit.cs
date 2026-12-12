@@ -40,6 +40,7 @@ namespace Csd.Core.Contracts;
 [JsonDerivedType(typeof(DeleteTypeEdit), "deleteType")]
 [JsonDerivedType(typeof(RemoveBaseTypeEdit), "removeBaseType")]
 [JsonDerivedType(typeof(RenameTypeEdit), "renameType")]
+[JsonDerivedType(typeof(ArrangeEdit), "arrange")]
 [JsonDerivedType(typeof(BatchEdit), "batch")]
 public abstract record CanvasEdit;
 
@@ -211,3 +212,11 @@ public sealed record RenameTypeEdit(string Box, string Name) : CanvasEdit;
 /// <summary>Remove the base-list entry a generalization or realization edge is drawn for (D-177).</summary>
 /// <param name="Edge">Id of the generalization or realization edge.</param>
 public sealed record RemoveBaseTypeEdit(string Edge) : CanvasEdit;
+
+/// <summary>
+/// Lay out boxes in layers, base types above derived types (T-0110, ADR 0010): writes <c>Position</c> for each and resets
+/// <c>Draw</c>, <c>From</c> and <c>To</c> of the lines touching them (D-193). The arranged boxes keep the top-left corner of
+/// their bounds (D-194).
+/// </summary>
+/// <param name="Boxes">Type ids of the boxes to arrange; absent: every visible box.</param>
+public sealed record ArrangeEdit(IReadOnlyList<string>? Boxes = null) : CanvasEdit;

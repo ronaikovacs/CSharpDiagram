@@ -11,6 +11,8 @@
   <ItemGroup>
     <!-- Roslyn: Model, Editing and Conversion only (docs/architecture.md); checked by the architecture tests. -->
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <!-- MSAGL: the layered auto-arrange, Diagram.Internal only (ADR 0010); checked by the architecture tests. -->
+    <PackageReference Include="AutomaticGraphLayout" />
   </ItemGroup>
 
 </Project>

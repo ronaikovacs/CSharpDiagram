@@ -1,5 +1,7 @@
 # CSD documentation
 
+**Using CSD?** Start with the [wiki](../wiki/README.md): installation, a first diagram, the editor and the file format.
+
 | Document | Contents |
 |---|---|
 | [vision.md](vision.md) | Purpose, users, v1 functions, non-goals, glossary |

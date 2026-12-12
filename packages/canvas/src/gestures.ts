@@ -1,6 +1,6 @@
 // Pointer gestures on hit targets (D-47) → provisional geometry while dragging (5.3, D-48) and one CanvasEdit at the end.
 // Pure: points are diagram coordinates; the canvas feeds it from DOM events.
-import type { Box, CanvasEdit, DiagramModel, Edge, Point, Rect } from "@csd/contract";
+import type { Box, CanvasEdit, DiagramModel, Edge, Note, Point, Rect } from "@csd/contract";
 import { boxAt } from "./connect.js";
 import { markerLength, type Provisional } from "./render.js";
 import { type RouteEnds, followBox, insertStep, isCorner, moveCorner, moveSegment, simplePath, simplify, slideOnBox, snapOnSide, straightBetween, straightenCorner } from "./routeEditing.js";
@@ -26,6 +26,8 @@ export type GestureResult =
   | { kind: "memberPopup"; edge: Edge }
   /** T-0088: a line drawn from a box's connector handle and dropped on a box (the same one included). */
   | { kind: "connect"; source: string; target: string }
+  /** T-0107: a drag on the background; the boxes and notes wholly inside `rect` are selected (added with Ctrl / Shift). */
+  | { kind: "marquee"; ids: string[]; additive: boolean }
   | { kind: "edit"; edit: CanvasEdit; provisional: Provisional };
 
 /** Smallest box size a resize can produce, in diagram units. */
@@ -39,6 +41,8 @@ export const CORNER_GAP = 12;
 
 type Drag =
   | { kind: "moveBox"; box: Box }
+  /** T-0107: a selected box or note dragged while more is selected: every selected box and note moves. */
+  | { kind: "moveGroup"; boxes: Box[]; notes: Note[] }
   | { kind: "resize"; box: Box }
   | { kind: "moveNote"; id: string; bounds: Rect }
   | { kind: "label"; edge: Edge; position: Point; start: Point }
@@ -64,7 +68,23 @@ export class GestureController {
     private readonly model: DiagramModel,
     private readonly clickTolerance = 3,
     private readonly charWidth = 6,
+    private readonly selection: ReadonlySet<string> = new Set(),
   ) {}
+
+  /**
+   * T-0107: the selected boxes and notes, when `id` is one of them and there is more than one; notes whose box moves too are
+   * left out (they move with it).
+   */
+  private group(id: string): { boxes: Box[]; notes: Note[] } | undefined {
+    if (!this.selection.has(id)) {
+      return undefined;
+    }
+
+    const boxes = this.model.boxes.filter((b) => this.selection.has(b.id));
+    const moved = new Set(boxes.map((b) => b.id));
+    const notes = this.model.notes.filter((n) => this.selection.has(n.id) && !moved.has(ownerBox(this.model, n.owner) ?? ""));
+    return boxes.length + notes.length > 1 ? { boxes, notes } : undefined;
+  }
 
   private ends(edge: Edge): RouteEnds {
     const from = this.model.boxes.find((b) => b.id === edge.source)?.bounds;
@@ -124,6 +144,10 @@ export class GestureController {
       return { link: { from: this.drag.from, to: point, over: boxAt(this.model, point)?.id } };
     }
 
+    if (this.drag.kind === "select" && this.target === undefined) {
+      return { marquee: rectBetween(this.start, point) };
+    }
+
     return this.outcome(point, delta)?.provisional;
   }
 
@@ -140,6 +164,12 @@ export class GestureController {
       // Dropping on empty canvas (or not dragging at all) does nothing.
       const target = this.moved ? boxAt(this.model, point) : undefined;
       return target === undefined ? { kind: "none" } : { kind: "connect", source: drag.box.id, target: target.id };
+    }
+
+    if (drag.kind === "select" && this.moved && this.target === undefined) {
+      const rect = rectBetween(this.start, point);
+      const ids = [...this.model.boxes.filter((b) => inside(b.bounds, rect)).map((b) => b.id), ...this.model.notes.filter((n) => inside(n.bounds, rect)).map((n) => n.id)];
+      return { kind: "marquee", ids, additive: Boolean(this.modifiers.ctrl || this.modifiers.shift) };
     }
 
     if (!this.moved && Math.hypot(delta.x, delta.y) < this.clickTolerance) {
@@ -174,13 +204,15 @@ export class GestureController {
     const edge = this.model.edges.find((e) => e.id === id);
     const note = this.model.notes.find((n) => n.id === id);
     if ((part === "box" || part === "header") && box !== undefined) {
-      return { kind: "moveBox", box };
+      const group = this.group(box.id);
+      return group === undefined ? { kind: "moveBox", box } : { kind: "moveGroup", ...group };
     }
 
     if (part === "member") {
       // Dragging a member line moves its box.
       const owner = this.model.boxes.find((b) => b.compartments.some((c) => c.lines.some((l) => l.id === id)));
-      return owner === undefined ? undefined : { kind: "moveBox", box: owner };
+      const group = owner === undefined ? undefined : this.group(owner.id);
+      return owner === undefined ? undefined : group === undefined ? { kind: "moveBox", box: owner } : { kind: "moveGroup", ...group };
     }
 
     if (part === "connect" && box !== undefined) {
@@ -192,7 +224,8 @@ export class GestureController {
     }
 
     if (part === "note" && note !== undefined) {
-      return { kind: "moveNote", id, bounds: note.bounds };
+      const group = this.group(note.id);
+      return group === undefined ? { kind: "moveNote", id, bounds: note.bounds } : { kind: "moveGroup", ...group };
     }
 
     if (edge === undefined) {
@@ -244,6 +277,20 @@ export class GestureController {
         const unmoved = delta.x === 0 && delta.y === 0;
         const reroutes = [...(unmoved ? [] : provisional.adapted)].map((id): CanvasEdit => ({ kind: "rerouteEdge", edge: id, points: [...provisional.edges!.get(id)!] }));
         return { edit: reroutes.length === 0 ? move : { kind: "batch", edits: [move, ...reroutes] }, provisional };
+      }
+      case "moveGroup": {
+        const provisional = this.groupFeedback(drag.boxes, drag.notes, delta);
+        if (delta.x === 0 && delta.y === 0) {
+          return undefined;
+        }
+
+        // One batch: one undo step (T-0107). Lines between moved boxes keep their route (it is relative to the start box).
+        const edits: CanvasEdit[] = [
+          ...drag.boxes.map((b): CanvasEdit => ({ kind: "moveBox", box: b.id, x: b.bounds.x + delta.x, y: b.bounds.y + delta.y })),
+          ...drag.notes.map((n): CanvasEdit => ({ kind: "moveNote", note: n.id, x: n.bounds.x + delta.x, y: n.bounds.y + delta.y })),
+          ...[...provisional.adapted].map((id): CanvasEdit => ({ kind: "rerouteEdge", edge: id, points: [...provisional.edges!.get(id)!] })),
+        ];
+        return { edit: { kind: "batch", edits }, provisional };
       }
       case "resize": {
         const b = drag.box.bounds;
@@ -420,11 +467,17 @@ export class GestureController {
 
   /** D-48: the moved box, its notes, and its edges as simple paths between the moved anchors. */
   private boxFeedback(box: Box, bounds: Rect, delta: Point): Provisional & { adapted: Set<string> } {
+    return this.groupFeedback([box], [], delta, bounds);
+  }
+
+  /** Provisional geometry while `boxes` and `notes` move by `delta` (`bounds`: the single box's, when only one moves). */
+  private groupFeedback(boxes: readonly Box[], movedNotes: readonly Note[], delta: Point, bounds?: Rect): Provisional & { adapted: Set<string> } {
+    const moved = new Set(boxes.map((b) => b.id));
     const edges = new Map<string, Point[]>();
     const adapted = new Set<string>();
     for (const edge of this.model.edges) {
-      const fromMoves = edge.source === box.id;
-      const toMoves = edge.target === box.id;
+      const fromMoves = moved.has(edge.source);
+      const toMoves = moved.has(edge.target);
       if (!fromMoves && !toMoves) {
         continue;
       }
@@ -437,18 +490,22 @@ export class GestureController {
         edges.set(edge.id, edge.points.map((p) => ({ x: p.x + delta.x, y: p.y + delta.y })));
       } else if (edge.route !== undefined) {
         // Every box but the moved one; the line's other end box counts too (its border alone never counts).
-        edges.set(edge.id, followBox(edge.points, fromMoves, delta, this.obstacles(box.id), markerLength(edge.kind, fromMoves ? "from" : "to") + STEP_GAP));
+        edges.set(edge.id, followBox(edge.points, fromMoves, delta, this.obstacles(...moved), markerLength(edge.kind, fromMoves ? "from" : "to") + STEP_GAP));
         adapted.add(edge.id);
       } else {
         edges.set(edge.id, simplePath(from, edge.from.side, to));
       }
     }
 
-    const memberIds = new Set(box.compartments.flatMap((c) => c.lines.map((l) => l.id)));
     const notes = new Map<string, Rect>();
     const connectors = new Map<string, Point[]>();
+    for (const note of movedNotes) {
+      // A selected note whose owner stays: its line keeps the owner end.
+      notes.set(note.id, { ...note.bounds, x: note.bounds.x + delta.x, y: note.bounds.y + delta.y });
+    }
+
     for (const note of this.model.notes) {
-      if (note.owner === box.id || memberIds.has(note.owner)) {
+      if (moved.has(ownerBox(this.model, note.owner) ?? "")) {
         notes.set(note.id, { ...note.bounds, x: note.bounds.x + delta.x, y: note.bounds.y + delta.y });
         // The note and its owner move together, so the whole line moves with them.
         if (note.connector !== undefined) {
@@ -457,6 +514,20 @@ export class GestureController {
       }
     }
 
-    return { boxes: new Map([[box.id, bounds]]), edges, notes, connectors, adapted };
+    const boxBounds = new Map(boxes.map((b) => [b.id, bounds ?? { ...b.bounds, x: b.bounds.x + delta.x, y: b.bounds.y + delta.y }]));
+    return { boxes: boxBounds, edges, notes, connectors, adapted };
   }
+}
+
+/** The box a note belongs to: its owner box, or the box declaring its owner member; undefined for file notes. */
+function ownerBox(model: DiagramModel, owner: string): string | undefined {
+  return model.boxes.find((b) => b.id === owner || b.compartments.some((c) => c.lines.some((l) => l.id === owner)))?.id;
+}
+
+function rectBetween(a: Point, b: Point): Rect {
+  return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), width: Math.abs(a.x - b.x), height: Math.abs(a.y - b.y) };
+}
+
+function inside(r: Rect, outer: Rect): boolean {
+  return r.x >= outer.x && r.y >= outer.y && r.x + r.width <= outer.x + outer.width && r.y + r.height <= outer.y + outer.height;
 }

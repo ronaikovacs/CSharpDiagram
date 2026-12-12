@@ -1229,11 +1229,10 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
       return;
     }
 
-    if (e.button === 0 && target === undefined && !e.ctrlKey && !e.shiftKey) {
-      // Left on empty space only clears the selection for now (a selection rectangle comes later).
+    if (e.button === 0 && target === undefined && !e.ctrlKey && !e.shiftKey && !e.metaKey) {
+      // Left on empty space clears the selection; a drag from here draws a selection rectangle (T-0107).
       selection = new Set();
       draw();
-      return;
     }
 
     if (e.button !== 0 || bridge.greyed) {
@@ -1272,7 +1271,8 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
 
     // A third click starts over, so a triple-click is not two double-clicks.
     lastClick = double ? { time: 0, id: "" } : { time: now, id: target?.id ?? "" };
-    gesture = new GestureController(bridge.model, 3 / viewport.zoom, metrics.charWidth);
+    // T-0107: the selection decides whether a dragged box moves alone or with the rest of the selection.
+    gesture = new GestureController(bridge.model, 3 / viewport.zoom, metrics.charWidth, selection);
     const result = gesture.down(target, diagramPoint(e), { alt: e.altKey, shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey, double });
     if (result.kind === "edit") {
       gesture = undefined;
@@ -1329,6 +1329,8 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
     dragFeedback = undefined;
     if (result.kind === "click") {
       selection = select(selection, result.target?.id, result.additive);
+    } else if (result.kind === "marquee") {
+      selection = result.additive ? new Set([...selection, ...result.ids]) : new Set(result.ids);
     } else if (result.kind === "connect") {
       showConnectMenu(result.source, result.target, screenPoint(e));
     } else if (result.kind === "memberPopup") {

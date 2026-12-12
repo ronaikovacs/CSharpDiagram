@@ -25,6 +25,8 @@ export interface Provisional {
   connectors?: ReadonlyMap<string, readonly Point[]>;
   /** T-0088: the line being drawn from a connector handle, and the box under its end. */
   link?: { from: Point; to: Point; over?: string | undefined };
+  /** T-0107: the selection rectangle being dragged on the background. */
+  marquee?: Rect;
 }
 
 export interface RenderView {
@@ -111,6 +113,7 @@ export function renderModel(model: DiagramModel, view: RenderView): SvgNode {
           ...model.edges.flatMap((e) => endTargets(e, view.provisional)),
           ...model.edges.filter((e) => selection.has(e.id)).flatMap((e) => edgeHandles(e, view.provisional)),
           ...linkFeedback(boxes, view.provisional?.link),
+          ...marqueeFeedback(view.provisional?.marquee),
         ]),
       ]),
     ],
@@ -118,6 +121,10 @@ export function renderModel(model: DiagramModel, view: RenderView): SvgNode {
 }
 
 /** T-0088: the dashed line from the connector handle, and the box it would connect to. */
+function marqueeFeedback(rect: Rect | undefined): SvgNode[] {
+  return rect === undefined ? [] : [h("rect", { x: num(rect.x), y: num(rect.y), width: num(rect.width), height: num(rect.height), class: "csd-marquee" })];
+}
+
 function linkFeedback(boxes: readonly Box[], link: Provisional["link"]): SvgNode[] {
   if (link === undefined) {
     return [];

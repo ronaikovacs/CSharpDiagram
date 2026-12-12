@@ -39,6 +39,7 @@ Right-click → **Kind** → class, abstract class, static class, interface, str
 ### Move and resize
 
 - Drag the box to move it. This writes `[Position(x, y)]`.
+- To move several boxes at once, drag a rectangle around them on the background (or `Ctrl`+click them), then drag one of them. Their notes and the lines between them go along; one `Ctrl+Z` undoes it all.
 - Select it and drag the small square at the bottom-right corner to resize it. Right-click → **Reset Size** goes back to "fit the content".
 
 ### Colour, collapse

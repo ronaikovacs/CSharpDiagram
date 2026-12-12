@@ -1,7 +1,7 @@
 ---
 id: T-0104
 type: bug
-phase: 99-maintenance
+phase: 15-polish-and-speed
 module: editing
 status: todo
 priority: medium

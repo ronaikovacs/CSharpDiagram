@@ -187,9 +187,18 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0107](T-0107-selection-rectangle.md) | task | Selection rectangle; move several boxes at once | done | medium | T-0106 |
 | [T-0108](T-0108-phase-15-end-to-end.md) | task | End-to-end check of phase 15 in VS Code, and release 0.4.0 | done | medium | T-0104 … T-0107 |
 
-## Phases 16–18 (planned 2026-12-12)
+## Phase 16 — Auto-arrange and pulling in types (started 2026-12-13)
 
-Tasks are created when each phase starts: [16 Auto-arrange and pulling in types](../plan/16-layout-and-growing.md), [17 Mermaid export and C# skeletons](../plan/17-export-and-skeletons.md), [18 Public release](../plan/18-public-release.md).
+| Id | Type | Title | Status | Priority | Depends on |
+|---|---|---|---|---|---|
+| [T-0110](T-0110-arrange-engine.md) | task | Engine: layered auto-arrange (`arrange` edit) | todo | high | — |
+| [T-0111](T-0111-arrange-ui.md) | task | Canvas and host: *Arrange All* and *Arrange Selection* | todo | high | T-0110 |
+| [T-0112](T-0112-pull-in-type.md) | task | Pull in a type the diagram only names | todo | medium | — |
+| [T-0113](T-0113-phase-16-end-to-end.md) | review | End-to-end check of phase 16 in VS Code, and release 0.5.0 | todo | medium | T-0110 … T-0112 |
+
+## Phases 17–18 (planned 2026-12-12)
+
+Tasks are created when each phase starts: [17 Mermaid export and C# skeletons](../plan/17-export-and-skeletons.md), [18 Public release](../plan/18-public-release.md).
 
 ## Phase 99 — Maintenance
 

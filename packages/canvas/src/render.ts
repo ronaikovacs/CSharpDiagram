@@ -120,11 +120,12 @@ export function renderModel(model: DiagramModel, view: RenderView): SvgNode {
   );
 }
 
-/** T-0088: the dashed line from the connector handle, and the box it would connect to. */
+/** T-0107: the selection rectangle while it is dragged. */
 function marqueeFeedback(rect: Rect | undefined): SvgNode[] {
   return rect === undefined ? [] : [h("rect", { x: num(rect.x), y: num(rect.y), width: num(rect.width), height: num(rect.height), class: "csd-marquee" })];
 }
 
+/** T-0088: the dashed line from the connector handle, and the box it would connect to. */
 function linkFeedback(boxes: readonly Box[], link: Provisional["link"]): SvgNode[] {
   if (link === undefined) {
     return [];

@@ -1229,10 +1229,12 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
       return;
     }
 
-    if (e.button === 0 && target === undefined && !e.ctrlKey && !e.shiftKey && !e.metaKey) {
-      // Left on empty space clears the selection; a drag from here draws a selection rectangle (T-0107).
+    if (e.button === 0 && target === undefined && bridge.greyed && !e.ctrlKey && !e.shiftKey && !e.metaKey) {
+      // Left on empty space clears the selection. Otherwise the gesture does it at the end (a click clears, a rectangle
+      // replaces), so Esc during a selection rectangle keeps the old selection (T-0107).
       selection = new Set();
       draw();
+      return;
     }
 
     if (e.button !== 0 || bridge.greyed) {

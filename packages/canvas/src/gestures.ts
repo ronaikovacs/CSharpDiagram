@@ -26,7 +26,7 @@ export type GestureResult =
   | { kind: "memberPopup"; edge: Edge }
   /** T-0088: a line drawn from a box's connector handle and dropped on a box (the same one included). */
   | { kind: "connect"; source: string; target: string }
-  /** T-0107: a drag on the background; the boxes and notes wholly inside `rect` are selected (added with Ctrl / Shift). */
+  /** T-0107: a drag on the background; `ids` are the boxes and notes wholly inside the rectangle (added with Ctrl / Shift). */
   | { kind: "marquee"; ids: string[]; additive: boolean }
   | { kind: "edit"; edit: CanvasEdit; provisional: Provisional };
 
@@ -69,7 +69,19 @@ export class GestureController {
     private readonly clickTolerance = 3,
     private readonly charWidth = 6,
     private readonly selection: ReadonlySet<string> = new Set(),
-  ) {}
+  ) {
+    for (const box of model.boxes) {
+      this.owners.set(box.id, box.id);
+      for (const compartment of box.compartments) {
+        for (const line of compartment.lines) {
+          this.owners.set(line.id, box.id);
+        }
+      }
+    }
+  }
+
+  /** Box id per box and member id: the box a note's owner belongs to (file notes have none). */
+  private readonly owners = new Map<string, string>();
 
   /**
    * T-0107: the selected boxes and notes, when `id` is one of them and there is more than one; notes whose box moves too are
@@ -82,7 +94,7 @@ export class GestureController {
 
     const boxes = this.model.boxes.filter((b) => this.selection.has(b.id));
     const moved = new Set(boxes.map((b) => b.id));
-    const notes = this.model.notes.filter((n) => this.selection.has(n.id) && !moved.has(ownerBox(this.model, n.owner) ?? ""));
+    const notes = this.model.notes.filter((n) => this.selection.has(n.id) && !moved.has(this.owners.get(n.owner) ?? ""));
     return boxes.length + notes.length > 1 ? { boxes, notes } : undefined;
   }
 
@@ -505,7 +517,7 @@ export class GestureController {
     }
 
     for (const note of this.model.notes) {
-      if (moved.has(ownerBox(this.model, note.owner) ?? "")) {
+      if (moved.has(this.owners.get(note.owner) ?? "")) {
         notes.set(note.id, { ...note.bounds, x: note.bounds.x + delta.x, y: note.bounds.y + delta.y });
         // The note and its owner move together, so the whole line moves with them.
         if (note.connector !== undefined) {
@@ -517,11 +529,6 @@ export class GestureController {
     const boxBounds = new Map(boxes.map((b) => [b.id, bounds ?? { ...b.bounds, x: b.bounds.x + delta.x, y: b.bounds.y + delta.y }]));
     return { boxes: boxBounds, edges, notes, connectors, adapted };
   }
-}
-
-/** The box a note belongs to: its owner box, or the box declaring its owner member; undefined for file notes. */
-function ownerBox(model: DiagramModel, owner: string): string | undefined {
-  return model.boxes.find((b) => b.id === owner || b.compartments.some((c) => c.lines.some((l) => l.id === owner)))?.id;
 }
 
 function rectBetween(a: Point, b: Point): Rect {

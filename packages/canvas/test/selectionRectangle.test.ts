@@ -107,14 +107,17 @@ describe("moving the selection (T-0107)", () => {
   });
 
   it("moves selected notes with the boxes, but not a note whose box moves too", () => {
-    const note = model.notes[0]!;
-    const { result } = dragSelected([win.id, note.id], win.id, 10, 10);
-    const edits = result.kind === "edit" && result.edit.kind === "batch" ? result.edit.edits : [];
-    const owner = model.boxes.find((b) => b.id === note.owner || b.compartments.some((c) => c.lines.some((l) => l.id === note.owner)));
-    if (owner?.id === win.id) {
-      expect(edits.some((e) => e.kind === "moveNote")).toBe(false);
-    } else {
-      expect(edits).toContainEqual({ kind: "moveNote", note: note.id, x: note.bounds.x + 10, y: note.bounds.y + 10 });
-    }
+    const ownerOf = (owner: string) => model.boxes.find((b) => b.id === owner || b.compartments.some((c) => c.lines.some((l) => l.id === owner)));
+    const owned = model.notes.find((n) => ownerOf(n.owner) !== undefined && ownerOf(n.owner)!.id !== win.id)!;
+    const box = ownerOf(owned.owner)!;
+    const edits = (selection: string[], target: string) => {
+      const { result } = dragSelected(selection, target, 10, 10);
+      return result.kind === "edit" && result.edit.kind === "batch" ? result.edit.edits : [];
+    };
+
+    // Its box moves too: the note follows by itself (its position is relative to the box).
+    expect(edits([box.id, win.id, owned.id], win.id).some((e) => e.kind === "moveNote")).toBe(false);
+    // Its box stays: the note gets its own move.
+    expect(edits([win.id, owned.id], win.id)).toContainEqual({ kind: "moveNote", note: owned.id, x: owned.bounds.x + 10, y: owned.bounds.y + 10 });
   });
 });

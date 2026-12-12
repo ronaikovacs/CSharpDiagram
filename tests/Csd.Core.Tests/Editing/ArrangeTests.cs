@@ -56,11 +56,17 @@ public class ArrangeTests
     [Fact]
     public void PositionsAreWholeNumbersAndOnTheGridWhenThereIsOne()
     {
-        var gridded = Apply(Text, new ArrangeEdit(), Settings with { Grid = 20 });
-        foreach (var r in Boxes(gridded).Values)
+        foreach (var grid in new[] { 20d, 50d, 75d })
         {
-            Assert.Equal(0, r.X % 20);
-            Assert.Equal(0, r.Y % 20);
+            var boxes = Boxes(Apply(Text, new ArrangeEdit(), Settings with { Grid = grid })).Values.ToList();
+            foreach (var r in boxes)
+            {
+                Assert.Equal(0, r.X % grid);
+                Assert.Equal(0, r.Y % grid);
+            }
+
+            // Snapping each corner never makes boxes overlap.
+            Assert.DoesNotContain(boxes, a => boxes.Any(b => a != b && a.X < b.X + b.Width && b.X < a.X + a.Width && a.Y < b.Y + b.Height && b.Y < a.Y + a.Height));
         }
     }
 

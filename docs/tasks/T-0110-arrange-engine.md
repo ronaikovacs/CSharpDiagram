@@ -27,3 +27,4 @@ A new canvas edit `arrange { boxes?: string[] }` lays out the given boxes (all v
 - `ArrangeHandler` writes `Position` per box in id order and removes `Draw`/`From`/`To` only on lines that have any (each write parses again).
 - Timing: 200 types (Big200) 5.4 s for the whole edit, including the renders before and after.
 - Third-party notice for MSAGL (MIT) is due with the public release (phase 18, licence step).
+- Review: no blockers. Fixed: gaps grow by the grid step (snapping could overlap boxes); spec says an empty `boxes` does nothing and a selection may land over other boxes. Left: the edit is not cancellable midway and notes owned by a line keep their place (both minor).

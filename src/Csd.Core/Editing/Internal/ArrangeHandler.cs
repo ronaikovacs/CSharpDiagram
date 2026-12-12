@@ -15,7 +15,7 @@ internal static class ArrangeHandler
             throw EditFailure.Invalid($"Unknown box '{unknown}'.");
         }
 
-        var positions = Arrangement.Layered(drawn, edit.Boxes);
+        var positions = Arrangement.Layered(drawn, edit.Boxes, c.Settings.Grid);
         var text = c.Text;
         foreach (var (id, corner) in positions.OrderBy(p => p.Key, StringComparer.Ordinal))
         {

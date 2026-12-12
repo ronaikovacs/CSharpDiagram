@@ -18,7 +18,7 @@ internal static class LayeredLayout
     private const double LayerGap = 60;
     private const double NodeGap = 40;
 
-    public static IReadOnlyDictionary<string, Point> Arrange(IReadOnlyList<Box> boxes, IReadOnlyList<Contracts.Edge> edges, IReadOnlyList<Note> notes)
+    public static IReadOnlyDictionary<string, Point> Arrange(IReadOnlyList<Box> boxes, IReadOnlyList<Contracts.Edge> edges, IReadOnlyList<Note> notes, double grid)
     {
         var result = new Dictionary<string, Point>(StringComparer.Ordinal);
         if (boxes.Count == 0)
@@ -47,7 +47,7 @@ internal static class LayeredLayout
             graph.Edges.Add(hierarchy ? new MEdge(nodes[edge.Target], nodes[edge.Source]) : new MEdge(nodes[edge.Source], nodes[edge.Target]));
         }
 
-        LayoutHelpers.CalculateLayout(graph, new SugiyamaLayoutSettings { LayerSeparation = LayerGap, NodeSeparation = NodeGap }, null);
+        LayoutHelpers.CalculateLayout(graph, new SugiyamaLayoutSettings { LayerSeparation = LayerGap + grid, NodeSeparation = NodeGap + grid }, null);
 
         // Top-left of each extent in screen coordinates, then shifted so the arranged set keeps its old top-left corner.
         var corners = boxes.ToDictionary(b => b.Id, b =>

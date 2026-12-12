@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_METRICS, headerHeight, renderModel } from "../src/render";
 import { kindsOf } from "../src/memberSpecForm";
 import { isCorner } from "../src/routeEditing";
+import { CANVAS_CSS } from "../src/styles";
 import { findAll, h, pathData, toMarkup, type SvgNode } from "../src/svg";
 import { abstractFactory, NS } from "./fixture";
 
@@ -98,10 +99,17 @@ describe("renderModel", () => {
     }
   });
 
-  it("marks the diagram while a drag is shown, so the + icons hide (T-0106)", () => {
+  it("marks the diagram while a drag is in progress, not while an edit's result is awaited (T-0106)", () => {
     expect(String(root.attrs.class)).not.toContain("csd-dragging");
-    const dragged = renderModel(model, { metrics: DEFAULT_METRICS, provisional: { boxes: new Map() } });
+    const awaited = renderModel(model, { metrics: DEFAULT_METRICS, provisional: { boxes: new Map() } });
+    expect(String(awaited.attrs.class)).not.toContain("csd-dragging");
+    const dragged = renderModel(model, { metrics: DEFAULT_METRICS, dragging: true });
     expect(String(dragged.attrs.class)).toContain("csd-dragging");
+  });
+
+  it("styles the + icons: shown on hover or selection, gone while dragging, placing or greyed (T-0106)", () => {
+    expect(CANVAS_CSS).toContain(".csd-box:hover .csd-add-member, .csd-box.csd-selected .csd-add-member { opacity: 1; }");
+    expect(CANVAS_CSS).toContain(".csd-dragging .csd-add-member, .csd-greyed .csd-add-member, .csd-placing .csd-add-member { display: none; }");
   });
 
   it("every edge has invisible end targets above the boxes, under the visible handles (D-91)", () => {

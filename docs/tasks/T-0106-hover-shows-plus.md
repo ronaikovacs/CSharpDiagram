@@ -24,5 +24,6 @@ The wiki already describes it this way (*Getting Started*, step 3).
 
 ## Notes
 
-- The + icons are drawn on every box that takes members; CSS shows them on `.csd-box:hover` and on a selected box, like the connector handle, and hides them (`display: none`) while a drag is shown (`csd-dragging` on the diagram), while placing a type (`csd-placing`) and when greyed.
+- The + icons are drawn on every box that takes members; CSS shows them on `.csd-box:hover` and on a selected box, like the connector handle, and hides them (`display: none`) while a drag is shown (`csd-dragging` on the diagram, only during the drag itself, so they don't blink while the edit's result is awaited), while placing a type (`csd-placing`) and when greyed.
 - Their shapes have the class `csd-handle-add`, so the export parity test treats them as handles; the SVG export draws none.
+- A press on a + of an unselected box now opens *Add Member* (it used to select the box): the icon is visible under the mouse. A touch or pen tap there selects the box instead, because the icon was not shown yet.

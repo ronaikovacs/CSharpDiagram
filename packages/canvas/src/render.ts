@@ -34,6 +34,8 @@ export interface RenderView {
   /** Transform of the content group (zoom and pan), e.g. "translate(10,20) scale(1.5)". */
   transform?: string;
   provisional?: Provisional;
+  /** A drag is in progress (T-0106: the + icons hide); not set while an edit's result is awaited. */
+  dragging?: boolean;
 }
 
 /** Margin around the diagram's bounds in the stand-alone view box. */
@@ -83,7 +85,7 @@ export function renderModel(model: DiagramModel, view: RenderView): SvgNode {
     "svg",
     {
       xmlns: "http://www.w3.org/2000/svg",
-      class: `csd-diagram${view.greyed ? " csd-greyed" : ""}${view.provisional === undefined ? "" : " csd-dragging"}`,
+      class: `csd-diagram${view.greyed ? " csd-greyed" : ""}${view.dragging === true ? " csd-dragging" : ""}`,
       viewBox: `${num(minX)} ${num(minY)} ${num(width)} ${num(height)}`,
       "font-family": metrics.fontFamily,
       "font-size": metrics.fontSize,

@@ -13,6 +13,6 @@ public static class CsdParser
     public static CsdModel Parse(string text, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(text);
-        return ModelBuilder.Build(text, cancellationToken);
+        return ParseCache.GetOrParse(text, t => ModelBuilder.Build(t, cancellationToken));
     }
 }

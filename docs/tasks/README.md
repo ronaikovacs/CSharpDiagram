@@ -181,7 +181,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 
 | Id | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
-| [T-0104](T-0104-edit-pipeline-performance.md) | bug | Edits are quadratic in the file size | todo | medium | — |
+| [T-0104](T-0104-edit-pipeline-performance.md) | bug | Edits are quadratic in the file size | review | medium | — |
 | [T-0105](T-0105-shared-line-parts.md) | task | Draw the shared part of joined lines only once | todo | low | — |
 | [T-0106](T-0106-hover-shows-plus.md) | task | Hovering a box shows its + icons | todo | low | — |
 | [T-0107](T-0107-selection-rectangle.md) | task | Selection rectangle; move several boxes at once | todo | medium | T-0106 |
@@ -195,6 +195,7 @@ Tasks are created when each phase starts: [16 Auto-arrange and pulling in types]
 
 | Id | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
+| [T-0109](T-0109-faster-routing.md) | task | Faster automatic routing for big diagrams (parked, needs the user) | todo | low | T-0104 |
 | [T-0057](T-0057-release-vsix.md) | chore | Release workflow: VSIX on GitHub Releases | done | medium | — |
 | [T-0058](T-0058-untrusted-workspaces.md) | bug | Extension inactive in untrusted folders | done | high | — |
 | [T-0059](T-0059-line-end-editing.md) | bug | Line ends: change side, end segments, snapping | done | high | — |

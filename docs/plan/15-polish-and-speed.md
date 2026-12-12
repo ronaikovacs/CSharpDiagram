@@ -36,6 +36,12 @@ Make everyday editing fast and smooth before more features and before a public r
 
 T-0104 is engine-only and runs in parallel with the canvas tasks. T-0105, T-0106 and T-0107 touch `packages/canvas` and run one after the other.
 
+## Decisions
+
+| # | Decision | Module |
+|---|---|---|
+| D-190 | The engine caches the models of the last 8 texts and the diagram per model and metrics; results are immutable and deterministic, so the engine stays stateless from the host's view (ADR 0004 allows it). Night decision, T-0104. | Model, Diagram |
+
 ## Agents and handoffs
 
 As phase 14: implementers on `feat/T-NNNN-…` / `fix/T-NNNN-…` branches, a separate reviewer agent per task, the user for the check in VS Code.

@@ -4,7 +4,12 @@ using Csd.Core.Model;
 
 namespace Csd.Core.Tests.Diagram;
 
+/// <summary>The caches are shared by the whole process, so these tests run alone (other tests would evict entries).</summary>
+[CollectionDefinition(nameof(CacheTests), DisableParallelization = true)]
+public sealed class CacheCollection;
+
 /// <summary>T-0104, D-190: an edit and the render after it parse and build each text once.</summary>
+[Collection(nameof(CacheTests))]
 public sealed class CacheTests
 {
     private const string Text = "using Csd;\nnamespace S;\npublic class A { public B Other { get; } }\npublic class B : A { }\n";

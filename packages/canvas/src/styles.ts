@@ -34,6 +34,7 @@ export const CANVAS_CSS = `
 .csd-underline { text-decoration: underline; }
 .csd-line { fill: none; stroke: var(--csd-line); stroke-width: 1; }
 .csd-dashed { stroke-dasharray: 6 4; }
+.csd-marker-carrier { stroke: none; }
 .csd-hit { fill: none; stroke: transparent; stroke-width: 9; cursor: pointer; }
 .csd-marker-hollow { fill: var(--csd-bg); stroke: var(--csd-line); stroke-width: 1; }
 .csd-marker-filled { fill: var(--csd-line); stroke: var(--csd-line); stroke-width: 1; }

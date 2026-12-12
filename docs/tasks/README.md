@@ -182,7 +182,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | Id | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
 | [T-0104](T-0104-edit-pipeline-performance.md) | bug | Edits are quadratic in the file size | review | medium | — |
-| [T-0105](T-0105-shared-line-parts.md) | task | Draw the shared part of joined lines only once | todo | low | — |
+| [T-0105](T-0105-shared-line-parts.md) | task | Draw the shared part of joined lines only once | review | low | — |
 | [T-0106](T-0106-hover-shows-plus.md) | task | Hovering a box shows its + icons | review | low | — |
 | [T-0107](T-0107-selection-rectangle.md) | task | Selection rectangle; move several boxes at once | todo | medium | T-0106 |
 | [T-0108](T-0108-phase-15-end-to-end.md) | review | End-to-end check of phase 15 in VS Code, and release 0.4.0 | todo | medium | T-0104 … T-0107 |

@@ -32,6 +32,7 @@
 .csd-underline { text-decoration: underline; }
 .csd-line { fill: none; stroke: #444444; stroke-width: 1; }
 .csd-dashed { stroke-dasharray: 6 4; }
+.csd-marker-carrier { stroke: none; }
 .csd-marker-hollow { fill: #ffffff; stroke: #444444; stroke-width: 1; }
 .csd-marker-filled { fill: #444444; stroke: #444444; stroke-width: 1; }
 .csd-marker-open { fill: none; stroke: #444444; stroke-width: 1; }
@@ -48,13 +49,15 @@
         <path d="M518.75,240 L518.75,210 L518.75,132 L618.75,132 L618.75,120" class="csd-line csd-dashed" marker-end="url(#csd-triangle)" />
       </g>
       <g class="csd-edge csd-edge-realization">
-        <path d="M758.75,240 L758.75,210 L758.75,132 L618.75,132 L618.75,120" class="csd-line csd-dashed" marker-end="url(#csd-triangle)" />
+        <path d="M758.75,240 L758.75,210 L758.75,132 L618.75,132" class="csd-line csd-dashed" />
+        <path d="M618.75,132 L618.75,120" class="csd-line csd-marker-carrier" marker-end="url(#csd-triangle)" />
       </g>
       <g class="csd-edge csd-edge-realization">
         <path d="M935.225,200 L935.225,116 L1041.275,116 L1041.275,104" class="csd-line csd-dashed" marker-end="url(#csd-triangle)" />
       </g>
       <g class="csd-edge csd-edge-realization">
-        <path d="M1135.225,200 L1135.225,116 L1041.275,116 L1041.275,104" class="csd-line csd-dashed" marker-end="url(#csd-triangle)" />
+        <path d="M1135.225,200 L1135.225,116 L1041.275,116" class="csd-line csd-dashed" />
+        <path d="M1041.275,116 L1041.275,104" class="csd-line csd-marker-carrier" marker-end="url(#csd-triangle)" />
       </g>
       <g class="csd-edge csd-edge-realization">
         <path d="M941.275,540 L941.275,456 L1024.765,456 L1024.765,444" class="csd-line csd-dashed" marker-end="url(#csd-triangle)" />

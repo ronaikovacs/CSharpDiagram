@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Xml;
 using System.Xml.Linq;
 using Csd.Core.Contracts;
+using Csd.Core.Export.Internal;
 
 namespace Csd.Core.Export;
 
@@ -36,6 +37,7 @@ public static class SvgExporter
         .csd-underline { text-decoration: underline; }
         .csd-line { fill: none; stroke: #444444; stroke-width: 1; }
         .csd-dashed { stroke-dasharray: 6 4; }
+        .csd-marker-carrier { stroke: none; }
         .csd-marker-hollow { fill: #ffffff; stroke: #444444; stroke-width: 1; }
         .csd-marker-filled { fill: #444444; stroke: #444444; stroke-width: 1; }
         .csd-marker-open { fill: none; stroke: #444444; stroke-width: 1; }
@@ -72,6 +74,7 @@ public static class SvgExporter
         var width = Math.Max(model.Canvas?.Width ?? 0, b.X + b.Width) + Margin - minX;
         var height = Math.Max(model.Canvas?.Height ?? 0, b.Y + b.Height) + Margin - minY;
 
+        var parts = SharedLines.VisibleParts([.. model.Edges.Select(e => (e.Points, Dashed(e)))]);
         var root = El("svg",
             Attr("class", "csd-diagram"),
             Attr("viewBox", $"{Num(minX)} {Num(minY)} {Num(width)} {Num(height)}"),
@@ -83,7 +86,7 @@ public static class SvgExporter
             El("defs", MarkerDefs(), El("style", new XCData(Css))),
             El("rect", Attr("x", Num(minX)), Attr("y", Num(minY)), Attr("width", Num(width)), Attr("height", Num(height)), Attr("class", "csd-background"), Attr("fill", "#ffffff")),
             El("g", Attr("class", "csd-content"),
-                El("g", Attr("class", "csd-edges"), model.Edges.Select(RenderEdge)),
+                El("g", Attr("class", "csd-edges"), model.Edges.Select((e, i) => RenderEdge(e, parts[i]))),
                 El("g", Attr("class", "csd-boxes"), model.Boxes.Select(box => RenderBox(box, metrics))),
                 El("g", Attr("class", "csd-notes"), model.Notes.Select(note => RenderNote(note, metrics)))));
 
@@ -157,14 +160,38 @@ public static class SvgExporter
 
     // --- Edges -----------------------------------------------------------------------------------
 
-    private static XElement RenderEdge(Edge edge)
+    private static bool Dashed(Edge edge) => edge.Kind is EdgeKind.Realization or EdgeKind.Dependency;
+
+    private static XElement RenderEdge(Edge edge, List<List<Point>> parts)
     {
         var (start, end) = Markers[edge.Kind];
-        var dashed = edge.Kind is EdgeKind.Realization or EdgeKind.Dependency;
-        var group = El("g", Attr("class", $"csd-edge csd-edge-{Name(edge.Kind)}"),
-            El("path", Attr("d", PathData(edge.Points)), Attr("class", dashed ? "csd-line csd-dashed" : "csd-line"),
+        var lineClass = Dashed(edge) ? "csd-line csd-dashed" : "csd-line";
+        var group = El("g", Attr("class", $"csd-edge csd-edge-{Name(edge.Kind)}"));
+        var points = edge.Points;
+        if (SharedLines.IsWhole(points, parts))
+        {
+            group.Add(El("path", Attr("d", PathData(points)), Attr("class", lineClass),
                 start is null ? null : Attr("marker-start", $"url(#{start})"),
                 end is null ? null : Attr("marker-end", $"url(#{end})")));
+        }
+        else
+        {
+            // T-0105: only the parts no earlier line draws; the end markers sit on stroke-less copies of the end segments.
+            if (parts.Count > 0)
+            {
+                group.Add(El("path", Attr("d", string.Join(' ', parts.Select(PathData))), Attr("class", lineClass)));
+            }
+
+            if (start is not null && SharedLines.EndSegment(points, atEnd: false) is { } first)
+            {
+                group.Add(El("path", Attr("d", PathData(first)), Attr("class", "csd-line csd-marker-carrier"), Attr("marker-start", $"url(#{start})")));
+            }
+
+            if (end is not null && SharedLines.EndSegment(points, atEnd: true) is { } last)
+            {
+                group.Add(El("path", Attr("d", PathData(last)), Attr("class", "csd-line csd-marker-carrier"), Attr("marker-end", $"url(#{end})")));
+            }
+        }
 
         if (edge.Qualifier is { } qualifier)
         {

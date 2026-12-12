@@ -69,7 +69,9 @@ export const CANVAS_CSS = `
 .csd-swatch-none { background: linear-gradient(to top right, transparent 46%, var(--csd-line) 46%, var(--csd-line) 54%, transparent 54%); }
 .csd-settings { padding: 8px 12px; width: 320px; box-sizing: border-box; }
 .csd-member-popup { width: 220px; }
-.csd-add-member { cursor: pointer; }
+.csd-add-member { cursor: pointer; opacity: 0; transition: opacity 0.1s; }
+.csd-box:hover .csd-add-member, .csd-box.csd-selected .csd-add-member { opacity: 1; }
+.csd-dragging .csd-add-member, .csd-greyed .csd-add-member, .csd-placing .csd-add-member { display: none; }
 .csd-connect circle { fill: var(--csd-accent); stroke: var(--csd-bg); stroke-width: 1.5; cursor: crosshair; opacity: 0; transition: opacity 0.1s; }
 .csd-box:hover .csd-connect circle, .csd-box.csd-selected .csd-connect circle { opacity: 1; }
 .csd-link { stroke: var(--csd-accent); stroke-width: 1.5; stroke-dasharray: 4 3; pointer-events: none; }

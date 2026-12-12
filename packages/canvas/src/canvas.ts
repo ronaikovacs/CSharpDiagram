@@ -1239,7 +1239,7 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
       return;
     }
 
-    // T-0087: the + on a compartment of the selected box opens Add Member with that kind.
+    // T-0087, T-0106: the + on a compartment of a box (shown on hover or selection) opens Add Member with that kind.
     if (target?.part.startsWith("add:") === true) {
       e.preventDefault();
       showMemberForm(target.id, undefined, presetOf(target.part), screenPoint(e));

@@ -1,6 +1,6 @@
 # Phase 15 — Polish and speed
 
-> Code: `Csd.Core.Editing`, `Csd.Core.Diagram`, `Csd.Core.Export`, `packages/canvas` · Status: **planned** (2026-12-12)
+> Code: `Csd.Core.Editing`, `Csd.Core.Diagram`, `Csd.Core.Export`, `packages/canvas` · Status: **signed off** 2026-12-13 (released in v0.4.0)
 
 ## Goal
 

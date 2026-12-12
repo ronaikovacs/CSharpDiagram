@@ -3,7 +3,7 @@ id: T-0107
 type: task
 phase: 15-polish-and-speed
 module: canvas
-status: review
+status: done
 priority: medium
 depends-on: [T-0106]
 ---

@@ -18,6 +18,7 @@ Everything you can do with the mouse and keyboard on the canvas, on one page. Us
 |---|---|
 | Select | click |
 | Add to the selection | `Ctrl`+click or `Shift`+click |
+| Select an area | drag on the background: every box and note wholly inside is selected (`Ctrl`/`Shift` adds) |
 | Clear the selection | click the background |
 
 ## Boxes
@@ -25,7 +26,7 @@ Everything you can do with the mouse and keyboard on the canvas, on one page. Us
 | Action | Gesture |
 |---|---|
 | Add a type | palette button, then click the diagram |
-| Move | drag the box |
+| Move | drag the box; dragging a selected box moves everything selected (one undo step) |
 | Resize | drag the square at the bottom-right of a selected box |
 | Rename | double-click the name |
 | Add a member | click the **+** on the box edge |

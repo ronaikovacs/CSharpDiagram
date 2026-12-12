@@ -77,6 +77,7 @@ export const CANVAS_CSS = `
 .csd-box:hover .csd-connect circle, .csd-box.csd-selected .csd-connect circle { opacity: 1; }
 .csd-link { stroke: var(--csd-accent); stroke-width: 1.5; stroke-dasharray: 4 3; pointer-events: none; }
 .csd-link-target { fill: none; stroke: var(--csd-accent); stroke-width: 1.5; pointer-events: none; }
+.csd-marquee { fill: var(--csd-accent); fill-opacity: 0.08; stroke: var(--csd-accent); stroke-width: 1; stroke-dasharray: 4 3; pointer-events: none; }
 .csd-connect-menu { display: flex; gap: 4px; padding: 4px; }
 .csd-connect-menu button { display: flex; align-items: center; justify-content: center; width: 56px; height: 28px; padding: 0; background: transparent; color: var(--csd-fg, currentColor); border: 1px solid transparent; border-radius: 3px; cursor: pointer; }
 .csd-connect-menu button:hover, .csd-connect-menu button:focus-visible { border-color: var(--csd-accent); outline: none; }

@@ -112,6 +112,24 @@ describe("renderModel", () => {
     expect(CANVAS_CSS).toContain(".csd-dragging .csd-add-member, .csd-greyed .csd-add-member, .csd-placing .csd-add-member { display: none; }");
   });
 
+  it("draws the shared end of two realizations once, with the arrow head on a stroke-less carrier (T-0105)", () => {
+    const carriers = byClass(root, "csd-marker-carrier");
+    expect(carriers.length).toBeGreaterThan(0);
+    for (const c of carriers) {
+      expect(c.attrs["marker-end"] ?? c.attrs["marker-start"]).toBeDefined();
+    }
+  });
+
+  it("draws a selected line last and whole, so its highlight covers the shared part (T-0105)", () => {
+    const group = byClass(root, "csd-edge").find((g) => g.children.some((c) => c.attrs.class === "csd-line csd-marker-carrier"))!;
+    const edge = model.edges.find((e) => e.id === group.attrs["data-id"])!;
+    const selected = renderModel(model, { metrics: DEFAULT_METRICS, selection: new Set([edge.id]) });
+    const groups = byClass(selected, "csd-edge");
+    const last = groups[groups.length - 1]!;
+    expect(last.attrs["data-id"]).toBe(edge.id);
+    expect(last.children.filter((c) => c.attrs.class === "csd-line csd-dashed")[0]!.attrs.d).toBe(pathData(edge.points));
+  });
+
   it("every edge has invisible end targets above the boxes, under the visible handles (D-91)", () => {
     const top = byClass(renderModel(model, { metrics: DEFAULT_METRICS }), "csd-content")[0]!.children.at(-1)!;
     const ends = findAll(top, (n) => n.attrs.class === "csd-end-hit" && n.tag === "circle");

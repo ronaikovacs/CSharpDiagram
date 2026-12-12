@@ -3,7 +3,7 @@ id: T-0105
 type: task
 phase: 15-polish-and-speed
 module: canvas
-status: todo
+status: review
 priority: low
 depends-on: []
 ---
@@ -25,6 +25,13 @@ Notes:
 
 ## Acceptance criteria
 
-- [ ] Overlapping collinear segments of lines with the same style are drawn once, with one continuous dash pattern, on the canvas and in the SVG export.
-- [ ] A line selected or hovered is highlighted along its whole route, the shared part included.
-- [ ] Tests cover two dashed lines sharing a trunk, partly overlapping segments, and a solid and a dashed line on the same path (not merged); goldens updated.
+- [x] Overlapping collinear segments of lines with the same style are drawn once, with one continuous dash pattern, on the canvas and in the SVG export.
+- [x] A line selected or hovered is highlighted along its whole route, the shared part included.
+- [x] Tests cover two dashed lines sharing a trunk, partly overlapping segments, and a solid and a dashed line on the same path (not merged); goldens updated.
+
+## Notes
+
+- `visibleParts` (canvas `sharedLines.ts`) and `SharedLines` (export, `Csd.Core.Export.Internal`) do the same: lines in model order; each draws only the stretches of its horizontal and vertical segments that no earlier line of the same style (solid or dashed) on the same line already drew. A line with nothing shared is drawn exactly as before, so diagrams without overlaps don't change.
+- A line with shared parts draws its remaining parts as one path without markers; its arrow head or diamond sits on a stroke-less copy of its end segment (`csd-marker-carrier`), so it stays where it was. Lines that end in one point draw identical markers on top of each other.
+- A selected line is drawn last and whole, so its highlight covers the shared part (the canvas only has a selected highlight, no hover highlight).
+- Golden: the export of AbstractFactory changes for the two realizations into `IGuiFactory` that share their last stretch.

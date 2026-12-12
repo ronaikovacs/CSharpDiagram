@@ -3,6 +3,7 @@ import type { Box, DiagramModel, Edge, EdgeKind, EdgeLabel, Note, Point, Rect, T
 import { canConnectFrom } from "./connect.js";
 import { kindsOf } from "./memberSpecForm.js";
 import { isCorner } from "./routeEditing.js";
+import { isWhole, visibleParts } from "./sharedLines.js";
 import { h, num, pathData, type SvgNode } from "./svg.js";
 
 /** Default text metrics (diagram-contract 8). */
@@ -80,6 +81,11 @@ export function renderModel(model: DiagramModel, view: RenderView): SvgNode {
   const width = Math.max(model.canvas?.width ?? 0, b.x + b.width) + MARGIN - minX;
   const height = Math.max(model.canvas?.height ?? 0, b.y + b.height) + MARGIN - minY;
   const boxes = model.boxes.map((box) => ({ ...box, bounds: view.provisional?.boxes?.get(box.id) ?? box.bounds }));
+  // T-0105: the shared part of lines on the same path is drawn once; selected lines are drawn whole, on top.
+  const parts = visibleParts(
+    edgesInOrder(model.edges, selection).map((e) => ({ id: e.id, points: view.provisional?.edges?.get(e.id) ?? e.points, dashed: DASHED.has(e.kind) })),
+    new Set(model.edges.filter((e) => selection.has(e.id)).map((e) => e.id)),
+  );
 
   return h(
     "svg",
@@ -94,7 +100,7 @@ export function renderModel(model: DiagramModel, view: RenderView): SvgNode {
       ...(model.title === undefined ? [] : [h("title", {}, [], model.title)]),
       markerDefs(),
       h("g", { class: "csd-content", transform: view.transform }, [
-        h("g", { class: "csd-edges" }, model.edges.map((e) => renderEdge(e, selection, view.provisional))),
+        h("g", { class: "csd-edges" }, edgesInOrder(model.edges, selection).map((e) => renderEdge(e, selection, view.provisional, parts.get(e.id)))),
         h("g", { class: "csd-boxes" }, boxes.map((box) => renderBox(box, metrics, selection.has(box.id), selection))),
         h("g", { class: "csd-notes" }, model.notes.map((n) => renderNote(n, metrics, selection.has(n.id), view.provisional))),
         // Edge handles on top: a line end lies on a box border, so under the boxes it could not be grabbed.
@@ -223,18 +229,40 @@ function renderBox(box: Box, metrics: TextMetrics, selected: boolean, selection:
 
 // --- Edges -----------------------------------------------------------------------------------
 
-function renderEdge(edge: Edge, selection: ReadonlySet<string>, provisional: Provisional | undefined): SvgNode {
+/** Unselected edges in model order, then the selected ones, so a selected line is drawn on top of lines it shares a path with. */
+function edgesInOrder(edges: readonly Edge[], selection: ReadonlySet<string>): Edge[] {
+  return [...edges.filter((e) => !selection.has(e.id)), ...edges.filter((e) => selection.has(e.id))];
+}
+
+function renderEdge(edge: Edge, selection: ReadonlySet<string>, provisional: Provisional | undefined, parts: Point[][] | undefined): SvgNode {
   const points = provisional?.edges?.get(edge.id) ?? edge.points;
   const selected = selection.has(edge.id);
   const [start, end] = MARKERS[edge.kind];
-  const children: SvgNode[] = [
-    h("path", {
-      d: pathData(points),
-      class: `csd-line${DASHED.has(edge.kind) ? " csd-dashed" : ""}`,
-      "marker-start": start === undefined ? undefined : `url(#${start})`,
-      "marker-end": end === undefined ? undefined : `url(#${end})`,
-    }),
-  ];
+  const lineClass = `csd-line${DASHED.has(edge.kind) ? " csd-dashed" : ""}`;
+  const children: SvgNode[] = [];
+  if (selected || parts === undefined || isWhole(points, parts)) {
+    children.push(
+      h("path", {
+        d: pathData(points),
+        class: lineClass,
+        "marker-start": start === undefined ? undefined : `url(#${start})`,
+        "marker-end": end === undefined ? undefined : `url(#${end})`,
+      }),
+    );
+  } else {
+    // T-0105: only the parts no earlier line draws; the end markers sit on stroke-less copies of the end segments.
+    if (parts.length > 0) {
+      children.push(h("path", { d: parts.map((p) => pathData(p)).join(" "), class: lineClass }));
+    }
+
+    if (start !== undefined && points.length > 1) {
+      children.push(h("path", { d: pathData([points[0]!, points[1]!]), class: "csd-line csd-marker-carrier", "marker-start": `url(#${start})` }));
+    }
+
+    if (end !== undefined && points.length > 1) {
+      children.push(h("path", { d: pathData([points[points.length - 2]!, points[points.length - 1]!]), class: "csd-line csd-marker-carrier", "marker-end": `url(#${end})` }));
+    }
+  }
 
   // Wide transparent strokes per segment are the hit targets (D-47).
   for (let i = 0; i + 1 < points.length; i++) {

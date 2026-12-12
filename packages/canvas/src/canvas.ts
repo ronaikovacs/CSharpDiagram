@@ -123,6 +123,7 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
         selection,
         greyed: bridge.greyed,
         transform: transform(viewport),
+        dragging: dragFeedback !== undefined,
         ...(provisional !== undefined ? { provisional } : {}),
       });
       // Interactive view: the svg fills the element and zoom / pan is the content transform.
@@ -1239,8 +1240,9 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
       return;
     }
 
-    // T-0087: the + on a compartment of the selected box opens Add Member with that kind.
-    if (target?.part.startsWith("add:") === true) {
+    // T-0087, T-0106: the + on a compartment of a box (shown on hover or selection) opens Add Member with that kind.
+    // A tap (touch, pen) comes before :hover applies, so on an unselected box the + was not visible yet: select instead.
+    if (target?.part.startsWith("add:") === true && (e.pointerType === "mouse" || selection.has(target.id))) {
       e.preventDefault();
       showMemberForm(target.id, undefined, presetOf(target.part), screenPoint(e));
       return;

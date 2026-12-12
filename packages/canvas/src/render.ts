@@ -34,6 +34,8 @@ export interface RenderView {
   /** Transform of the content group (zoom and pan), e.g. "translate(10,20) scale(1.5)". */
   transform?: string;
   provisional?: Provisional;
+  /** A drag is in progress (T-0106: the + icons hide); not set while an edit's result is awaited. */
+  dragging?: boolean;
 }
 
 /** Margin around the diagram's bounds in the stand-alone view box. */
@@ -83,7 +85,7 @@ export function renderModel(model: DiagramModel, view: RenderView): SvgNode {
     "svg",
     {
       xmlns: "http://www.w3.org/2000/svg",
-      class: `csd-diagram${view.greyed ? " csd-greyed" : ""}`,
+      class: `csd-diagram${view.greyed ? " csd-greyed" : ""}${view.dragging === true ? " csd-dragging" : ""}`,
       viewBox: `${num(minX)} ${num(minY)} ${num(width)} ${num(height)}`,
       "font-family": metrics.fontFamily,
       "font-size": metrics.fontSize,
@@ -193,13 +195,14 @@ function renderBox(box: Box, metrics: TextMetrics, selected: boolean, selection:
     );
   }
 
-  if (selected && kindsOf(box).length > 0) {
+  if (kindsOf(box).length > 0) {
     // T-0087: a + on each compartment's separator (and at the bottom when there is none) opens Add Member with that kind.
+    // T-0106: drawn on every box; CSS shows them while the box is hovered or selected, like the connector handle.
     const plus = (cx: number, cy: number, part: string, label: string) =>
       h("g", { class: "csd-add-member", "data-id": box.id, "data-part": part }, [
         h("title", {}, [], label),
-        h("circle", { cx: num(cx), cy: num(cy), r: 6, "data-id": box.id, "data-part": part }),
-        h("path", { d: `M${num(cx - 3)} ${num(cy)}H${num(cx + 3)}M${num(cx)} ${num(cy - 3)}V${num(cy + 3)}`, "data-id": box.id, "data-part": part }),
+        h("circle", { cx: num(cx), cy: num(cy), r: 6, class: "csd-handle-add", "data-id": box.id, "data-part": part }),
+        h("path", { d: `M${num(cx - 3)} ${num(cy)}H${num(cx + 3)}M${num(cx)} ${num(cy - 3)}V${num(cy + 3)}`, class: "csd-handle-add", "data-id": box.id, "data-part": part }),
       ]);
     const shown = box.collapsed ? [] : box.compartments;
     for (const compartment of shown) {

@@ -8,12 +8,13 @@ CSD can start a diagram from your existing C# code and keep it in step later. Yo
 |---|---|---|
 | **Create .csd** | right-click a `.cs` file or folder in the Explorer | makes a new diagram from that code |
 | **Add to Diagram** | right-click `.cs` files or folders in the Explorer | adds their types to the diagram you have open |
+| **Add Referenced Type…** | right-click a box in the diagram | lists the types the box uses (base types, member and parameter types) that are found in your workspace but not in the diagram; pick some to add them |
 | **Update from Code** | editor title bar of a diagram | refreshes the diagram from the code, keeping your layout |
 | **Open as Code** | editor title bar of a diagram | shows the `.csd` as text |
 | **Reveal in Diagram** | right-click in the text of a `.csd` | goes back to the diagram |
 | **Export as SVG** | editor title bar of a diagram | saves a picture |
 
-All commands are also in the Command Palette (`Ctrl+Shift+P`) under **CSD:**.
+All commands except **Add Referenced Type…** are also in the Command Palette (`Ctrl+Shift+P`) under **CSD:**.
 
 ## Make a diagram from code
 

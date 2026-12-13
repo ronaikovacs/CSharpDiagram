@@ -193,7 +193,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 |---|---|---|---|---|---|
 | [T-0110](T-0110-arrange-engine.md) | task | Engine: layered auto-arrange (`arrange` edit) | review | high | — |
 | [T-0111](T-0111-arrange-ui.md) | task | Canvas and host: *Arrange All* and *Arrange Selection* | review | high | T-0110 |
-| [T-0112](T-0112-pull-in-type.md) | task | Pull in a type the diagram only names | todo | medium | — |
+| [T-0112](T-0112-pull-in-type.md) | task | Pull in a type the diagram only names | review | medium | — |
 | [T-0113](T-0113-phase-16-end-to-end.md) | review | End-to-end check of phase 16 in VS Code, and release 0.5.0 | todo | medium | T-0110 … T-0112 |
 
 ## Phases 17–18 (planned 2026-12-12)

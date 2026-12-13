@@ -41,6 +41,8 @@ export interface SessionPorts {
   settings(): EditSettings;
   openAsCode(range?: Range): void;
   export(format: "svg"): void;
+  /** T-0112: offer the named types found in the workspace and add the chosen ones. */
+  pullIn(names: readonly string[]): void;
   log(line: string): void;
   /** Debounce of renders after a text change (D-59); tests set 0. */
   debounceMs?: number;
@@ -98,6 +100,14 @@ export class DiagramSession {
       case "export":
         this.ports.export(message.format);
         return;
+      case "pullIn": {
+        const names = this.lastModel?.boxes.find((b) => b.id === message.box)?.references ?? [];
+        if (names.length > 0) {
+          this.ports.pullIn(names);
+        }
+
+        return;
+      }
     }
   }
 

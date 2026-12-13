@@ -13,6 +13,8 @@ public static class CsdParser
     public static CsdModel Parse(string text, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(text);
+        // A cached result must not hide a cancelled request.
+        cancellationToken.ThrowIfCancellationRequested();
         return ParseCache.GetOrParse(text, t => ModelBuilder.Build(t, cancellationToken));
     }
 }

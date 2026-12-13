@@ -15,6 +15,7 @@ namespace Csd.Core.Contracts;
 /// <param name="Doc">Doc comment summary as plain text, for tooltips.</param>
 /// <param name="Shape">The kind as offered by the Kind menu; absent for enums and delegates.</param>
 /// <param name="MemberKinds">The member kinds <c>addMember</c> accepts for this type; absent: none.</param>
+/// <param name="References">Simple names of the types this type names (base list, member and parameter types) that the file does not declare; absent: none (T-0112).</param>
 public sealed record Box(
     string Id,
     TypeKind Kind,
@@ -29,4 +30,5 @@ public sealed record Box(
     string? Fill = null,
     string? Doc = null,
     TypeShape? Shape = null,
-    IReadOnlyList<MemberSpecKind>? MemberKinds = null);
+    IReadOnlyList<MemberSpecKind>? MemberKinds = null,
+    IReadOnlyList<string>? References = null);

@@ -13,7 +13,11 @@ public static class CsdUpdater
     /// Types already in the diagram are not changed.
     /// </summary>
     /// <exception cref="OperationCanceledException">The request was cancelled.</exception>
-    public static ConversionOutcome AddTypes(string csdText, IReadOnlyList<SourceFile> sources, CancellationToken cancellationToken = default)
+    /// <param name="csdText">The <c>.csd</c> text.</param>
+    /// <param name="sources">The C# files.</param>
+    /// <param name="types">Only these types (simple names or ids; T-0112), or null for all.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    public static ConversionOutcome AddTypes(string csdText, IReadOnlyList<SourceFile> sources, IReadOnlyList<string>? types = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(csdText);
         ArgumentNullException.ThrowIfNull(sources);
@@ -25,7 +29,7 @@ public static class CsdUpdater
 
         var code = CodeReader.Read(sources, cancellationToken);
         var ids = csd.Types.Select(t => t.Id).ToHashSet(StringComparer.Ordinal);
-        var added = code.Types.Where(t => !ids.Contains(t.Id)).ToList();
+        var added = code.Types.Where(t => !ids.Contains(t.Id) && (types is null || types.Any(name => Named(t, name)))).ToList();
         var diagnostics = code.Diagnostics.ToList();
         if (added.Count == 0)
         {
@@ -42,6 +46,14 @@ public static class CsdUpdater
         }
 
         return new ConversionOutcome(TextDiff.Edits(csdText, text), diagnostics);
+    }
+
+    /// <summary>True if <paramref name="name"/> is the type's id or its simple name (T-0112).</summary>
+    private static bool Named(CodeType type, string name)
+    {
+        var simple = type.Id[(type.Id.LastIndexOfAny(['.', '+']) + 1)..];
+        var tick = simple.IndexOf('`', StringComparison.Ordinal);
+        return type.Id == name || (tick < 0 ? simple : simple[..tick]) == name;
     }
 
     /// <summary>

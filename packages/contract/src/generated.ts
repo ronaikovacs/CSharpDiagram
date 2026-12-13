@@ -49,6 +49,8 @@ export interface Box {
   shape?: TypeShape;
   /** The member kinds `addMember` accepts for this type; absent: none. */
   memberKinds?: MemberSpecKind[];
+  /** Simple names of the types this type names (base list, member and parameter types) that the file does not declare; absent: none (T-0112). */
+  references?: string[];
 }
 
 /** The header of a box (diagram-contract 4.1). */
@@ -418,7 +420,8 @@ export type CanvasMessage =
   | MetricsChangedMessage
   | EditMessage
   | OpenAsCodeMessage
-  | ExportMessage;
+  | ExportMessage
+  | PullInMessage;
 
 /** The canvas is loaded; the host replies with `model`. */
 export interface ReadyMessage {
@@ -457,6 +460,13 @@ export interface ExportMessage {
   format: ExportFormat;
 }
 
+/** *Add Referenced Type…* (T-0112): the host offers the box's `references` it finds in the workspace. */
+export interface PullInMessage {
+  type: "pullIn";
+  /** Type id of the box. */
+  box: string;
+}
+
 /** A fixed canvas size from `Canvas(…)` (diagram-contract 4). */
 export interface CanvasSize {
   /** Width in diagram units. */
@@ -488,6 +498,8 @@ export interface ConvertParams {
   text: string;
   /** The C# files to take types from. */
   sources: SourceFile[];
+  /** `csd/addTypes` only: add just these types (simple names or ids); absent: every new type (T-0112). */
+  types?: string[];
 }
 
 /** Result of `csd/addTypes` and `csd/update` (diagram-contract 6.2). */

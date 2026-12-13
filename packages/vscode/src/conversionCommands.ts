@@ -2,7 +2,7 @@
 // requests (D-69) and the pure helpers in conversion.ts.
 import type { ConvertParams, ConvertResult, CreateParams, CreateResult, Diagnostic, SourceFile, TextEdit } from "@csd/contract";
 import * as vscode from "vscode";
-import { chooseTarget, limitFiles, MAX_SOURCE_FILES, messagesOf, SKIPPED_GLOB, suggestedName } from "./conversion";
+import { chooseTarget, declarationsOf, limitFiles, MAX_SOURCE_FILES, messagesOf, SKIPPED_GLOB, suggestedName } from "./conversion";
 import { VIEW_TYPE } from "./diagramEditor";
 import { activeCsdText, failureHandler } from "./commandSupport";
 
@@ -22,6 +22,10 @@ export function registerConversionCommands(engine: ConversionEngine, activeDiagr
     ),
     vscode.commands.registerCommand("csd.addToDiagram", (uri?: vscode.Uri, uris?: vscode.Uri[]) =>
       addToDiagram(engine, selection(uri, uris), activeDiagram()).catch(fail("Add to Diagram")),
+    ),
+    // T-0112: from the canvas's *Add Referenced Type…* (not in the Command Palette).
+    vscode.commands.registerCommand("csd.pullIn", (uri?: vscode.Uri, names?: string[]) =>
+      uri === undefined || names === undefined ? undefined : pullIn(engine, uri, names).catch(fail("Add Referenced Type")),
     ),
     vscode.commands.registerCommand("csd.updateFromCode", (uri?: vscode.Uri) =>
       updateFromCode(engine, uri ?? activeDiagram() ?? activeCsdText()).catch(fail("Update from Code")),
@@ -107,6 +111,35 @@ async function addToDiagram(engine: ConversionEngine, items: vscode.Uri[], activ
   if (sources !== undefined) {
     await convert(uri, sources, (params) => engine.addTypes(params));
   }
+}
+
+/** T-0112: the named types declared in the workspace, picked by the user, added to the diagram (one undo step). */
+async function pullIn(engine: ConversionEngine, uri: vscode.Uri, names: readonly string[]): Promise<void> {
+  const folder = vscode.workspace.getWorkspaceFolder(uri)?.uri ?? vscode.Uri.joinPath(uri, "..");
+  const sources = await readSources([folder]);
+  if (sources === undefined) {
+    return;
+  }
+
+  const found = declarationsOf(names, sources);
+  if (found.length === 0) {
+    void vscode.window.showInformationMessage(`CSD: no declaration of ${names.join(", ")} found in the workspace's C# files.`);
+    return;
+  }
+
+  const once = (name: string) => found.filter((d) => d.name === name).length === 1;
+  const picked = await vscode.window.showQuickPick(
+    // A name declared in several files (partial parts, or different types) is shown per file; any of them adds the type.
+    found.map((d) => ({ label: d.name, description: d.path, picked: once(d.name), declaration: d })),
+    { title: "Add which types to the diagram?", canPickMany: true },
+  );
+  if (picked === undefined || picked.length === 0) {
+    return;
+  }
+
+  // All sources: a partial type's other parts (and the usings) live in other files; `types` picks what is added.
+  const types = [...new Set(picked.map((p) => p.declaration.name))];
+  await convert(uri, sources, (params) => engine.addTypes({ ...params, types }));
 }
 
 async function updateFromCode(engine: ConversionEngine, uri: vscode.Uri | undefined): Promise<void> {

@@ -161,6 +161,7 @@ interface Box {
   doc?: string;                 // doc comment summary as plain text, for tooltips
   source: Range;                // the declaration, for "Go to Code"
   memberKinds?: MemberSpecKind[];  // the kinds addMember accepts for this type; absent: none (e.g. delegates)
+  references?: string[];        // T-0112: simple names of the types it names (base list, member, parameter and type-argument types) that the file declares nowhere, C# keyword types left out; absent: none
 }
 
 interface Compartment {
@@ -449,7 +450,7 @@ interface SourceFile { path: string; text: string }   // path: for messages only
 // csd/addTypes: add the sources' types that the diagram does not have yet
 // csd/update: update the diagram from code (6.2)
 // params
-interface ConvertParams { uri: string; documentVersion: number; text: string; sources: SourceFile[] }
+interface ConvertParams { uri: string; documentVersion: number; text: string; sources: SourceFile[]; types?: string[] }  // types: csd/addTypes only, add just these (simple names or ids; T-0112)
 // result
 interface ConvertResult {
   documentVersion: number;       // echoed; the edits apply to this version's text
@@ -500,6 +501,7 @@ Messages are objects with a `type` property, sent with `postMessage`.
 | `edit` | `{ documentVersion: number; edit: CanvasEdit }` | Apply a canvas edit (2.3). |
 | `openAsCode` | `{ range?: Range }` | Reopen the document in the text editor, optionally at a range (e.g. *Go to Code* on a member). |
 | `export` | `{ format: "svg" }` (`"mermaid"` reserved for after v1) | Export; the host asks for a file name and calls `diagram/export`. |
+| `pullIn` | `{ box: string }` | *Add Referenced Type…* (T-0112): the host looks for the box's `references` in the workspace's `.cs` files, lets the user pick, and calls `csd/addTypes` with the chosen files and `types`. |
 
 ---
 

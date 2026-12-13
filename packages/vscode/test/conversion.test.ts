@@ -1,6 +1,6 @@
 import type { Diagnostic } from "@csd/contract";
 import { describe, expect, it } from "vitest";
-import { chooseTarget, limitFiles, messagesOf, SKIPPED_GLOB, suggestedName } from "../src/conversion";
+import { chooseTarget, declarationsOf, limitFiles, messagesOf, SKIPPED_GLOB, suggestedName } from "../src/conversion";
 
 describe("conversion commands (T-0053)", () => {
   it("adds to the active diagram, else the only open one, else asks (D-73)", () => {
@@ -27,5 +27,34 @@ describe("conversion commands (T-0053)", () => {
     const range = { start: { line: 0, character: 0 }, end: { line: 0, character: 0 } };
     const d = (severity: Diagnostic["severity"], message: string): Diagnostic => ({ range, severity, code: "CSD0200", message });
     expect(messagesOf([d("warning", "w"), d("info", "i"), d("error", "e")])).toEqual({ warnings: ["w", "e"], infos: ["i"] });
+  });
+});
+
+describe("declarationsOf (T-0112)", () => {
+  const sources = [
+    { path: "a.cs", text: "namespace A;\npublic sealed class Order { }\npublic record struct Money(decimal Amount);\n" },
+    { path: "b.cs", text: "public interface IOrderRepository<T> { }\npublic delegate void OrderHandler(Order o);\npublic enum State { A }\nclass OrderLine { }\n" },
+    { path: "c.cs", text: "public partial class Order { }\n" },
+  ];
+
+  it("finds classes, records, interfaces, delegates and enums, every file that declares one", () => {
+    expect(declarationsOf(["Order", "Money", "IOrderRepository", "OrderHandler", "State"], sources)).toEqual([
+      { name: "Order", path: "a.cs" },
+      { name: "Order", path: "c.cs" },
+      { name: "Money", path: "a.cs" },
+      { name: "IOrderRepository", path: "b.cs" },
+      { name: "OrderHandler", path: "b.cs" },
+      { name: "State", path: "b.cs" },
+    ]);
+  });
+
+  it("matches whole names only and skips names that are not identifiers", () => {
+    expect(declarationsOf(["Orde", "Line", "List", "a.b"], sources)).toEqual([]);
+  });
+});
+
+describe("declarationsOf delegates (T-0112)", () => {
+  it("does not take an anonymous delegate's body for a declaration", () => {
+    expect(declarationsOf(["Foo"], [{ path: "x.cs", text: "var x = delegate { Foo(); };" }])).toEqual([]);
   });
 });

@@ -164,6 +164,20 @@ public class UpdateTests
     }
 
     [Fact]
+    public void AddTypesWithTypesAddsOnlyTheNamedOnes()
+    {
+        // T-0112: pulling in a referenced type: by simple name (generic arity ignored) or by id.
+        var csd = "using Csd;\n\nnamespace N;\n\npublic class A\n{\n}\n";
+        var code = "namespace N { public class B { } public class C<T> { } public class D { } }";
+        var text = Apply(csd, CsdUpdater.AddTypes(csd, [new SourceFile("F.cs", code)], ["C", "N.D"]));
+
+        Assert.Contains("class C<T>", text, StringComparison.Ordinal);
+        Assert.Contains("class D", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("class B", text, StringComparison.Ordinal);
+        Assert.Equal("CSD0203", Assert.Single(CsdUpdater.AddTypes(csd, [new SourceFile("F.cs", code)], ["Nope"]).Diagnostics).Code);
+    }
+
+    [Fact]
     public void AddTypesWithNothingNewSaysSo()
     {
         var outcome = Add("namespace N;\n\npublic class A\n{\n}\n", "namespace N; public class A { public void M() { } }");

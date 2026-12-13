@@ -73,6 +73,7 @@ public class ProtocolTests
         { new OpenAsCodeMessage(), """{"type":"openAsCode"}""" },
         { new OpenAsCodeMessage(new Range(new Position(5, 4), new Position(5, 10))), """{"type":"openAsCode","range":{"start":{"line":5,"character":4},"end":{"line":5,"character":10}}}""" },
         { new ExportMessage(ExportFormat.Svg), """{"type":"export","format":"svg"}""" },
+        { new PullInMessage("S.T"), """{"type":"pullIn","box":"S.T"}""" },
     };
 
     [Theory]

@@ -126,6 +126,8 @@ export function menuFor(model: DiagramModel, target: HitTarget | undefined, at: 
       addNote(box.id),
       { label: "Rename…", action: { kind: "rename", box: box.id } },
       ...(kindsOf(box).length > 0 ? [{ label: "Add Member…", action: { kind: "memberForm", box: box.id } } satisfies MenuEntry] : []),
+      // T-0112: the types this one names but the file doesn't declare; the host looks for them in the workspace.
+      ...(box.references !== undefined && box.references.length > 0 ? [{ label: "Add Referenced Type…", action: { kind: "message", message: { type: "pullIn", box: box.id } } } satisfies MenuEntry] : []),
       "separator",
       { label: box.collapsed ? "Expand" : "Collapse", action: { kind: "edit", edit: { kind: "setCollapsed", box: box.id, collapsed: !box.collapsed } } },
       ...(box.sized ? [{ label: "Reset Size", action: { kind: "edit", edit: { kind: "resetSize", box: box.id } } } satisfies MenuEntry] : []),

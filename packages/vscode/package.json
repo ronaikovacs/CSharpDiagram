@@ -99,6 +99,11 @@
         "command": "csd.arrangeAll",
         "title": "Arrange All",
         "category": "CSD"
+      },
+      {
+        "command": "csd.pullIn",
+        "title": "Add Referenced Type",
+        "category": "CSD"
       }
     ],
     "menus": {
@@ -163,6 +168,10 @@
         {
           "command": "csd.arrangeAll",
           "when": "activeCustomEditorId == csd.diagram"
+        },
+        {
+          "command": "csd.pullIn",
+          "when": "false"
         },
         {
           "command": "csd.revealInDiagram",

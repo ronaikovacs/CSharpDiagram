@@ -1,6 +1,6 @@
 // Conversion commands without `vscode` (D-53): which diagram gets new types (D-73), the suggested file name of a new
 // `.csd`, the source file limit (D-70) and how engine diagnostics become messages.
-import type { Diagnostic } from "@csd/contract";
+import type { Diagnostic, SourceFile } from "@csd/contract";
 
 /** At most this many `.cs` files are sent to the engine (D-70). */
 export const MAX_SOURCE_FILES = 5000;
@@ -48,4 +48,32 @@ export function messagesOf(diagnostics: readonly Diagnostic[]): Messages {
     warnings: diagnostics.filter((d) => d.severity !== "info").map((d) => d.message),
     infos: diagnostics.filter((d) => d.severity === "info").map((d) => d.message),
   };
+}
+
+/** One declaration of a referenced type found in a source file (T-0112). */
+export interface Declaration {
+  name: string;
+  path: string;
+}
+
+/**
+ * T-0112: where the sources declare the named types (class, interface, struct, record, enum or delegate), in the order of
+ * `names`, then of the sources. A text search, so a declaration inside a comment counts too; the engine adds only real ones.
+ */
+export function declarationsOf(names: readonly string[], sources: readonly SourceFile[]): Declaration[] {
+  const found: Declaration[] = [];
+  for (const name of names) {
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) {
+      continue;
+    }
+
+    const pattern = new RegExp(`\\b(?:(?:class|interface|struct|enum|record)\\s+(?:class\\s+|struct\\s+)?${name}\\b|delegate\\s+[^;(){}\\n]*?\\b${name}\\s*[<(])`);
+    for (const source of sources) {
+      if (pattern.test(source.text)) {
+        found.push({ name, path: source.path });
+      }
+    }
+  }
+
+  return found;
 }

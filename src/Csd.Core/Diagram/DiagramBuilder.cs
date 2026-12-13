@@ -15,6 +15,7 @@ public static class DiagramBuilder
     {
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(metrics);
+        cancellationToken.ThrowIfCancellationRequested();
         return BuildCache.GetOrBuild(model, metrics, () => new Pipeline(model, metrics, cancellationToken).Run());
     }
 }

@@ -39,6 +39,8 @@ function handleCanvas(message: CanvasMessage): string {
       return message.range === undefined ? "open" : `open at ${message.range.start.line}`;
     case "export":
       return `export ${message.format}`;
+    case "pullIn":
+      return `pull in for ${message.box}`;
     default: {
       const unhandled: never = message;
       return unhandled;

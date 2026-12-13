@@ -685,8 +685,8 @@ export const ErrorCodes = {
   requestCancelled: -32800,
 } as const;
 
-/** Export formats (diagram-contract 6.2); "mermaid" is reserved for after v1. */
-export type ExportFormat = "svg";
+/** Export formats (diagram-contract 6.2). */
+export type ExportFormat = "svg" | "mermaid";
 
 /** Parameters of `diagram/export` (diagram-contract 6.2; the method is added in phase 10). */
 export interface ExportParams {

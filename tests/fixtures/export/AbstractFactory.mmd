@@ -1,0 +1,64 @@
+---
+title: "Abstract Factory"
+---
+classDiagram
+  class IGuiFactory["IGuiFactory"] {
+    <<interface>>
+    +CreateButton() IButton
+    +CreateCheckbox() ICheckbox
+  }
+  class WinFactory["WinFactory"] {
+    +CreateButton() IButton
+    +CreateCheckbox() ICheckbox
+  }
+  class MacFactory["MacFactory"] {
+    +CreateButton() IButton
+    +CreateCheckbox() ICheckbox
+  }
+  class IButton["IButton"] {
+    <<interface>>
+    +Paint()
+  }
+  class WinButton["WinButton"] {
+    +Paint()
+  }
+  class MacButton["MacButton"] {
+    +Paint()
+  }
+  class ICheckbox["ICheckbox"] {
+    <<interface>>
+    +Paint()
+  }
+  class WinCheckbox["WinCheckbox"] {
+    +Paint()
+  }
+  class MacCheckbox["MacCheckbox"] {
+    +Paint()
+  }
+  class Application["Application"] {
+    +Application(factory : IGuiFactory)
+    +CreateUI()
+    +Paint()
+  }
+  class AppConfig["AppConfig"] {
+    <<record>>
+  }
+  class ApplicationConfigurator["ApplicationConfigurator"] {
+    +Main() Application
+    -ReadApplicationConfigFile() AppConfig$
+  }
+  IGuiFactory <|.. WinFactory
+  IGuiFactory <|.. MacFactory
+  IButton <|.. WinButton
+  IButton <|.. MacButton
+  ICheckbox <|.. WinCheckbox
+  ICheckbox <|.. MacCheckbox
+  Application --> IGuiFactory : factory
+  Application o-- "0..1" IButton : - _button
+  IGuiFactory ..> IButton
+  IGuiFactory ..> ICheckbox
+  ApplicationConfigurator ..> Application
+  ApplicationConfigurator ..> AppConfig
+  note for IGuiFactory "Abstract factory"
+  note for Application "Client: knows only the abstract types"
+  note "Win* and Mac* classes form two product variants.<br>Only products of the same variant work together."

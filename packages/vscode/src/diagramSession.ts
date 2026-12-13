@@ -9,6 +9,7 @@ import {
   type DiagramModel,
   type EditResult,
   type EditSettings,
+  type ExportFormat,
   type HostMessage,
   type ModelMessage,
   type Range,
@@ -40,7 +41,7 @@ export interface SessionPorts {
   post(message: HostMessage): void;
   settings(): EditSettings;
   openAsCode(range?: Range): void;
-  export(format: "svg"): void;
+  export(format: ExportFormat): void;
   /** T-0112: offer the named types found in the workspace and add the chosen ones. */
   pullIn(names: readonly string[]): void;
   log(line: string): void;

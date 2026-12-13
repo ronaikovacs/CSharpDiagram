@@ -104,6 +104,18 @@ public class ModuleDependencyTests
         Assert.True(result.IsSuccessful, Describe(result));
     }
 
+    /// <summary>MSAGL is used only inside <c>Diagram.Internal</c>, and no public type exposes it (ADR 0010).</summary>
+    [Fact]
+    public void OnlyDiagramInternalUsesMsagl()
+    {
+        var result = Types.InAssembly(CoreAssembly)
+            .That().DoNotResideInNamespace($"{Root}.Diagram.Internal")
+            .ShouldNot().HaveDependencyOn("Microsoft.Msagl")
+            .GetResult();
+
+        Assert.True(result.IsSuccessful, Describe(result));
+    }
+
     [Fact]
     public void EngineUsesOnlyServiceAndContracts()
     {

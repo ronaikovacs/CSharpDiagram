@@ -25,6 +25,7 @@ public partial class SpecCoverageTests
         "SetAccessEdit", "SetTypeKindEdit", "Multiplicity",
         "AddMemberEdit", "EditMemberEdit", "DeleteMemberEdit", "AddBaseTypeEdit",
         "AddTypeEdit", "DeleteTypeEdit", "RemoveBaseTypeEdit", "NewTypeShape", "RenameTypeEdit",
+        "ArrangeEdit",
         // 6.2, 6.3
         "InitializeParams", "InitializeResult", "RenderParams", "RenderResult", "EditParams", "EditSettings", "TypeLevelEdgeForm",
         "EditResult", "RenamedId", "ExportParams", "ExportFormat", "ExportResult", "Diagnostic", "DiagnosticSeverity",

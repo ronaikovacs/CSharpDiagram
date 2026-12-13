@@ -5,6 +5,8 @@
   <ItemGroup>
     <!-- Roslyn (Csd.Core) -->
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
+    <!-- MSAGL: layered auto-arrange, Csd.Core.Diagram.Internal only (ADR 0010) -->
+    <PackageVersion Include="AutomaticGraphLayout" Version="1.1.12" />
   </ItemGroup>
   <ItemGroup>
     <!-- Engine process (Csd.Engine): JSON-RPC (ADR 0004) and stderr logging (architecture.md) -->

@@ -73,7 +73,7 @@ Further rules:
 
 - A module's public contract is the public types in its root namespace. Implementation details live in `<Module>.Internal` and are `internal`; no other module may use another module's `Internal` namespace.
 - `Csd.Core` has no dependency on the transport (`StreamJsonRpc`) or on `Csd.Engine`.
-- External libraries in `Csd.Core`: Roslyn (`Microsoft.CodeAnalysis.CSharp`) for Model, Editing and Conversion. After v1, MSAGL (`AutomaticGraphLayout`) for the layered auto-arrange, only in `Csd.Core.Diagram.Internal` ([ADR 0010](adr/0010-msagl-for-auto-arrange.md)); an architecture test will check this when it is added, and no MSAGL type is public.
+- External libraries in `Csd.Core`: Roslyn (`Microsoft.CodeAnalysis.CSharp`) for Model, Editing and Conversion. MSAGL (`AutomaticGraphLayout`) for the layered auto-arrange (T-0110), only in `Csd.Core.Diagram.Internal` ([ADR 0010](adr/0010-msagl-for-auto-arrange.md)); checked by an architecture test, and no MSAGL type is public.
 - A new dependency between modules needs an ADR and an update of this table and the architecture tests.
 
 ## Patterns

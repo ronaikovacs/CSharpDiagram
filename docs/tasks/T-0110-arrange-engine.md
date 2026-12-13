@@ -3,7 +3,7 @@ id: T-0110
 type: task
 phase: 16-layout-and-growing
 module: diagram
-status: todo
+status: review
 priority: high
 depends-on: []
 ---
@@ -16,7 +16,15 @@ A new canvas edit `arrange { boxes?: string[] }` lays out the given boxes (all v
 
 ## Acceptance criteria
 
-- [ ] `arrange` in Contracts, diagram-contract 5 and the generated TypeScript.
-- [ ] `AutomaticGraphLayout` pinned in `Directory.Packages.props`, used only in `Csd.Core.Diagram.Internal`; an architecture test checks it.
-- [ ] Base types end above their derived types; boxes don't overlap; positions are whole numbers (and on the grid when the host has one).
-- [ ] Tests: all boxes, a selection (keeps its corner, other boxes don't move), routes and anchors reset, deterministic output.
+- [x] `arrange` in Contracts, diagram-contract 5 and the generated TypeScript.
+- [x] `AutomaticGraphLayout` pinned in `Directory.Packages.props`, used only in `Csd.Core.Diagram.Internal`; an architecture test checks it.
+- [x] Base types end above their derived types; boxes don't overlap; positions are whole numbers (and on the grid when the host has one).
+- [x] Tests: all boxes, a selection (keeps its corner, other boxes don't move), routes and anchors reset, deterministic output.
+
+## Notes
+
+- `Arrangement.Layered` (public, `Csd.Core.Diagram`) runs MSAGL's Sugiyama layout (`LayeredLayout`, `Diagram.Internal`) on the chosen boxes: hierarchy edges point from the base type (MSAGL puts sources on top), y flipped, layer gap 60, node gap 40, a box's notes part of its node. Lines are left to the router.
+- `ArrangeHandler` writes `Position` per box in id order and removes `Draw`/`From`/`To` only on lines that have any (each write parses again).
+- Timing: 200 types (Big200) 5.4 s for the whole edit, including the renders before and after.
+- Third-party notice for MSAGL (MIT) is due with the public release (phase 18, licence step).
+- Review: no blockers. Fixed: gaps grow by the grid step (snapping could overlap boxes); spec says an empty `boxes` does nothing and a selection may land over other boxes. Left: the edit is not cancellable midway and notes owned by a line keep their place (both minor).

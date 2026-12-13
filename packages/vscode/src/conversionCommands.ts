@@ -1,8 +1,8 @@
 // The conversion commands (T-0053): Create .csd, Add to Diagram, Update from Code. Thin vscode adapter around the engine
 // requests (D-69) and the pure helpers in conversion.ts.
-import type { ConvertParams, ConvertResult, CreateParams, CreateResult, Diagnostic, SourceFile, TextEdit } from "@csd/contract";
+import type { ConvertParams, ConvertResult, CreateParams, CreateResult, Diagnostic, SkeletonParams, SkeletonResult, SourceFile, TextEdit } from "@csd/contract";
 import * as vscode from "vscode";
-import { chooseTarget, declarationsOf, limitFiles, MAX_SOURCE_FILES, messagesOf, SKIPPED_GLOB, suggestedName } from "./conversion";
+import { chooseTarget, declarationsOf, limitFiles, MAX_SOURCE_FILES, messagesOf, overwriteQuestion, SKIPPED_GLOB, suggestedName } from "./conversion";
 import { VIEW_TYPE } from "./diagramEditor";
 import { activeCsdText, failureHandler } from "./commandSupport";
 
@@ -10,6 +10,7 @@ export interface ConversionEngine {
   create(params: CreateParams): Promise<CreateResult>;
   addTypes(params: ConvertParams): Promise<ConvertResult>;
   update(params: ConvertParams): Promise<ConvertResult>;
+  skeleton(params: SkeletonParams): Promise<SkeletonResult>;
 }
 
 export function registerConversionCommands(engine: ConversionEngine, activeDiagram: () => vscode.Uri | undefined, log: (line: string) => void): vscode.Disposable[] {
@@ -26,6 +27,10 @@ export function registerConversionCommands(engine: ConversionEngine, activeDiagr
     // T-0112: from the canvas's *Add Referenced Type…* (not in the Command Palette).
     vscode.commands.registerCommand("csd.pullIn", (uri?: vscode.Uri, names?: string[]) =>
       uri === undefined || names === undefined ? undefined : pullIn(engine, uri, names).catch(fail("Add Referenced Type")),
+    ),
+    // T-0117. Tests pass a second argument, the folder to write to (no folder dialog), and a third, true to overwrite without asking.
+    vscode.commands.registerCommand("csd.generateSkeleton", (uri?: unknown, folder?: vscode.Uri, overwrite?: boolean) =>
+      generateSkeleton(engine, (uri instanceof vscode.Uri ? uri : undefined) ?? activeDiagram() ?? activeCsdText(), folder, overwrite === true).catch(fail("Generate C# Skeleton")),
     ),
     vscode.commands.registerCommand("csd.updateFromCode", (uri?: vscode.Uri) =>
       updateFromCode(engine, uri ?? activeDiagram() ?? activeCsdText()).catch(fail("Update from Code")),
@@ -140,6 +145,53 @@ async function pullIn(engine: ConversionEngine, uri: vscode.Uri, names: readonly
   // All sources: a partial type's other parts (and the usings) live in other files; `types` picks what is added.
   const types = [...new Set(picked.map((p) => p.declaration.name))];
   await convert(uri, sources, (params) => engine.addTypes({ ...params, types }));
+}
+
+/** T-0117: one `.cs` per type of the diagram into a folder the user picks (csd-syntax 6.3, D-199, D-201). */
+async function generateSkeleton(engine: ConversionEngine, uri: vscode.Uri | undefined, folder: vscode.Uri | undefined, overwrite: boolean): Promise<void> {
+  if (uri === undefined) {
+    void vscode.window.showInformationMessage("CSD: open a diagram to generate C# from it.");
+    return;
+  }
+
+  const document = await vscode.workspace.openTextDocument(uri);
+  const result = await engine.skeleton({ uri: uri.toString(), text: document.getText() });
+  if (result.diagnostics.length > 0 || result.files.length === 0) {
+    const errors = result.diagnostics.length;
+    void vscode.window.showWarningMessage(
+      errors > 0 ? `CSD: the diagram has ${errors === 1 ? "an error" : `${errors} errors`}; fix ${errors === 1 ? "it" : "them"} first (see Problems).` : "CSD: the diagram has no types to generate.",
+    );
+    return;
+  }
+
+  const csdFolder = uri.scheme === "file" ? vscode.Uri.joinPath(uri, "..") : vscode.workspace.workspaceFolders?.[0]?.uri;
+  const target =
+    folder ??
+    (await vscode.window.showOpenDialog({ canSelectFolders: true, canSelectFiles: false, defaultUri: csdFolder, openLabel: "Generate Here", title: "Generate C# Skeleton into" }))?.[0];
+  if (target === undefined) {
+    return;
+  }
+
+  const files = result.files.map((f) => ({ uri: vscode.Uri.joinPath(target, ...f.path.split("/")), text: f.text }));
+  const existing = (await Promise.all(files.map((f) => vscode.workspace.fs.stat(f.uri).then(() => true, () => false)))).filter((e) => e).length;
+  if (existing > 0 && !overwrite) {
+    const answer = await vscode.window.showWarningMessage(overwriteQuestion(existing, files.length), { modal: true }, "Overwrite");
+    if (answer !== "Overwrite") {
+      return;
+    }
+  }
+
+  // One workspace edit, so Undo in the Explorer takes it back (D-201).
+  const edit = new vscode.WorkspaceEdit();
+  for (const file of files) {
+    edit.createFile(file.uri, { overwrite: true, contents: new TextEncoder().encode(file.text) });
+  }
+
+  if (!(await vscode.workspace.applyEdit(edit))) {
+    throw new Error("VS Code did not write the files (is the folder read-only?)");
+  }
+
+  void vscode.window.showInformationMessage(`CSD: generated ${files.length === 1 ? "1 file" : `${files.length} files`} in ${vscode.workspace.asRelativePath(target)}.`);
 }
 
 async function updateFromCode(engine: ConversionEngine, uri: vscode.Uri | undefined): Promise<void> {

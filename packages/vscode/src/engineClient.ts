@@ -102,6 +102,11 @@ export class EngineClient {
     return this.request<ConvertResult>("csd/update", params, undefined);
   }
 
+  /** `csd/skeleton`: one C# file per type of the diagram (T-0116). */
+  skeleton(params: SkeletonParams): Promise<SkeletonResult> {
+    return this.request<SkeletonResult>("csd/skeleton", params, undefined);
+  }
+
   /** The running engine's process id, if any (diagnostics and tests). */
   get processId(): number | undefined {
     return this.running?.process.pid;

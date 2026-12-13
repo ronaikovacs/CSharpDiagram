@@ -77,3 +77,9 @@ export function declarationsOf(names: readonly string[], sources: readonly Sourc
 
   return found;
 }
+
+/** T-0117: the question before overwriting files (D-201). */
+export function overwriteQuestion(existing: number, total: number): string {
+  const what = existing === 1 ? "1 file already exists" : `${existing} files already exist`;
+  return `${what} (of ${total} to generate). Overwrite ${existing === 1 ? "it" : "them"}?`;
+}

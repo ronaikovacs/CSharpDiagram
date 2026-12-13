@@ -145,7 +145,7 @@
         {
           "command": "csd.exportMermaid",
           "when": "activeCustomEditorId == csd.diagram",
-          "group": "1_csd@2"
+          "group": "1_csd@3"
         },
         {
           "command": "csd.openAsCode",

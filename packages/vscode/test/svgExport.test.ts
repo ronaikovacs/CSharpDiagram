@@ -11,7 +11,6 @@ describe("Export as SVG (T-0056)", () => {
   it("suggests the diagram's name with .svg (D-82)", () => {
     expect(svgName("Orders.csd")).toBe("Orders.svg");
     expect(svgName("Orders.CSD")).toBe("Orders.svg");
-    expect(mermaidName("Orders.csd")).toBe("Orders.mmd");
     expect(svgName("notes")).toBe("notes.svg");
   });
 
@@ -20,5 +19,10 @@ describe("Export as SVG (T-0056)", () => {
     expect(exportMetrics([undefined, measured])).toBe(measured);
     expect(exportMetrics([undefined])).toBe(DEFAULT_EXPORT_METRICS);
     expect(exportMetrics([])).toBe(DEFAULT_EXPORT_METRICS);
+  });
+
+  it("suggests <name>.mmd for Mermaid (T-0115, D-198)", () => {
+    expect(mermaidName("Orders.csd")).toBe("Orders.mmd");
+    expect(mermaidName("notes")).toBe("notes.mmd");
   });
 });

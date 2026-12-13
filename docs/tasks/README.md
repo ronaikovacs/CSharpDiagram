@@ -196,9 +196,19 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0112](T-0112-pull-in-type.md) | task | Pull in a type the diagram only names | done | medium | — |
 | [T-0113](T-0113-phase-16-end-to-end.md) | review | End-to-end check of phase 16 in VS Code, and release 0.5.0 | done | medium | T-0110 … T-0112 |
 
-## Phases 17–18 (planned 2026-12-12)
+## Phase 17 — Mermaid export and C# skeletons (started 2026-12-13)
 
-Tasks are created when each phase starts: [17 Mermaid export and C# skeletons](../plan/17-export-and-skeletons.md), [18 Public release](../plan/18-public-release.md).
+| Id | Type | Title | Status | Priority | Depends on |
+|---|---|---|---|---|---|
+| [T-0114](T-0114-mermaid-export-engine.md) | task | Engine: Mermaid `classDiagram` export | todo | high | — |
+| [T-0115](T-0115-mermaid-export-ui.md) | task | Host and canvas: *Export as Mermaid* | todo | high | T-0114 |
+| [T-0116](T-0116-skeleton-engine.md) | task | Engine: `.csd` → C# skeleton | todo | high | — |
+| [T-0117](T-0117-skeleton-ui.md) | task | Host: *Generate C# Skeleton…* | todo | high | T-0116 |
+| [T-0118](T-0118-phase-17-end-to-end.md) | review | End-to-end check of phase 17 in VS Code, and release 0.6.0 | todo | medium | T-0114 … T-0117 |
+
+## Phase 18 (planned 2026-12-12)
+
+Tasks are created when the phase starts: [18 Public release](../plan/18-public-release.md).
 
 ## Phase 99 — Maintenance
 

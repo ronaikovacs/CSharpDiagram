@@ -99,8 +99,14 @@ export function activate(context: vscode.ExtensionContext): CsdTestApi | undefin
         return undefined;
       }
 
-      // One open canvas is enough: the edit changes the document, and every canvas of it renders again.
-      return provider.sessionsOf(target)[0]?.arrangeAll();
+      // One ready canvas is enough: the edit changes the document, and every canvas of it renders again.
+      const session = provider.sessionsOf(target).find((s) => s.textMetrics !== undefined);
+      if (session === undefined) {
+        void vscode.window.showInformationMessage("CSD: the diagram is still loading; try again in a moment.");
+        return undefined;
+      }
+
+      return session.arrangeAll();
     }),
     ...registerConversionCommands(
       {

@@ -33,7 +33,7 @@ Get diagrams out of CSD in the two remaining forms the spec names. Both are engi
 | [T-0117](../tasks/T-0117-skeleton-ui.md) | Host: *Generate C# Skeleton…* into a folder | T-0116 |
 | [T-0118](../tasks/T-0118-phase-17-end-to-end.md) | Check in VS Code, release 0.6.0 (user) | all |
 
-## Decisions (proposed, for approval)
+## Decisions (approved 2026-12-13)
 
 | # | Decision | Module |
 |---|---|---|

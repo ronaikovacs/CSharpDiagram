@@ -3,7 +3,7 @@ id: T-0115
 type: task
 phase: 17-export-and-skeletons
 module: vscode
-status: todo
+status: review
 priority: high
 depends-on: [T-0114]
 ---
@@ -16,6 +16,12 @@ A command *Export as Mermaid* (editor title next to *Export as SVG*, Command Pal
 
 ## Acceptance criteria
 
-- [ ] Command, menus and the canvas `export { format: "mermaid" }` message.
-- [ ] Save writes a `.mmd` next to the `.csd` by default; clipboard copies and says so.
-- [ ] Wiki (*Export*) and shortcuts updated; tests for the menu entry and the session.
+- [x] Command, menus and the canvas `export { format: "mermaid" }` message.
+- [x] Save writes a `.mmd` next to the `.csd` by default; clipboard copies and says so.
+- [x] Wiki (*Export*) and shortcuts updated; tests for the menu entry and the session.
+
+## Notes
+
+- `csd.exportMermaid` next to `csd.exportSvg` in `exportCommand.ts` (same arguments: the diagram, and for tests a target file that skips the choice). Editor title overflow, Command Palette, canvas background menu.
+- The canvas's `export { format: "mermaid" }` goes through the session's export port to the command.
+- Shortcuts: none added (no keyboard shortcut for exports).

@@ -15,6 +15,11 @@ export function svgName(csdName: string): string {
   return csdName.replace(/\.csd$/i, "") + ".svg";
 }
 
+/** The suggested Mermaid file name: the diagram's name with `.mmd` (D-198). */
+export function mermaidName(csdName: string): string {
+  return csdName.replace(/\.csd$/i, "") + ".mmd";
+}
+
 /** The metrics of the first canvas that reported some, else the defaults (D-80). */
 export function exportMetrics(
   reported: readonly (TextMetrics | undefined)[],

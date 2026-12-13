@@ -214,5 +214,6 @@ export function menuFor(model: DiagramModel, target: HitTarget | undefined, at: 
     { label: "Diagram Settings…", action: { kind: "settings" } },
     { label: "Open as Code", action: { kind: "message", message: { type: "openAsCode" } } },
     { label: "Export as SVG…", action: { kind: "message", message: { type: "export", format: "svg" } } },
+    { label: "Export as Mermaid…", action: { kind: "message", message: { type: "export", format: "mermaid" } } },
   ];
 }

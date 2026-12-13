@@ -151,9 +151,10 @@ describe("menuFor", () => {
 
   it("background: file note, fit, show hidden, settings, open as code, export", () => {
     const menu = menuFor({ ...model, hidden: [{ id: `${NS}Secret`, name: "Secret" }] }, undefined, at);
-    expect(labels(menu)).toEqual(["Add Note…", "Fit to Window", "Arrange All", "-", "Show Secret", "-", "Diagram Settings…", "Open as Code", "Export as SVG…"]);
+    expect(labels(menu)).toEqual(["Add Note…", "Fit to Window", "Arrange All", "-", "Show Secret", "-", "Diagram Settings…", "Open as Code", "Export as SVG…", "Export as Mermaid…"]);
     expect(edits(menu)).toEqual([{ kind: "addNote", owner: "file", text: "text", x: 10, y: 20 }, { kind: "arrange" }, { kind: "show", element: `${NS}Secret` }]);
-    expect(menu.at(-1)).toEqual({ label: "Export as SVG…", action: { kind: "message", message: { type: "export", format: "svg" } } });
+    expect(menu.at(-2)).toEqual({ label: "Export as SVG…", action: { kind: "message", message: { type: "export", format: "svg" } } });
+    expect(menu.at(-1)).toEqual({ label: "Export as Mermaid…", action: { kind: "message", message: { type: "export", format: "mermaid" } } });
   });
 
   it("offers Arrange All on the background and Arrange Selection with two or more boxes selected (T-0111)", () => {

@@ -96,6 +96,11 @@
         "category": "CSD"
       },
       {
+        "command": "csd.exportMermaid",
+        "title": "Export as Mermaid",
+        "category": "CSD"
+      },
+      {
         "command": "csd.arrangeAll",
         "title": "Arrange All",
         "category": "CSD"
@@ -138,6 +143,11 @@
           "group": "1_csd@2"
         },
         {
+          "command": "csd.exportMermaid",
+          "when": "activeCustomEditorId == csd.diagram",
+          "group": "1_csd@3"
+        },
+        {
           "command": "csd.openAsCode",
           "when": "activeCustomEditorId == csd.diagram",
           "group": "navigation@1"
@@ -159,6 +169,10 @@
         },
         {
           "command": "csd.exportSvg",
+          "when": "activeCustomEditorId == csd.diagram || resourceExtname == .csd"
+        },
+        {
+          "command": "csd.exportMermaid",
           "when": "activeCustomEditorId == csd.diagram || resourceExtname == .csd"
         },
         {

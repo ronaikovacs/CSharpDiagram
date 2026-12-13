@@ -149,6 +149,8 @@ Right-click the background → **Diagram Settings…**:
 
 Right-click the background → **Export as SVG…**, or the button in the editor title bar. The SVG looks the same as the canvas and works in browsers, wikis and slide decks.
 
+**Export as Mermaid…** (same places) writes the diagram as a Mermaid `classDiagram`: save it as a `.mmd` file or copy it to the clipboard. GitHub, GitLab and many wikis draw Mermaid in Markdown, inside a ` ```mermaid ` block. Mermaid lays the diagram out itself, so your positions and line routes are not kept; hidden types stay out, and folded boxes have no members.
+
 ## Going to the code
 
 - Right-click a box or member → **Go to Code** jumps to its line in the text.

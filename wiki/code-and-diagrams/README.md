@@ -13,6 +13,7 @@ CSD can start a diagram from your existing C# code and keep it in step later. Yo
 | **Open as Code** | editor title bar of a diagram | shows the `.csd` as text |
 | **Reveal in Diagram** | right-click in the text of a `.csd` | goes back to the diagram |
 | **Export as SVG** | editor title bar of a diagram | saves a picture |
+| **Export as Mermaid** | editor title bar of a diagram | saves a `.mmd` file or copies Mermaid text (no layout) |
 
 All commands except **Add Referenced Type…** are also in the Command Palette (`Ctrl+Shift+P`) under **CSD:**.
 

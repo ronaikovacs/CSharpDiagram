@@ -358,4 +358,19 @@ export const cases: [string, () => Promise<void>][] = [
       }
     },
   ],
+  [
+    "Export as Mermaid writes a classDiagram (T-0115)",
+    async () => {
+      await closeAll();
+      const target = file("Exported.mmd");
+      try {
+        await vscode.commands.executeCommand("csd.exportMermaid", file("AbstractFactory.csd"), target);
+        const mermaid = new TextDecoder().decode(await vscode.workspace.fs.readFile(target));
+        assert.match(mermaid, /^---\ntitle: "Abstract Factory"\n---\nclassDiagram\n/);
+        assert.match(mermaid, /class IGuiFactory\["IGuiFactory"\]/);
+      } finally {
+        await vscode.workspace.fs.delete(target).then(undefined, () => undefined);
+      }
+    },
+  ],
 ];

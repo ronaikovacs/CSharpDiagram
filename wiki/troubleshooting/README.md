@@ -38,7 +38,7 @@ A property whose type is a box in the same diagram is drawn as a line; the rest 
 Right-click its line → **No Edge**.
 
 **How do I put a diagram into a README or wiki?**
-**Export as SVG**, commit the `.svg`, and link it like an image.
+**Export as SVG**, commit the `.svg`, and link it like an image. Or **Export as Mermaid**, *Copy to clipboard*, and paste it into a ` ```mermaid ` block: GitHub draws it, with its own layout.
 
 **Which diagram types are supported?**
 Class diagrams only.

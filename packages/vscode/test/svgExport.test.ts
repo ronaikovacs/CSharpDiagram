@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_EXPORT_METRICS,
   exportMetrics,
+  mermaidName,
   svgName,
 } from "../src/svgExport";
 
@@ -18,5 +19,10 @@ describe("Export as SVG (T-0056)", () => {
     expect(exportMetrics([undefined, measured])).toBe(measured);
     expect(exportMetrics([undefined])).toBe(DEFAULT_EXPORT_METRICS);
     expect(exportMetrics([])).toBe(DEFAULT_EXPORT_METRICS);
+  });
+
+  it("suggests <name>.mmd for Mermaid (T-0115, D-198)", () => {
+    expect(mermaidName("Orders.csd")).toBe("Orders.mmd");
+    expect(mermaidName("notes")).toBe("notes.mmd");
   });
 });

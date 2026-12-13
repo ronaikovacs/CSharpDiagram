@@ -29,7 +29,7 @@ public partial class SpecCoverageTests
         // 6.2, 6.3
         "InitializeParams", "InitializeResult", "RenderParams", "RenderResult", "EditParams", "EditSettings", "TypeLevelEdgeForm",
         "EditResult", "RenamedId", "ExportParams", "ExportFormat", "ExportResult", "Diagnostic", "DiagnosticSeverity",
-        "SourceFile", "CreateParams", "CreateResult", "ConvertParams", "ConvertResult",
+        "SourceFile", "CreateParams", "CreateResult", "ConvertParams", "ConvertResult", "SkeletonParams", "SkeletonResult", "GeneratedFile",
         // 7
         "HostMessage", "ModelMessage", "EditRejectedMessage", "SelectMessage", "ThemeMessage", "RenamedMessage", "RejectReason", "ThemeKind",
         "CanvasMessage", "ReadyMessage", "MetricsChangedMessage", "EditMessage", "OpenAsCodeMessage", "ExportMessage", "PullInMessage",

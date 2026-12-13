@@ -138,6 +138,17 @@ public sealed class EngineTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task SkeletonGivesOneFilePerType()
+    {
+        var result = await engine.Call<SkeletonResult>("csd/skeleton", new SkeletonParams("file:///a.csd", "using Csd;\nnamespace S;\n[Position(1, 2)]\npublic class A\n{\n    public void M();\n}\n"));
+
+        var file = Assert.Single(result.Files);
+        Assert.Equal("S/A.cs", file.Path);
+        Assert.Contains("throw new NotImplementedException();", file.Text, StringComparison.Ordinal);
+        Assert.Empty(result.Diagnostics);
+    }
+
+    [Fact]
     public async Task AddTypesAndUpdateGiveTextEdits()
     {
         const string Csd = "using Csd;\nnamespace S;\n\n[Position(1, 2)]\npublic class A\n{\n}\n";

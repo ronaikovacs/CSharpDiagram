@@ -714,6 +714,14 @@ export const FormatVersion = {
   supported: ["0.1", "0.2"],
 } as const;
 
+/** A generated C# file. */
+export interface GeneratedFile {
+  /** Relative to the output folder, `/`-separated: `Shop/Orders/Order.cs`. */
+  path: string;
+  /** The file's text, `\n` line ends. */
+  text: string;
+}
+
 /** A hidden type or member, for a "show hidden elements" menu (diagram-contract 4.3). */
 export interface HiddenElement {
   /** Type or member id. */
@@ -968,6 +976,22 @@ export interface RenderResult {
 
 /** A side of a box, for edge anchors (diagram-contract 3.1, csd-syntax 4.6). */
 export type Side = "top" | "right" | "bottom" | "left";
+
+/** Parameters of `csd/skeleton` (diagram-contract 6.2, csd-syntax 6.3, T-0116). */
+export interface SkeletonParams {
+  /** The document's URI, for messages. */
+  uri: string;
+  /** The `.csd` text. */
+  text: string;
+}
+
+/** Result of `csd/skeleton`. */
+export interface SkeletonResult {
+  /** One file per top-level type; empty when the text has errors (D-199). */
+  files: GeneratedFile[];
+  /** The text's errors when there are any; otherwise empty. */
+  diagnostics: Diagnostic[];
+}
 
 /** A C# source file sent by the host for conversion (diagram-contract 6.2, csd-syntax 6). */
 export interface SourceFile {

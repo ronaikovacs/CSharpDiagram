@@ -3,7 +3,7 @@ id: T-0116
 type: task
 phase: 17-export-and-skeletons
 module: conversion
-status: todo
+status: review
 priority: high
 depends-on: []
 ---
@@ -16,7 +16,15 @@ depends-on: []
 
 ## Acceptance criteria
 
-- [ ] `csd/skeleton` in Contracts, diagram-contract 6.2, the engine and the generated TypeScript.
-- [ ] The skeletons of both examples compile (a test compiles them with Roslyn against the runtime's reference assemblies).
-- [ ] Interface, abstract, extern and partial members get no body; a `.csd` with errors gives no files and its diagnostics (D-199).
-- [ ] Tests for paths (nested namespaces, generics, the `Order`/`Order<T>` clash), records and usings.
+- [x] `csd/skeleton` in Contracts, diagram-contract 6.2, the engine and the generated TypeScript.
+- [x] The skeletons of both examples compile (a test compiles them with Roslyn against the runtime's reference assemblies).
+- [x] Interface, abstract, extern and partial members get no body; a `.csd` with errors gives no files and its diagnostics (D-199).
+- [x] Tests for paths (nested namespaces, generics, the `Order`/`Order<T>` clash), records and usings.
+
+## Notes
+
+- `SkeletonGenerator.Generate` (public, `Csd.Core.Conversion`) checks the model's errors; `SkeletonWriter` (internal) works on the Roslyn tree: diagram attributes out (whole lists removed keeping their leading trivia, so doc comments stay), positional records (3.5), throwing bodies, then `NormalizeWhitespace` (4 spaces, `\n`): existing bodies keep their code, not their layout.
+- Compile check: the tests compile the files with Roslyn against the runtime's assemblies (`TRUSTED_PLATFORM_ASSEMBLIES`), nullable on.
+- D-203 (night): a `.csd` has no constructor initializers, so a constructor whose base class (declared in the file) has no parameterless constructor gets `: base(…)` with the base's first constructor: matching parameters by name and type, else `default(T)!`. Without it the examples did not compile. Bases outside the file or generic ones get nothing.
+- `using System;` is added when a file throws `NotImplementedException` and the text has no `using System;`.
+- Partial parts of a type go into one file, one after the other.

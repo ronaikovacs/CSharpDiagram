@@ -23,6 +23,7 @@ internal static class SkeletonWriter
         // Same namespace and name: the arity decides the file name when they clash (D-200); partial parts share a file.
         var groups = types.GroupBy(t => (t.Namespace, t.Name, t.Arity)).ToList();
         var clashes = groups.GroupBy(g => (g.Key.Namespace, g.Key.Name)).Where(g => g.Count() > 1).SelectMany(g => g).Select(g => g.Key).ToHashSet();
+        var skeleton = new Skeleton(BaseConstructors(root));
         var files = new List<GeneratedFile>();
         foreach (var group in groups)
         {
@@ -30,11 +31,56 @@ internal static class SkeletonWriter
             var (ns, name, arity) = group.Key;
             var fileName = clashes.Contains(group.Key) && arity > 0 ? name + "{" + TypeParameters(group.First().Declaration) + "}" : name;
             var path = (ns.Length == 0 ? "" : ns.Replace('.', '/') + "/") + fileName + ".cs";
-            var declarations = group.Select(t => (MemberDeclarationSyntax)Skeleton.Instance.Visit(t.Declaration)!).Select(Positional).ToList();
+            var declarations = group.Select(t => (MemberDeclarationSyntax)skeleton.Visit(Positional(WithoutDiagramAttributes(t.Declaration)))!).ToList();
             files.Add(new GeneratedFile(path, Write(usings, ns, declarations)));
         }
 
         return files;
+    }
+
+    /// <summary>
+    /// Diagram attributes and <c>[diagram: …]</c> out (step 1). Whole lists are removed keeping their leading trivia, so the doc
+    /// comment in front of them stays.
+    /// </summary>
+    private static MemberDeclarationSyntax WithoutDiagramAttributes(MemberDeclarationSyntax declaration)
+    {
+        static bool IsDiagram(AttributeSyntax attribute) => DiagramAttributeCatalog.Find(Simple(attribute.Name)) is not null;
+        var lists = declaration.DescendantNodesAndSelf().OfType<AttributeListSyntax>().ToList();
+        var whole = lists.Where(l => l.Target?.Identifier.ValueText == "diagram" || l.Attributes.All(IsDiagram)).ToList();
+        var partly = lists.Except(whole).Where(l => l.Attributes.Any(IsDiagram)).ToList();
+        var result = declaration.ReplaceNodes(partly, (original, _) => original.WithAttributes(SeparatedList(original.Attributes.Where(a => !IsDiagram(a)))));
+        var removable = result.DescendantNodesAndSelf().OfType<AttributeListSyntax>()
+            .Where(l => l.Target?.Identifier.ValueText == "diagram" || (l.Attributes.Count > 0 && l.Attributes.All(IsDiagram)))
+            .ToList();
+        return result.RemoveNodes(removable, SyntaxRemoveOptions.KeepLeadingTrivia)!;
+    }
+
+    private static string Simple(NameSyntax name) => name switch
+    {
+        QualifiedNameSyntax q => Simple(q.Right),
+        AliasQualifiedNameSyntax a => a.Name.Identifier.ValueText,
+        SimpleNameSyntax s => s.Identifier.ValueText,
+        _ => name.ToString(),
+    };
+
+    /// <summary>
+    /// Non-generic classes of the file without a parameterless constructor → the parameter types of their first constructor, so
+    /// a derived constructor can call it: <c>: base(default(string)!)</c>. A <c>.csd</c> has no constructor initializers, and C#
+    /// needs one there even when the body throws.
+    /// </summary>
+    private static Dictionary<string, IReadOnlyList<(string Type, string Name)>> BaseConstructors(CompilationUnitSyntax root)
+    {
+        var result = new Dictionary<string, IReadOnlyList<(string Type, string Name)>>(StringComparer.Ordinal);
+        foreach (var type in root.DescendantNodes().OfType<ClassDeclarationSyntax>().Where(c => c.TypeParameterList is null))
+        {
+            var constructors = type.Members.OfType<ConstructorDeclarationSyntax>().Where(c => !c.Modifiers.Any(SyntaxKind.StaticKeyword)).ToList();
+            if (constructors.Count > 0 && constructors.All(c => c.ParameterList.Parameters.Count > 0))
+            {
+                result.TryAdd(type.Identifier.ValueText, [.. constructors[0].ParameterList.Parameters.Select(p => (p.Type?.ToString() ?? "object", p.Identifier.ValueText))]);
+            }
+        }
+
+        return result;
     }
 
     private static bool IsCsd(UsingDirectiveSyntax directive) =>
@@ -138,24 +184,11 @@ internal static class SkeletonWriter
             .WithSemicolonToken(Token(SyntaxKind.SemicolonToken));
     }
 
-    /// <summary>Removes diagram attributes and gives body-less members a throwing body (csd-syntax 6.3 steps 1–3).</summary>
-    private sealed class Skeleton : CSharpSyntaxRewriter
+    /// <summary>Gives body-less members a throwing body (csd-syntax 6.3 steps 2–3).</summary>
+    private sealed class Skeleton(Dictionary<string, IReadOnlyList<(string Type, string Name)>> baseConstructors) : CSharpSyntaxRewriter
     {
-        public static readonly Skeleton Instance = new();
-
         private static readonly BlockSyntax Throwing = Block(ParseStatement("throw new NotImplementedException();"));
         private static readonly ArrowExpressionClauseSyntax ThrowingArrow = ArrowExpressionClause(ParseExpression("throw new NotImplementedException()"));
-
-        public override SyntaxNode? VisitAttributeList(AttributeListSyntax node)
-        {
-            if (node.Target?.Identifier.ValueText == "diagram")
-            {
-                return null;
-            }
-
-            var kept = node.Attributes.Where(a => DiagramAttributeCatalog.Find(Simple(a.Name)) is null).ToList();
-            return kept.Count == 0 ? null : node.WithAttributes(SeparatedList(kept));
-        }
 
         public override SyntaxNode? VisitMethodDeclaration(MethodDeclarationSyntax node)
         {
@@ -166,7 +199,25 @@ internal static class SkeletonWriter
         public override SyntaxNode? VisitConstructorDeclaration(ConstructorDeclarationSyntax node)
         {
             var visited = (ConstructorDeclarationSyntax)base.VisitConstructorDeclaration(node)!;
-            return NeedsBody(node, visited.Body, visited.ExpressionBody, visited.Modifiers) ? visited.WithBody(Throwing).WithSemicolonToken(default) : visited;
+            if (!NeedsBody(node, visited.Body, visited.ExpressionBody, visited.Modifiers))
+            {
+                return visited;
+            }
+
+            if (visited.Initializer is null && !visited.Modifiers.Any(SyntaxKind.StaticKeyword)
+                && node.Parent is ClassDeclarationSyntax { BaseList.Types: [var first, ..] }
+                && first.Type is IdentifierNameSyntax or QualifiedNameSyntax
+                && baseConstructors.TryGetValue(Simple((NameSyntax)first.Type), out var parameters))
+            {
+                // A parameter of the same name and type is passed on: `: base(name)`; otherwise `default(T)!`.
+                var own = visited.ParameterList.Parameters.Select(p => (Type: p.Type?.ToString(), Name: p.Identifier.ValueText)).ToHashSet();
+                var arguments = parameters.Select(p => Argument(ParseExpression(own.Contains(p) ? p.Name : $"default({p.Type})!")));
+                visited = visited
+                    .WithParameterList(visited.ParameterList.WithTrailingTrivia())
+                    .WithInitializer(ConstructorInitializer(SyntaxKind.BaseConstructorInitializer, ArgumentList(SeparatedList(arguments))));
+            }
+
+            return visited.WithBody(Throwing).WithSemicolonToken(default);
         }
 
         public override SyntaxNode? VisitDestructorDeclaration(DestructorDeclarationSyntax node)
@@ -203,13 +254,5 @@ internal static class SkeletonWriter
             && original.Parent is not InterfaceDeclarationSyntax
             && !modifiers.Any(SyntaxKind.AbstractKeyword) && !modifiers.Any(SyntaxKind.ExternKeyword) && !modifiers.Any(SyntaxKind.PartialKeyword);
 
-        private static string Simple(NameSyntax name) => name switch
-        {
-            QualifiedNameSyntax q => Simple(q.Right),
-            AliasQualifiedNameSyntax a => a.Name.Identifier.ValueText,
-            GenericNameSyntax g => g.Identifier.ValueText,
-            SimpleNameSyntax s => s.Identifier.ValueText,
-            _ => name.ToString(),
-        };
     }
 }

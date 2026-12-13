@@ -1372,7 +1372,7 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
       draw();
     }
 
-    showMenu(menuFor(bridge.model, target, diagramPoint(e)), screenPoint(e));
+    showMenu(menuFor(bridge.model, target, diagramPoint(e), selection), screenPoint(e));
   };
 
   const onWheel = (e: WheelEvent) => {

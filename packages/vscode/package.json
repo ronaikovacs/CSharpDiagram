@@ -94,6 +94,11 @@
         "command": "csd.exportSvg",
         "title": "Export as SVG",
         "category": "CSD"
+      },
+      {
+        "command": "csd.arrangeAll",
+        "title": "Arrange All",
+        "category": "CSD"
       }
     ],
     "menus": {
@@ -153,6 +158,10 @@
         },
         {
           "command": "csd.openAsCode",
+          "when": "activeCustomEditorId == csd.diagram"
+        },
+        {
+          "command": "csd.arrangeAll",
           "when": "activeCustomEditorId == csd.diagram"
         },
         {

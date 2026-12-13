@@ -42,6 +42,12 @@ Right-click → **Kind** → class, abstract class, static class, interface, str
 - To move several boxes at once, drag a rectangle around them on the background (or `Ctrl`+click them), then drag one of them. Their notes and the lines between them go along; one `Ctrl+Z` undoes it all.
 - Select it and drag the small square at the bottom-right corner to resize it. Right-click → **Reset Size** goes back to "fit the content".
 
+### Arrange automatically
+
+- Right-click the background → **Arrange All** (or **CSD: Arrange All** in the Command Palette) lays out every box in layers: base types above the types that derive from them. Notes move with their box.
+- Select two or more boxes, right-click one of them → **Arrange Selection** does the same for those boxes only; they stay around where they were.
+- Arranging writes `[Position(x, y)]` for each box and forgets the hand-drawn routes and fixed ends of their lines, so the lines are drawn fresh. One `Ctrl+Z` undoes it all.
+
 ### Colour, collapse
 
 - Right-click → **Colour** to pick a fill colour.

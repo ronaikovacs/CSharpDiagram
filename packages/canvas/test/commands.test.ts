@@ -151,8 +151,19 @@ describe("menuFor", () => {
 
   it("background: file note, fit, show hidden, settings, open as code, export", () => {
     const menu = menuFor({ ...model, hidden: [{ id: `${NS}Secret`, name: "Secret" }] }, undefined, at);
-    expect(labels(menu)).toEqual(["Add Note…", "Fit to Window", "-", "Show Secret", "-", "Diagram Settings…", "Open as Code", "Export as SVG…"]);
-    expect(edits(menu)).toEqual([{ kind: "addNote", owner: "file", text: "text", x: 10, y: 20 }, { kind: "show", element: `${NS}Secret` }]);
+    expect(labels(menu)).toEqual(["Add Note…", "Fit to Window", "Arrange All", "-", "Show Secret", "-", "Diagram Settings…", "Open as Code", "Export as SVG…"]);
+    expect(edits(menu)).toEqual([{ kind: "addNote", owner: "file", text: "text", x: 10, y: 20 }, { kind: "arrange" }, { kind: "show", element: `${NS}Secret` }]);
     expect(menu.at(-1)).toEqual({ label: "Export as SVG…", action: { kind: "message", message: { type: "export", format: "svg" } } });
+  });
+
+  it("offers Arrange All on the background and Arrange Selection with two or more boxes selected (T-0111)", () => {
+    expect(edits(menuFor(model, undefined, at))).toContainEqual({ kind: "arrange" });
+    const [a, b] = model.boxes;
+    const selected = new Set([a!.id, b!.id]);
+    const menu = menuFor(model, { id: a!.id, part: "box" }, at, selected);
+    expect(menu[0]).toEqual({ label: "Arrange Selection", action: { kind: "edit", edit: { kind: "arrange", boxes: [a!.id, b!.id] } } });
+    // Not with one box, and not on a box outside the selection.
+    expect(labels(menuFor(model, { id: a!.id, part: "box" }, at, new Set([a!.id])))).not.toContain("Arrange Selection");
+    expect(labels(menuFor(model, { id: model.boxes[2]!.id, part: "box" }, at, selected))).not.toContain("Arrange Selection");
   });
 });

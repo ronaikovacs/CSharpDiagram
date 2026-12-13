@@ -27,6 +27,7 @@ Everything you can do with the mouse and keyboard on the canvas, on one page. Us
 |---|---|
 | Add a type | palette button, then click the diagram |
 | Move | drag the box; dragging a selected box moves everything selected (one undo step) |
+| Arrange | right-click the background → **Arrange All**; with several boxes selected, right-click one → **Arrange Selection** |
 | Resize | drag the square at the bottom-right of a selected box |
 | Rename | double-click the name |
 | Add a member | click the **+** on the box edge |

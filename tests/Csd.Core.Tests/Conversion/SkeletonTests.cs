@@ -142,6 +142,44 @@ public class SkeletonTests
     }
 
     [Fact]
+    public void ReviewCasesCompile()
+    {
+        const string text = """
+            global using System.Text;
+            using Csd;
+            using static Csd.Side;
+            namespace Shop
+            {
+                using System.Collections.Generic;
+                public class A { public A(int x); private A(string s); public List<int> L { get; } }
+                public class B : A { }
+                public abstract class C : A { }
+                public record Shape { public Shape(string Name); public string Name { get; init; } }
+                public record Circle : Shape { public Circle(string Name, double R); public double R { get; init; } }
+                public record Pos(string Name);
+                public record FromPos : Pos { }
+                public interface I { static I Create(); int M(); }
+                public partial class P { public partial int Count(); partial void Hook(); }
+                public class order { }
+                public class Order { public StringBuilder S { get; } }
+            }
+            """;
+        var files = Files(text);
+
+        Assert.Empty(Errors(files));
+        Assert.StartsWith("global using System.Text;\n", files[0].Text, StringComparison.Ordinal);
+        Assert.Single(files, f => f.Text.Contains("global using", StringComparison.Ordinal));
+        Assert.Contains("namespace Shop;\n\nusing System.Collections.Generic;\n", FileAt(files, "Shop/A.cs"), StringComparison.Ordinal);
+        Assert.DoesNotContain("Csd", string.Concat(files.Select(f => f.Text)), StringComparison.Ordinal);
+        Assert.Contains("public B() : base(default(int)!)", FileAt(files, "Shop/B.cs"), StringComparison.Ordinal);
+        Assert.Contains("protected C() : base(default(int)!)", FileAt(files, "Shop/C.cs"), StringComparison.Ordinal);
+        Assert.Contains(": base(Name)", FileAt(files, "Shop/Circle.cs"), StringComparison.Ordinal);
+        Assert.Contains("static I Create()\n    {", FileAt(files, "Shop/I.cs"), StringComparison.Ordinal);
+        Assert.Contains("public int Count()\n", FileAt(files, "Shop/P.cs"), StringComparison.Ordinal);
+        Assert.Contains(files, f => f.Path == "Shop/Order_2.cs");
+    }
+
+    [Fact]
     public void RecordsArePositionalOnlyWhenNothingIsLost()
     {
         const string text = """

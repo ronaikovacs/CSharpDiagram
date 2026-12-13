@@ -11,28 +11,43 @@ namespace Csd.Core.Conversion.Internal;
 /// <summary>csd-syntax 6.3: diagram attributes out, bodies in, one file per top-level type (D-199, D-200).</summary>
 internal static class SkeletonWriter
 {
-    private sealed record TopLevel(string Namespace, string Name, int Arity, MemberDeclarationSyntax Declaration);
+    /// <summary>A top-level type, with the <c>using</c> directives of the namespace blocks around it.</summary>
+    private sealed record TopLevel(string Namespace, string Name, int Arity, MemberDeclarationSyntax Declaration, IReadOnlyList<string> NamespaceUsings);
+
+    /// <summary>A base class's constructor parameters, for <c>: base(…)</c> (D-203).</summary>
+    private sealed record BaseParameter(string Type, string Name);
 
     public static IReadOnlyList<GeneratedFile> Files(string csdText, CancellationToken cancellationToken)
     {
         var root = (CompilationUnitSyntax)CSharpSyntaxTree.ParseText(csdText, Syntax.Options, cancellationToken: cancellationToken).GetRoot(cancellationToken);
-        var usings = root.Usings.Where(u => !IsCsd(u)).Select(u => u.WithoutTrivia().NormalizeWhitespace().ToFullString()).Distinct(StringComparer.Ordinal).ToList();
+        // Global usings go into the first file only (once is enough, and they must come first).
+        var globalUsings = root.Usings.Where(u => !u.GlobalKeyword.IsKind(SyntaxKind.None) && !IsCsd(u)).Select(Text).Distinct(StringComparer.Ordinal).ToList();
+        var usings = root.Usings.Where(u => u.GlobalKeyword.IsKind(SyntaxKind.None) && !IsCsd(u)).Select(Text).Distinct(StringComparer.Ordinal).ToList();
         var types = new List<TopLevel>();
-        Collect(root.Members, "", types);
+        Collect(root.Members, "", [], types);
 
         // Same namespace and name: the arity decides the file name when they clash (D-200); partial parts share a file.
         var groups = types.GroupBy(t => (t.Namespace, t.Name, t.Arity)).ToList();
         var clashes = groups.GroupBy(g => (g.Key.Namespace, g.Key.Name)).Where(g => g.Count() > 1).SelectMany(g => g).Select(g => g.Key).ToHashSet();
         var skeleton = new Skeleton(BaseConstructors(root));
         var files = new List<GeneratedFile>();
+        var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var group in groups)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var (ns, name, arity) = group.Key;
             var fileName = clashes.Contains(group.Key) && arity > 0 ? name + "{" + TypeParameters(group.First().Declaration) + "}" : name;
-            var path = (ns.Length == 0 ? "" : ns.Replace('.', '/') + "/") + fileName + ".cs";
+            var folder = ns.Length == 0 ? "" : ns.Replace("@", "", StringComparison.Ordinal).Replace('.', '/') + "/";
+            var path = folder + fileName + ".cs";
+            for (var n = 2; !paths.Add(path); n++)
+            {
+                // Order and order clash on Windows and macOS.
+                path = folder + fileName + "_" + n.ToString(CultureInfo.InvariantCulture) + ".cs";
+            }
+
             var declarations = group.Select(t => (MemberDeclarationSyntax)skeleton.Visit(Positional(WithoutDiagramAttributes(t.Declaration)))!).ToList();
-            files.Add(new GeneratedFile(path, Write(usings, ns, declarations)));
+            var namespaceUsings = group.SelectMany(t => t.NamespaceUsings).Distinct(StringComparer.Ordinal).ToList();
+            files.Add(new GeneratedFile(path, Write(files.Count == 0 ? globalUsings : [], usings, ns, namespaceUsings, declarations)));
         }
 
         return files;
@@ -64,42 +79,66 @@ internal static class SkeletonWriter
     };
 
     /// <summary>
-    /// Non-generic classes of the file without a parameterless constructor → the parameter types of their first constructor, so
-    /// a derived constructor can call it: <c>: base(default(string)!)</c>. A <c>.csd</c> has no constructor initializers, and C#
-    /// needs one there even when the body throws.
+    /// Non-generic classes and records of the file without a parameterless constructor → the parameters of their first
+    /// constructor that is not private (a positional record: its parameter list), so a derived constructor can call it:
+    /// <c>: base(name, default(int)!)</c> (D-203). A <c>.csd</c> has no constructor initializers, and C# needs one there even when
+    /// the body throws. Bases with <c>ref</c>, <c>out</c> or <c>in</c> parameters are left out.
     /// </summary>
-    private static Dictionary<string, IReadOnlyList<(string Type, string Name)>> BaseConstructors(CompilationUnitSyntax root)
+    private static Dictionary<string, IReadOnlyList<BaseParameter>> BaseConstructors(CompilationUnitSyntax root)
     {
-        var result = new Dictionary<string, IReadOnlyList<(string Type, string Name)>>(StringComparer.Ordinal);
-        foreach (var type in root.DescendantNodes().OfType<ClassDeclarationSyntax>().Where(c => c.TypeParameterList is null))
+        var result = new Dictionary<string, IReadOnlyList<BaseParameter>>(StringComparer.Ordinal);
+        foreach (var type in root.DescendantNodes().OfType<TypeDeclarationSyntax>().Where(t => t is ClassDeclarationSyntax || t is RecordDeclarationSyntax { ClassOrStructKeyword.RawKind: not (int)SyntaxKind.StructKeyword }))
         {
-            var constructors = type.Members.OfType<ConstructorDeclarationSyntax>().Where(c => !c.Modifiers.Any(SyntaxKind.StaticKeyword)).ToList();
-            if (constructors.Count > 0 && constructors.All(c => c.ParameterList.Parameters.Count > 0))
+            if (type.TypeParameterList is not null)
             {
-                result.TryAdd(type.Identifier.ValueText, [.. constructors[0].ParameterList.Parameters.Select(p => (p.Type?.ToString() ?? "object", p.Identifier.ValueText))]);
+                continue;
+            }
+
+            var lists = type.Members.OfType<ConstructorDeclarationSyntax>().Where(c => !c.Modifiers.Any(SyntaxKind.StaticKeyword)).Select(c => (c.ParameterList, Private: c.Modifiers.Any(SyntaxKind.PrivateKeyword) || !c.Modifiers.Any(m => m.IsKind(SyntaxKind.PublicKeyword) || m.IsKind(SyntaxKind.ProtectedKeyword) || m.IsKind(SyntaxKind.InternalKeyword)))).ToList();
+            if (type.ParameterList is { } primary)
+            {
+                lists.Insert(0, (primary, false));
+            }
+
+            if (lists.Count == 0 || lists.Any(l => l.ParameterList.Parameters.All(p => p.Default is not null || p.Modifiers.Any(SyntaxKind.ParamsKeyword))))
+            {
+                continue;
+            }
+
+            var chosen = lists.FirstOrDefault(l => !l.Private).ParameterList;
+            if (chosen is not null && chosen.Parameters.All(p => !p.Modifiers.Any(m => m.IsKind(SyntaxKind.RefKeyword) || m.IsKind(SyntaxKind.OutKeyword) || m.IsKind(SyntaxKind.InKeyword))))
+            {
+                result.TryAdd(type.Identifier.ValueText, [.. chosen.Parameters.Select(p => new BaseParameter(p.Type?.ToString() ?? "object", p.Identifier.ValueText))]);
             }
         }
 
         return result;
     }
 
-    private static bool IsCsd(UsingDirectiveSyntax directive) =>
-        directive.Alias is null && directive.StaticKeyword.IsKind(SyntaxKind.None) && directive.Name?.ToString() is "Csd" or "global::Csd";
+    private static string Text(UsingDirectiveSyntax directive) => directive.WithoutTrivia().NormalizeWhitespace().ToFullString();
 
-    private static void Collect(SyntaxList<MemberDeclarationSyntax> members, string ns, List<TopLevel> types)
+    /// <summary><c>using Csd;</c> and anything else rooted at the diagram namespace: <c>using static Csd.X;</c>, <c>using P = Csd.Position;</c>.</summary>
+    private static bool IsCsd(UsingDirectiveSyntax directive)
+    {
+        var name = directive.NamespaceOrType?.ToString().Replace("global::", "", StringComparison.Ordinal) ?? "";
+        return name == "Csd" || name.StartsWith("Csd.", StringComparison.Ordinal);
+    }
+
+    private static void Collect(SyntaxList<MemberDeclarationSyntax> members, string ns, IReadOnlyList<string> namespaceUsings, List<TopLevel> types)
     {
         foreach (var member in members)
         {
             switch (member)
             {
                 case BaseNamespaceDeclarationSyntax nested:
-                    Collect(nested.Members, ns.Length == 0 ? nested.Name.ToString() : ns + "." + nested.Name, types);
+                    var inner = namespaceUsings.Concat(nested.Usings.Where(u => !IsCsd(u)).Select(Text)).ToList();
+                    Collect(nested.Members, ns.Length == 0 ? nested.Name.ToString() : ns + "." + nested.Name, inner, types);
                     break;
                 case BaseTypeDeclarationSyntax type:
-                    types.Add(new TopLevel(ns, type.Identifier.ValueText, (type as TypeDeclarationSyntax)?.TypeParameterList?.Parameters.Count ?? 0, type));
+                    types.Add(new TopLevel(ns, type.Identifier.ValueText, (type as TypeDeclarationSyntax)?.TypeParameterList?.Parameters.Count ?? 0, type, namespaceUsings));
                     break;
                 case DelegateDeclarationSyntax @delegate:
-                    types.Add(new TopLevel(ns, @delegate.Identifier.ValueText, @delegate.TypeParameterList?.Parameters.Count ?? 0, @delegate));
+                    types.Add(new TopLevel(ns, @delegate.Identifier.ValueText, @delegate.TypeParameterList?.Parameters.Count ?? 0, @delegate, namespaceUsings));
                     break;
             }
         }
@@ -108,32 +147,38 @@ internal static class SkeletonWriter
     private static string TypeParameters(MemberDeclarationSyntax declaration) =>
         string.Join(",", ((declaration as TypeDeclarationSyntax)?.TypeParameterList ?? (declaration as DelegateDeclarationSyntax)?.TypeParameterList)!.Parameters.Select(p => p.Identifier.ValueText));
 
-    private static string Write(List<string> usings, string ns, List<MemberDeclarationSyntax> declarations)
+    private static string Write(List<string> globalUsings, List<string> usings, string ns, List<string> namespaceUsings, List<MemberDeclarationSyntax> declarations)
     {
         var text = new System.Text.StringBuilder();
         var all = usings.ToList();
         var body = string.Join("\n\n", declarations.Select(d => d.NormalizeWhitespace("    ", "\n").ToFullString().Trim('\n')));
-        if (body.Contains("NotImplementedException", StringComparison.Ordinal) && !all.Contains("using System;"))
+        if (body.Contains("throw new NotImplementedException", StringComparison.Ordinal) && !all.Contains("using System;") && !globalUsings.Contains("global using System;") && !namespaceUsings.Contains("using System;"))
         {
             all.Insert(0, "using System;");
         }
 
-        foreach (var directive in all)
-        {
-            text.Append(directive).Append('\n');
-        }
-
-        if (all.Count > 0)
-        {
-            text.Append('\n');
-        }
-
+        // Global usings first (CS8915), then the file's usings; a namespace block's usings after `namespace X;`, where they mean the same.
+        AppendBlock(text, [.. globalUsings, .. all]);
         if (ns.Length > 0)
         {
             text.Append("namespace ").Append(ns).Append(";\n\n");
         }
 
+        AppendBlock(text, namespaceUsings);
         return text.Append(body).Append('\n').ToString();
+    }
+
+    private static void AppendBlock(System.Text.StringBuilder text, IReadOnlyList<string> lines)
+    {
+        foreach (var line in lines)
+        {
+            text.Append(line).Append('\n');
+        }
+
+        if (lines.Count > 0)
+        {
+            text.Append('\n');
+        }
     }
 
     /// <summary>
@@ -144,7 +189,9 @@ internal static class SkeletonWriter
     {
         if (declaration is not RecordDeclarationSyntax { ParameterList: null, BaseList: null } record
             || record.Members.OfType<ConstructorDeclarationSyntax>().ToList() is not [{ Body: null, ExpressionBody: null } constructor]
-            || !constructor.Modifiers.Any(SyntaxKind.PublicKeyword))
+            || !constructor.Modifiers.Any(SyntaxKind.PublicKeyword)
+            || constructor.AttributeLists.Count > 0
+            || constructor.GetLeadingTrivia().Any(t => t.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) || t.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia)))
         {
             return declaration;
         }
@@ -185,7 +232,7 @@ internal static class SkeletonWriter
     }
 
     /// <summary>Gives body-less members a throwing body (csd-syntax 6.3 steps 2–3).</summary>
-    private sealed class Skeleton(Dictionary<string, IReadOnlyList<(string Type, string Name)>> baseConstructors) : CSharpSyntaxRewriter
+    private sealed class Skeleton(Dictionary<string, IReadOnlyList<BaseParameter>> baseConstructors) : CSharpSyntaxRewriter
     {
         private static readonly BlockSyntax Throwing = Block(ParseStatement("throw new NotImplementedException();"));
         private static readonly ArrowExpressionClauseSyntax ThrowingArrow = ArrowExpressionClause(ParseExpression("throw new NotImplementedException()"));
@@ -193,8 +240,40 @@ internal static class SkeletonWriter
         public override SyntaxNode? VisitMethodDeclaration(MethodDeclarationSyntax node)
         {
             var visited = (MethodDeclarationSyntax)base.VisitMethodDeclaration(node)!;
+
+            // A partial method with an access modifier needs an implementation part; the skeleton has one part, so it drops `partial`.
+            if (visited.Modifiers.Any(SyntaxKind.PartialKeyword) && visited.Body is null && visited.ExpressionBody is null
+                && visited.Modifiers.Any(m => m.IsKind(SyntaxKind.PublicKeyword) || m.IsKind(SyntaxKind.PrivateKeyword) || m.IsKind(SyntaxKind.ProtectedKeyword) || m.IsKind(SyntaxKind.InternalKeyword)))
+            {
+                visited = visited.WithModifiers(TokenList(visited.Modifiers.Where(m => !m.IsKind(SyntaxKind.PartialKeyword))));
+            }
+
             return NeedsBody(node, visited.Body, visited.ExpressionBody, visited.Modifiers) ? visited.WithBody(Throwing).WithSemicolonToken(default) : visited;
         }
+
+        /// <summary>A class whose base (declared in the file) needs arguments and that declares no constructor gets one (D-203).</summary>
+        public override SyntaxNode? VisitClassDeclaration(ClassDeclarationSyntax node) => WithConstructor(node, (TypeDeclarationSyntax)base.VisitClassDeclaration(node)!);
+
+        public override SyntaxNode? VisitRecordDeclaration(RecordDeclarationSyntax node) => WithConstructor(node, (TypeDeclarationSyntax)base.VisitRecordDeclaration(node)!);
+
+        private TypeDeclarationSyntax WithConstructor(TypeDeclarationSyntax node, TypeDeclarationSyntax visited) =>
+            node.ParameterList is not null || node.Members.Any(m => m is ConstructorDeclarationSyntax c && !c.Modifiers.Any(SyntaxKind.StaticKeyword))
+                || node.Modifiers.Any(SyntaxKind.StaticKeyword) || BaseCall(node, []) is not { } call
+                ? visited
+                : visited.WithMembers(visited.Members.Insert(0, ConstructorDeclaration(node.Identifier.WithoutTrivia())
+                    .WithModifiers(TokenList(Token(node.Modifiers.Any(SyntaxKind.AbstractKeyword) ? SyntaxKind.ProtectedKeyword : SyntaxKind.PublicKeyword)))
+                    .WithInitializer(call)
+                    .WithBody(Throwing)));
+
+        private ConstructorInitializerSyntax? BaseCall(TypeDeclarationSyntax type, SeparatedSyntaxList<ParameterSyntax> own) =>
+            type is ClassDeclarationSyntax or RecordDeclarationSyntax
+            && type.BaseList?.Types is [var first, ..]
+            && first.Type is IdentifierNameSyntax or QualifiedNameSyntax
+            && baseConstructors.TryGetValue(Simple((NameSyntax)first.Type), out var parameters)
+                ? ConstructorInitializer(SyntaxKind.BaseConstructorInitializer, ArgumentList(SeparatedList(parameters.Select(p => Argument(ParseExpression(
+                    // A parameter of the same name and type is passed on: `: base(name)`; otherwise `default(T)!`.
+                    own.Any(o => o.Identifier.ValueText == p.Name && o.Type?.ToString() == p.Type && o.Modifiers.Count == 0) ? p.Name : $"default({p.Type})!"))))))
+                : null;
 
         public override SyntaxNode? VisitConstructorDeclaration(ConstructorDeclarationSyntax node)
         {
@@ -205,16 +284,9 @@ internal static class SkeletonWriter
             }
 
             if (visited.Initializer is null && !visited.Modifiers.Any(SyntaxKind.StaticKeyword)
-                && node.Parent is ClassDeclarationSyntax { BaseList.Types: [var first, ..] }
-                && first.Type is IdentifierNameSyntax or QualifiedNameSyntax
-                && baseConstructors.TryGetValue(Simple((NameSyntax)first.Type), out var parameters))
+                && node.Parent is TypeDeclarationSyntax type && BaseCall(type, visited.ParameterList.Parameters) is { } call)
             {
-                // A parameter of the same name and type is passed on: `: base(name)`; otherwise `default(T)!`.
-                var own = visited.ParameterList.Parameters.Select(p => (Type: p.Type?.ToString(), Name: p.Identifier.ValueText)).ToHashSet();
-                var arguments = parameters.Select(p => Argument(ParseExpression(own.Contains(p) ? p.Name : $"default({p.Type})!")));
-                visited = visited
-                    .WithParameterList(visited.ParameterList.WithTrailingTrivia())
-                    .WithInitializer(ConstructorInitializer(SyntaxKind.BaseConstructorInitializer, ArgumentList(SeparatedList(arguments))));
+                visited = visited.WithParameterList(visited.ParameterList.WithTrailingTrivia()).WithInitializer(call);
             }
 
             return visited.WithBody(Throwing).WithSemicolonToken(default);
@@ -249,9 +321,10 @@ internal static class SkeletonWriter
                 : visited;
         }
 
+        /// <summary>Interface members need one only when static, private or sealed (and not abstract).</summary>
         private static bool NeedsBody(MemberDeclarationSyntax original, BlockSyntax? body, ArrowExpressionClauseSyntax? arrow, SyntaxTokenList modifiers) =>
             body is null && arrow is null
-            && original.Parent is not InterfaceDeclarationSyntax
+            && (original.Parent is not InterfaceDeclarationSyntax || modifiers.Any(m => m.IsKind(SyntaxKind.StaticKeyword) || m.IsKind(SyntaxKind.PrivateKeyword) || m.IsKind(SyntaxKind.SealedKeyword)))
             && !modifiers.Any(SyntaxKind.AbstractKeyword) && !modifiers.Any(SyntaxKind.ExternKeyword) && !modifiers.Any(SyntaxKind.PartialKeyword);
 
     }

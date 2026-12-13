@@ -67,7 +67,7 @@ export function declarationsOf(names: readonly string[], sources: readonly Sourc
       continue;
     }
 
-    const pattern = new RegExp(`\\b(?:(?:class|interface|struct|enum|record)\\s+(?:class\\s+|struct\\s+)?${name}\\b|delegate\\s+[^;(]*?\\b${name}\\s*[<(])`);
+    const pattern = new RegExp(`\\b(?:(?:class|interface|struct|enum|record)\\s+(?:class\\s+|struct\\s+)?${name}\\b|delegate\\s+[^;(){}\\n]*?\\b${name}\\s*[<(])`);
     for (const source of sources) {
       if (pattern.test(source.text)) {
         found.push({ name, path: source.path });

@@ -38,14 +38,21 @@ internal static class References
             }
         }
 
+        // A nested type sees the type parameters of its containing types too.
+        var own = new List<string>();
+        for (var t = type; t is not null; t = t.ContainingTypeId is { } outer ? model.FindType(outer) : null)
+        {
+            own.AddRange(t.TypeParameters);
+        }
+
         foreach (var reference in type.BaseTypes)
         {
-            Add(reference, type.TypeParameters);
+            Add(reference, own);
         }
 
         foreach (var member in type.Members)
         {
-            var typeParameters = type.TypeParameters.Concat(member.TypeParameters).ToList();
+            var typeParameters = own.Concat(member.TypeParameters).ToList();
             Add(member.Type, typeParameters);
             foreach (var parameter in member.Parameters)
             {

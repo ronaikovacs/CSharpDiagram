@@ -129,6 +129,7 @@ async function pullIn(engine: ConversionEngine, uri: vscode.Uri, names: readonly
 
   const once = (name: string) => found.filter((d) => d.name === name).length === 1;
   const picked = await vscode.window.showQuickPick(
+    // A name declared in several files (partial parts, or different types) is shown per file; any of them adds the type.
     found.map((d) => ({ label: d.name, description: d.path, picked: once(d.name), declaration: d })),
     { title: "Add which types to the diagram?", canPickMany: true },
   );
@@ -136,9 +137,9 @@ async function pullIn(engine: ConversionEngine, uri: vscode.Uri, names: readonly
     return;
   }
 
-  const paths = new Set(picked.map((p) => p.declaration.path));
+  // All sources: a partial type's other parts (and the usings) live in other files; `types` picks what is added.
   const types = [...new Set(picked.map((p) => p.declaration.name))];
-  await convert(uri, sources.filter((s) => paths.has(s.path)), (params) => engine.addTypes({ ...params, types }));
+  await convert(uri, sources, (params) => engine.addTypes({ ...params, types }));
 }
 
 async function updateFromCode(engine: ConversionEngine, uri: vscode.Uri | undefined): Promise<void> {

@@ -52,3 +52,9 @@ describe("declarationsOf (T-0112)", () => {
     expect(declarationsOf(["Orde", "Line", "List", "a.b"], sources)).toEqual([]);
   });
 });
+
+describe("declarationsOf delegates (T-0112)", () => {
+  it("does not take an anonymous delegate's body for a declaration", () => {
+    expect(declarationsOf(["Foo"], [{ path: "x.cs", text: "var x = delegate { Foo(); };" }])).toEqual([]);
+  });
+});

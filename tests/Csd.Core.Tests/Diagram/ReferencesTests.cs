@@ -32,6 +32,10 @@ public class ReferencesTests
     }
 
     [Fact]
+    public void ANestedTypeSeesTheTypeParametersOfItsContainingType() =>
+        Assert.Null(Box("using Csd;\nnamespace S;\npublic class Outer<T> { public class Inner { public T X; } }", "S.Outer`1.Inner").References);
+
+    [Fact]
     public void NoneGivesNull() =>
         Assert.Null(Box("using Csd;\nnamespace S;\npublic class A { public int X; public A? Next; }", "S.A").References);
 }

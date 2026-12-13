@@ -76,6 +76,11 @@ public sealed partial class EngineServer
     public Task<ConvertResult> UpdateAsync(JsonElement parameters, CancellationToken cancellationToken) =>
         Task.Run(() => Serve(() => CsdService.Update(Read<ConvertParams>(parameters, "csd/update"), cancellationToken)), cancellationToken);
 
+    /// <summary><c>csd/skeleton</c>.</summary>
+    [JsonRpcMethod("csd/skeleton", UseSingleObjectParameterDeserialization = true)]
+    public Task<SkeletonResult> SkeletonAsync(JsonElement parameters, CancellationToken cancellationToken) =>
+        Task.Run(() => Serve(() => CsdService.Skeleton(Read<SkeletonParams>(parameters, "csd/skeleton"), cancellationToken)), cancellationToken);
+
     /// <summary><c>shutdown</c>: later requests fail with -32600 (D-43).</summary>
     [JsonRpcMethod("shutdown")]
     public void Shutdown()

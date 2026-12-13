@@ -464,6 +464,22 @@ interface ConvertResult {
 
 `csd/addTypes` and `csd/update` on a text whose syntax errors break the tree fail with `unreadableText` (9.2).
 
+**`csd/skeleton`** (csd-syntax 6.3, T-0116)
+
+```ts
+interface SkeletonParams { uri: string; text: string }
+interface SkeletonResult {
+  files: GeneratedFile[];        // one per top-level type, in file order; empty when the text has errors (D-199)
+  diagnostics: Diagnostic[];     // the text's errors when it has any; otherwise empty
+}
+interface GeneratedFile {
+  path: string;                  // relative, "/"-separated: "Shop/Orders/Order.cs"; "Order{T}.cs" when Order and Order<T> clash (D-200)
+  text: string;                  // "\n" line ends
+}
+```
+
+Every file gets the text's `using` directives except those of the `Csd` namespace (and `using System;` when it needs `NotImplementedException`), a file-scoped namespace and, after it, the `using` directives of the namespace blocks around the type; global usings go into the first file only. Two paths that differ only in case get `_2`. Diagram attributes are removed; methods, constructors, operators and destructors without a body (not abstract, extern, partial or in an interface) get `throw new NotImplementedException();`, indexer and event accessors `=> throw new NotImplementedException()`. Static, private and sealed interface members get a body too; a partial method with an access modifier loses `partial` and gets a body. A constructor of a class or record whose (non-generic) base is declared in the text without a parameterless constructor calls the base's first non-private constructor: a parameter of the same name and type is passed on, otherwise `default(T)!`; a class without constructors gets one (protected when abstract) (D-203).
+
 **`shutdown`** (request) and **`exit`** (notification), as in LSP.
 
 ### 6.3 Diagnostics

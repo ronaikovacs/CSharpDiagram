@@ -166,4 +166,12 @@ describe("menuFor", () => {
     expect(labels(menuFor(model, { id: a!.id, part: "box" }, at, new Set([a!.id])))).not.toContain("Arrange Selection");
     expect(labels(menuFor(model, { id: model.boxes[2]!.id, part: "box" }, at, selected))).not.toContain("Arrange Selection");
   });
+
+  it("offers Add Referenced Type… on a box that names undeclared types (T-0112)", () => {
+    const app = model.boxes[0]!;
+    const withRefs = { ...model, boxes: model.boxes.map((b) => (b.id === app.id ? { ...b, references: ["Money"] } : b)) };
+    const entry = menuFor(withRefs, { id: app.id, part: "box" }, at).find((e) => e !== "separator" && e.label === "Add Referenced Type…");
+    expect(entry).toEqual({ label: "Add Referenced Type…", action: { kind: "message", message: { type: "pullIn", box: app.id } } });
+    expect(labels(menuFor({ ...model, boxes: model.boxes.map(({ references: _, ...b }) => b) }, { id: app.id, part: "box" }, at))).not.toContain("Add Referenced Type…");
+  });
 });

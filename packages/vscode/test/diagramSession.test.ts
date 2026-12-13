@@ -32,6 +32,7 @@ function setup(engine: Partial<SessionEngine> = {}, applyResult = true) {
     settings: () => settings,
     openAsCode: (range) => opened.push(range),
     export: (format) => opened.push(format),
+    pullIn: (names) => opened.push(names),
     log: (l) => log.push(l),
     debounceMs: 0,
   });
@@ -118,6 +119,19 @@ describe("DiagramSession", () => {
     s.bump();
     s.session.documentChanged();
     await vi.waitFor(() => expect(s.types()).toEqual(["model", "model"]));
+  });
+
+  it("pullIn asks the host to look for the box's references; a box without them does nothing (T-0112)", async () => {
+    const s = setup();
+    await ready(s);
+    const box = { id: "S.T", references: ["Money"] } as unknown as DiagramModel["boxes"][number];
+    s.render.mockResolvedValueOnce({ documentVersion: 2, diagnostics: [], model: { ...model, boxes: [box] } });
+    s.bump();
+    s.session.documentChanged();
+    await vi.waitFor(() => expect(s.types()).toEqual(["model", "model"]));
+    await s.session.receive({ type: "pullIn", box: box.id });
+    await s.session.receive({ type: "pullIn", box: "S.Nope" });
+    expect(s.opened).toEqual([["Money"]]);
   });
 
   it("Arrange All from the Command Palette sends one arrange edit for the current version (T-0111)", async () => {

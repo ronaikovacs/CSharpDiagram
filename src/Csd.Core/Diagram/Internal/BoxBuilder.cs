@@ -60,7 +60,8 @@ internal sealed class BoxBuilder(CsdModel model, VisibilityResolver visibility, 
             color?.Value.ToLowerInvariant(),
             type.Doc,
             AuthoringState.Shape(type),
-            AuthoringState.MemberKinds(type));
+            AuthoringState.MemberKinds(type),
+            References.Of(type, model));
     }
 
     /// <summary>Non-empty compartments in drawing order. Members drawn as edges and hidden members are not listed (3.6).</summary>

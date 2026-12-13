@@ -32,7 +32,7 @@ public partial class SpecCoverageTests
         "SourceFile", "CreateParams", "CreateResult", "ConvertParams", "ConvertResult",
         // 7
         "HostMessage", "ModelMessage", "EditRejectedMessage", "SelectMessage", "ThemeMessage", "RenamedMessage", "RejectReason", "ThemeKind",
-        "CanvasMessage", "ReadyMessage", "MetricsChangedMessage", "EditMessage", "OpenAsCodeMessage", "ExportMessage",
+        "CanvasMessage", "ReadyMessage", "MetricsChangedMessage", "EditMessage", "OpenAsCodeMessage", "ExportMessage", "PullInMessage",
         // 8, 9
         "TextMetrics", "ProtocolVersion", "FormatVersion", "ErrorCodes",
     ];

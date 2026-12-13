@@ -78,6 +78,7 @@ export class DiagramEditorProvider implements vscode.CustomTextEditorProvider, v
       },
       openAsCode: (range) => void openAsCode(document.uri, range),
       export: () => void vscode.commands.executeCommand("csd.exportSvg", document.uri),
+      pullIn: (names) => void vscode.commands.executeCommand("csd.pullIn", document.uri, names),
       log: this.log,
     });
     session.theme(themeKind(vscode.window.activeColorTheme.kind));

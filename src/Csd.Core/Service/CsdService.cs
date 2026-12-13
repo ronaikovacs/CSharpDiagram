@@ -85,7 +85,7 @@ public static class CsdService
     public static ConvertResult AddTypes(ConvertParams parameters, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(parameters);
-        return Converted(parameters, CsdUpdater.AddTypes(parameters.Text, parameters.Sources, cancellationToken));
+        return Converted(parameters, CsdUpdater.AddTypes(parameters.Text, parameters.Sources, parameters.Types, cancellationToken));
     }
 
     /// <summary><c>csd/update</c>: text edits updating the diagram from code (csd-syntax 6.2).</summary>

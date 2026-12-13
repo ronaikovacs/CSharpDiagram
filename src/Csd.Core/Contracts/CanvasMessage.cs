@@ -9,6 +9,7 @@ namespace Csd.Core.Contracts;
 [JsonDerivedType(typeof(EditMessage), "edit")]
 [JsonDerivedType(typeof(OpenAsCodeMessage), "openAsCode")]
 [JsonDerivedType(typeof(ExportMessage), "export")]
+[JsonDerivedType(typeof(PullInMessage), "pullIn")]
 public abstract record CanvasMessage;
 
 /// <summary>The canvas is loaded; the host replies with <c>model</c>.</summary>
@@ -31,3 +32,7 @@ public sealed record OpenAsCodeMessage(Range? Range = null) : CanvasMessage;
 /// <summary>Export; the host asks for a file name and calls <c>diagram/export</c>.</summary>
 /// <param name="Format">The export format.</param>
 public sealed record ExportMessage(ExportFormat Format) : CanvasMessage;
+
+/// <summary>*Add Referenced Type…* (T-0112): the host offers the box's <c>references</c> it finds in the workspace.</summary>
+/// <param name="Box">Type id of the box.</param>
+public sealed record PullInMessage(string Box) : CanvasMessage;

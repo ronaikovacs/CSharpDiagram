@@ -2,7 +2,7 @@
 // requests (D-69) and the pure helpers in conversion.ts.
 import type { ConvertParams, ConvertResult, CreateParams, CreateResult, Diagnostic, SkeletonParams, SkeletonResult, SourceFile, TextEdit } from "@csd/contract";
 import * as vscode from "vscode";
-import { chooseTarget, declarationsOf, limitFiles, MAX_SOURCE_FILES, messagesOf, overwriteQuestion, SKIPPED_GLOB, suggestedName } from "./conversion";
+import { chooseTarget, declarationsOf, limitFiles, MAX_SOURCE_FILES, messagesOf, overwriteQuestion, safePath, SKIPPED_GLOB, suggestedName } from "./conversion";
 import { VIEW_TYPE } from "./diagramEditor";
 import { activeCsdText, failureHandler } from "./commandSupport";
 
@@ -28,9 +28,15 @@ export function registerConversionCommands(engine: ConversionEngine, activeDiagr
     vscode.commands.registerCommand("csd.pullIn", (uri?: vscode.Uri, names?: string[]) =>
       uri === undefined || names === undefined ? undefined : pullIn(engine, uri, names).catch(fail("Add Referenced Type")),
     ),
-    // T-0117. Tests pass a second argument, the folder to write to (no folder dialog), and a third, true to overwrite without asking.
-    vscode.commands.registerCommand("csd.generateSkeleton", (uri?: unknown, folder?: vscode.Uri, overwrite?: boolean) =>
-      generateSkeleton(engine, (uri instanceof vscode.Uri ? uri : undefined) ?? activeDiagram() ?? activeCsdText(), folder, overwrite === true).catch(fail("Generate C# Skeleton")),
+    // T-0117. Tests pass a second argument, the folder to write to (no folder dialog), and a third, true to overwrite without
+    // asking; the Explorer passes its selection (an array) there, which is ignored.
+    vscode.commands.registerCommand("csd.generateSkeleton", (uri?: unknown, folder?: unknown, overwrite?: unknown) =>
+      generateSkeleton(
+        engine,
+        (uri instanceof vscode.Uri ? uri : undefined) ?? activeDiagram() ?? activeCsdText(),
+        folder instanceof vscode.Uri ? folder : undefined,
+        overwrite === true,
+      ).catch(fail("Generate C# Skeleton")),
     ),
     vscode.commands.registerCommand("csd.updateFromCode", (uri?: vscode.Uri) =>
       updateFromCode(engine, uri ?? activeDiagram() ?? activeCsdText()).catch(fail("Update from Code")),
@@ -156,20 +162,27 @@ async function generateSkeleton(engine: ConversionEngine, uri: vscode.Uri | unde
 
   const document = await vscode.workspace.openTextDocument(uri);
   const result = await engine.skeleton({ uri: uri.toString(), text: document.getText() });
-  if (result.diagnostics.length > 0 || result.files.length === 0) {
+  if (result.diagnostics.length > 0) {
     const errors = result.diagnostics.length;
-    void vscode.window.showWarningMessage(
-      errors > 0 ? `CSD: the diagram has ${errors === 1 ? "an error" : `${errors} errors`}; fix ${errors === 1 ? "it" : "them"} first (see Problems).` : "CSD: the diagram has no types to generate.",
-    );
+    void vscode.window.showWarningMessage(`CSD: the diagram has ${errors === 1 ? "an error" : `${errors} errors`}; fix ${errors === 1 ? "it" : "them"} first (see Problems).`);
     return;
   }
 
-  const csdFolder = uri.scheme === "file" ? vscode.Uri.joinPath(uri, "..") : vscode.workspace.workspaceFolders?.[0]?.uri;
+  if (result.files.length === 0) {
+    void vscode.window.showInformationMessage("CSD: the diagram has no types to generate.");
+    return;
+  }
+
+  const csdFolder = uri.scheme !== "untitled" ? vscode.Uri.joinPath(uri, "..") : vscode.workspace.workspaceFolders?.[0]?.uri;
   const target =
     folder ??
     (await vscode.window.showOpenDialog({ canSelectFolders: true, canSelectFiles: false, ...(csdFolder === undefined ? {} : { defaultUri: csdFolder }), openLabel: "Generate Here", title: "Generate C# Skeleton into" }))?.[0];
   if (target === undefined) {
     return;
+  }
+
+  if (result.files.some((f) => !safePath(f.path))) {
+    throw new Error("the engine returned a file path outside the folder");
   }
 
   const files = result.files.map((f) => ({ uri: vscode.Uri.joinPath(target, ...f.path.split("/")), text: f.text }));

@@ -83,3 +83,9 @@ export function overwriteQuestion(existing: number, total: number): string {
   const what = existing === 1 ? "1 file already exists" : `${existing} files already exist`;
   return `${what} (of ${total} to generate). Overwrite ${existing === 1 ? "it" : "them"}?`;
 }
+
+/** T-0117: a relative `/`-separated path that stays inside the folder it is joined to (no `..`, no root, no drive). */
+export function safePath(path: string): boolean {
+  const parts = path.split("/");
+  return path.length > 0 && !path.includes("\\") && !/^[A-Za-z]:/.test(path) && parts.every((p) => p.length > 0 && p !== "." && p !== "..");
+}

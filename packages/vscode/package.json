@@ -130,7 +130,7 @@
         },
         {
           "command": "csd.generateSkeleton",
-          "when": "resourceExtname == .csd",
+          "when": "resourceExtname == .csd && !listMultiSelection",
           "group": "csd@3"
         }
       ],

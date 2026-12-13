@@ -10,7 +10,7 @@ CSD can start a diagram from your existing C# code and keep it in step later. Yo
 | **Add to Diagram** | right-click `.cs` files or folders in the Explorer | adds their types to the diagram you have open |
 | **Add Referenced Type…** | right-click a box in the diagram | lists the types the box uses (base types, member and parameter types) that are found in your workspace but not in the diagram; pick some to add them |
 | **Update from Code** | editor title bar of a diagram | refreshes the diagram from the code, keeping your layout |
-| **Generate C# Skeleton…** | editor title bar of a diagram, or right-click a `.csd` in the Explorer | writes one `.cs` file per type into a folder you pick |
+| **Generate C# Skeleton…** | editor title bar of a diagram ("…" menu), or right-click a `.csd` in the Explorer | writes one `.cs` file per type into a folder you pick |
 | **Open as Code** | editor title bar of a diagram | shows the `.csd` as text |
 | **Reveal in Diagram** | right-click in the text of a `.csd` | goes back to the diagram |
 | **Export as SVG** | editor title bar of a diagram | saves a picture |
@@ -59,7 +59,7 @@ Designed the classes first? **Generate C# Skeleton…** turns the diagram into c
 - You pick a folder (the diagram's folder is offered). Each type gets its own file, in subfolders by namespace: `Shop.Orders.Order` → `Shop/Orders/Order.cs`.
 - Methods and constructors get `throw new NotImplementedException();`; properties stay automatic. Bodies you already wrote in the `.csd` are kept.
 - Diagram attributes (`Position`, `Note`, …) and `using Csd;` are left out; doc comments stay.
-- If some files already exist, you are asked once before they are overwritten. **Undo** in the Explorer (`Ctrl+Z`) takes the whole step back.
+- If some files already exist, you are asked once before they are overwritten. **Undo** in the Explorer (`Ctrl+Z`) removes the files it created; files it overwrote may not come back, so commit first.
 - A diagram with errors is not generated: fix the errors in **Problems** first.
 
 ## Edit the text directly

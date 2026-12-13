@@ -120,6 +120,14 @@ describe("DiagramSession", () => {
     await vi.waitFor(() => expect(s.types()).toEqual(["model", "model"]));
   });
 
+  it("Arrange All from the Command Palette sends one arrange edit for the current version (T-0111)", async () => {
+    const s = setup();
+    await ready(s);
+    await s.session.arrangeAll();
+    expect(s.edit).toHaveBeenCalledWith({ uri: "file:///a.csd", documentVersion: 1, text: "text v1", metrics, edit: { kind: "arrange" }, settings });
+    expect(s.applied).toEqual([[anEdit]]);
+  });
+
   it("renamed ids from the engine reach the canvas before the new model (D-110)", async () => {
     const ids = [{ from: "S.T::a", to: "S.T::b" }];
     const s = setup({ edit: (p) => Promise.resolve({ documentVersion: p.documentVersion, edits: [anEdit], renamed: ids }) });

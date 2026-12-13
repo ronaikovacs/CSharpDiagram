@@ -79,7 +79,7 @@ function memberEntries(box: string, member: string): MenuEntry[] {
 const title = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** The menu for a right-click on `target` (undefined = the background) at diagram point `at`. */
-export function menuFor(model: DiagramModel, target: HitTarget | undefined, at: Point): MenuEntry[] {
+export function menuFor(model: DiagramModel, target: HitTarget | undefined, at: Point, selection: ReadonlySet<string> = new Set()): MenuEntry[] {
   const box = model.boxes.find((b) => b.id === target?.id);
   const edge = model.edges.find((e) => e.id === target?.id);
   const note = model.notes.find((n) => n.id === target?.id);
@@ -116,7 +116,12 @@ export function menuFor(model: DiagramModel, target: HitTarget | undefined, at: 
   if (box !== undefined) {
     // D-89: the box's hidden members can be shown from the box itself (also from the background menu).
     const hiddenMembers = model.hidden.filter((h) => h.id.startsWith(`${box.id}::`));
+    // T-0111: with two or more boxes selected (this one among them), they can be arranged together.
+    const selectedBoxes = model.boxes.filter((b) => selection.has(b.id)).map((b) => b.id);
+    const arrange: MenuEntry[] =
+      selectedBoxes.length > 1 && selection.has(box.id) ? [{ label: "Arrange Selection", action: { kind: "edit", edit: { kind: "arrange", boxes: selectedBoxes } } }, "separator"] : [];
     return [
+      ...arrange,
       { label: "Go to Code", action: { kind: "message", message: { type: "openAsCode", range: box.source } } },
       addNote(box.id),
       { label: "Rename…", action: { kind: "rename", box: box.id } },
@@ -200,6 +205,7 @@ export function menuFor(model: DiagramModel, target: HitTarget | undefined, at: 
   return [
     addNote("file"),
     { label: "Fit to Window", action: { kind: "fit" } },
+    ...(model.boxes.length > 1 ? [{ label: "Arrange All", action: { kind: "edit", edit: { kind: "arrange" } } } satisfies MenuEntry] : []),
     "separator",
     ...model.hidden.map((hidden): MenuEntry => ({ label: `Show ${hidden.name}`, action: { kind: "edit", edit: { kind: "show", element: hidden.id } } })),
     ...(model.hidden.length > 0 ? ["separator" as const] : []),

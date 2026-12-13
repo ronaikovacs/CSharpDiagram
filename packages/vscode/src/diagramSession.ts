@@ -178,6 +178,11 @@ export class DiagramSession {
     }
   }
 
+  /** T-0111: *CSD: Arrange All* from the Command Palette, as if the canvas had sent `arrange`. */
+  async arrangeAll(): Promise<void> {
+    await this.edit(this.ports.document.version(), { kind: "arrange" });
+  }
+
   private async edit(documentVersion: number, edit: CanvasEdit): Promise<void> {
     const { document } = this.ports;
     const metrics = this.metrics;

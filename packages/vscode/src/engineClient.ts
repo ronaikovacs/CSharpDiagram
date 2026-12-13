@@ -17,6 +17,8 @@ import {
   type InitializeResult,
   type RenderParams,
   type RenderResult,
+  type SkeletonParams,
+  type SkeletonResult,
 } from "@csd/contract";
 import {
   createMessageConnection,

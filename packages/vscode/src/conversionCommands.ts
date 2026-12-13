@@ -167,7 +167,7 @@ async function generateSkeleton(engine: ConversionEngine, uri: vscode.Uri | unde
   const csdFolder = uri.scheme === "file" ? vscode.Uri.joinPath(uri, "..") : vscode.workspace.workspaceFolders?.[0]?.uri;
   const target =
     folder ??
-    (await vscode.window.showOpenDialog({ canSelectFolders: true, canSelectFiles: false, defaultUri: csdFolder, openLabel: "Generate Here", title: "Generate C# Skeleton into" }))?.[0];
+    (await vscode.window.showOpenDialog({ canSelectFolders: true, canSelectFiles: false, ...(csdFolder === undefined ? {} : { defaultUri: csdFolder }), openLabel: "Generate Here", title: "Generate C# Skeleton into" }))?.[0];
   if (target === undefined) {
     return;
   }

@@ -71,6 +71,14 @@ public static class CsdService
             : throw new ServiceException(ErrorCodes.UnreadableText, "The text cannot be read; fix the syntax errors first.");
     }
 
+    /// <summary><c>csd/skeleton</c>: C# files from the <c>.csd</c> (csd-syntax 6.3, T-0116).</summary>
+    /// <exception cref="OperationCanceledException">The request was cancelled.</exception>
+    public static SkeletonResult Skeleton(SkeletonParams parameters, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(parameters);
+        return SkeletonGenerator.Generate(parameters.Text, cancellationToken);
+    }
+
     /// <summary><c>csd/create</c>: a new <c>.csd</c> from C# code (csd-syntax 6.1).</summary>
     /// <exception cref="OperationCanceledException">The request was cancelled.</exception>
     public static CreateResult Create(CreateParams parameters, CancellationToken cancellationToken = default)

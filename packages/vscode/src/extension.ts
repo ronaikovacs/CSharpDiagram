@@ -113,6 +113,7 @@ export function activate(context: vscode.ExtensionContext): CsdTestApi | undefin
         create: (params) => offerRestart(client.create(params)),
         addTypes: (params) => offerRestart(client.addTypes(params)),
         update: (params) => offerRestart(client.update(params)),
+        skeleton: (params) => offerRestart(client.skeleton(params)),
       },
       activeDiagramUri,
       log,

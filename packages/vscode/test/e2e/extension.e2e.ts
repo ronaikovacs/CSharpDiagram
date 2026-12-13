@@ -373,4 +373,20 @@ export const cases: [string, () => Promise<void>][] = [
       }
     },
   ],
+  [
+    "Generate C# Skeleton writes one file per type (T-0117)",
+    async () => {
+      await closeAll();
+      const folder = file("skeleton-out");
+      try {
+        await vscode.commands.executeCommand("csd.generateSkeleton", file("AbstractFactory.csd"), folder, true);
+        const text = new TextDecoder().decode(await vscode.workspace.fs.readFile(vscode.Uri.joinPath(folder, "Examples", "AbstractFactory", "Application.cs")));
+        assert.match(text, /namespace Examples\.AbstractFactory;/);
+        assert.match(text, /throw new NotImplementedException\(\);/);
+        assert.doesNotMatch(text, /Position\(/);
+      } finally {
+        await vscode.workspace.fs.delete(folder, { recursive: true }).then(undefined, () => undefined);
+      }
+    },
+  ],
 ];

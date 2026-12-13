@@ -1,6 +1,6 @@
 import type { Diagnostic } from "@csd/contract";
 import { describe, expect, it } from "vitest";
-import { chooseTarget, declarationsOf, limitFiles, messagesOf, SKIPPED_GLOB, suggestedName } from "../src/conversion";
+import { chooseTarget, declarationsOf, limitFiles, overwriteQuestion, safePath, messagesOf, SKIPPED_GLOB, suggestedName } from "../src/conversion";
 
 describe("conversion commands (T-0053)", () => {
   it("adds to the active diagram, else the only open one, else asks (D-73)", () => {
@@ -56,5 +56,22 @@ describe("declarationsOf (T-0112)", () => {
 describe("declarationsOf delegates (T-0112)", () => {
   it("does not take an anonymous delegate's body for a declaration", () => {
     expect(declarationsOf(["Foo"], [{ path: "x.cs", text: "var x = delegate { Foo(); };" }])).toEqual([]);
+  });
+});
+
+describe("overwriteQuestion (T-0117, D-201)", () => {
+  it("counts the files that exist", () => {
+    expect(overwriteQuestion(1, 12)).toBe("1 file already exists (of 12 to generate). Overwrite it?");
+    expect(overwriteQuestion(3, 12)).toBe("3 files already exist (of 12 to generate). Overwrite them?");
+  });
+});
+
+describe("safePath (T-0117)", () => {
+  it("accepts relative paths inside the folder only", () => {
+    expect(safePath("Shop/Orders/Order.cs")).toBe(true);
+    expect(safePath("Order{T}.cs")).toBe(true);
+    for (const bad of ["", "../x.cs", "a/../../x.cs", "/x.cs", "C:/x.cs", "a\\b.cs", "a//b.cs", "./x.cs"]) {
+      expect(safePath(bad), bad).toBe(false);
+    }
   });
 });

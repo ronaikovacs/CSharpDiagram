@@ -17,6 +17,8 @@ import {
   type InitializeResult,
   type RenderParams,
   type RenderResult,
+  type SkeletonParams,
+  type SkeletonResult,
 } from "@csd/contract";
 import {
   createMessageConnection,
@@ -100,6 +102,11 @@ export class EngineClient {
   /** `csd/update`: text edits updating the diagram from code (csd-syntax 6.2). */
   update(params: ConvertParams): Promise<ConvertResult> {
     return this.request<ConvertResult>("csd/update", params, undefined);
+  }
+
+  /** `csd/skeleton`: one C# file per type of the diagram (T-0116). */
+  skeleton(params: SkeletonParams): Promise<SkeletonResult> {
+    return this.request<SkeletonResult>("csd/skeleton", params, undefined);
   }
 
   /** The running engine's process id, if any (diagnostics and tests). */

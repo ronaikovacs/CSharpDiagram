@@ -1,0 +1,119 @@
+---
+title: "UML 2.5 diagram types"
+---
+classDiagram
+  class Diagram["Diagram"] {
+    <<abstract>>
+    +Name : string
+    +Purpose : string*
+    #Diagram(name : string)
+  }
+  class StructureDiagram["StructureDiagram"] {
+    <<abstract>>
+    #StructureDiagram(name : string)
+  }
+  class ClassDiagram["ClassDiagram"] {
+    +Classes : IReadOnlyList#lt;string#gt;
+    +Associations : IReadOnlyList#lt;string#gt;
+    +Purpose : string
+    +ClassDiagram(name : string)
+  }
+  class ObjectDiagram["ObjectDiagram"] {
+    +Instances : IReadOnlyList#lt;string#gt;
+    +Links : IReadOnlyList#lt;string#gt;
+    +Purpose : string
+    +ObjectDiagram(name : string)
+  }
+  class PackageDiagram["PackageDiagram"] {
+    +Packages : IReadOnlyList#lt;string#gt;
+    +Purpose : string
+    +PackageDiagram(name : string)
+  }
+  class ComponentDiagram["ComponentDiagram"] {
+    +Components : IReadOnlyList#lt;string#gt;
+    +Interfaces : IReadOnlyList#lt;string#gt;
+    +Purpose : string
+    +ComponentDiagram(name : string)
+  }
+  class CompositeStructureDiagram["CompositeStructureDiagram"] {
+    +Parts : IReadOnlyList#lt;string#gt;
+    +Ports : IReadOnlyList#lt;string#gt;
+    +Purpose : string
+    +CompositeStructureDiagram(name : string)
+  }
+  class DeploymentDiagram["DeploymentDiagram"] {
+    +Nodes : IReadOnlyList#lt;string#gt;
+    +Artifacts : IReadOnlyList#lt;string#gt;
+    +Purpose : string
+    +DeploymentDiagram(name : string)
+  }
+  class ProfileDiagram["ProfileDiagram"] {
+    +Stereotypes : IReadOnlyList#lt;string#gt;
+    +Purpose : string
+    +ProfileDiagram(name : string)
+  }
+  class BehaviorDiagram["BehaviorDiagram"] {
+    <<abstract>>
+    #BehaviorDiagram(name : string)
+  }
+  class UseCaseDiagram["UseCaseDiagram"] {
+    +Actors : IReadOnlyList#lt;string#gt;
+    +UseCases : IReadOnlyList#lt;string#gt;
+    +Purpose : string
+    +UseCaseDiagram(name : string)
+  }
+  class ActivityDiagram["ActivityDiagram"] {
+    +Actions : IReadOnlyList#lt;string#gt;
+    +Swimlanes : IReadOnlyList#lt;string#gt;
+    +Purpose : string
+    +ActivityDiagram(name : string)
+  }
+  class StateMachineDiagram["StateMachineDiagram"] {
+    +States : IReadOnlyList#lt;string#gt;
+    +Transitions : IReadOnlyList#lt;string#gt;
+    +Purpose : string
+    +StateMachineDiagram(name : string)
+  }
+  class InteractionDiagram["InteractionDiagram"] {
+    <<abstract>>
+    +Lifelines : IReadOnlyList#lt;string#gt;
+    #InteractionDiagram(name : string)
+  }
+  class SequenceDiagram["SequenceDiagram"] {
+    +Messages : IReadOnlyList#lt;string#gt;
+    +Purpose : string
+    +SequenceDiagram(name : string)
+  }
+  class CommunicationDiagram["CommunicationDiagram"] {
+    +Links : IReadOnlyList#lt;string#gt;
+    +Purpose : string
+    +CommunicationDiagram(name : string)
+  }
+  class TimingDiagram["TimingDiagram"] {
+    +TimeConstraints : IReadOnlyList#lt;string#gt;
+    +Purpose : string
+    +TimingDiagram(name : string)
+  }
+  class InteractionOverviewDiagram["InteractionOverviewDiagram"] {
+    +Interactions : IReadOnlyList#lt;string#gt;
+    +Purpose : string
+    +InteractionOverviewDiagram(name : string)
+  }
+  Diagram <|-- StructureDiagram
+  StructureDiagram <|-- ClassDiagram
+  StructureDiagram <|-- ObjectDiagram
+  StructureDiagram <|-- PackageDiagram
+  StructureDiagram <|-- ComponentDiagram
+  StructureDiagram <|-- CompositeStructureDiagram
+  StructureDiagram <|-- DeploymentDiagram
+  StructureDiagram <|-- ProfileDiagram
+  Diagram <|-- BehaviorDiagram
+  BehaviorDiagram <|-- UseCaseDiagram
+  BehaviorDiagram <|-- ActivityDiagram
+  BehaviorDiagram <|-- StateMachineDiagram
+  BehaviorDiagram <|-- InteractionDiagram
+  InteractionDiagram <|-- SequenceDiagram
+  InteractionDiagram <|-- CommunicationDiagram
+  InteractionDiagram <|-- TimingDiagram
+  InteractionDiagram <|-- InteractionOverviewDiagram
+  note "UML 2.5 has 14 diagram types in two families.<br>Abstract classes (italic) are categories;<br>the others are the diagrams you draw."

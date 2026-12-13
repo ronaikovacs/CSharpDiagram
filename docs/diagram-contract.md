@@ -427,12 +427,15 @@ After applying the edits, the host passes `renamed` to the canvas (7.1), which m
 
 ```ts
 // params
-{ uri: string; text: string; metrics: TextMetrics; format: "svg" }   // "mermaid" is reserved for after v1
+{ uri: string; text: string; metrics: TextMetrics; format: "svg" | "mermaid" }
 // result
-{ content: string }   // a standalone SVG file: drawn as the canvas draws it in the light theme, no external references
+{ content: string }   // svg: a standalone SVG file, drawn as the canvas draws it in the light theme, no external references
+                      // mermaid (T-0114): a Mermaid classDiagram of what the canvas shows, without layout (see below)
 ```
 
 A text with syntax errors that still draws exports what the canvas shows; a text with nothing to draw gives `UnreadableText`.
+
+Mermaid (D-196, D-197, D-202): the title as front matter; one `class Id["Name"]` per box, where `Id` is the type's own name (the whole box id when two boxes share it) with characters other than ASCII letters and digits replaced by `_`; a stereotype (`<<interface>>`, `<<abstract>>`, `<<enumeration>>`, `<<record>>` …); the members of the box in UML style (visibility symbol, `$` static, `*` abstract) whatever `MemberStyle` says; collapsed boxes without members. Lines: `<|--`, `<|..`, `-->`, `o--`, `*--`, `..>`, and `--` labelled `nested`, with multiplicities and role names. Notes become `note for Id` (on a type, member or line) or `note`. `<`, `>` and `"` are written as `#lt;`, `#gt;` and `#quot;`, which Mermaid shows as the characters.
 
 **`csd/create`**, **`csd/addTypes`**, **`csd/update`** (conversion, csd-syntax 6.1-6.2)
 

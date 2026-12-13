@@ -3,7 +3,7 @@ id: T-0114
 type: task
 phase: 17-export-and-skeletons
 module: export
-status: todo
+status: review
 priority: high
 depends-on: []
 ---
@@ -16,7 +16,14 @@ depends-on: []
 
 ## Acceptance criteria
 
-- [ ] `ExportFormat.Mermaid` in Contracts, diagram-contract 6.2 and the generated TypeScript.
-- [ ] Both examples' output renders on GitHub (checked by pasting into a Markdown file in a PR or with the Mermaid CLI if available); golden files for both.
-- [ ] Hidden types and members are left out; generic types, nested types, enums and delegates come out valid.
-- [ ] Tests for every edge kind, stereotype and escaping (names with `<`, `>`, `[`, `"`).
+- [x] `ExportFormat.Mermaid` in Contracts, diagram-contract 6.2 and the generated TypeScript.
+- [x] Both examples' output renders on GitHub (checked by pasting into a Markdown file in a PR or with the Mermaid CLI if available); golden files for both.
+- [x] Hidden types and members are left out; generic types, nested types, enums and delegates come out valid.
+- [x] Tests for every edge kind, stereotype and escaping (names with `<`, `>`, `[`, `"`).
+
+## Notes
+
+- `MermaidExporter.Export(model)` (public, `Csd.Core.Export`): only Contracts, no new dependency. `CsdService.Export` picks it for `format: "mermaid"`.
+- Checked with Mermaid 11 (the major version GitHub uses) in a browser: both examples and a sample with nested generics, all edge kinds, notes and quotes render without errors. Golden files: `tests/fixtures/export/*.mmd`.
+- D-202: collapsed boxes have no members; ids are the type's own name when unique; generics as `#lt;`/`#gt;`.
+- Mermaid has no nesting line: `Outer -- Inner : nested`. A qualifier is added to the role name.

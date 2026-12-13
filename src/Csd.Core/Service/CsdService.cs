@@ -67,7 +67,7 @@ public static class CsdService
         ArgumentNullException.ThrowIfNull(parameters);
         var rendered = Render(new RenderParams(parameters.Uri, 0, parameters.Text, parameters.Metrics), cancellationToken);
         return rendered.Model is { } model
-            ? new ExportResult(SvgExporter.Export(model, parameters.Metrics))
+            ? new ExportResult(parameters.Format == ExportFormat.Mermaid ? MermaidExporter.Export(model) : SvgExporter.Export(model, parameters.Metrics))
             : throw new ServiceException(ErrorCodes.UnreadableText, "The text cannot be read; fix the syntax errors first.");
     }
 

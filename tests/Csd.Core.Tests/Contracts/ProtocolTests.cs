@@ -105,7 +105,7 @@ public class ProtocolTests
     [Theory]
     [InlineData(typeof(HostMessage), """{"type":"explode"}""")]
     [InlineData(typeof(CanvasMessage), """{"type":"explode"}""")]
-    [InlineData(typeof(CanvasMessage), """{"type":"export","format":"mermaid"}""")]
+    [InlineData(typeof(CanvasMessage), """{"type":"export","format":"png"}""")]
     [InlineData(typeof(CanvasMessage), """{"type":"openAsCode","line":3}""")]
     public void InvalidMessagesAreRejected(Type union, string json)
     {
@@ -136,9 +136,10 @@ public class ProtocolTests
     }
 
     [Fact]
-    public void ExportFormatIsSvgOnly()
+    public void ExportFormatsAreSvgAndMermaid()
     {
-        Assert.Equal([ExportFormat.Svg], Enum.GetValues<ExportFormat>());
-        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<ExportFormat>("\"mermaid\"", ContractJson.Options));
+        Assert.Equal([ExportFormat.Svg, ExportFormat.Mermaid], Enum.GetValues<ExportFormat>());
+        Assert.Equal(ExportFormat.Mermaid, JsonSerializer.Deserialize<ExportFormat>("\"mermaid\"", ContractJson.Options));
+        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<ExportFormat>("\"png\"", ContractJson.Options));
     }
 }

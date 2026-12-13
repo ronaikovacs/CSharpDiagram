@@ -77,7 +77,7 @@ export class DiagramEditorProvider implements vscode.CustomTextEditorProvider, v
         );
       },
       openAsCode: (range) => void openAsCode(document.uri, range),
-      export: () => void vscode.commands.executeCommand("csd.exportSvg", document.uri),
+      export: (format) => void vscode.commands.executeCommand(format === "mermaid" ? "csd.exportMermaid" : "csd.exportSvg", document.uri),
       pullIn: (names) => void vscode.commands.executeCommand("csd.pullIn", document.uri, names),
       log: this.log,
     });

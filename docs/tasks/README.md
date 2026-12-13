@@ -200,7 +200,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 
 | Id | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
-| [T-0114](T-0114-mermaid-export-engine.md) | task | Engine: Mermaid `classDiagram` export | todo | high | — |
+| [T-0114](T-0114-mermaid-export-engine.md) | task | Engine: Mermaid `classDiagram` export | review | high | — |
 | [T-0115](T-0115-mermaid-export-ui.md) | task | Host and canvas: *Export as Mermaid* | todo | high | T-0114 |
 | [T-0116](T-0116-skeleton-engine.md) | task | Engine: `.csd` → C# skeleton | todo | high | — |
 | [T-0117](T-0117-skeleton-ui.md) | task | Host: *Generate C# Skeleton…* | todo | high | T-0116 |

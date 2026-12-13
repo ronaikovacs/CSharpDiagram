@@ -3,7 +3,7 @@ id: T-0110
 type: task
 phase: 16-layout-and-growing
 module: diagram
-status: review
+status: done
 priority: high
 depends-on: []
 ---

@@ -3,7 +3,7 @@ id: T-0111
 type: task
 phase: 16-layout-and-growing
 module: canvas
-status: review
+status: done
 priority: high
 depends-on: [T-0110]
 ---

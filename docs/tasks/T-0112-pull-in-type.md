@@ -3,7 +3,7 @@ id: T-0112
 type: task
 phase: 16-layout-and-growing
 module: vscode
-status: review
+status: done
 priority: medium
 depends-on: []
 ---

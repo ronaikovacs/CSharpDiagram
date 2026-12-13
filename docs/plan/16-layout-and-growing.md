@@ -1,6 +1,6 @@
 # Phase 16 — Auto-arrange and pulling in types
 
-> Code: `Csd.Core.Contracts`, `Csd.Core.Diagram`, `Csd.Core.Editing`, `Csd.Core.Conversion`, `packages/canvas`, `packages/vscode` (small) · Status: **in progress** (started 2026-12-13, night mode)
+> Code: `Csd.Core.Contracts`, `Csd.Core.Diagram`, `Csd.Core.Editing`, `Csd.Core.Conversion`, `packages/canvas`, `packages/vscode` (small) · Status: **signed off** 2026-12-13 (released in v0.5.0)
 
 ## Goal
 

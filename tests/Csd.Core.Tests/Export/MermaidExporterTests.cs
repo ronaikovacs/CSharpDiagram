@@ -43,7 +43,7 @@ public class MermaidExporterTests
             """;
         var mermaid = Mermaid(text);
 
-        Assert.StartsWith("---\ntitle: \"Shop #quot;main#quot;\"\n---\nclassDiagram\n", mermaid, StringComparison.Ordinal);
+        Assert.StartsWith("---\ntitle: \"Shop \\\"main\\\"\"\n---\nclassDiagram\n", mermaid, StringComparison.Ordinal);
         Assert.Contains("  class IRepo_1[\"IRepo#lt;T#gt;\"] {\n    <<interface>>\n    +Find(id : int) T\n  }\n", mermaid, StringComparison.Ordinal);
         Assert.Contains("    <<abstract>>\n", mermaid, StringComparison.Ordinal);
         Assert.Contains("    +Run()*\n", mermaid, StringComparison.Ordinal);
@@ -86,6 +86,32 @@ public class MermaidExporterTests
               note for A "on A"
 
             """.ReplaceLineEndings("\n"), MermaidExporter.Export(model));
+    }
+
+    [Fact]
+    public void MembersWithoutASpecInCSharpStyleComeOutInUmlStyle()
+    {
+        const string text = """
+            using Csd;
+            [diagram: MemberStyle(MemberStyleKind.CSharp), Title("C:\\work \"x\"")]
+            namespace S;
+            public struct Money
+            {
+                public int this[int i] { get; set; }
+                public static Money operator +(Money a, Money b);
+            }
+            [Note("Holds List<int>", 0, 120)]
+            public class note { }
+            """;
+        var mermaid = Mermaid(text);
+
+        Assert.StartsWith("---\ntitle: \"C:\\\\work \\\"x\\\"\"\n---\n", mermaid, StringComparison.Ordinal);
+        Assert.DoesNotContain("{ get", mermaid, StringComparison.Ordinal);
+        Assert.DoesNotContain("public", mermaid, StringComparison.Ordinal);
+        Assert.Contains("    +int this[int i]\n", mermaid, StringComparison.Ordinal);
+        Assert.Contains("    +Money operator +(Money a, Money b)$\n", mermaid, StringComparison.Ordinal);
+        Assert.Contains("class T_note[\"note\"]", mermaid, StringComparison.Ordinal);
+        Assert.Contains("note for T_note \"Holds List#lt;int#gt;\"", mermaid, StringComparison.Ordinal);
     }
 
     [Fact]

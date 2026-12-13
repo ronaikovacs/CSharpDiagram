@@ -27,3 +27,4 @@ depends-on: []
 - Checked with Mermaid 11 (the major version GitHub uses) in a browser: both examples and a sample with nested generics, all edge kinds, notes and quotes render without errors. Golden files: `tests/fixtures/export/*.mmd`.
 - D-202: collapsed boxes have no members; ids are the type's own name when unique; generics as `#lt;`/`#gt;`.
 - Mermaid has no nesting line: `Outer -- Inner : nested`. A qualifier is added to the role name.
+- Review: one blocker, fixed: members without a spec (indexers, operators …) leaked the C# member style (`public`, `{ get; set; }`); they now get the UML visibility symbol without accessor list or `;`. Also fixed: `<`/`>` in notes and multiplicities, YAML escaping of the title, ids that are Mermaid keywords (`T_` prefix), empty multiplicities. Left: one stereotype per class (Mermaid allows one: an abstract record shows `<<record>>`), tuples in signatures display oddly, notes on members or lines go to their box.

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 using Csd.Core.Contracts;
 
 namespace Csd.Core.Export;
@@ -12,6 +13,11 @@ namespace Csd.Core.Export;
 /// </summary>
 public static class MermaidExporter
 {
+    /// <summary>Words Mermaid's class diagram grammar reads as statements; such ids get a <c>T_</c> prefix.</summary>
+    private static readonly HashSet<string> Reserved = new(
+        ["class", "classDiagram", "classDef", "cssClass", "note", "end", "direction", "style", "link", "click", "call", "callback", "namespace", "href"],
+        StringComparer.Ordinal);
+
     /// <summary>The Mermaid text, <c>\n</c> line ends, ending with a line end.</summary>
     public static string Export(DiagramModel model)
     {
@@ -20,7 +26,9 @@ public static class MermaidExporter
         var text = new StringBuilder();
         if (!string.IsNullOrWhiteSpace(model.Title))
         {
-            text.Append("---\ntitle: ").Append(Quoted(model.Title)).Append("\n---\n");
+            // YAML front matter: a double-quoted YAML string on one line.
+            var title = model.Title.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal);
+            text.Append("---\ntitle: \"").Append(Regex.Replace(title, @"\s*[\r\n]+\s*", " ")).Append("\"\n---\n");
         }
 
         text.Append("classDiagram\n");
@@ -64,6 +72,11 @@ public static class MermaidExporter
             var name = shortCounts[Short(box.Id)] == 1 ? Short(box.Id) : box.Id;
             var id = new string([.. name.Select(c => char.IsAsciiLetterOrDigit(c) ? c : '_')]);
             if (id.Length == 0 || char.IsAsciiDigit(id[0]))
+            {
+                id = "T_" + id;
+            }
+
+            if (Reserved.Contains(id))
             {
                 id = "T_" + id;
             }
@@ -148,14 +161,11 @@ public static class MermaidExporter
         var classifier = line.Underline ? "$" : line.Italic ? "*" : "";
         if (line.Spec is not { } spec)
         {
-            // Indexers, operators, destructors …: the drawn text, made Mermaid-safe.
-            var drawn = line.Text.Trim();
-            if (drawn.Length > 1 && "+-#~".Contains(drawn[0], StringComparison.Ordinal) && drawn[1] == ' ')
-            {
-                drawn = drawn[0] + drawn[2..].TrimStart();
-            }
-
-            return Generic(drawn) + classifier;
+            // Indexers, operators, destructors …: the drawn text (UML or C# style) without its visibility, accessor list and
+            // semicolon, with the UML visibility symbol in front.
+            var drawn = Regex.Replace(line.Text.Trim(), @"\{[^}]*\}|;", "").Trim();
+            drawn = Regex.Replace(drawn, @"^([+\-#~]\s*|((public|private|protected|internal)\s+)+)", "");
+            return Visibility(line.Access) + Generic(drawn.Trim()) + classifier;
         }
 
         if (spec.Kind == MemberSpecKind.Literal || owner == TypeKind.Enum)
@@ -215,13 +225,13 @@ public static class MermaidExporter
                     _ => "-->",
                 };
                 text.Append("  ").Append(source);
-                if (ownerMultiplicity is not null)
+                if (!string.IsNullOrWhiteSpace(ownerMultiplicity))
                 {
                     text.Append(' ').Append(Quoted(ownerMultiplicity));
                 }
 
                 text.Append(' ').Append(arrow);
-                if (multiplicity is not null)
+                if (!string.IsNullOrWhiteSpace(multiplicity))
                 {
                     text.Append(' ').Append(Quoted(multiplicity));
                 }
@@ -248,5 +258,5 @@ public static class MermaidExporter
     private static string Label(string name) => Generic(name).Replace("\"", "#quot;", StringComparison.Ordinal);
 
     private static string Quoted(string text) =>
-        "\"" + text.Replace("\"", "#quot;", StringComparison.Ordinal).Replace("\r", "", StringComparison.Ordinal).Replace("\n", "<br>", StringComparison.Ordinal) + "\"";
+        "\"" + Generic(text).Replace("\"", "#quot;", StringComparison.Ordinal).Replace("\r", "", StringComparison.Ordinal).Replace("\n", "<br>", StringComparison.Ordinal) + "\"";
 }

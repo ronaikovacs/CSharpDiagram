@@ -1,6 +1,6 @@
 # Phase 17 — Mermaid export and C# skeletons
 
-> Code: `Csd.Core.Export`, `Csd.Core.Conversion`, `Csd.Core.Service`, `packages/vscode` (commands) · Status: **in progress** (started 2026-12-13)
+> Code: `Csd.Core.Export`, `Csd.Core.Conversion`, `Csd.Core.Service`, `packages/vscode` (commands) · Status: **signed off** 2026-12-15 (released in v0.6.0)
 
 ## Goal
 

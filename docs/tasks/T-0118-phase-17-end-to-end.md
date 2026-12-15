@@ -3,7 +3,7 @@ id: T-0118
 type: review
 phase: 17-export-and-skeletons
 module: vscode
-status: todo
+status: done
 priority: medium
 depends-on: [T-0114, T-0115, T-0116, T-0117]
 ---

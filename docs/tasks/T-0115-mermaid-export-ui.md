@@ -3,7 +3,7 @@ id: T-0115
 type: task
 phase: 17-export-and-skeletons
 module: vscode
-status: review
+status: done
 priority: high
 depends-on: [T-0114]
 ---

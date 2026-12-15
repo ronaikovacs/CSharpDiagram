@@ -18,3 +18,12 @@ The user decides the licence, repository visibility, publisher id and Open VSX; 
 
 - [ ] Decisions 1–4 recorded in the phase doc.
 - [ ] `publisher` and `LICENSE` updated (Claude, after the decisions).
+
+## Notes
+
+Steps for the user (after the decisions):
+
+1. Marketplace: create the publisher at https://marketplace.visualstudio.com/manage (Microsoft account); create an Azure DevOps personal access token with scope *Marketplace → Manage*, all accessible organizations; add it as repository secret `VSCE_PAT`.
+2. Open VSX (if wanted): sign in at https://open-vsx.org with GitHub, sign the publisher agreement, create a token, add it as `OVSX_PAT`; create the namespace once (`npx ovsx create-namespace <publisher> -p <token>`).
+3. Tell Claude the publisher id and licence; Claude updates `publisher`, `license`, `LICENSE`, and the release flags (`--skip-license` goes).
+

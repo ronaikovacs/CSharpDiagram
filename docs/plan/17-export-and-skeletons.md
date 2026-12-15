@@ -44,7 +44,7 @@ Get diagrams out of CSD in the two remaining forms the spec names. Both are engi
 | D-200 | Two types that map to the same file (`Order` and `Order<T>`) get `Order.cs` and `Order{T}.cs`; nested types stay inside their containing type. | Conversion |
 | D-202 | Collapsed boxes are exported without members (the model has none for them; it matches the canvas), instead of D-196's "keep their members". Class ids are the type's own name when unique (D-197 refined, easier to read). Generics are written with `#lt;`/`#gt;`: Mermaid 11 drops raw `<` and its `~T~` fails on nested generics and labels. Night decision. | Export |
 | D-203 | A skeleton constructor whose base class (declared in the file) has no parameterless constructor calls the base's first constructor, passing parameters of the same name and type and `default(T)!` for the rest; otherwise the generated code would not compile. Night decision. | Conversion |
-| D-201 | The host asks for the output folder (default: the `.csd`'s folder); if files exist, one modal question: *Overwrite* or *Cancel*, with the count. Written as one workspace edit, so it can be undone. | host |
+| D-201 | The host asks for the output folder (default: the `.csd`'s folder); if files exist, one modal question: *Overwrite* or *Cancel*, with the count. Written as one workspace edit. It can't be undone: Explorer Undo only covers the Explorer's own actions (corrected 2026-12-15 in T-0118). | host |
 
 ## Exit criteria
 

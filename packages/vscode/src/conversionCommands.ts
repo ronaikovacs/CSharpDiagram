@@ -194,7 +194,7 @@ async function generateSkeleton(engine: ConversionEngine, uri: vscode.Uri | unde
     }
   }
 
-  // One workspace edit, so Undo in the Explorer takes it back (D-201).
+  // One workspace edit (D-201). Not undoable: Explorer Undo covers only its own actions.
   const edit = new vscode.WorkspaceEdit();
   for (const file of files) {
     edit.createFile(file.uri, { overwrite: true, contents: new TextEncoder().encode(file.text) });

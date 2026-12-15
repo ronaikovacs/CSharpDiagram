@@ -1,6 +1,6 @@
 # Phase 18 — Public release on the VS Code Marketplace
 
-> Code: `packages/vscode`, `.github/workflows`, repository files · Status: **planned** (2026-12-12), tasks are created when the phase starts
+> Code: `packages/vscode`, `.github/workflows`, repository files · Status: **in progress** (started 2026-12-15, night mode)
 
 ## Goal
 
@@ -34,6 +34,32 @@ Publish CSD as a public VS Code extension, version 1.0.0, that a stranger can fi
 | 8 | Release workflow publishes on a `v*` tag (stable tags only), after attaching the VSIX to the GitHub release as today | Claude |
 | 9 | Hands-on check of the packaged 1.0.0 VSIX in a clean VS Code profile | **the user** |
 | 10 | Tag `v1.0.0`; check the Marketplace page and install from it | Claude, with the user's go-ahead |
+
+## Contract (detailed 2026-12-15)
+
+No engine or contract change. Phase 18 changes only packaging and workflows:
+
+- `packages/vscode` gets `README.md` (the Marketplace page), `CHANGELOG.md`, `THIRD-PARTY-NOTICES.md`, `images/icon.png` (128×128) and PNG screenshots; `package.json` gets `icon`, `galleryBanner`, `keywords`, `repository`, `bugs`, `homepage`. `LICENSE` and `license` wait for decision 1.
+- CI runs the extension integration tests on Ubuntu, Windows and macOS.
+- The release workflow, on a stable `v*` tag, publishes the VSIX it already attached to the GitHub release: to the Marketplace if the secret `VSCE_PAT` exists, to Open VSX if `OVSX_PAT` exists. Without the secrets it behaves as today.
+
+## Tasks
+
+| Task | What | Depends on |
+|---|---|---|
+| [T-0119](../tasks/T-0119-third-party-notices.md) | Third-party notices (licence file after decision 1) | — |
+| [T-0120](../tasks/T-0120-marketplace-readme.md) | Extension README with screenshots, privacy note | — |
+| [T-0121](../tasks/T-0121-icon-and-metadata.md) | Icon and Marketplace fields in `package.json` | — |
+| [T-0122](../tasks/T-0122-changelog.md) | `CHANGELOG.md` 0.1.0 → 1.0.0 | — |
+| [T-0123](../tasks/T-0123-privacy-check.md) | Privacy and security check | — |
+| [T-0124](../tasks/T-0124-ci-three-systems.md) | Extension tests on Windows and macOS in CI | — |
+| [T-0125](../tasks/T-0125-publish-workflow.md) | Release workflow publishes when the tokens exist | T-0121 |
+| [T-0126](../tasks/T-0126-publisher-and-tokens.md) | Decisions 1–4, publisher, tokens, repository visibility (user) | — |
+| [T-0127](../tasks/T-0127-release-1-0-0.md) | Check the 1.0.0 VSIX in a clean profile, release 1.0.0 (user) | all |
+
+## Decisions
+
+The four questions above stay with the user (T-0126). Night decisions get D-ids from D-204 and are listed in the night report.
 
 ## Exit criteria
 

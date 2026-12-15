@@ -206,9 +206,19 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0117](T-0117-skeleton-ui.md) | task | Host: *Generate C# Skeleton…* | done | high | T-0116 |
 | [T-0118](T-0118-phase-17-end-to-end.md) | review | End-to-end check of phase 17 in VS Code, and release 0.6.0 | done | medium | T-0114 … T-0117 |
 
-## Phase 18 (planned 2026-12-12)
+## Phase 18 — Public release ([plan](../plan/18-public-release.md))
 
-Tasks are created when the phase starts: [18 Public release](../plan/18-public-release.md).
+| Id | Type | Title | Status | Priority | Depends on |
+|---|---|---|---|---|---|
+| [T-0119](T-0119-third-party-notices.md) | task | Third-party notices | todo | high | — |
+| [T-0120](T-0120-marketplace-readme.md) | task | Extension README with screenshots | todo | high | — |
+| [T-0121](T-0121-icon-and-metadata.md) | task | Icon and Marketplace fields | todo | medium | — |
+| [T-0122](T-0122-changelog.md) | task | CHANGELOG 0.1.0 → 1.0.0 | todo | medium | — |
+| [T-0123](T-0123-privacy-check.md) | review | Privacy and security check | todo | high | — |
+| [T-0124](T-0124-ci-three-systems.md) | task | Extension tests on Windows and macOS | todo | medium | — |
+| [T-0125](T-0125-publish-workflow.md) | task | Release workflow publishes | todo | high | T-0121 |
+| [T-0126](T-0126-publisher-and-tokens.md) | chore | Decisions, publisher and tokens | todo | high | — |
+| [T-0127](T-0127-release-1-0-0.md) | review | Check 1.0.0 and release it | todo | high | T-0119, T-0120, T-0121, T-0122, T-0123, T-0124, T-0125, T-0126 |
 
 ## Phase 99 — Maintenance
 

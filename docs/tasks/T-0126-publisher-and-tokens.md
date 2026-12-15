@@ -27,3 +27,4 @@ Steps for the user (after the decisions):
 2. Open VSX (if wanted): sign in at https://open-vsx.org with GitHub, sign the publisher agreement, create a token, add it as `OVSX_PAT`; create the namespace once (`npx ovsx create-namespace <publisher> -p <token>`).
 3. Tell Claude the publisher id and licence; Claude updates `publisher`, `license`, `LICENSE`, and the release flags (`--skip-license` goes).
 - 2026-12-15: licence MIT (`LICENSE` in the root and `packages/vscode`, `license` field; packaging no longer passes `--skip-license`); repository to be made public.
+- 2026-12-15: repository made public (the user accepted that early commits show their personal email). README image and wiki links return 200. New commits here use the GitHub noreply address (local git config).

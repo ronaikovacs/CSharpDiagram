@@ -6,6 +6,29 @@
   "private": true,
   "publisher": "csd",
   "license": "UNLICENSED",
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#5C2D91",
+    "theme": "dark"
+  },
+  "keywords": [
+    "uml",
+    "class diagram",
+    "diagram",
+    "csharp",
+    "c#",
+    "dotnet",
+    "mermaid",
+    "modeling"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ronaikovacs/CSharpDiagram.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ronaikovacs/CSharpDiagram/issues"
+  },
+  "homepage": "https://github.com/ronaikovacs/CSharpDiagram/blob/main/wiki/README.md",
   "engines": {
     "vscode": "^1.100.0"
   },

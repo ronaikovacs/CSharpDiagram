@@ -15,3 +15,7 @@ npm test
 ```
 
 Requires the .NET 10 SDK and Node.js ≥ 22.
+
+## Licence
+
+[MIT](LICENSE).

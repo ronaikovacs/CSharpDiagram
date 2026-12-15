@@ -59,7 +59,7 @@ Designed the classes first? **Generate C# Skeleton…** turns the diagram into c
 - You pick a folder (the diagram's folder is offered). Each type gets its own file, in subfolders by namespace: `Shop.Orders.Order` → `Shop/Orders/Order.cs`.
 - Methods and constructors get `throw new NotImplementedException();`; properties stay automatic. Bodies you already wrote in the `.csd` are kept.
 - Diagram attributes (`Position`, `Note`, …) and `using Csd;` are left out; doc comments stay.
-- If some files already exist, you are asked once before they are overwritten. **Undo** in the Explorer (`Ctrl+Z`) removes the files it created; files it overwrote may not come back, so commit first.
+- If some files already exist, you are asked once before they are overwritten. It can't be undone, so commit first if you may want the old files back.
 - A diagram with errors is not generated: fix the errors in **Problems** first.
 
 ## Edit the text directly

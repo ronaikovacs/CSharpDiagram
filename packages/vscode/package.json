@@ -23,7 +23,8 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/ronaikovacs/CSharpDiagram.git"
+    "url": "https://github.com/ronaikovacs/CSharpDiagram.git",
+    "directory": "packages/vscode"
   },
   "bugs": {
     "url": "https://github.com/ronaikovacs/CSharpDiagram/issues"

@@ -1,0 +1,59 @@
+# Changelog
+
+What changed in each release of CSD (C# Diagram). Versions follow [Semantic Versioning](https://semver.org/).
+
+## 1.0.0 — unreleased
+
+- First release on the Visual Studio Marketplace.
+
+## 0.6.0 — 2026-12-15
+
+- **Export as Mermaid…** writes the diagram as a Mermaid `classDiagram`, to a `.mmd` file or the clipboard (GitHub draws it in a ` ```mermaid ` block).
+- **Generate C# Skeleton…** writes one compilable `.cs` file per type into a folder you pick; methods throw `NotImplementedException`.
+
+## 0.5.0 — 2026-12-13
+
+- **Arrange All** and **Arrange Selection** lay boxes out in layers, bases above derived types.
+- **Add Referenced Type** pulls a type that a box only names into the diagram, from the C# files in the workspace.
+
+## 0.4.0 — 2026-12-13
+
+- Large diagrams are much faster: results are cached and overlap checks are quicker.
+- Lines that share a path are drawn once where they run together.
+- Drag a rectangle on the background to select several boxes and move them at once.
+- Hovering a box shows its + icons.
+
+## 0.3.0 — 2026-12-11
+
+- A palette bar adds classes, interfaces, records, enums and more.
+- Rename and delete types; delete with the `Delete` key; remove base types.
+- Add and edit constructors in the member form.
+- Associations get an open arrow head; multiplicity `1` is no longer shown.
+
+## 0.2.1 — 2026-12-10
+
+- The member form stays inside the view.
+
+## 0.2.0 — 2026-12-10
+
+- Add, edit and delete members from the diagram, with a member form and + buttons; add base types.
+- Draw relationships with a connector handle and a menu of line endings.
+- Change access, type kind, member names and multiplicities from the right-click menu.
+- **Diagram Settings** for the file's settings.
+
+## 0.1.2 — 2026-12-08
+
+- Line ends can be dragged without selecting, moved to another side and snapped to sibling lines.
+- Double-click a line to straighten it; colours are picked from a swatch grid.
+- Drawn routes follow moved boxes and fixed sides.
+
+## 0.1.1 — 2026-12-08
+
+- The extension also works in untrusted folders.
+
+## 0.1.0 — 2026-12-07
+
+- First version: open a `.csd` file as a drag-and-drop UML class diagram, with the code view one command away.
+- Create a `.csd` from C# files, add types from code, update a diagram from code.
+- **Export as SVG**.
+- Pan with the right mouse button; a left drag on the background no longer pans.

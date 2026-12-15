@@ -38,9 +38,14 @@ jobs:
       - run: npm test
 
   extension:
-    name: Extension integration tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Ubuntu keeps the old check name, so required checks still match (T-0124).
+    name: Extension integration tests${{ matrix.os != 'ubuntu-latest' && format(' ({0})', matrix.os) || '' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -52,5 +57,8 @@ jobs:
           global-json-file: global.json
       - run: npm ci
       - run: npm run build:engine -w csd-vscode
-      # A real VS Code under a virtual display (T-0047).
-      - run: xvfb-run -a npm run test:e2e -w csd-vscode
+      # A real VS Code; on Linux under a virtual display (T-0047).
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a npm run test:e2e -w csd-vscode
+      - if: runner.os != 'Linux'
+        run: npm run test:e2e -w csd-vscode

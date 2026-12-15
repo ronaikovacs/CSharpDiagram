@@ -3,7 +3,7 @@ id: T-0119
 type: task
 phase: 18-public-release
 module: vscode
-status: todo
+status: review
 priority: high
 depends-on: []
 ---
@@ -16,5 +16,10 @@ List every package bundled into the VSIX (the engine's NuGet packages and the bu
 
 ## Acceptance criteria
 
-- [ ] Every DLL in `engine/` and every bundled npm package is listed with licence and link.
-- [ ] The notices file is in the VSIX.
+- [x] Every DLL in `engine/` and every bundled npm package is listed with licence and link.
+- [x] The notices file is in the VSIX.
+
+## Notes
+
+- `packages/vscode/THIRD-PARTY-NOTICES.md`: all 25 engine packages (from `Csd.Engine.deps.json`) and the one bundled npm package (`vscode-jsonrpc`); all MIT. In the VSIX (`vsce ls`).
+- The project's own `LICENSE` waits for decision 1 (T-0126); the criteria above do not cover it.

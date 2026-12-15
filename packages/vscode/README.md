@@ -49,11 +49,14 @@ The [wiki](https://github.com/ronaikovacs/CSharpDiagram/blob/main/wiki/README.md
 
 | Command | Where |
 |---|---|
-| Create .csd, Add to Diagram, Update from Code | Explorer right-click on C# files, Command Palette |
+| Create .csd | Explorer right-click on C# files, Command Palette |
+| Add to Diagram | Explorer right-click on C# files or folders |
+| Update from Code | editor title menu of a diagram, Command Palette |
 | Generate C# Skeleton… | Explorer right-click on a `.csd`, editor title menu, Command Palette |
 | Open as Code, Reveal in Diagram | editor title, Command Palette |
 | Export as SVG, Export as Mermaid | diagram background menu, editor title menu, Command Palette |
-| Arrange All, Add Referenced Type | diagram menus, Command Palette |
+| Arrange All, Arrange Selection | diagram right-click menu (Arrange All also in the Command Palette) |
+| Add Referenced Type… | right-click a box that names types not in the diagram |
 | Restart Engine | Command Palette |
 
 ## Requirements

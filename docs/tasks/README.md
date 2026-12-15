@@ -210,13 +210,13 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 
 | Id | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
-| [T-0119](T-0119-third-party-notices.md) | task | Third-party notices | todo | high | — |
-| [T-0120](T-0120-marketplace-readme.md) | task | Extension README with screenshots | todo | high | — |
-| [T-0121](T-0121-icon-and-metadata.md) | task | Icon and Marketplace fields | todo | medium | — |
-| [T-0122](T-0122-changelog.md) | task | CHANGELOG 0.1.0 → 1.0.0 | todo | medium | — |
-| [T-0123](T-0123-privacy-check.md) | review | Privacy and security check | todo | high | — |
-| [T-0124](T-0124-ci-three-systems.md) | task | Extension tests on Windows and macOS | todo | medium | — |
-| [T-0125](T-0125-publish-workflow.md) | task | Release workflow publishes | todo | high | T-0121 |
+| [T-0119](T-0119-third-party-notices.md) | task | Third-party notices | review | high | — |
+| [T-0120](T-0120-marketplace-readme.md) | task | Extension README with screenshots | review | high | — |
+| [T-0121](T-0121-icon-and-metadata.md) | task | Icon and Marketplace fields | review | medium | — |
+| [T-0122](T-0122-changelog.md) | task | CHANGELOG 0.1.0 → 1.0.0 | review | medium | — |
+| [T-0123](T-0123-privacy-check.md) | review | Privacy and security check | review | high | — |
+| [T-0124](T-0124-ci-three-systems.md) | task | Extension tests on Windows and macOS | review | medium | — |
+| [T-0125](T-0125-publish-workflow.md) | task | Release workflow publishes | review | high | T-0121 |
 | [T-0126](T-0126-publisher-and-tokens.md) | chore | Decisions, publisher and tokens | todo | high | — |
 | [T-0127](T-0127-release-1-0-0.md) | review | Check 1.0.0 and release it | todo | high | T-0119, T-0120, T-0121, T-0122, T-0123, T-0124, T-0125, T-0126 |
 

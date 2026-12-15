@@ -59,7 +59,14 @@ No engine or contract change. Phase 18 changes only packaging and workflows:
 
 ## Decisions
 
-The four questions above stay with the user (T-0126). Night decisions get D-ids from D-204 and are listed in the night report.
+The four questions above stay with the user (T-0126). Night decisions (2026-12-15, [report](../reports/2026-12-15-night.md)):
+
+| # | Decision | Task |
+|---|---|---|
+| D-204 | Untrusted folders stay fully supported: nothing from the workspace runs. | T-0123 |
+| D-205 | Icon: draft A (class boxes with an inheritance arrow, purple). | T-0121 |
+| D-206 | One README screenshot (canvas only) for now. | T-0120 |
+| D-207 | No Marketplace pre-release channel; `-` tags stay GitHub-only. | T-0125 |
 
 ## Exit criteria
 

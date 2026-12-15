@@ -8,3 +8,5 @@ tsconfig.*.json
 dist-test/**
 .vscode-test/**
 engine/*.xml
+images/*.svg
+*.vsix

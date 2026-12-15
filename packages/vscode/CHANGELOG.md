@@ -36,7 +36,7 @@ What changed in each release of CSD (C# Diagram). Versions follow [Semantic Vers
 
 ## 0.2.0 — 2026-12-10
 
-- Add, edit and delete members from the diagram, with a member form and + buttons.
+- Add, edit and delete members from the diagram, with a member form and + buttons; add base types.
 - Draw relationships with a connector handle and a menu of line endings.
 - Change access, type kind, member names and multiplicities from the right-click menu.
 - **Diagram Settings** for the file's settings.
@@ -56,3 +56,4 @@ What changed in each release of CSD (C# Diagram). Versions follow [Semantic Vers
 - First version: open a `.csd` file as a drag-and-drop UML class diagram, with the code view one command away.
 - Create a `.csd` from C# files, add types from code, update a diagram from code.
 - **Export as SVG**.
+- Pan with the right mouse button; a left drag on the background no longer pans.

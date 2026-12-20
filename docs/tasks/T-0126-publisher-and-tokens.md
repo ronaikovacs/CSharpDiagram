@@ -30,3 +30,4 @@ Steps for the user (rewritten 2026-12-20; no Marketplace token: global Azure Dev
 - 2026-12-15: licence MIT (`LICENSE` in the root and `packages/vscode`, `license` field; packaging no longer passes `--skip-license`); repository to be made public.
 - 2026-12-15: repository made public (the user accepted that early commits show their personal email). README image and wiki links return 200. New commits here use the GitHub noreply address (local git config).
 - 2026-12-20: the release workflow publishes to the Marketplace with `vsce publish --oidc`; `VSCE_PAT` is not used. Each registry has its own job, so a failed one can be re-run alone.
+- 2026-12-20: the user created the publisher `ronaikovacs`; `publisher` set. The extension id changes from `csd.csd-vscode` to `ronaikovacs.csd-vscode`, so VSIX installs up to 0.6.0 must be uninstalled.

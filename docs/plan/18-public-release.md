@@ -20,7 +20,7 @@ Publish CSD as a public VS Code extension, version 1.0.0, that a stranger can fi
 | 3 | Publisher id and display name | The publisher is created by the user on the Marketplace (Microsoft account). The id is part of the extension id (`<publisher>.csd-vscode`) and cannot change later. Today it is the placeholder `csd`. |
 | 4 | Also publish to Open VSX? | For VSCodium, Cursor and other VS Code forks. Free, a second token. |
 
-Answers (2026-12-15): 1 **MIT**; 2 **public** (made public 2026-12-15); 3 and 4 open.
+Answers (2026-12-15): 1 **MIT**; 2 **public** (made public 2026-12-15); 3 publisher id **`ronaikovacs`** (2026-12-20); 4 open.
 
 ## Steps
 

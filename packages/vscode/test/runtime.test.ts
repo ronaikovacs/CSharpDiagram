@@ -25,7 +25,7 @@ function ports(answers: { findPath?: unknown[]; acquire?: unknown[]; errors?: (s
 describe("RuntimeLocator", () => {
   it("uses an installed runtime without downloading", async () => {
     const { p, calls } = ports({ findPath: [{ dotnetPath: "C:/dotnet/dotnet.exe" }] });
-    const locator = new RuntimeLocator("csd.csd-vscode", p);
+    const locator = new RuntimeLocator("ronaikovacs.csd-vscode", p);
     expect(await locator.locate()).toBe("C:/dotnet/dotnet.exe");
     expect(await locator.locate()).toBe("C:/dotnet/dotnet.exe");
     expect(calls).toEqual(["dotnet.findPath"]);

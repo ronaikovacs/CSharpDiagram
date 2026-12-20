@@ -14,8 +14,8 @@ function file(name: string): vscode.Uri {
 
 async function api(): Promise<CsdTestApi> {
   const extension =
-    vscode.extensions.getExtension<CsdTestApi>("csd.csd-vscode");
-  assert.ok(extension, "extension csd.csd-vscode not found");
+    vscode.extensions.getExtension<CsdTestApi>("ronaikovacs.csd-vscode");
+  assert.ok(extension, "extension ronaikovacs.csd-vscode not found");
   const result = await extension.activate();
   assert.ok(result, "no test API (extension not in test mode)");
   return result;

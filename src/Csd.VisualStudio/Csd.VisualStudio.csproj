@@ -11,6 +11,8 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <!-- Contract doc comments are ambiguous on .NET Framework (CS0419); Csd.Core checks them. -->
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- CA2007: code in Visual Studio returns to the UI thread through JoinableTaskFactory; the VSTHRD analyzers check that. -->
+    <NoWarn>$(NoWarn);CA2007</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.VisualStudio.SDK" ExcludeAssets="runtime" />

@@ -224,9 +224,9 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 
 | Task | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
-| [T-0128](T-0128-spike-vs-project-and-build.md) | spike | Visual Studio project, contract types and CI build | todo | high | — |
-| [T-0129](T-0129-spike-vs-diagram-editor.md) | spike | The canvas in a Visual Studio editor window | todo | high | T-0128 |
-| [T-0130](T-0130-spike-vs-engine-and-runtime.md) | spike | Find .NET 10 and run the engine from Visual Studio | todo | high | T-0128 |
+| [T-0128](T-0128-spike-vs-project-and-build.md) | spike | Visual Studio project, contract types and CI build | review | high | — |
+| [T-0129](T-0129-spike-vs-diagram-editor.md) | spike | The canvas in a Visual Studio editor window | review | high | T-0128 |
+| [T-0130](T-0130-spike-vs-engine-and-runtime.md) | spike | Find .NET 10 and run the engine from Visual Studio | review | high | T-0128 |
 
 ## Phase 99 — Maintenance
 

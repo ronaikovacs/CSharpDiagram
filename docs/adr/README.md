@@ -12,7 +12,7 @@
 | [0008](0008-code-view-csd-language.md) | Code view as a csd language; language server later | Accepted |
 | [0009](0009-design-patterns.md) | Design patterns in the engine | Accepted |
 | [0010](0010-msagl-for-auto-arrange.md) | MSAGL for the layered auto-arrange, own router and grid placement | Accepted |
-| [0011](0011-visual-studio-host.md) | Visual Studio host: in-process VSSDK editor with WebView2 | Proposed |
+| [0011](0011-visual-studio-host.md) | Visual Studio host: in-process VSSDK editor with WebView2 | Accepted |
 | [0012](0012-dotnet-runtime-in-visual-studio.md) | Finding .NET 10 in Visual Studio | Accepted |
 | [0013](0013-one-version-for-both-extensions.md) | One version for both extensions | Accepted |
 

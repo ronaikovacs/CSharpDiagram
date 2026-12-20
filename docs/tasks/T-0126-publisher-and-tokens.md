@@ -16,8 +16,8 @@ The user decides the licence, repository visibility, publisher id and Open VSX; 
 
 ## Acceptance criteria
 
-- [ ] Decisions 1–4 recorded in the phase doc.
-- [ ] `publisher` and `LICENSE` updated (Claude, after the decisions).
+- [x] Decisions 1–4 recorded in the phase doc.
+- [x] `publisher` and `LICENSE` updated (Claude, after the decisions).
 
 ## Notes
 
@@ -31,3 +31,4 @@ Steps for the user (rewritten 2026-12-20; no Marketplace token: global Azure Dev
 - 2026-12-15: repository made public (the user accepted that early commits show their personal email). README image and wiki links return 200. New commits here use the GitHub noreply address (local git config).
 - 2026-12-20: the release workflow publishes to the Marketplace with `vsce publish --oidc`; `VSCE_PAT` is not used. Each registry has its own job, so a failed one can be re-run alone.
 - 2026-12-20: the user created the publisher `ronaikovacs`; `publisher` set. The extension id changes from `csd.csd-vscode` to `ronaikovacs.csd-vscode`, so VSIX installs up to 0.6.0 must be uninstalled.
+- 2026-12-20: Open VSX skipped for now (decision 4). Left for the user: the Trusted Publishing policy on the Marketplace.

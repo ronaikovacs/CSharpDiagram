@@ -1,0 +1,79 @@
+using System.IO.Compression;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+
+namespace Csd.VisualStudio.Tests;
+
+/// <summary>Checks the built VSIX (T-0131): version, engine and canvas inside.</summary>
+public sealed class PackagingTests
+{
+    private static readonly string RepoRoot = FindRepoRoot();
+
+    [Fact]
+    public void VsixVersionEqualsTheVsCodeExtension()
+    {
+        var package = File.ReadAllText(Path.Combine(RepoRoot, "packages", "vscode", "package.json"));
+        var expected = Regex.Match(package, "\"version\":\\s*\"(\\d+\\.\\d+\\.\\d+)").Groups[1].Value;
+
+        using var vsix = OpenVsix();
+        using var manifest = vsix.GetEntry("extension.vsixmanifest")!.Open();
+        var identity = XDocument.Load(manifest).Descendants().First(e => e.Name.LocalName == "Identity");
+
+        Assert.Equal(expected, identity.Attribute("Version")!.Value);
+    }
+
+    [Theory]
+    [InlineData("engine/Csd.Engine.dll")]
+    [InlineData("engine/Csd.Engine.runtimeconfig.json")]
+    [InlineData("canvas/index.html")]
+    [InlineData("canvas/webview.js")]
+    public void VsixContains(string path)
+    {
+        using var vsix = OpenVsix();
+
+        Assert.Contains(vsix.Entries, e => e.FullName.Replace('\\', '/') == path);
+    }
+
+    [Fact]
+    public void VsixShipsNoLibraryThatVisualStudioProvides()
+    {
+        using var vsix = OpenVsix();
+        var shipped = vsix.Entries.Where(e => !e.FullName.StartsWith("engine", StringComparison.Ordinal)).Select(e => e.FullName).ToList();
+
+        Assert.DoesNotContain(shipped, e => e.EndsWith("StreamJsonRpc.dll", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(shipped, e => e.EndsWith("System.Text.Json.dll", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(shipped, e => e.IndexOf("WebView2", StringComparison.OrdinalIgnoreCase) >= 0);
+        Assert.DoesNotContain(shipped, e => e.StartsWith("runtimes", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void HostUsesOnlyTheContractSourcesOfCsdCore()
+    {
+        var project = XDocument.Load(Path.Combine(RepoRoot, "src", "Csd.VisualStudio", "Csd.VisualStudio.csproj"));
+        var items = project.Descendants().Where(e => e.Name.LocalName is "Compile" or "ProjectReference").Select(e => e.Attribute("Include")?.Value ?? "").ToList();
+
+        Assert.DoesNotContain(items, i => i.Contains("Csd.Core") && !i.Contains(@"Csd.Core\Contracts\"));
+        Assert.DoesNotContain(project.Descendants(), e => e.Name.LocalName == "ProjectReference");
+    }
+
+    private static ZipArchive OpenVsix()
+    {
+        // The VSIX of the same configuration as this test assembly (bin/<configuration>/net48).
+        var configuration = new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name;
+        var vsix = Path.Combine(RepoRoot, "src", "Csd.VisualStudio", "bin", configuration, "net48", "Csd.VisualStudio.vsix");
+        return File.Exists(vsix) ? ZipFile.OpenRead(vsix) : throw new InvalidOperationException("No VSIX at " + vsix);
+    }
+
+    private static string FindRepoRoot()
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        {
+            if (File.Exists(Path.Combine(dir.FullName, "Csd.VisualStudio.slnx")))
+            {
+                return dir.FullName;
+            }
+        }
+
+        throw new InvalidOperationException("Repository root not found.");
+    }
+}

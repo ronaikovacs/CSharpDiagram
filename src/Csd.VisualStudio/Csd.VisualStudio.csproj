@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <RootNamespace>Csd.VisualStudio</RootNamespace>
+    <UseWPF>true</UseWPF>
+    <VSSDKBuildToolsAutoSetup>true</VSSDKBuildToolsAutoSetup>
+    <GeneratePkgDefFile>true</GeneratePkgDefFile>
+    <UseCodebase>true</UseCodebase>
+    <CreateVsixContainer>true</CreateVsixContainer>
+    <DeployExtension>false</DeployExtension>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <!-- Contract doc comments are ambiguous on .NET Framework (CS0419); Csd.Core checks them. -->
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- CA2007: code in Visual Studio returns to the UI thread through JoinableTaskFactory; the VSTHRD analyzers check that. -->
+    <NoWarn>$(NoWarn);CA2007</NoWarn>
+    <!-- One version for both extensions (ADR 0013): taken from the VS Code extension. A VSIX version has no pre-release suffix, so only major.minor.patch is used. -->
+    <CsdVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\..\packages\vscode\package.json')), '"version":\s*"(\d+\.\d+\.\d+)').Groups[1].Value)</CsdVersion>
+    <Version>$(CsdVersion)</Version>
+    <CsdWebviewBundle>$(MSBuildThisFileDirectory)..\..\packages\vscode\dist\webview.js</CsdWebviewBundle>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.VisualStudio.SDK" ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.VSSDK.BuildTools" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Csd.Core\Contracts\*.cs" Link="Contracts\%(Filename)%(Extension)" />
+    <Using Include="System" />
+    <Using Include="System.Collections.Generic" />
+    <Using Include="System.IO" />
+    <Using Include="System.Linq" />
+    <Using Include="System.Threading" />
+    <Using Include="System.Threading.Tasks" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Canvas\index.html" VSIXSubPath="canvas" />
+  </ItemGroup>
+
+  <!-- Value for the manifest's Identity Version (|%CurrentProject%;GetCsdVersion|). -->
+  <Target Name="GetCsdVersion" Returns="$(CsdVersion)" />
+
+  <!-- The engine (net10.0) is published in-process, so no nested dotnet sees global.json. -->
+  <Target Name="CsdPackEngineAndCanvas" BeforeTargets="GetVsixSourceItems">
+    <PropertyGroup>
+      <CsdEngineDir>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)engine\</CsdEngineDir>
+    </PropertyGroup>
+    <Error Condition="!Exists('$(CsdWebviewBundle)')" Text="The canvas bundle is missing: run 'npm install' and 'npm run build' in the repository root first." />
+    <!-- A fresh folder, so files the engine no longer produces are not shipped. -->
+    <RemoveDir Directories="$(CsdEngineDir)" />
+    <MSBuild Projects="..\Csd.Engine\Csd.Engine.csproj" Targets="Restore" Properties="Configuration=Release;CsdRestore=true" />
+    <MSBuild Projects="..\Csd.Engine\Csd.Engine.csproj" Targets="Publish" Properties="Configuration=Release;PublishDir=$(CsdEngineDir)" />
+    <ItemGroup>
+      <CsdEngineFile Include="$(CsdEngineDir)**\*" Exclude="$(CsdEngineDir)**\*.pdb" />
+      <VSIXSourceItem Include="@(CsdEngineFile)" VSIXSubPath="engine\%(RecursiveDir)" />
+      <VSIXSourceItem Include="$(CsdWebviewBundle)" VSIXSubPath="canvas" />
+    </ItemGroup>
+  </Target>
+</Project>

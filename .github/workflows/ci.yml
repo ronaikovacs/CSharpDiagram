@@ -37,6 +37,29 @@ jobs:
       - run: npm run build
       - run: npm test
 
+  visualstudio:
+    name: Visual Studio extension build and test
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      # The VSIX takes the canvas bundle from the VS Code extension's build (T-0131).
+      - run: npm ci
+      - run: npm run build
+      - run: dotnet build Csd.VisualStudio.slnx --configuration Release
+      - run: dotnet test Csd.VisualStudio.slnx --no-build --configuration Release
+      - uses: actions/upload-artifact@v7
+        with:
+          name: csd-visualstudio-vsix
+          path: src/Csd.VisualStudio/bin/Release/net48/Csd.VisualStudio.vsix
+
   extension:
     # Ubuntu keeps the old check name, so required checks still match (T-0124).
     name: Extension integration tests${{ matrix.os != 'ubuntu-latest' && format(' ({0})', matrix.os) || '' }}

@@ -3,7 +3,7 @@ id: T-0131
 type: task
 phase: 19-visual-studio-editor
 module: visualstudio
-status: todo
+status: review
 priority: high
 depends-on: [T-0128]
 ---
@@ -16,8 +16,15 @@ depends-on: [T-0128]
 
 ## Acceptance criteria
 
-- [ ] `dotnet build Csd.VisualStudio.slnx` builds the VSIX with engine and canvas inside; `Csd.slnx` is unchanged.
-- [ ] The VSIX version equals `packages/vscode/package.json`.
-- [ ] CI has a Windows job that builds and tests it; the existing checks are unchanged.
-- [ ] A test in `Csd.VisualStudio.Tests` (Windows; `Csd.ArchitectureTests` runs on Linux) checks that `Csd.VisualStudio` uses only `Csd.Core.Contracts` sources and no project references.
-- [ ] Repository build rules hold: warnings as errors, versions only in `Directory.Packages.props`; the two exceptions (no doc file, CA2007) are commented in the project.
+- [x] `dotnet build Csd.VisualStudio.slnx` builds the VSIX with engine and canvas inside; `Csd.slnx` is unchanged.
+- [x] The VSIX version equals `packages/vscode/package.json`.
+- [x] CI has a Windows job that builds and tests it; the existing checks are unchanged.
+- [x] A test in `Csd.VisualStudio.Tests` (Windows; `Csd.ArchitectureTests` runs on Linux) checks that `Csd.VisualStudio` uses only `Csd.Core.Contracts` sources and no project references.
+- [x] Repository build rules hold: warnings as errors, versions only in `Directory.Packages.props`; the two exceptions (no doc file, CA2007) are commented in the project.
+
+## Result
+
+- `Csd.VisualStudio.csproj` publishes the engine in-process (MSBuild task, so no nested `dotnet` reads `global.json`) and adds it and `packages/vscode/dist/webview.js` to the VSIX; the build stops with a clear message if `npm run build` was not run.
+- The manifest version comes from `packages/vscode/package.json` through a `GetCsdVersion` target.
+- `PackagingTests` (9 tests with the contract round trip) check the built VSIX: version, engine and canvas inside, no StreamJsonRpc / System.Text.Json / WebView2, and that the host uses only the contract sources.
+- CI: new Windows job `Visual Studio extension build and test`, which uploads the VSIX.

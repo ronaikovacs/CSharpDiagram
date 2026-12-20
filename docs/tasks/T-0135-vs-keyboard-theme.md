@@ -16,8 +16,8 @@ Keys reach the canvas or Visual Studio as in VS Code: Delete, Escape, Ctrl+A, Ct
 
 ## Acceptance criteria
 
-- [ ] Undo and redo in the diagram go to the buffer; in a canvas text field they stay in the field.
-- [ ] Ctrl+S saves; other Visual Studio shortcuts keep working while the diagram has focus.
+- [ ] Undo, redo and save key presses reach the host (unit-tested message path); the real keys are checked by the user in T-0138.
+- [ ] A theme change in Visual Studio reaches an open diagram without reopening it.
 - [ ] Light, dark and high contrast checked with screenshots.
 
 ## Notes

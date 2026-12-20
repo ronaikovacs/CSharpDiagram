@@ -19,4 +19,4 @@ The editor factory (diagram as primary and designer view, code window as *Code* 
 - [ ] A `.csd` opens as a diagram from *Open File* and from Solution Explorer; *Open With…* offers the code editor.
 - [ ] Every canvas edit is one undo step; undo, redo, dirty mark and save are Visual Studio's own; outside changes to the file re-render.
 - [ ] *Open as Code* on the canvas and *View Code* open the code window and select the range; *View Designer* goes back.
-- [ ] A scripted check like the spike's runs locally and is documented (Visual Studio is not on CI runners).
+- [ ] A scripted check, written here (the spike's was thrown away), runs locally in the experimental instance; how to run it is in `src/Csd.VisualStudio/README.md` (Visual Studio is not on CI runners).

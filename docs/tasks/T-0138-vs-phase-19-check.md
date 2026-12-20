@@ -12,7 +12,7 @@ depends-on: [T-0135, T-0136, T-0137]
 
 ## Description
 
-The user installs the VSIX in Visual Studio 2026 and works through a short checklist with both examples: open, edit, undo, save, reopen, keyboard, themes, code view.
+The user installs the VSIX in Visual Studio 2026 and works through a short checklist with both examples: open (Open File and Solution Explorer), edit, undo, save, reopen, keys in the diagram (Delete, Escape, Ctrl+A, Ctrl+Z / Ctrl+Y in the diagram and in a text field, Ctrl+S, other Visual Studio shortcuts), light / dark / high contrast, code view.
 
 ## Acceptance criteria
 

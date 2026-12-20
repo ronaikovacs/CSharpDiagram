@@ -12,9 +12,10 @@ depends-on: [T-0134]
 
 ## Description
 
-C# colouring for the code view. How is parked (P-1 in the night report of 2026-12-20): the TextMate grammar did not colour our buffer in T-0129; the user decides between more TextMate work and a classifier of our own (which would amend ADR 0008). Engine diagnostics go to the Error List; a double-click goes to the line.
+**The colouring part waits for the user's decision P-1 (docs/reports/2026-12-20-night.md); do the Error List first.** C# colouring for the code view: the TextMate grammar did not colour our buffer in T-0129; the user decides between more TextMate work and a classifier of our own (which would amend ADR 0008). Engine diagnostics go to the Error List; a double-click goes to the line.
 
 ## Acceptance criteria
 
-- [ ] The code view is coloured in light and dark.
+- [ ] Problems double-click to their line.
+- [ ] After P-1 is decided: the code view is coloured in light and dark.
 - [ ] Problems appear in the Error List while typing (after the render debounce) and disappear when fixed.

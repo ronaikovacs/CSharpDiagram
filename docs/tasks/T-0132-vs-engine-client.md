@@ -18,4 +18,6 @@ C# `EngineClient` (start on first use, `initialize`, restart limit as D-55, shut
 
 - [ ] Unit tests run the real engine from .NET Framework: render, edit, error codes, restart limit, shutdown.
 - [ ] `RuntimeLocator` is tested with fake folders for all three cases.
+- [ ] The engine log appears in the *CSD* output pane.
+- [ ] With no runtime found, the editor shows *Download .NET 10* (opens the download page) and *Retry*; tested with a fake locator.
 - [ ] No download, no network use.

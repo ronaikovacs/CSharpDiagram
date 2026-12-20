@@ -52,7 +52,29 @@ Open and edit a `.csd` as a diagram in Visual Studio 2026, as well as in VS Code
 | [T-0129](../tasks/T-0129-spike-vs-diagram-editor.md) | Spike: canvas in an editor window on a shared text buffer | T-0128 |
 | [T-0130](../tasks/T-0130-spike-vs-engine-and-runtime.md) | Spike: find .NET 10, start the engine, render | T-0128 |
 
-The build tasks are created after the spikes, at the start of the module work (module-phase skill).
+| [T-0131](../tasks/T-0131-vs-project.md) | Project, packaging and Windows CI | — |
+| [T-0132](../tasks/T-0132-vs-engine-client.md) | Engine client, .NET lookup and the CSD output pane | T-0131 |
+| [T-0133](../tasks/T-0133-vs-diagram-session.md) | DiagramSession in C# | T-0131 |
+| [T-0134](../tasks/T-0134-vs-diagram-editor.md) | Diagram editor: factory, WebView2 pane, buffer edits | T-0132, T-0133 |
+| [T-0135](../tasks/T-0135-vs-keyboard-theme.md) | Keyboard and theme in the diagram | T-0134 |
+| [T-0136](../tasks/T-0136-vs-code-view.md) | Code view colouring and Error List | T-0134 |
+| [T-0137](../tasks/T-0137-vs-settings.md) | Settings in Tools → Options | T-0134 |
+| [T-0138](../tasks/T-0138-vs-phase-19-check.md) | Check the local VSIX (user) | T-0135, T-0136, T-0137 |
+
+## Contract (detailed 2026-12-20, after the spikes)
+
+No engine, contract or canvas change. The host speaks diagram-contract 6 to the engine and 7 to the canvas, as VS Code does.
+
+| Part | Responsibility | Tested by |
+|---|---|---|
+| `CsdPackage` | Registration (editor factory, options page, output pane); owns one `EngineClient` | scripted check |
+| `RuntimeLocator` | ADR 0012 lookup; `null` means the download message | unit tests |
+| `EngineClient` | Process, `initialize`, requests, restart limit (D-55), shutdown | unit tests with the real engine |
+| `DiagramSession` | Mediator per open diagram (diagram-contract 2.1–2.3); `ISessionDocument`, `ISessionEngine`, `ISessionCanvas` ports | unit tests (cases of `diagramSession.test.ts`) |
+| `DiagramEditorFactory`, `DiagramPane` | Views on one `VsTextBuffer`; WebView2; Adapters to the session's ports | scripted check, user check |
+| `CsdClassifier` | D-209 colouring | unit tests on snapshots |
+
+Patterns: Mediator (`DiagramSession`), Adapter (buffer, WebView2, options behind the ports), Facade (`EngineClient`).
 
 ## Risks
 

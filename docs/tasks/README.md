@@ -227,6 +227,14 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0128](T-0128-spike-vs-project-and-build.md) | spike | Visual Studio project, contract types and CI build | review | high | — |
 | [T-0129](T-0129-spike-vs-diagram-editor.md) | spike | The canvas in a Visual Studio editor window | review | high | T-0128 |
 | [T-0130](T-0130-spike-vs-engine-and-runtime.md) | spike | Find .NET 10 and run the engine from Visual Studio | review | high | T-0128 |
+| [T-0131](T-0131-vs-project.md) | task | Project, packaging and Windows CI | todo | high | T-0128 |
+| [T-0132](T-0132-vs-engine-client.md) | task | Engine client, .NET lookup and the CSD output pane | todo | high | T-0131 |
+| [T-0133](T-0133-vs-diagram-session.md) | task | DiagramSession in C# | todo | high | T-0131 |
+| [T-0134](T-0134-vs-diagram-editor.md) | task | Diagram editor: factory, WebView2 pane, buffer edits | todo | high | T-0132, T-0133 |
+| [T-0135](T-0135-vs-keyboard-theme.md) | task | Keyboard and theme in the diagram | todo | high | T-0134 |
+| [T-0136](T-0136-vs-code-view.md) | task | Code view colouring and Error List | todo | high | T-0134 |
+| [T-0137](T-0137-vs-settings.md) | task | Settings in Tools → Options | todo | high | T-0134 |
+| [T-0138](T-0138-vs-phase-19-check.md) | review | Check the local VSIX (user) | todo | high | T-0135, T-0136, T-0137 |
 
 ## Phase 99 — Maintenance
 

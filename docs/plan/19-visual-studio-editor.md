@@ -71,7 +71,7 @@ No engine, contract or canvas change. The host speaks diagram-contract 6 to the 
 | `EngineClient` | Process, `initialize`, requests, restart limit (D-55), shutdown | unit tests with the real engine |
 | `DiagramSession` | Mediator per open diagram (diagram-contract 2.1–2.3); `ISessionDocument`, `ISessionEngine`, `ISessionCanvas` ports | unit tests (cases of `diagramSession.test.ts`) |
 | `DiagramEditorFactory`, `DiagramPane` | Views on one `VsTextBuffer`; WebView2; Adapters to the session's ports | scripted check, user check |
-| `CsdClassifier` | D-209 colouring | unit tests on snapshots |
+| Code view colouring | parked (P-1) | — |
 
 Patterns: Mediator (`DiagramSession`), Adapter (buffer, WebView2, options behind the ports), Facade (`EngineClient`).
 

@@ -2,7 +2,7 @@ name: Release
 
 # Builds the VSIX (D-83). A pushed tag `v<version>` (equal to packages/vscode/package.json) creates a
 # GitHub release with the VSIX attached and, for stable tags, publishes it to the Marketplace and Open VSX
-# when the secrets VSCE_PAT / OVSX_PAT exist (T-0125); a manual run only uploads the VSIX as a workflow artifact.
+# (Trusted Publishing; Open VSX needs the secret OVSX_PAT); a manual run only uploads the VSIX as a workflow artifact.
 on:
   push:
     tags: ["v*"]
@@ -60,20 +60,53 @@ jobs:
           flags="--generate-notes"
           case "${GITHUB_REF_NAME}" in *-*) flags="$flags --prerelease" ;; esac
           gh release create "${GITHUB_REF_NAME}" csd-vscode-*.vsix --title "${GITHUB_REF_NAME}" $flags
-      # Publishing (T-0125): stable tags only, and only when the token secret exists.
-      - name: Publish to the VS Code Marketplace
-        if: github.ref_type == 'tag' && !contains(github.ref_name, '-')
-        working-directory: packages/vscode
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: |
-          if [ -z "$VSCE_PAT" ]; then echo "::notice::VSCE_PAT is not set; Marketplace publishing skipped"; exit 0; fi
-          npx vsce publish --packagePath "../../csd-vscode-${{ steps.version.outputs.version }}.vsix"
-      - name: Publish to Open VSX
-        if: github.ref_type == 'tag' && !contains(github.ref_name, '-')
-        working-directory: packages/vscode
+
+  # Publishing (T-0125, T-0126): stable tags only. Separate jobs, so one can be re-run on its own.
+  # The Marketplace trusts this workflow file (Trusted Publishing, OIDC): no token is stored.
+  marketplace:
+    name: Publish to the VS Code Marketplace
+    needs: package
+    if: github.ref_type == 'tag' && !contains(github.ref_name, '-')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: csd-vscode-*
+          merge-multiple: true
+      - working-directory: packages/vscode
+        run: npx vsce publish --oidc --packagePath "../../csd-vscode-${GITHUB_REF_NAME#v}.vsix"
+
+  # Open VSX takes the first version of an extension only with a token (secret OVSX_PAT); skipped without it.
+  open-vsx:
+    name: Publish to Open VSX
+    needs: package
+    if: github.ref_type == 'tag' && !contains(github.ref_name, '-')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: csd-vscode-*
+          merge-multiple: true
+      - working-directory: packages/vscode
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
         run: |
           if [ -z "$OVSX_PAT" ]; then echo "::notice::OVSX_PAT is not set; Open VSX publishing skipped"; exit 0; fi
-          npx ovsx publish "../../csd-vscode-${{ steps.version.outputs.version }}.vsix"
+          npx ovsx publish "../../csd-vscode-${GITHUB_REF_NAME#v}.vsix"

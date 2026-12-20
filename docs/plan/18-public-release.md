@@ -32,7 +32,7 @@ Answers (2026-12-15): 1 **MIT**; 2 **public** (made public 2026-12-15); 3 and 4 
 | 4 | `CHANGELOG.md` from 0.1.0 to 1.0.0 (shown on the Marketplace) | Claude |
 | 5 | Privacy and security check: no telemetry, no network use except the .NET Install Tool; say so in the README | Claude, reviewer agent |
 | 6 | Check on macOS and Linux: CI runs the extension integration tests on all three systems | Claude |
-| 7 | Create the Marketplace publisher and a publishing token; store it as the repository secret `VSCE_PAT` (and `OVSX_PAT` for Open VSX) | **the user** |
+| 7 | Create the Marketplace publisher and its Trusted Publishing policy (and, for Open VSX, the repository secret `OVSX_PAT`) | **the user** |
 | 8 | Release workflow publishes on a `v*` tag (stable tags only), after attaching the VSIX to the GitHub release as today | Claude |
 | 9 | Hands-on check of the packaged 1.0.0 VSIX in a clean VS Code profile | **the user** |
 | 10 | Tag `v1.0.0`; check the Marketplace page and install from it | Claude, with the user's go-ahead |
@@ -43,7 +43,7 @@ No engine or contract change. Phase 18 changes only packaging and workflows:
 
 - `packages/vscode` gets `README.md` (the Marketplace page), `CHANGELOG.md`, `THIRD-PARTY-NOTICES.md`, `images/icon.png` (128×128) and PNG screenshots; `package.json` gets `icon`, `galleryBanner`, `keywords`, `repository`, `bugs`, `homepage`. `LICENSE` and `license` wait for decision 1.
 - CI runs the extension integration tests on Ubuntu, Windows and macOS.
-- The release workflow, on a stable `v*` tag, publishes the VSIX it already attached to the GitHub release: to the Marketplace if the secret `VSCE_PAT` exists, to Open VSX if `OVSX_PAT` exists. Without the secrets it behaves as today.
+- The release workflow, on a stable `v*` tag, publishes the VSIX it already attached to the GitHub release: to the Marketplace through Trusted Publishing (no token), to Open VSX if the secret `OVSX_PAT` exists.
 
 ## Tasks
 

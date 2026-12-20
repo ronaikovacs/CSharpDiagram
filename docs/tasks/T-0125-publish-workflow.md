@@ -3,7 +3,7 @@ id: T-0125
 type: task
 phase: 18-public-release
 module: ci
-status: review
+status: done
 priority: high
 depends-on: [T-0121]
 ---

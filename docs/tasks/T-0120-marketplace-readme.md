@@ -3,7 +3,7 @@ id: T-0120
 type: task
 phase: 18-public-release
 module: vscode
-status: review
+status: done
 priority: high
 depends-on: []
 ---

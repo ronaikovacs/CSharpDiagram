@@ -1,6 +1,6 @@
 # Phase 19 — Visual Studio: the diagram editor
 
-> Code: `src/Csd.VisualStudio` (new), a WebView2 entry for the canvas, CI · Status: **planned** 2026-12-20
+> Code: `src/Csd.VisualStudio` (new), a WebView2 entry for the canvas, CI · Status: **spikes done** 2026-12-20 (T-0128 to T-0130 in review); build tasks next
 
 ## Goal
 
@@ -63,6 +63,13 @@ The build tasks are created after the spikes, at the start of the module work (m
 | Library conflicts inside Visual Studio (`System.Text.Json`, `StreamJsonRpc`, WebView2) | T-0128 and T-0130 try the versions Visual Studio ships first |
 | Visual Studio UI is hard to test automatically | Logic behind interfaces with unit tests; a short hands-on checklist for the user |
 | The new `Microsoft.VisualStudio.Sdk.Build` project SDK documents Visual Studio 18.11 or later; 18.9 is installed | T-0128 tries it; fallback `Microsoft.NET.Sdk` with `Microsoft.VSSDK.BuildTools`, or the user updates Visual Studio |
+
+## Decisions (night of 2026-12-20)
+
+| Id | Decision | Where |
+|---|---|---|
+| D-209 | The code view is coloured by a small classifier of our own (keywords, strings, comments, attributes, numbers), not TextMate: Visual Studio has no standalone C# grammar and does not colour our buffer through TextMate (T-0129). | host |
+| D-210 | Locally the repository is built with the installed .NET SDK 11 from outside the repository folder (Visual Studio 18.13 replaced SDK 10.0.400); `global.json` stays at 10.0.400 and CI keeps checking with it. Changing the pin is the user's call. | build |
 
 ## Agents and handoffs
 

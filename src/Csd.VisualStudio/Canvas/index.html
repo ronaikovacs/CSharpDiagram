@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>html, body { height: 100%; margin: 0; overflow: hidden; background: var(--vscode-editor-background); } #csd { height: 100vh; }</style>
+</head>
+<body data-theme="light">
+<div id="csd"></div>
+<!-- The VS Code webview bundle runs unchanged: its two host calls are mapped onto WebView2 (T-0129). -->
+<script>
+window.acquireVsCodeApi = () => ({ postMessage: (m) => chrome.webview.postMessage(m) });
+chrome.webview.addEventListener("message", (e) => window.dispatchEvent(new MessageEvent("message", { data: e.data })));
+</script>
+<script src="webview.js"></script>
+</body>
+</html>

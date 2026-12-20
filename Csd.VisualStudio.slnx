@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Csd.VisualStudio/Csd.VisualStudio.csproj" />
+  <Project Path="tests/Csd.VisualStudio.Tests/Csd.VisualStudio.Tests.csproj" />
+</Solution>

@@ -13,7 +13,7 @@ public sealed class PackagingTests
     public void VsixVersionEqualsTheVsCodeExtension()
     {
         var package = File.ReadAllText(Path.Combine(RepoRoot, "packages", "vscode", "package.json"));
-        var expected = Regex.Match(package, "\"version\":\\s*\"([^\"]+)\"").Groups[1].Value;
+        var expected = Regex.Match(package, "\"version\":\\s*\"(\\d+\\.\\d+\\.\\d+)").Groups[1].Value;
 
         using var vsix = OpenVsix();
         using var manifest = vsix.GetEntry("extension.vsixmanifest")!.Open();
@@ -38,11 +38,12 @@ public sealed class PackagingTests
     public void VsixShipsNoLibraryThatVisualStudioProvides()
     {
         using var vsix = OpenVsix();
-        var shipped = vsix.Entries.Where(e => !e.FullName.StartsWith("engine", StringComparison.Ordinal)).Select(e => e.Name).ToList();
+        var shipped = vsix.Entries.Where(e => !e.FullName.StartsWith("engine", StringComparison.Ordinal)).Select(e => e.FullName).ToList();
 
-        Assert.DoesNotContain("StreamJsonRpc.dll", shipped);
-        Assert.DoesNotContain("System.Text.Json.dll", shipped);
-        Assert.DoesNotContain("Microsoft.Web.WebView2.Core.dll", shipped);
+        Assert.DoesNotContain(shipped, e => e.EndsWith("StreamJsonRpc.dll", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(shipped, e => e.EndsWith("System.Text.Json.dll", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(shipped, e => e.IndexOf("WebView2", StringComparison.OrdinalIgnoreCase) >= 0);
+        Assert.DoesNotContain(shipped, e => e.StartsWith("runtimes", StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]
@@ -57,11 +58,10 @@ public sealed class PackagingTests
 
     private static ZipArchive OpenVsix()
     {
-        var bin = Path.Combine(RepoRoot, "src", "Csd.VisualStudio", "bin");
-        var vsix = Directory.GetFiles(bin, "Csd.VisualStudio.vsix", SearchOption.AllDirectories)
-            .OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault()
-            ?? throw new InvalidOperationException("No VSIX built under " + bin);
-        return ZipFile.OpenRead(vsix);
+        // The VSIX of the same configuration as this test assembly (bin/<configuration>/net48).
+        var configuration = new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name;
+        var vsix = Path.Combine(RepoRoot, "src", "Csd.VisualStudio", "bin", configuration, "net48", "Csd.VisualStudio.vsix");
+        return File.Exists(vsix) ? ZipFile.OpenRead(vsix) : throw new InvalidOperationException("No VSIX at " + vsix);
     }
 
     private static string FindRepoRoot()

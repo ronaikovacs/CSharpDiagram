@@ -23,7 +23,10 @@ public sealed class ContractTests
     public void Canvas_message_with_an_edit_is_read()
     {
         var message = JsonSerializer.Deserialize<CanvasMessage>("""{"type":"edit","documentVersion":3,"edit":{"kind":"moveBox","box":"A","x":1,"y":2}}""", ContractJson.Options);
-        Assert.Contains("MoveBoxEdit", message!.ToString());
+        var edit = Assert.IsType<EditMessage>(message);
+        var move = Assert.IsType<MoveBoxEdit>(edit.Edit);
+        Assert.Equal(3, edit.DocumentVersion);
+        Assert.Equal("A", move.Box);
     }
 
     private static IEnumerable<string> Differences(string path, JsonNode? a, JsonNode? b) => (a, b) switch

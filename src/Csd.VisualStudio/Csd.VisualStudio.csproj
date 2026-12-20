@@ -13,8 +13,8 @@
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <!-- CA2007: code in Visual Studio returns to the UI thread through JoinableTaskFactory; the VSTHRD analyzers check that. -->
     <NoWarn>$(NoWarn);CA2007</NoWarn>
-    <!-- One version for both extensions (ADR 0013): taken from the VS Code extension. -->
-    <CsdVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\..\packages\vscode\package.json')), '"version":\s*"([^"]+)"').Groups[1].Value)</CsdVersion>
+    <!-- One version for both extensions (ADR 0013): taken from the VS Code extension. A VSIX version has no pre-release suffix, so only major.minor.patch is used. -->
+    <CsdVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\..\packages\vscode\package.json')), '"version":\s*"(\d+\.\d+\.\d+)').Groups[1].Value)</CsdVersion>
     <Version>$(CsdVersion)</Version>
     <CsdWebviewBundle>$(MSBuildThisFileDirectory)..\..\packages\vscode\dist\webview.js</CsdWebviewBundle>
   </PropertyGroup>
@@ -44,6 +44,8 @@
       <CsdEngineDir>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)engine\</CsdEngineDir>
     </PropertyGroup>
     <Error Condition="!Exists('$(CsdWebviewBundle)')" Text="The canvas bundle is missing: run 'npm install' and 'npm run build' in the repository root first." />
+    <!-- A fresh folder, so files the engine no longer produces are not shipped. -->
+    <RemoveDir Directories="$(CsdEngineDir)" />
     <MSBuild Projects="..\Csd.Engine\Csd.Engine.csproj" Targets="Restore" Properties="Configuration=Release;CsdRestore=true" />
     <MSBuild Projects="..\Csd.Engine\Csd.Engine.csproj" Targets="Publish" Properties="Configuration=Release;PublishDir=$(CsdEngineDir)" />
     <ItemGroup>

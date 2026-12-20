@@ -1,6 +1,6 @@
 # Phase 18 — Public release on the VS Code Marketplace
 
-> Code: `packages/vscode`, `.github/workflows`, repository files · Status: **in progress** (started 2026-12-15, night mode)
+> Code: `packages/vscode`, `.github/workflows`, repository files · Status: **signed off** 2026-12-20 (v1.0.0 on the VS Code Marketplace)
 
 ## Goal
 

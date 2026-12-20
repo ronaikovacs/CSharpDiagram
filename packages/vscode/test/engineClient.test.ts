@@ -1,8 +1,8 @@
 import { ErrorCodes } from "@csd/contract";
 import { ResponseError } from "vscode-jsonrpc/node";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { EngineClient, EngineUnavailableError, MAX_EXITS } from "../src/engineClient";
-import { engineDll, ensureEngine, fixtureText, goldenModel, metrics } from "./engine";
+import { engineDll, fixtureText, goldenModel, metrics } from "./engine";
 
 const settings = { typeLevelEdgeForm: "generic", jogThreshold: 4, minStub: 10 } as const;
 const render = { uri: "file:///a.csd", documentVersion: 1, text: fixtureText, metrics };
@@ -21,7 +21,6 @@ async function killAndWait(c: EngineClient, log: string[]) {
   await expect.poll(() => log.filter((l) => l.startsWith("engine exited")).length, { timeout: 5000 }).toBe(exits + 1);
 }
 
-beforeAll(ensureEngine, 180_000);
 afterEach(async () => {
   await Promise.all(clients.splice(0).map((c) => c.dispose()));
 });

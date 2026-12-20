@@ -218,7 +218,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0124](T-0124-ci-three-systems.md) | task | Extension tests on Windows and macOS | done | medium | — |
 | [T-0125](T-0125-publish-workflow.md) | task | Release workflow publishes | done | high | T-0121 |
 | [T-0126](T-0126-publisher-and-tokens.md) | chore | Decisions, publisher and tokens | done | high | — |
-| [T-0127](T-0127-release-1-0-0.md) | review | Check 1.0.0 and release it | doing | high | T-0119, T-0120, T-0121, T-0122, T-0123, T-0124, T-0125, T-0126 |
+| [T-0127](T-0127-release-1-0-0.md) | review | Check 1.0.0 and release it | done | high | T-0119, T-0120, T-0121, T-0122, T-0123, T-0124, T-0125, T-0126 |
 
 ## Phase 99 — Maintenance
 

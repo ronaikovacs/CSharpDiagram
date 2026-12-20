@@ -2,7 +2,7 @@
 
 What changed in each release of CSD (C# Diagram). Versions follow [Semantic Versioning](https://semver.org/).
 
-## 1.0.0 — unreleased
+## 1.0.0 — 2026-12-20
 
 - First release on the Visual Studio Marketplace, as `ronaikovacs.csd-vscode`. If you installed an earlier version from a VSIX file (`csd.csd-vscode`), uninstall it first: VS Code treats it as a different extension.
 

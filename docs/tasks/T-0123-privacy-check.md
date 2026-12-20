@@ -3,7 +3,7 @@ id: T-0123
 type: review
 phase: 18-public-release
 module: vscode
-status: review
+status: done
 priority: high
 depends-on: []
 ---

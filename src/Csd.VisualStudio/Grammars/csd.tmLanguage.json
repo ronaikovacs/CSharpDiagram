@@ -1,0 +1,6 @@
+{
+  "name": "CSD",
+  "scopeName": "source.csd",
+  "fileTypes": ["csd"],
+  "patterns": [{ "include": "source.cs" }]
+}

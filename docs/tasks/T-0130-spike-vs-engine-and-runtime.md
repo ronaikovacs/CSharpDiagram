@@ -28,15 +28,15 @@ Throwaway code on a `spike/` branch; it is not merged.
 
 ## Notes
 
-- Visual Studio 18.9 contains the .NET 10.0.11 runtime under `dotnet\net10.0\runtime`.
+- Visual Studio 18.9 contained the .NET 10.0.11 runtime (18.13: 10.0.16) under `dotnet\net10.0\runtime`.
 
 ## Result
 
-**Yes.** Measured inside Visual Studio 18.13 with the scripted run of T-0129.
+**Mostly yes** (the no-runtime path was not run). Measured inside Visual Studio 18.13 with the scripted run of T-0129.
 
-- **Runtimes:** the engine runs with an installed .NET 10 (10.0.16) and with Visual Studio's own copy (`<install>\dotnet\net10.0\runtime\dotnet.exe`, 10.0.16 after the update to 18.13). The Visual Studio runs used only Visual Studio's copy.
-- **No runtime:** a missing `dotnet.exe` fails at `Process.Start` with a `Win32Exception`, which the host turns into the download message (to build and unit test in phase 19).
+- **Runtimes:** the engine runs with an installed .NET 10 (10.0.16, started by hand outside Visual Studio) and with Visual Studio's own copy (`<install>\dotnet\net10.0\runtime\dotnet.exe`, 10.0.16 after the update to 18.13). The Visual Studio runs used only Visual Studio's copy.
+- **No runtime:** a missing `dotnet.exe` is expected to fail at `Process.Start` with a `Win32Exception`; not run. To build and unit test in T-0132.
 - **JSON-RPC:** `StreamJsonRpc` with `SystemTextJsonFormatter` and the contract options, `HeaderDelimitedMessageHandler` over stdio. Compiled against the version `Microsoft.VisualStudio.SDK` 17.14 brings (2.22); Visual Studio redirects to its own (2.26). Results are read as `JsonElement`, so models pass through as raw JSON.
-- **Error codes:** `invalidEdit` arrives as `RemoteInvocationException` with code -32012 and the engine's message.
-- **Lifetime:** the engine ends when Visual Studio closes, also when it is killed (stdin closes, the engine exits).
-- **Times:** engine start to `initialize` 0.5 s; editor opened to first model 2.4 s (cold WebView2 and engine); an edit to the new model 0.25 s.
+- **Error codes:** -32012 checked: `invalidEdit` arrives as `RemoteInvocationException` with code -32012 and the engine's message.
+- **Lifetime:** the scripted run checks that the engine process is gone after Visual Studio closes. Once Visual Studio froze and the script killed it; the engine was gone afterwards too.
+- **Times** (from the stopwatch per log line): engine start to `initialize` 0.5 s; editor opened to first model 2.4 s (cold WebView2 and engine); edit sent to new model about 0.25 s.

@@ -1,6 +1,6 @@
 # ADR 0011: Visual Studio host: in-process VSSDK editor with WebView2
 
-- **Status:** Accepted (confirmed by spikes T-0128 to T-0130, 2026-12-20)
+- **Status:** Accepted (spikes T-0128 to T-0130, 2026-12-20; keyboard and themes are checked by hand in phase 19)
 - **Date:** 2026-12-20
 
 ## Context
@@ -24,7 +24,7 @@ Option 1, in a new project `src/Csd.VisualStudio`.
 - **Canvas:** the same canvas, with a small entry file for WebView2 messaging and a mapping of Visual Studio theme colours to the variables the canvas uses (`--vscode-*`).
 - **Contract types:** the `Csd.Core.Contracts` sources are compiled into the host (T-0128). Models go to the canvas as the engine's raw JSON, because .NET Framework writes doubles with other last digits.
 - **Libraries:** `StreamJsonRpc`, `System.Text.Json` and WebView2 come from Visual Studio; none of them is in the VSIX (T-0128, T-0130).
-- **Code view colouring:** a small classifier of our own (D-209); Visual Studio's TextMate support does not colour our buffer (T-0129).
+- **Code view colouring:** open; the TextMate grammar did not colour our buffer in the spike (T-0129).
 - **Own solution:** `Csd.VisualStudio.slnx`, built on Windows only, so `Csd.slnx` keeps building on Linux.
 
 ## Consequences

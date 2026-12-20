@@ -6,7 +6,7 @@ One file per task or bug: `T-NNNN-short-title.md` (task, spike, chore, review) o
 id: T-0001            # unique, consecutive
 type: task            # task | spike | chore | review | bug
 phase: 01-planning    # phase doc name in ../plan/
-module: none          # contracts | model | diagram | editing | engine-host | canvas | vscode | conversion | export | none
+module: none          # contracts | model | diagram | editing | engine-host | canvas | vscode | visualstudio | conversion | export | none
 status: todo          # todo | doing | review | done
 priority: high        # high | medium | low
 depends-on: []        # ids
@@ -219,6 +219,14 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0125](T-0125-publish-workflow.md) | task | Release workflow publishes | done | high | T-0121 |
 | [T-0126](T-0126-publisher-and-tokens.md) | chore | Decisions, publisher and tokens | done | high | — |
 | [T-0127](T-0127-release-1-0-0.md) | review | Check 1.0.0 and release it | done | high | T-0119, T-0120, T-0121, T-0122, T-0123, T-0124, T-0125, T-0126 |
+
+## Phase 19 — Visual Studio: the diagram editor
+
+| Task | Type | Title | Status | Priority | Depends on |
+|---|---|---|---|---|---|
+| [T-0128](T-0128-spike-vs-project-and-build.md) | spike | Visual Studio project, contract types and CI build | todo | high | — |
+| [T-0129](T-0129-spike-vs-diagram-editor.md) | spike | The canvas in a Visual Studio editor window | todo | high | T-0128 |
+| [T-0130](T-0130-spike-vs-engine-and-runtime.md) | spike | Find .NET 10 and run the engine from Visual Studio | todo | high | T-0128 |
 
 ## Phase 99 — Maintenance
 

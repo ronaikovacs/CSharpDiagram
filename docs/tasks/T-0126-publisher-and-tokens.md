@@ -21,10 +21,12 @@ The user decides the licence, repository visibility, publisher id and Open VSX; 
 
 ## Notes
 
-Steps for the user (after the decisions):
+Steps for the user (rewritten 2026-12-20; no Marketplace token: global Azure DevOps tokens are retired on 2027-01-27):
 
-1. Marketplace: create the publisher at https://marketplace.visualstudio.com/manage (Microsoft account); create an Azure DevOps personal access token with scope *Marketplace → Manage*, all accessible organizations; add it as repository secret `VSCE_PAT`.
-2. Open VSX (if wanted): sign in at https://open-vsx.org with GitHub, sign the publisher agreement, create a token, add it as `OVSX_PAT`; create the namespace once (`npx ovsx create-namespace <publisher> -p <token>`).
-3. Tell Claude the publisher id and licence; Claude updates `publisher`, `license`, `LICENSE`, and the release flags (`--skip-license` goes).
+1. Marketplace: create the publisher at https://marketplace.visualstudio.com/manage. Open it, *Trusted Publishing* → *Create*: repository owner `ronaikovacs`, repository `CSharpDiagram`, workflow `release.yml`, environment empty.
+2. Open VSX (if wanted): Eclipse account with the GitHub username filled in (https://accounts.eclipse.org/user/register); log in at https://open-vsx.org with GitHub, link Eclipse, agree to the Publisher Agreement; generate a token; create the namespace (`npx ovsx create-namespace <publisher>`, token in `OVSX_PAT`); store the token as the repository secret `OVSX_PAT`. Trusted publishing works there only from the second version on.
+3. Tell Claude the publisher id; Claude updates `publisher`.
+
 - 2026-12-15: licence MIT (`LICENSE` in the root and `packages/vscode`, `license` field; packaging no longer passes `--skip-license`); repository to be made public.
 - 2026-12-15: repository made public (the user accepted that early commits show their personal email). README image and wiki links return 200. New commits here use the GitHub noreply address (local git config).
+- 2026-12-20: the release workflow publishes to the Marketplace with `vsce publish --oidc`; `VSCE_PAT` is not used. Each registry has its own job, so a failed one can be re-run alone.

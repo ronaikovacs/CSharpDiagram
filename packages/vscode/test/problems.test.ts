@@ -2,7 +2,7 @@ import type { Diagnostic, RenderParams, RenderResult } from "@csd/contract";
 import { describe, expect, it, vi } from "vitest";
 import { EngineClient } from "../src/engineClient";
 import { ProblemSeverity, ProblemsScheduler, problemSeverity, type ProblemPorts } from "../src/problems";
-import { engineDll, ensureEngine, fixtureText } from "./engine";
+import { engineDll, fixtureText } from "./engine";
 
 const diagnostic = (message: string): Diagnostic => ({
   range: { start: { line: 1, character: 2 }, end: { line: 1, character: 5 } },
@@ -99,7 +99,6 @@ describe("ProblemsScheduler", () => {
   });
 
   it("with the real engine: a syntax error has a range, fixing it clears it", async () => {
-    ensureEngine();
     const engine = new EngineClient({ dotnet: () => Promise.resolve("dotnet"), engineDll, log: () => undefined });
     try {
       const { scheduler, problems } = setup((p) => engine.render(p));

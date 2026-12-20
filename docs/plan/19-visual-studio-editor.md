@@ -51,7 +51,6 @@ Open and edit a `.csd` as a diagram in Visual Studio 2026, as well as in VS Code
 | [T-0128](../tasks/T-0128-spike-vs-project-and-build.md) | Spike: project, contract types on .NET Framework, build in CI | — |
 | [T-0129](../tasks/T-0129-spike-vs-diagram-editor.md) | Spike: canvas in an editor window on a shared text buffer | T-0128 |
 | [T-0130](../tasks/T-0130-spike-vs-engine-and-runtime.md) | Spike: find .NET 10, start the engine, render | T-0128 |
-
 | [T-0131](../tasks/T-0131-vs-project.md) | Project, packaging and Windows CI | — |
 | [T-0132](../tasks/T-0132-vs-engine-client.md) | Engine client, .NET lookup and the CSD output pane | T-0131 |
 | [T-0133](../tasks/T-0133-vs-diagram-session.md) | DiagramSession in C# | T-0131 |

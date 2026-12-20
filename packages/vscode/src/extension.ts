@@ -23,7 +23,14 @@ export interface CsdTestApi {
 
 export function activate(context: vscode.ExtensionContext): CsdTestApi | undefined {
   const output = vscode.window.createOutputChannel("CSD");
-  const log = (line: string) => output.appendLine(line);
+  const testMode = context.extensionMode === vscode.ExtensionMode.Test;
+  const log = (line: string) => {
+    output.appendLine(line);
+    if (testMode) {
+      // The test runner prints the console, not output channels.
+      console.log(`[CSD ${new Date().toISOString()}] ${line}`);
+    }
+  };
   const runtime = new RuntimeLocator(context.extension.id, {
     execute: (command, ...args) => vscode.commands.executeCommand(command, ...args),
     withProgress: (title, task) => vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title }, task),
@@ -67,7 +74,6 @@ export function activate(context: vscode.ExtensionContext): CsdTestApi | undefin
     edit: (params: EditParams) => offerRestart(client.edit(params)),
   };
 
-  const testMode = context.extensionMode === vscode.ExtensionMode.Test;
   provider = new DiagramEditorProvider(context.extensionUri, sessionEngine, log, testMode);
   diagnostics = new DiagnosticsPublisher(sessionEngine, log);
   runtime.onRetry(renderAll);

@@ -94,6 +94,15 @@ export const cases: [string, () => Promise<void>][] = [
           input instanceof vscode.TabInputCustom && input.viewType === VIEW_TYPE
         );
       }, "the diagram tab");
+      // Closing the first webview while VS Code starts can leave the next one blank on Windows (T-0127, D-208).
+      const testApi = await api();
+      await until(
+        () =>
+          testApi
+            .sessions(file("AbstractFactory.csd"))
+            .some((s) => s.model !== undefined),
+        "the first diagram's model",
+      );
     },
   ],
   [

@@ -4,24 +4,24 @@
 
 You need **VS Code 1.100 or later** on Windows, macOS or Linux. Everything else is set up for you.
 
-## 1. Download the extension
-
-Open the [Releases page](https://github.com/ronaikovacs/CSharpDiagram/releases) and download `csd-vscode-<version>.vsix` from the newest release.
-
-## 2. Install it
+## 1. Install the extension
 
 Pick one:
 
-- **In VS Code:** open the Extensions view (`Ctrl+Shift+X`), click **⋯** at the top, choose **Install from VSIX…** and select the file.
+- **In VS Code:** open the Extensions view (`Ctrl+Shift+X`), search for **C# Diagram (CSD)** and click **Install**.
 - **From a terminal:**
 
   ```powershell
-  code --install-extension csd-vscode-0.3.0.vsix
+  code --install-extension ronaikovacs.csd-vscode
   ```
+
+- **From a file** (no Marketplace access): download `csd-vscode-<version>.vsix` from the [Releases page](https://github.com/ronaikovacs/CSharpDiagram/releases), then Extensions view → **⋯** → **Install from VSIX…**.
+
+Did you install a version before 1.0.0 from a file? Uninstall it first: it counts as a different extension (`csd.csd-vscode`).
 
 VS Code also installs Microsoft's **.NET Install Tool** extension, which CSD needs.
 
-## 3. Open a diagram
+## 2. Open a diagram
 
 Open any `.csd` file, for example `examples/UmlDiagrams/UmlDiagrams.csd` from this repository.
 
@@ -31,7 +31,7 @@ When the boxes appear, you are done. Next: [Getting Started](../getting-started/
 
 ## Updating
 
-Install the newer `.vsix` the same way. It replaces the old version. Reload VS Code when it asks.
+VS Code updates extensions from the Marketplace by itself. If you installed from a file, install the newer `.vsix` the same way.
 
 ## Uninstalling
 

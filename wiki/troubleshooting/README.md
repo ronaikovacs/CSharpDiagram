@@ -9,6 +9,7 @@
 | The `.csd` opens as text | Right-click the tab → **Reopen Editor With…** → **CSD Diagram**. |
 | ".NET could not be installed" | Check the internet connection and click **Retry**, or install the [.NET 10 runtime](https://dotnet.microsoft.com/download/dotnet/10.0) yourself. |
 | The diagram is grey and doesn't react | The text has a syntax error. Open the **Problems** panel (`Ctrl+Shift+M`), fix the line, and the diagram comes back. |
+| The diagram stays empty when you open it | Close the tab and open the file again. |
 | The diagram stops updating | Command Palette → **CSD: Restart Engine**. |
 | A box or line is missing | It may be hidden: right-click the background (or the box) → **Show …**. For lines, see [How Relationships Are Drawn](../relationships/README.md#faq). |
 | Edits are slow in a very large file | A known limit for files with hundreds of members; it is being worked on. Splitting the diagram into several `.csd` files helps. |

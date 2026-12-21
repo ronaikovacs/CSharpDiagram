@@ -22,6 +22,37 @@ public static class UndoCommands
     public const uint UndoId = 43;
     public const uint RedoId = 29;
 
+    /// <summary>VSConstants.VSStd97CmdID.SaveProjectItem: File.Save of the active document.</summary>
+    public const uint SaveId = 331;
+
+    /// <summary>
+    /// The key message of the Visual Studio host page (<c>{"type":"csd.vs.key","key":"undo"|"redo"|"save"}</c>, not part of the canvas contract)
+    /// as a standard command id; <c>null</c> for any other message.
+    /// </summary>
+    public static uint? KeyCommand(string json)
+    {
+        if (!json.StartsWith("{\"type\":\"csd.vs.key\"", StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(json);
+            return doc.RootElement.TryGetProperty("key", out var key) ? key.GetString() switch
+            {
+                "undo" => UndoId,
+                "redo" => RedoId,
+                "save" => SaveId,
+                _ => null,
+            } : null;
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>Whether the command is ours and enabled; <c>null</c> when it is not ours.</summary>
     public static bool? Query(uint id, IUndoTarget target) => id switch
     {

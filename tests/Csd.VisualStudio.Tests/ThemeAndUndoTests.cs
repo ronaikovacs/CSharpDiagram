@@ -50,6 +50,24 @@ public sealed class ThemeAndUndoTests
         Assert.Equal(["undo", "redo"], history.Calls);
     }
 
+    [Theory]
+    [InlineData("{\"type\":\"csd.vs.key\",\"key\":\"undo\"}", UndoCommands.UndoId)]
+    [InlineData("{\"type\":\"csd.vs.key\",\"key\":\"redo\"}", UndoCommands.RedoId)]
+    [InlineData("{\"type\":\"csd.vs.key\",\"key\":\"save\"}", UndoCommands.SaveId)]
+    public void Host_key_messages_become_commands(string json, uint id)
+    {
+        Assert.Equal(id, UndoCommands.KeyCommand(json));
+    }
+
+    [Theory]
+    [InlineData("{\"type\":\"select\",\"ids\":[]}")]
+    [InlineData("{\"type\":\"csd.vs.key\",\"key\":\"delete\"}")]
+    [InlineData("{\"type\":\"csd.vs.key\",")]
+    public void Other_messages_are_not_commands(string json)
+    {
+        Assert.Null(UndoCommands.KeyCommand(json));
+    }
+
     private sealed class FakeHistory : IUndoTarget
     {
         public bool CanUndo { get; set; }

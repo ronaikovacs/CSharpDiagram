@@ -40,6 +40,7 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
     private bool firstModelLogged;
     private bool disposed;
     private ErrorList? errors;
+    private IUndoTarget? undo;
 
     public DiagramPane(CsdPackage package, IVsTextLines lines, string path)
         : base(null)
@@ -216,7 +217,7 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
         buffer = mef.GetService<IVsEditorAdaptersFactoryService>().GetDocumentBuffer(lines) ?? throw new InvalidOperationException("The document has no text buffer.");
         // Without an undo manager the diagram's edits would not be recorded (T-0129).
         var history = mef.GetService<ITextBufferUndoManagerProvider>().GetTextBufferUndoManager(buffer).TextBufferUndoHistory;
-        AddUndoCommands(new HistoryTarget(history));
+        undo = new HistoryTarget(history);
         // The code view's colouring hangs on the csd content type (P-1); a buffer made by our factory starts as plain text.
         if (!buffer.ContentType.IsOfType(CsdContentType.Name) && mef.GetService<Microsoft.VisualStudio.Utilities.IContentTypeRegistryService>().GetContentType(CsdContentType.Name) is { } csd)
         {
@@ -238,6 +239,11 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
         if (disposed)
         {
             return;
+        }
+
+        if (undo is not null)
+        {
+            AddUndoCommands(undo);
         }
 
         var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CSD", "WebView2");
@@ -262,6 +268,12 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
             }
 
             var json = e.WebMessageAsJson;
+            if (UndoCommands.KeyCommand(json) is { } command)
+            {
+                Run(() => KeyAsync(command));
+                return;
+            }
+
             Run(() => ReceiveAsync(json));
         };
         core.NavigationCompleted += (_, _) => Run(ApplyThemeColorsAsync);
@@ -314,7 +326,8 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
 
         static CssColor Fixed(string variable, uint rgb, byte alpha = 255) => new(variable, (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, alpha);
 
-        var dark = kind != ThemeKind.Light;
+        // Light high contrast themes get the light values.
+        var dark = VSColorTheme.GetThemedColor(EnvironmentColors.ToolWindowBackgroundColorKey).GetBrightness() < 0.5;
         var contrast = kind == ThemeKind.HighContrast;
         return
         [
@@ -346,7 +359,7 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
             Fixed("--vscode-editorWarning-border", dark ? 0xcca700u : 0xbf8803u),
             Fixed("--vscode-inputValidation-errorBackground", dark ? 0x5a1d1du : 0xf2dedeu),
             Fixed("--vscode-inputValidation-errorForeground", dark ? 0xccccccu : 0x616161u),
-            Fixed("--vscode-inputValidation-errorBorder", dark ? 0xbe1100u : 0xbe1100u),
+            Fixed("--vscode-inputValidation-errorBorder", 0xbe1100u),
         ];
     }
 
@@ -368,6 +381,22 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
             var command = new OleMenuCommand((_, _) => UndoCommands.Execute(id, target), new System.ComponentModel.Design.CommandID(VSConstants.GUID_VSStandardCommandSet97, (int)id));
             command.BeforeQueryStatus += (_, _) => command.Enabled = UndoCommands.Query(id, target) == true;
             commands.AddCommand(command);
+        }
+    }
+
+    /// <summary>Ctrl+Z / Ctrl+Y / Ctrl+S forwarded by the host page while the canvas has the focus (T-0135).</summary>
+    private async Task KeyAsync(uint command)
+    {
+        await package.JoinableTaskFactory.SwitchToMainThreadAsync();
+        if (command == UndoCommands.SaveId)
+        {
+            var group = VSConstants.GUID_VSStandardCommandSet97;
+            object arg = null!;
+            (GetService(typeof(SVsUIShell)) as IVsUIShell)?.PostExecCommand(ref group, command, 0, ref arg);
+        }
+        else if (undo is not null)
+        {
+            UndoCommands.Execute(command, undo);
         }
     }
 

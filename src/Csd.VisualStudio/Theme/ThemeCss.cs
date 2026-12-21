@@ -26,7 +26,7 @@ public static class ThemeCss
 
     /// <summary>
     /// The script; only known variable names and numbers go into it, so nothing from outside can be injected.
-    /// A transparent colour clears the variable, so the canvas's own fallback applies.
+    /// Any transparent colour (also one Visual Studio returns) clears the variable, so the canvas's own fallback applies.
     /// </summary>
     public static string Script(IEnumerable<CssColor> colors)
     {

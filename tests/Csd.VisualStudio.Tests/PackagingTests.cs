@@ -43,6 +43,8 @@ public sealed class PackagingTests
         var shipped = vsix.Entries.Where(e => !e.FullName.StartsWith("engine", StringComparison.Ordinal)).Select(e => e.FullName).ToList();
 
         Assert.DoesNotContain(shipped, e => e.EndsWith("StreamJsonRpc.dll", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(shipped, e => e.IndexOf("Microsoft.CodeAnalysis", StringComparison.OrdinalIgnoreCase) >= 0);
+        Assert.DoesNotContain(shipped, e => e.EndsWith("System.Collections.Immutable.dll", StringComparison.OrdinalIgnoreCase) || e.EndsWith("System.Reflection.Metadata.dll", StringComparison.OrdinalIgnoreCase));
         Assert.DoesNotContain(shipped, e => e.EndsWith("System.Text.Json.dll", StringComparison.OrdinalIgnoreCase));
         Assert.DoesNotContain(shipped, e => e.IndexOf("WebView2", StringComparison.OrdinalIgnoreCase) >= 0);
         Assert.DoesNotContain(shipped, e => e.StartsWith("runtimes", StringComparison.OrdinalIgnoreCase));

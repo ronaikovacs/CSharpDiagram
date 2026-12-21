@@ -19,10 +19,11 @@
     <!-- The session has no Visual Studio types, so its sources are tested here directly (T-0133). -->
     <Compile Include="..\..\src\Csd.VisualStudio\Session\*.cs" Link="Session\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\Csd.VisualStudio\Engine\*.cs" Link="Engine\%(Filename)%(Extension)" />
-    <Compile Include="..\..\src\Csd.VisualStudio\Code\CsdTokenizer.cs" Link="Code\CsdTokenizer.cs" />
+    <Compile Include="..\..\src\Csd.VisualStudio\Code\RoslynColouring.cs" Link="Code\RoslynColouring.cs" />
     <Compile Include="..\..\src\Csd.VisualStudio\Settings\CsdSettings.cs" Link="Settings\CsdSettings.cs" />
     <Compile Include="..\..\src\Csd.VisualStudio\Theme\ThemeCss.cs" Link="Theme\ThemeCss.cs" />
     <PackageReference Include="StreamJsonRpc" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <!-- Build order only: the packaging tests read the VSIX. -->
     <ProjectReference Include="..\..\src\Csd.VisualStudio\Csd.VisualStudio.csproj" ReferenceOutputAssembly="false" />
     <Using Include="System" />

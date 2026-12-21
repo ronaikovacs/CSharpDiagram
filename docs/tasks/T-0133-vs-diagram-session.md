@@ -3,7 +3,7 @@ id: T-0133
 type: task
 phase: 19-visual-studio-editor
 module: visualstudio
-status: todo
+status: review
 priority: high
 depends-on: [T-0131]
 ---
@@ -16,5 +16,12 @@ The Mediator between one canvas and the engine for one document (diagram-contrac
 
 ## Acceptance criteria
 
-- [ ] The cases of `diagramSession.test.ts` pass in C#: debounce, stale results dropped, rejected and stale edits, empty edits resend, renamed and added ids, theme before the first model.
-- [ ] Models are passed to the canvas as the engine's raw JSON.
+- [x] The cases of `diagramSession.test.ts` pass in C#: debounce, stale results dropped, rejected and stale edits, empty edits resend, renamed and added ids, theme before the first model.
+- [x] Models are passed to the canvas as the engine's raw JSON.
+
+## Result
+
+- `src/Csd.VisualStudio/Session/`: `DiagramSession` and its ports `ISessionDocument`, `ISessionEngine`, `ISessionHost`, plus `EngineCallException` for engine error codes. No Visual Studio types, so the test project compiles the sources directly.
+- The engine's render result stays a `JsonElement`; the `model` message is written from its raw text, so numbers reach the canvas exactly as the engine wrote them (test `Model_numbers_pass_through_unchanged`).
+- `DiagramSessionTests`: all cases of `diagramSession.test.ts`, plus raw-number pass-through and logging of non-engine edit failures (23 tests).
+- The debounced render runs through `ISessionHost.Run`, so the editor can start it on the JoinableTaskFactory (T-0134).

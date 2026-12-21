@@ -238,6 +238,20 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0139](T-0139-spike-roslyn-colouring.md) | spike | Code view colouring with Roslyn (ADR 0014) | done | medium | T-0136 |
 | [T-0140](T-0140-vs-roslyn-colouring.md) | task | Code view colouring with Roslyn | done | medium | T-0139 |
 
+## Phase 20 — Visual Studio: commands and public release ([plan](../plan/20-visual-studio-commands-and-release.md))
+
+| Id | Type | Title | Status | Priority | Depends on |
+|---|---|---|---|---|---|
+| [T-0141](T-0141-vs-command-table.md) | task | Command table, engine calls, Restart Engine | todo | high | — |
+| [T-0142](T-0142-vs-conversion-commands.md) | task | Create .csd, Add to Diagram, Update from Code, Add Referenced Type | todo | high | T-0141 |
+| [T-0143](T-0143-vs-skeleton.md) | task | Generate C# Skeleton | todo | medium | T-0142 |
+| [T-0144](T-0144-vs-diagram-commands.md) | task | Export as SVG / Mermaid, Arrange All, Reveal in Diagram | todo | high | T-0141 |
+| [T-0145](T-0145-vs-marketplace-page.md) | task | Marketplace page and publish manifest | todo | medium | T-0144 |
+| [T-0146](T-0146-vs-wiki.md) | task | Wiki: Visual Studio | todo | low | T-0144 |
+| [T-0147](T-0147-release-both.md) | task | Release workflow for both extensions | todo | high | T-0145 |
+| [T-0148](T-0148-vs-phase-20-check.md) | task | Check the release VSIX (user) | todo | high | T-0142, T-0143, T-0144, T-0145, T-0147 |
+| [T-0149](T-0149-release-1-1-0.md) | task | Release 1.1.0 | todo | high | T-0148 |
+
 ## Phase 99 — Maintenance
 
 | Id | Type | Title | Status | Priority | Depends on |

@@ -31,7 +31,7 @@ internal sealed class BufferDiagnostics
             }
 
             // An empty range (a missing ')' at a point) still gets one character to underline.
-            var span = end > start ? Span.FromBounds(start, end) : new Span(Math.Min(start, Math.Max(0, snapshot.Length - 1)), snapshot.Length == 0 ? 0 : 1);
+            var span = end > start ? Span.FromBounds(start, end) : PointSpan(snapshot, start);
             var severity = d.TryGetProperty("severity", out var s) ? s.GetString() : null;
             var type = severity == "error" ? PredefinedErrorTypeNames.SyntaxError : severity == "warning" ? PredefinedErrorTypeNames.Warning : PredefinedErrorTypeNames.Suggestion;
             var message = d.TryGetProperty("message", out var m) ? m.GetString() ?? "" : "";
@@ -41,6 +41,22 @@ internal sealed class BufferDiagnostics
 
         items = next;
         Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>One visible character for an empty range: the one before a line break or the end, so a missing ')' at a line end shows.</summary>
+    private static Span PointSpan(ITextSnapshot snapshot, int at)
+    {
+        if (snapshot.Length == 0)
+        {
+            return new Span(0, 0);
+        }
+
+        if (at >= snapshot.Length || snapshot[at] is '\r' or '\n')
+        {
+            at = Math.Max(0, Math.Min(at, snapshot.Length) - 1);
+        }
+
+        return new Span(at, 1);
     }
 
     public void Clear()
@@ -73,7 +89,8 @@ internal sealed class ErrorTaggerProvider : IViewTaggerProvider
 }
 
 /// <summary>Squiggles under the engine's diagnostics in the code view.</summary>
-internal sealed class ErrorTagger : ITagger<IErrorTag>
+/// <remarks>The editor disposes a tagger with its view, which unsubscribes it from the buffer's diagnostics.</remarks>
+internal sealed class ErrorTagger : ITagger<IErrorTag>, IDisposable
 {
     private readonly ITextBuffer buffer;
     private readonly BufferDiagnostics diagnostics;
@@ -82,11 +99,15 @@ internal sealed class ErrorTagger : ITagger<IErrorTag>
     {
         this.buffer = buffer;
         diagnostics = BufferDiagnostics.For(buffer);
-        diagnostics.Changed += (_, _) =>
-        {
-            var snapshot = buffer.CurrentSnapshot;
-            TagsChanged?.Invoke(this, new SnapshotSpanEventArgs(new SnapshotSpan(snapshot, 0, snapshot.Length)));
-        };
+        diagnostics.Changed += OnChanged;
+    }
+
+    public void Dispose() => diagnostics.Changed -= OnChanged;
+
+    private void OnChanged(object? sender, EventArgs e)
+    {
+        var snapshot = buffer.CurrentSnapshot;
+        TagsChanged?.Invoke(this, new SnapshotSpanEventArgs(new SnapshotSpan(snapshot, 0, snapshot.Length)));
     }
 
     public event EventHandler<SnapshotSpanEventArgs>? TagsChanged;

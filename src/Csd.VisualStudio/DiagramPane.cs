@@ -242,8 +242,6 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
         session.Theme(CurrentTheme());
         buffer.Changed += OnBufferChanged;
         VSColorTheme.ThemeChanged += OnThemeChanged;
-        // Windows high contrast does not raise Visual Studio's theme event (T-0138).
-        Microsoft.Win32.SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
 
         if (disposed)
         {
@@ -254,6 +252,9 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
         {
             AddUndoCommands(undo);
         }
+
+        // Windows high contrast does not raise Visual Studio's theme event (T-0138). After the disposed check, so Dispose always removes it.
+        Microsoft.Win32.SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
 
         var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CSD", "WebView2");
         await view.EnsureCoreWebView2Async(await CoreWebView2Environment.CreateAsync(null, data));
@@ -306,7 +307,7 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
 
     private void OnUserPreferenceChanged(object sender, Microsoft.Win32.UserPreferenceChangedEventArgs e)
     {
-        if (e.Category is Microsoft.Win32.UserPreferenceCategory.Accessibility or Microsoft.Win32.UserPreferenceCategory.Color or Microsoft.Win32.UserPreferenceCategory.General)
+        if (e.Category is Microsoft.Win32.UserPreferenceCategory.Accessibility or Microsoft.Win32.UserPreferenceCategory.Color)
         {
             Run(() =>
             {
@@ -384,8 +385,27 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
         ];
     }
 
+    /// <summary>Asks Windows directly: WPF's cached SystemParameters.HighContrast may still be old when the change event arrives.</summary>
+    private static bool HighContrastOn()
+    {
+        var info = new HighContrastInfo { Size = (uint)System.Runtime.InteropServices.Marshal.SizeOf<HighContrastInfo>() };
+        return SystemParametersInfo(0x0042 /* SPI_GETHIGHCONTRAST */, info.Size, ref info, 0) && (info.Flags & 1 /* HCF_HIGHCONTRASTON */) != 0;
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true)]
+    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+    private static extern bool SystemParametersInfo(uint action, uint param, ref HighContrastInfo info, uint winIni);
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct HighContrastInfo
+    {
+        public uint Size;
+        public uint Flags;
+        public IntPtr DefaultScheme;
+    }
+
     private static ThemeKind CurrentTheme() =>
-        System.Windows.SystemParameters.HighContrast ? ThemeKind.HighContrast
+        HighContrastOn() ? ThemeKind.HighContrast
         : VSColorTheme.GetThemedColor(EnvironmentColors.ToolWindowBackgroundColorKey).GetBrightness() < 0.5 ? ThemeKind.Dark : ThemeKind.Light;
 
     /// <summary>Edit.Undo / Edit.Redo (Ctrl+Z / Ctrl+Y) while the diagram is active undo the text, as in VS Code (T-0135).</summary>

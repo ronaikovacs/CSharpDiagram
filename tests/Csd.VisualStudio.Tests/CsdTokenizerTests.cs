@@ -24,6 +24,9 @@ public sealed class CsdTokenizerTests
     [InlineData("Shape[] all; Shape? one;", "Type:Shape Type:Shape")]
     [InlineData("void Draw(Canvas canvas, int size) => canvas.Paint(size);", "Keyword:void Type:Canvas Keyword:int")]
     [InlineData("x = typeof(Shape); y = nameof(Circle);", "Keyword:typeof Type:Shape Keyword:nameof Type:Circle")]
+    [InlineData("var c = a < b ? x : y; if (n << 2 <= m) { }", "Keyword:var Keyword:if Number:2")]
+    [InlineData("int Size { get; } = flag ? 1 : 2;", "Keyword:int Keyword:get Number:1 Number:2")]
+    [InlineData("x = List<", "")]
     [InlineData("[Draw<Shape>(Kind.Arrow)] class A { }", "Attribute:Draw Type:Shape Keyword:class Type:A")]
     public void Colours(string text, string expected)
     {

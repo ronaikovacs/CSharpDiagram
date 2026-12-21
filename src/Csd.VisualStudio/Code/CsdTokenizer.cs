@@ -43,6 +43,7 @@ public static class CsdTokenizer
         var parenDepth = 0;
         var angleDepth = 0;
         var baseList = false;
+        var declaring = false;
         string? lastWord = null;
         while (i < text.Length)
         {
@@ -107,17 +108,19 @@ public static class CsdTokenizer
                 {
                     tokens.Add(new(start, i - start, CsdTokenKind.Keyword));
                 }
-                else if (previous != '.' && IsTypeName(text, i, lastWord, angleDepth > 0 || (baseList && parenDepth == 0) || NextSignificant(text, i) == '<'))
+                else if (previous != '.' && IsTypeName(text, i, lastWord, angleDepth > 0 || (baseList && parenDepth == 0) || (Peek(text, i) == '<' && IsIdentifierStart(Peek(text, i + 1)))))
                 {
                     tokens.Add(new(start, i - start, CsdTokenKind.Type));
                 }
 
-                if (NextSignificant(text, i) == '<' && previous != '.' || (angleDepth > 0 && NextSignificant(text, i) == '<'))
+                // Generics only as Name<X (no space, no '<<' or '<='), so 'a < b' and 'a << 2' stay operators.
+                if (Peek(text, i) == '<' && IsIdentifierStart(Peek(text, i + 1)) && (previous != '.' || angleDepth > 0))
                 {
                     angleDepth++;
-                    i = text.IndexOf('<', i) + 1;
+                    i++;
                 }
 
+                declaring |= word is "class" or "interface" or "struct" or "record" or "enum";
                 lastWord = word;
             }
             else
@@ -141,10 +144,12 @@ public static class CsdTokenizer
 
                 parenDepth = c == '(' ? parenDepth + 1 : c == ')' ? Math.Max(0, parenDepth - 1) : parenDepth;
                 angleDepth = c == '>' && angleDepth > 0 ? angleDepth - 1 : c is ';' or '{' or '(' or ')' or '=' ? 0 : angleDepth;
-                baseList = c == ':' && parenDepth == 0 && attributeDepth < 0 ? lastWord is not null && !Keywords.Contains(lastWord) : c is '{' or ';' ? false : baseList;
+                // A base list only follows a type declaration, so a ternary ?: never starts one.
+                baseList = c == ':' && declaring && parenDepth == 0 && attributeDepth < 0 ? true : c is '{' or ';' ? false : baseList;
                 if (c is '{' or '}' or ';')
                 {
                     lastWord = null;
+                    declaring = false;
                 }
 
                 i++;

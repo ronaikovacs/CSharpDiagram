@@ -15,6 +15,19 @@ public sealed class ThemeAndUndoTests
             script);
     }
 
+    [Theory]
+    [InlineData(true, 0x1f, 0xd4, "HighContrast")]
+    [InlineData(false, 0x00, 0xff, "HighContrast")]
+    [InlineData(false, 0xff, 0x00, "HighContrast")]
+    [InlineData(false, 0x1f, 0xcc, "Dark")]
+    [InlineData(false, 0xf5, 0x1e, "Light")]
+    [InlineData(false, 0xfe, 0x40, "Light")]
+    public void The_theme_kind_follows_Windows_and_extreme_Visual_Studio_themes(bool windows, int background, int text, string expected)
+    {
+        var kind = ThemeCss.Kind(windows, ((byte)background, (byte)background, (byte)background), ((byte)text, (byte)text, (byte)text));
+        Assert.Equal(expected, kind.ToString());
+    }
+
     [Fact]
     public void Unknown_variables_are_refused()
     {

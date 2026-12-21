@@ -1,0 +1,43 @@
+using Csd.VisualStudio.Code;
+
+namespace Csd.VisualStudio.Tests;
+
+/// <summary>The colouring lexer of the code view (T-0136).</summary>
+public sealed class CsdTokenizerTests
+{
+    [Theory]
+    [InlineData("public sealed class A { }", "Keyword:public Keyword:sealed Keyword:class")]
+    [InlineData("int x = 42; // the answer", "Keyword:int Number:42 Comment:// the answer")]
+    [InlineData("/* a\nb */ void", "Comment:/* a\nb */ Keyword:void")]
+    [InlineData("string s = \"a \\\" b\";", "Keyword:string String:\"a \\\" b\"")]
+    [InlineData("var p = @\"C:\\x \"\"q\"\"\";", "Keyword:var String:@\"C:\\x \"\"q\"\"\"")]
+    [InlineData("var r = \"\"\"\nraw \" text\n\"\"\";", "Keyword:var String:\"\"\"\nraw \" text\n\"\"\"")]
+    [InlineData("var i = $\"{a} b\";", "Keyword:var String:$\"{a} b\"")]
+    [InlineData("char c = '\\'';", "Keyword:char String:'\\''")]
+    [InlineData("[Layout(1, 2), Note(\"x\")] class", "Attribute:Layout Number:1 Number:2 Attribute:Note String:\"x\" Keyword:class")]
+    [InlineData("int[] a = b[0];", "Keyword:int Number:0")]
+    [InlineData("double d = 1.5e3; int x2 = 3;", "Keyword:double Number:1.5e3 Keyword:int Number:3")]
+    [InlineData("@class Classy", "")]
+    public void Colours(string text, string expected)
+    {
+        var tokens = CsdTokenizer.Tokenize(text).Select(t => $"{t.Kind}:{text.Substring(t.Start, t.Length)}");
+        Assert.Equal(expected, string.Join(" ", tokens));
+    }
+
+    [Fact]
+    public void Unclosed_strings_and_comments_end_at_the_line_or_the_text()
+    {
+        Assert.Equal([new CsdToken(0, 3, CsdTokenKind.String), new CsdToken(4, 3, CsdTokenKind.Keyword)], CsdTokenizer.Tokenize("\"ab\nint"));
+        Assert.Equal([new CsdToken(0, 5, CsdTokenKind.Comment)], CsdTokenizer.Tokenize("/* ab"));
+    }
+
+    [Fact]
+    public void The_whole_example_is_coloured_without_failing()
+    {
+        var text = File.ReadAllText(Path.Combine(PackagingTests.RepoRootPath, "examples", "AbstractFactory", "AbstractFactory.csd"));
+        var tokens = CsdTokenizer.Tokenize(text);
+        Assert.Contains(tokens, t => t.Kind == CsdTokenKind.Keyword);
+        Assert.Contains(tokens, t => t.Kind == CsdTokenKind.Attribute);
+        Assert.All(tokens, t => Assert.True(t.Start >= 0 && t.Length > 0 && t.Start + t.Length <= text.Length));
+    }
+}

@@ -2,7 +2,7 @@
 
 # CSD in Visual Studio
 
-CSD also runs in **Visual Studio 2026**. The diagram, the `.csd` format and the engine are the same as in VS Code, so a team can mix both editors. This page covers installing it and what is different.
+CSD also runs in **Visual Studio 2026**, from version 1.1.0. The diagram, the `.csd` format and the engine are the same as in VS Code, so a team can mix both editors. This page covers installing it and what is different.
 
 ## Install
 
@@ -41,11 +41,11 @@ Inside the diagram everything is the same: the palette, the right-click menus, t
 
 ## What is different
 
-- **Projects.** A project in Solution Explorer stands for its folder. *Create .csd* on a project saves the new file in the project's folder. An SDK-style project picks the file up by itself; an older project gets it added.
-- **Where sources come from.** *Update from Code* and *Add Referenced Type…* read the C# files in the solution's folder (VS Code: the workspace folder). Unsaved changes in open files count.
+- **Projects.** A project in Solution Explorer stands for its folder. *Create .csd* on a project suggests the project's folder for the new file. An SDK-style project picks the file up by itself; an older project gets it added if it is inside the project's folder.
+- **Where sources come from.** *Update from Code* and *Add Referenced Type…* read the C# files in the solution's folder, or in the diagram's own folder if it is outside the solution (VS Code: the workspace folder). Unsaved changes in open files count.
 - **Messages** are message boxes, not notifications. Progress shows in the status bar.
 - **Choosing.** Where VS Code shows a quick pick (which diagram, which types, Mermaid file or clipboard), Visual Studio shows a small list.
-- **Code view.** Open a `.csd` as code with **Open as Code** (or **View Code**, `F7`). It is coloured as C# by Visual Studio's own C# compiler (Roslyn), so CSD's attributes and the types the diagram mentions are coloured like real code. This needs Visual Studio 18.13 or later; older versions show the code uncoloured.
+- **Code view.** Open a `.csd` as code with **Open as Code** (or **View Code** on the file in Solution Explorer). It is coloured as C# by Visual Studio's own C# compiler (Roslyn), so CSD's attributes and the types the diagram mentions are coloured like real code. This needs Visual Studio 18.13 or later; older versions show the code uncoloured.
 - **Errors** are underlined in the code view and listed in the Error List while the diagram is open. Double-click an entry to go to the line.
 - **Themes.** The diagram follows Visual Studio's light, dark and high contrast themes, and Windows' contrast themes.
 - **Undo.** `Ctrl+Z` and `Ctrl+Y` in the diagram undo and redo the text's own history, as in VS Code; `Ctrl+S` saves.

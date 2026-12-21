@@ -2,7 +2,7 @@
 
 **Draw UML class diagrams in VS Code or Visual Studio. Save them as plain C#.**
 
-A `.csd` file is a C# file with type declarations and a few layout attributes. VS Code opens it as a diagram you can drag around. Every change you make in the diagram is written back into the C# text, so the file stays readable, diffable and easy to review.
+A `.csd` file is a C# file with type declarations and a few layout attributes. VS Code and Visual Studio open it as a diagram you can drag around. Every change you make in the diagram is written back into the C# text, so the file stays readable, diffable and easy to review.
 
 ![A diagram made with CSD](../examples/UmlDiagrams/UmlDiagrams.svg)
 
@@ -10,7 +10,7 @@ A `.csd` file is a C# file with type declarations and a few layout attributes. V
 
 | I want to… | Read |
 |---|---|
-| install the extension | [Installation](installation/README.md) (VS Code), [CSD in Visual Studio](visual-studio/README.md) |
+| install the extension | [Installation](installation/README.md) (VS Code) |
 | make my first diagram in 10 minutes | [Getting Started](getting-started/README.md) |
 | find out how to do something in the diagram | [Working with Diagrams](editor/README.md) |
 | look up a mouse or keyboard action | [Mouse and Keyboard](shortcuts/README.md) |

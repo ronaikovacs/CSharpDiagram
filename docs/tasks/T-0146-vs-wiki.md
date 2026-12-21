@@ -28,3 +28,8 @@ Wiki pages: installing in Visual Studio, and where it differs from VS Code (menu
   - troubleshooting.
 - Linked from the wiki index, the installation page and the troubleshooting page.
 - The Visual Studio Marketplace link resolves only after the first publish (T-0149).
+- After review:
+  - The FAQ no longer says there is no Visual Studio version.
+  - The page says "from version 1.1.0", because the Marketplace entry and the Releases file arrive with T-0147 and T-0149.
+  - Removed F7, which is untested.
+  - Explained where the sources and new files go.

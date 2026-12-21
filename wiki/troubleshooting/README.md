@@ -46,7 +46,7 @@ Right-click its line → **No Edge**.
 Class diagrams only.
 
 **Is there a Visual Studio version?**
-Not yet. VS Code is the first host; a Visual Studio extension is planned and will use the same engine.
+Yes, for Visual Studio 2026 (from version 1.1.0), with the same engine and diagrams. See [CSD in Visual Studio](../visual-studio/README.md).
 
 **Where are the exact rules of the format?**
 In the specification: [csd-syntax.md](../../docs/csd-syntax.md).

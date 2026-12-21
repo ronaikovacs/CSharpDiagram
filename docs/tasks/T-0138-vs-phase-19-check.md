@@ -31,3 +31,4 @@ The user installs the VSIX in Visual Studio 2026 and works through a short check
 
 - Windows contrast themes made the diagram's lines disappear: they were drawn with Visual Studio's tool-window border colour, which matches the background there. Lines now use the text colour in high contrast.
 - Visual Studio's own high contrast theme did not switch the diagram to high contrast: only Windows' setting was read. Now a pure black-on-white or white-on-black Visual Studio theme also counts. Each theme change logs the kind and colours in the CSD output pane.
+- Confirmed by the user: high contrast works (Windows contrast themes and Visual Studio's own); the shared trunk stays one line.

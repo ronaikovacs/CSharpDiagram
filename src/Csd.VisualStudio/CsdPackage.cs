@@ -40,6 +40,8 @@ public sealed class CsdPackage : AsyncPackage
     {
         await base.InitializeAsync(cancellationToken, progress);
         output = await OutputPane.CreateAsync(this, cancellationToken);
+        Code.CsdClassifier.Log = Log;
+        Code.CsdClassifier.WarmUp();
         var folder = Path.GetDirectoryName(typeof(CsdPackage).Assembly.Location)!;
         var locator = RuntimeLocator.ForMachine(VisualStudioFolder());
         engine = new EngineClient(locator.Find, Path.Combine(folder, "engine", "Csd.Engine.dll"), Log);

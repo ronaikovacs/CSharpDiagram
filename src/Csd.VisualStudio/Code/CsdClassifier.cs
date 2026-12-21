@@ -36,44 +36,75 @@ internal sealed class CsdClassifierProvider : IClassifierProvider
         textBuffer.Properties.GetOrCreateSingletonProperty(() => new CsdClassifier(textBuffer, Standard, Registry));
 }
 
-/// <summary>Colours the code view with <see cref="CsdTokenizer"/> in Visual Studio's own colours.</summary>
+/// <summary>
+/// Colours the code view with <see cref="RoslynColouring"/> in Visual Studio's C# colours (ADR 0014, T-0140).
+/// The first colouring loads and warms up Roslyn (about 0.6 s), so it runs in the background and the view is coloured when it is ready;
+/// later ones take 10–20 ms and run when asked.
+/// </summary>
 internal sealed class CsdClassifier : IClassifier
 {
-    private readonly Dictionary<CsdTokenKind, IClassificationType> types;
-    // One immutable pair, swapped as a whole: the editor may ask from several threads.
-    private Tokens? cache;
+    private readonly Dictionary<CsdColour, IClassificationType> types = [];
+    private Spans? cache;
 
     public CsdClassifier(ITextBuffer buffer, IStandardClassificationService standard, IClassificationTypeRegistryService registry)
     {
-        types = new()
-        {
-            [CsdTokenKind.Keyword] = standard.Keyword,
-            [CsdTokenKind.String] = standard.StringLiteral,
-            [CsdTokenKind.Comment] = standard.Comment,
-            [CsdTokenKind.Number] = standard.NumberLiteral,
-            // Roslyn's "class name" when C# is installed, else Visual Studio's type colour.
-            [CsdTokenKind.Attribute] = registry.GetClassificationType("class name") ?? standard.SymbolReference,
-            [CsdTokenKind.Type] = registry.GetClassificationType("class name") ?? standard.SymbolReference,
-            // Roslyn's names when C# is installed; without it, plain identifiers.
-            [CsdTokenKind.Method] = registry.GetClassificationType("method name") ?? standard.Identifier,
-            [CsdTokenKind.EnumMember] = registry.GetClassificationType("enum member name") ?? standard.Identifier,
-        };
+        IClassificationType Roslyn(string name, IClassificationType fallback) => registry.GetClassificationType(name) ?? fallback;
+        types[CsdColour.Keyword] = standard.Keyword;
+        types[CsdColour.String] = standard.StringLiteral;
+        types[CsdColour.Comment] = standard.Comment;
+        types[CsdColour.Number] = standard.NumberLiteral;
+        types[CsdColour.Class] = Roslyn("class name", standard.SymbolReference);
+        types[CsdColour.Interface] = Roslyn("interface name", standard.SymbolReference);
+        types[CsdColour.Enum] = Roslyn("enum name", standard.SymbolReference);
+        types[CsdColour.Struct] = Roslyn("struct name", standard.SymbolReference);
+        types[CsdColour.Delegate] = Roslyn("delegate name", standard.SymbolReference);
+        types[CsdColour.TypeParameter] = Roslyn("type parameter name", standard.SymbolReference);
+        types[CsdColour.Method] = Roslyn("method name", standard.Identifier);
+        types[CsdColour.Property] = Roslyn("property name", standard.Identifier);
+        types[CsdColour.Field] = Roslyn("field name", standard.Identifier);
+        types[CsdColour.Event] = Roslyn("event name", standard.Identifier);
+        types[CsdColour.EnumMember] = Roslyn("enum member name", standard.Identifier);
+        types[CsdColour.Parameter] = Roslyn("parameter name", standard.Identifier);
+        types[CsdColour.Local] = Roslyn("local name", standard.Identifier);
+        types[CsdColour.Namespace] = Roslyn("namespace name", standard.Identifier);
         buffer.Changed += (_, e) =>
         {
-            // A change can open or close a comment or string: everything after it may change colour.
-            var start = e.Changes.Count > 0 ? e.Changes[0].NewPosition : 0;
-            ClassificationChanged?.Invoke(this, new ClassificationChangedEventArgs(new SnapshotSpan(e.After, start, e.After.Length - start)));
+            // Meaning can change anywhere (a renamed type), so the whole text is coloured again.
+            ClassificationChanged?.Invoke(this, new ClassificationChangedEventArgs(new SnapshotSpan(e.After, 0, e.After.Length)));
         };
     }
 
     public event EventHandler<ClassificationChangedEventArgs>? ClassificationChanged;
+
+    /// <summary>The first (cold) colouring time goes to the CSD output pane.</summary>
+    internal static Action<string>? Log { get; set; }
+
+    /// <summary>Set once Roslyn has coloured anything in this process.</summary>
+    private static volatile bool warm;
+
+    private ITextSnapshot? pending;
+
+    /// <summary>Loads Roslyn in the background, so the first code view needs no wait (called when the package loads).</summary>
+    internal static void WarmUp() => _ = Task.Run(() =>
+    {
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        RoslynColouring.Classify("namespace N; [Csd.Hide] public enum E { A } public class C { public E M(int p) => E.A; }");
+        warm = true;
+        Log?.Invoke($"colouring ready in {watch.ElapsedMilliseconds} ms");
+    });
 
     public IList<ClassificationSpan> GetClassificationSpans(SnapshotSpan span)
     {
         var current = cache;
         if (current is null || current.Snapshot != span.Snapshot)
         {
-            current = new Tokens(span.Snapshot, CsdTokenizer.Tokenize(span.Snapshot.GetText()));
+            if (!warm)
+            {
+                ColourInBackground(span.Snapshot);
+                return [];
+            }
+
+            current = new Spans(span.Snapshot, RoslynColouring.Classify(span.Snapshot.GetText()));
             cache = current;
         }
 
@@ -88,12 +119,34 @@ internal sealed class CsdClassifier : IClassifier
 
             if (token.Start + token.Length > span.Start.Position && token.Start + token.Length <= length)
             {
-                result.Add(new ClassificationSpan(new SnapshotSpan(current.Snapshot, token.Start, token.Length), types[token.Kind]));
+                result.Add(new ClassificationSpan(new SnapshotSpan(current.Snapshot, token.Start, token.Length), types[token.Colour]));
             }
         }
 
         return result;
     }
 
-    private sealed record Tokens(ITextSnapshot Snapshot, List<CsdToken> List);
+    private void ColourInBackground(ITextSnapshot snapshot)
+    {
+        if (pending == snapshot)
+        {
+            return;
+        }
+
+        pending = snapshot;
+        _ = Task.Run(() =>
+        {
+            var spans = new Spans(snapshot, RoslynColouring.Classify(snapshot.GetText()));
+            warm = true;
+            if (cache is null || cache.Snapshot.Version.VersionNumber < snapshot.Version.VersionNumber)
+            {
+                cache = spans;
+            }
+
+            // Asks the editor to colour again; it calls back with the current snapshot.
+            ClassificationChanged?.Invoke(this, new ClassificationChangedEventArgs(new SnapshotSpan(snapshot, 0, snapshot.Length)));
+        });
+    }
+
+    private sealed record Spans(ITextSnapshot Snapshot, List<ColourSpan> List);
 }

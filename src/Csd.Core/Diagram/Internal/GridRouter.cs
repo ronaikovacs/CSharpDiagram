@@ -690,14 +690,22 @@ internal sealed class GridRouter : IEdgeRouter
         return points;
     }
 
-    /// <summary>The point on the side, snapped like the grid so the stub stays axis-parallel.</summary>
+    /// <summary>
+    /// The point on the side at the anchor position, in whole units (csd-syntax 4.6, B-0001): Draw lengths are whole, so
+    /// routes from different boxes that run along one line get exactly equal coordinates. Keep in step with
+    /// <c>RouteCanonicalizer.Point</c>.
+    /// </summary>
     private static Point AnchorPoint(Rect r, End end) => end.Side switch
     {
-        Side.Top => new(Snap(r.X + (r.Width * end.At)), Snap(r.Y)),
-        Side.Bottom => new(Snap(r.X + (r.Width * end.At)), Snap(r.Y + r.Height)),
-        Side.Left => new(Snap(r.X), Snap(r.Y + (r.Height * end.At))),
-        _ => new(Snap(r.X + r.Width), Snap(r.Y + (r.Height * end.At))),
+        Side.Top => new(OnSide(r.X, r.Width, end.At), Snap(r.Y)),
+        Side.Bottom => new(OnSide(r.X, r.Width, end.At), Snap(r.Y + r.Height)),
+        Side.Left => new(Snap(r.X), OnSide(r.Y, r.Height, end.At)),
+        _ => new(Snap(r.X + r.Width), OnSide(r.Y, r.Height, end.At)),
     };
+
+    /// <summary>start + length × at, rounded to whole units and kept on the side.</summary>
+    private static double OnSide(double start, double length, double at) =>
+        Math.Clamp(Math.Round(start + (length * at), MidpointRounding.AwayFromZero), start, start + length);
 
     private static Side SideAt(Rect r, Point p) =>
         Math.Abs(p.Y - r.Y) < Eps ? Side.Top

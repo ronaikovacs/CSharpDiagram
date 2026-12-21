@@ -256,4 +256,6 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 
 ## Bugs
 
-None yet.
+| Id | Type | Title | Status | Priority | Depends on |
+|---|---|---|---|---|---|
+| [B-0001](B-0001-shared-trunk-whole-units.md) | bug | Lines on one path drawn about a pixel apart | review | high | — |

@@ -110,14 +110,20 @@ internal static class RouteCanonicalizer
         return null;
     }
 
-    /// <summary>The point on <paramref name="side"/> of <paramref name="box"/> at <paramref name="position"/>.</summary>
+    /// <summary>
+    /// The point on <paramref name="side"/> of <paramref name="box"/> at <paramref name="position"/>, in whole units like the
+    /// router's anchors (csd-syntax 4.6, B-0001).
+    /// </summary>
     public static Point Point(Rect box, Side side, double position) => side switch
     {
-        Side.Top => new Point(box.X + (box.Width * position), box.Y),
-        Side.Bottom => new Point(box.X + (box.Width * position), box.Y + box.Height),
-        Side.Left => new Point(box.X, box.Y + (box.Height * position)),
-        _ => new Point(box.X + box.Width, box.Y + (box.Height * position)),
+        Side.Top => new Point(Along(box.X, box.Width, position), box.Y),
+        Side.Bottom => new Point(Along(box.X, box.Width, position), box.Y + box.Height),
+        Side.Left => new Point(box.X, Along(box.Y, box.Height, position)),
+        _ => new Point(box.X + box.Width, Along(box.Y, box.Height, position)),
     };
+
+    private static double Along(double start, double length, double at) =>
+        Math.Clamp(Math.Round(start + (length * at), MidpointRounding.AwayFromZero), start, start + length);
 
     /// <summary>
     /// The line a path describes from <paramref name="start"/>, then on to <paramref name="end"/>: straight when it is in
@@ -165,9 +171,10 @@ internal static class RouteCanonicalizer
     /// <param name="points">The drawn polyline; the first point is the anchor.</param>
     /// <param name="side">The <c>From</c> side.</param>
     /// <param name="settings">Jog threshold, minimum stub and grid.</param>
-    public static List<int> Path(IReadOnlyList<Point> points, Side side, EditSettings settings)
+    /// <param name="anchor">The anchor point the path is read from (B-0001: the whole-unit point of <c>From</c>); by default the first point.</param>
+    public static List<int> Path(IReadOnlyList<Point> points, Side side, EditSettings settings, Point? anchor = null)
     {
-        var snapped = Snap(points, settings.Grid);
+        var snapped = Snap(points, settings.Grid, anchor ?? points[0]);
         var numbers = Raw(snapped, side);
         return Canonical(numbers, settings);
     }
@@ -254,10 +261,14 @@ internal static class RouteCanonicalizer
         return numbers;
     }
 
-    /// <summary>Whole units; with a grid, every bend after the anchor snaps to grid points.</summary>
-    private static List<Point> Snap(IReadOnlyList<Point> points, double? grid)
+    /// <summary>
+    /// Whole units; with a grid, every bend after the anchor snaps to grid points, except a coordinate a bend shares with the
+    /// end (the end stays on the target in whole units). The first point is replaced by <paramref name="anchor"/>, so the
+    /// numbers are measured from where the route really starts and the bends land exactly.
+    /// </summary>
+    private static List<Point> Snap(IReadOnlyList<Point> points, double? grid, Point anchor)
     {
-        var result = new List<Point> { points[0] };
+        var result = new List<Point> { anchor };
         for (var i = 1; i < points.Count; i++)
         {
             var p = points[i];
@@ -269,6 +280,31 @@ internal static class RouteCanonicalizer
             var prev = points[i - 1];
             snapped = new Point(Math.Abs(p.X - prev.X) < Eps ? result[^1].X : snapped.X, Math.Abs(p.Y - prev.Y) < Eps ? result[^1].Y : snapped.Y);
             result.Add(snapped);
+        }
+
+        // B-0001: the end lies on the target box and stays there in whole units, and the bends in line with it keep its line,
+        // so routes into one anchor share their last segment exactly. A coordinate tied to the anchor keeps the anchor's.
+        var last = points.Count - 1;
+        if (last >= 2)
+        {
+            var (tiedX, tiedY) = (true, true);
+            var fromStartX = new bool[points.Count];
+            var fromStartY = new bool[points.Count];
+            for (var i = 1; i <= last; i++)
+            {
+                tiedX = fromStartX[i] = tiedX && Math.Abs(points[i].X - points[i - 1].X) < Eps;
+                tiedY = fromStartY[i] = tiedY && Math.Abs(points[i].Y - points[i - 1].Y) < Eps;
+            }
+
+            var end = new Point(Math.Round(points[last].X, MidpointRounding.AwayFromZero), Math.Round(points[last].Y, MidpointRounding.AwayFromZero));
+            result[last] = new Point(fromStartX[last] ? result[last].X : end.X, fromStartY[last] ? result[last].Y : end.Y);
+            for (var i = last - 1; i >= 1; i--)
+            {
+                var (p, next) = (points[i], points[i + 1]);
+                result[i] = new Point(
+                    !fromStartX[i] && Math.Abs(p.X - next.X) < Eps ? result[i + 1].X : result[i].X,
+                    !fromStartY[i] && Math.Abs(p.Y - next.Y) < Eps ? result[i + 1].Y : result[i].Y);
+            }
         }
 
         return result;

@@ -46,112 +46,112 @@
   <g class="csd-content">
     <g class="csd-edges">
       <g class="csd-edge csd-edge-realization">
-        <path d="M518.75,240 L518.75,210 L518.75,132 L618.75,132 L618.75,120" class="csd-line csd-dashed" marker-end="url(#csd-triangle)" />
+        <path d="M519,240 L519,210 L519,132 L619,132 L619,120" class="csd-line csd-dashed" marker-end="url(#csd-triangle)" />
       </g>
       <g class="csd-edge csd-edge-realization">
-        <path d="M758.75,240 L758.75,210 L758.75,132 L618.75,132" class="csd-line csd-dashed" />
-        <path d="M618.75,132 L618.75,120" class="csd-line csd-marker-carrier" marker-end="url(#csd-triangle)" />
+        <path d="M759,240 L759,210 L759,132 L619,132" class="csd-line csd-dashed" />
+        <path d="M619,132 L619,120" class="csd-line csd-marker-carrier" marker-end="url(#csd-triangle)" />
       </g>
       <g class="csd-edge csd-edge-realization">
-        <path d="M935.225,200 L935.225,116 L1041.275,116 L1041.275,104" class="csd-line csd-dashed" marker-end="url(#csd-triangle)" />
+        <path d="M936,200 L936,116 L1042,116 L1042,104" class="csd-line csd-dashed" marker-end="url(#csd-triangle)" />
       </g>
       <g class="csd-edge csd-edge-realization">
-        <path d="M1135.225,200 L1135.225,116 L1041.275,116" class="csd-line csd-dashed" />
-        <path d="M1041.275,116 L1041.275,104" class="csd-line csd-marker-carrier" marker-end="url(#csd-triangle)" />
+        <path d="M1136,200 L1136,116 L1042,116" class="csd-line csd-dashed" />
+        <path d="M1042,116 L1042,104" class="csd-line csd-marker-carrier" marker-end="url(#csd-triangle)" />
       </g>
       <g class="csd-edge csd-edge-realization">
-        <path d="M941.275,540 L941.275,456 L1024.765,456 L1024.765,444" class="csd-line csd-dashed" marker-end="url(#csd-triangle)" />
+        <path d="M942,540 L942,456 L1025,456 L1025,444" class="csd-line csd-dashed" marker-end="url(#csd-triangle)" />
       </g>
       <g class="csd-edge csd-edge-realization">
-        <path d="M1141.275,540 L1141.275,456 L1057.785,456 L1057.785,444" class="csd-line csd-dashed" marker-end="url(#csd-triangle)" />
+        <path d="M1142,540 L1142,456 L1058,456 L1058,444" class="csd-line csd-dashed" marker-end="url(#csd-triangle)" />
       </g>
       <g class="csd-edge csd-edge-association">
-        <path d="M300,93.28 L508,93.28 L508,80 L520,80" class="csd-line" marker-end="url(#csd-arrow)" />
-        <text x="396.64" y="81.28" text-anchor="start" class="csd-label">factory</text>
+        <path d="M300,93 L508,93 L508,80 L520,80" class="csd-line" marker-end="url(#csd-arrow)" />
+        <text x="396.5" y="81" text-anchor="start" class="csd-label">factory</text>
       </g>
       <g class="csd-edge csd-edge-aggregation">
-        <path d="M170,40 L170,20 L930,20 L1041.275,20 L1041.275,40" class="csd-line" marker-start="url(#csd-diamond)" />
-        <text x="1035.275" y="34" text-anchor="end" class="csd-label">- _button</text>
-        <text x="1047.275" y="34" text-anchor="start" class="csd-label">0..1</text>
+        <path d="M170,40 L170,20 L930,20 L1042,20 L1042,40" class="csd-line" marker-start="url(#csd-diamond)" />
+        <text x="1036" y="34" text-anchor="end" class="csd-label">- _button</text>
+        <text x="1048" y="34" text-anchor="start" class="csd-label">0..1</text>
       </g>
       <g class="csd-edge csd-edge-dependency">
-        <path d="M717.5,66.64 L746,66.64 L746,72 L1000,72" class="csd-line csd-dashed" marker-end="url(#csd-arrow)" />
+        <path d="M718,67 L746,67 L746,72 L1000,72" class="csd-line csd-dashed" marker-end="url(#csd-arrow)" />
       </g>
       <g class="csd-edge csd-edge-dependency">
-        <path d="M717.5,93.36 L988,93.36 L988,412 L1000,412" class="csd-line csd-dashed" marker-end="url(#csd-arrow)" />
+        <path d="M718,93 L988,93 L988,412 L1000,412" class="csd-line csd-dashed" marker-end="url(#csd-arrow)" />
       </g>
       <g class="csd-edge csd-edge-dependency">
-        <path d="M304.05,332 L334.05,332 L334.05,192 L334.05,146.72 L300,146.72" class="csd-line csd-dashed" marker-end="url(#csd-arrow)" />
+        <path d="M305,332 L335,332 L335,192 L335,147 L300,147" class="csd-line csd-dashed" marker-end="url(#csd-arrow)" />
       </g>
       <g class="csd-edge csd-edge-dependency">
-        <path d="M172.025,364 L172.025,540 L110.45,540" class="csd-line csd-dashed" marker-end="url(#csd-arrow)" />
+        <path d="M173,364 L173,540 L111,540" class="csd-line csd-dashed" marker-end="url(#csd-arrow)" />
       </g>
     </g>
     <g class="csd-boxes">
       <g class="csd-box csd-kind-interface">
         <title>The abstract factory interface declares a set of methods that return different abstract products. These products are called a family and are related by a high-level theme or concept. Products of one family are usually able to collaborate among themselves. A family of products may have several variants, but the products of one variant are incompatible with the products of another variant.</title>
-        <rect x="520" y="40" width="197.5" height="80" class="csd-box-shape" />
-        <text x="618.75" y="55.85" text-anchor="middle" class="csd-stereotype">«interface»</text>
-        <text x="618.75" y="71.85" text-anchor="middle" class="csd-name">IGuiFactory</text>
-        <line x1="520" y1="80" x2="717.5" y2="80" class="csd-separator" />
+        <rect x="520" y="40" width="198" height="80" class="csd-box-shape" />
+        <text x="619" y="55.85" text-anchor="middle" class="csd-stereotype">«interface»</text>
+        <text x="619" y="71.85" text-anchor="middle" class="csd-name">IGuiFactory</text>
+        <line x1="520" y1="80" x2="718" y2="80" class="csd-separator" />
         <text x="528" y="96" class="csd-member">+ CreateButton() : IButton</text>
         <text x="528" y="112" class="csd-member">+ CreateCheckbox() : ICheckbox</text>
       </g>
       <g class="csd-box csd-kind-class csd-filled">
         <title>Concrete factories produce a family of products that belong to a single variant. The factory guarantees that the resulting products are compatible. Signatures of the concrete factory's methods return an abstract product, while inside the method a concrete product is instantiated.</title>
-        <rect x="420" y="240" width="197.5" height="64" class="csd-box-shape" style="fill:aliceblue" />
-        <text x="518.75" y="255.85" text-anchor="middle" class="csd-name">WinFactory</text>
-        <line x1="420" y1="264" x2="617.5" y2="264" class="csd-separator" />
+        <rect x="420" y="240" width="198" height="64" class="csd-box-shape" style="fill:aliceblue" />
+        <text x="519" y="255.85" text-anchor="middle" class="csd-name">WinFactory</text>
+        <line x1="420" y1="264" x2="618" y2="264" class="csd-separator" />
         <text x="428" y="280" class="csd-member">+ CreateButton() : IButton</text>
         <text x="428" y="296" class="csd-member">+ CreateCheckbox() : ICheckbox</text>
       </g>
       <g class="csd-box csd-kind-class csd-filled">
         <title>Each concrete factory has a corresponding product variant.</title>
-        <rect x="660" y="240" width="197.5" height="64" class="csd-box-shape" style="fill:honeydew" />
-        <text x="758.75" y="255.85" text-anchor="middle" class="csd-name">MacFactory</text>
-        <line x1="660" y1="264" x2="857.5" y2="264" class="csd-separator" />
+        <rect x="660" y="240" width="198" height="64" class="csd-box-shape" style="fill:honeydew" />
+        <text x="759" y="255.85" text-anchor="middle" class="csd-name">MacFactory</text>
+        <line x1="660" y1="264" x2="858" y2="264" class="csd-separator" />
         <text x="668" y="280" class="csd-member">+ CreateButton() : IButton</text>
         <text x="668" y="296" class="csd-member">+ CreateCheckbox() : ICheckbox</text>
       </g>
       <g class="csd-box csd-kind-interface">
         <title>Each distinct product of a product family should have a base interface. All variants of the product must implement this interface.</title>
-        <rect x="1000" y="40" width="82.55" height="64" class="csd-box-shape" />
-        <text x="1041.275" y="55.85" text-anchor="middle" class="csd-stereotype">«interface»</text>
-        <text x="1041.275" y="71.85" text-anchor="middle" class="csd-name">IButton</text>
-        <line x1="1000" y1="80" x2="1082.55" y2="80" class="csd-separator" />
+        <rect x="1000" y="40" width="83" height="64" class="csd-box-shape" />
+        <text x="1041.5" y="55.85" text-anchor="middle" class="csd-stereotype">«interface»</text>
+        <text x="1041.5" y="71.85" text-anchor="middle" class="csd-name">IButton</text>
+        <line x1="1000" y1="80" x2="1083" y2="80" class="csd-separator" />
         <text x="1008" y="96" class="csd-member">+ Paint()</text>
       </g>
       <g class="csd-box csd-kind-class csd-filled">
         <title>Concrete products are created by corresponding concrete factories.</title>
-        <rect x="900" y="200" width="70.45" height="48" class="csd-box-shape" style="fill:aliceblue" />
-        <text x="935.225" y="215.85" text-anchor="middle" class="csd-name">WinButton</text>
-        <line x1="900" y1="224" x2="970.45" y2="224" class="csd-separator" />
+        <rect x="900" y="200" width="71" height="48" class="csd-box-shape" style="fill:aliceblue" />
+        <text x="935.5" y="215.85" text-anchor="middle" class="csd-name">WinButton</text>
+        <line x1="900" y1="224" x2="971" y2="224" class="csd-separator" />
         <text x="908" y="240" class="csd-member">+ Paint()<title>Renders a button in Windows style.</title></text>
       </g>
       <g class="csd-box csd-kind-class csd-filled">
-        <rect x="1100" y="200" width="70.45" height="48" class="csd-box-shape" style="fill:honeydew" />
-        <text x="1135.225" y="215.85" text-anchor="middle" class="csd-name">MacButton</text>
-        <line x1="1100" y1="224" x2="1170.45" y2="224" class="csd-separator" />
+        <rect x="1100" y="200" width="71" height="48" class="csd-box-shape" style="fill:honeydew" />
+        <text x="1135.5" y="215.85" text-anchor="middle" class="csd-name">MacButton</text>
+        <line x1="1100" y1="224" x2="1171" y2="224" class="csd-separator" />
         <text x="1108" y="240" class="csd-member">+ Paint()<title>Renders a button in macOS style.</title></text>
       </g>
       <g class="csd-box csd-kind-interface">
         <title>The base interface of another product. All products can interact with each other, but proper interaction is possible only between products of the same concrete variant.</title>
-        <rect x="1000" y="380" width="82.55" height="64" class="csd-box-shape" />
-        <text x="1041.275" y="395.85" text-anchor="middle" class="csd-stereotype">«interface»</text>
-        <text x="1041.275" y="411.85" text-anchor="middle" class="csd-name">ICheckbox</text>
-        <line x1="1000" y1="420" x2="1082.55" y2="420" class="csd-separator" />
+        <rect x="1000" y="380" width="83" height="64" class="csd-box-shape" />
+        <text x="1041.5" y="395.85" text-anchor="middle" class="csd-stereotype">«interface»</text>
+        <text x="1041.5" y="411.85" text-anchor="middle" class="csd-name">ICheckbox</text>
+        <line x1="1000" y1="420" x2="1083" y2="420" class="csd-separator" />
         <text x="1008" y="436" class="csd-member">+ Paint()</text>
       </g>
       <g class="csd-box csd-kind-class csd-filled">
-        <rect x="900" y="540" width="82.55" height="48" class="csd-box-shape" style="fill:aliceblue" />
-        <text x="941.275" y="555.85" text-anchor="middle" class="csd-name">WinCheckbox</text>
-        <line x1="900" y1="564" x2="982.55" y2="564" class="csd-separator" />
+        <rect x="900" y="540" width="83" height="48" class="csd-box-shape" style="fill:aliceblue" />
+        <text x="941.5" y="555.85" text-anchor="middle" class="csd-name">WinCheckbox</text>
+        <line x1="900" y1="564" x2="983" y2="564" class="csd-separator" />
         <text x="908" y="580" class="csd-member">+ Paint()<title>Renders a checkbox in Windows style.</title></text>
       </g>
       <g class="csd-box csd-kind-class csd-filled">
-        <rect x="1100" y="540" width="82.55" height="48" class="csd-box-shape" style="fill:honeydew" />
-        <text x="1141.275" y="555.85" text-anchor="middle" class="csd-name">MacCheckbox</text>
-        <line x1="1100" y1="564" x2="1182.55" y2="564" class="csd-separator" />
+        <rect x="1100" y="540" width="83" height="48" class="csd-box-shape" style="fill:honeydew" />
+        <text x="1141.5" y="555.85" text-anchor="middle" class="csd-name">MacCheckbox</text>
+        <line x1="1100" y1="564" x2="1183" y2="564" class="csd-separator" />
         <text x="1108" y="580" class="csd-member">+ Paint()<title>Renders a checkbox in macOS style.</title></text>
       </g>
       <g class="csd-box csd-kind-class">
@@ -165,22 +165,22 @@
       </g>
       <g class="csd-box csd-kind-record">
         <title>Application settings read at startup.</title>
-        <rect x="40" y="520" width="70.45" height="40" class="csd-box-shape" />
-        <text x="75.225" y="535.85" text-anchor="middle" class="csd-stereotype">«record»</text>
-        <text x="75.225" y="551.85" text-anchor="middle" class="csd-name">AppConfig</text>
+        <rect x="40" y="520" width="71" height="40" class="csd-box-shape" />
+        <text x="75.5" y="535.85" text-anchor="middle" class="csd-stereotype">«record»</text>
+        <text x="75.5" y="551.85" text-anchor="middle" class="csd-name">AppConfig</text>
       </g>
       <g class="csd-box csd-kind-class">
         <title>The application picks the factory type depending on the current configuration or environment settings and creates it at runtime (usually at the initialization stage).</title>
-        <rect x="40" y="300" width="264.05" height="64" class="csd-box-shape" />
-        <text x="172.025" y="315.85" text-anchor="middle" class="csd-name">ApplicationConfigurator</text>
-        <line x1="40" y1="324" x2="304.05" y2="324" class="csd-separator" />
+        <rect x="40" y="300" width="265" height="64" class="csd-box-shape" />
+        <text x="172.5" y="315.85" text-anchor="middle" class="csd-name">ApplicationConfigurator</text>
+        <line x1="40" y1="324" x2="305" y2="324" class="csd-separator" />
         <text x="48" y="340" class="csd-member">+ Main() : Application</text>
         <text x="48" y="356" class="csd-member csd-underline">- ReadApplicationConfigFile() : AppConfig</text>
       </g>
     </g>
     <g class="csd-notes">
       <g class="csd-note">
-        <path d="M717.5,52 L750,52" class="csd-note-connector" />
+        <path d="M718,52 L750,52" class="csd-note-connector" />
         <path d="M750,40 H854.8 L862.8,48 V64 H750 Z M854.8,40 V48 H862.8" class="csd-note-shape" />
         <text x="758" y="55.85" class="csd-note-text">Abstract factory</text>
       </g>

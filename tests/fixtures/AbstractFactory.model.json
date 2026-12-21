@@ -21,7 +21,7 @@
         "bounds": {
           "x": 520,
           "y": 40,
-          "width": 197.5,
+          "width": 198,
           "height": 80
         },
         "positioned": true,
@@ -115,7 +115,7 @@
         "bounds": {
           "x": 420,
           "y": 240,
-          "width": 197.5,
+          "width": 198,
           "height": 64
         },
         "positioned": true,
@@ -212,7 +212,7 @@
         "bounds": {
           "x": 660,
           "y": 240,
-          "width": 197.5,
+          "width": 198,
           "height": 64
         },
         "positioned": true,
@@ -310,7 +310,7 @@
         "bounds": {
           "x": 1000,
           "y": 40,
-          "width": 82.55,
+          "width": 83,
           "height": 64
         },
         "positioned": true,
@@ -379,7 +379,7 @@
         "bounds": {
           "x": 900,
           "y": 200,
-          "width": 70.44999999999999,
+          "width": 71,
           "height": 48
         },
         "positioned": true,
@@ -452,7 +452,7 @@
         "bounds": {
           "x": 1100,
           "y": 200,
-          "width": 70.44999999999999,
+          "width": 71,
           "height": 48
         },
         "positioned": true,
@@ -525,7 +525,7 @@
         "bounds": {
           "x": 1000,
           "y": 380,
-          "width": 82.55,
+          "width": 83,
           "height": 64
         },
         "positioned": true,
@@ -594,7 +594,7 @@
         "bounds": {
           "x": 900,
           "y": 540,
-          "width": 82.55,
+          "width": 83,
           "height": 48
         },
         "positioned": true,
@@ -666,7 +666,7 @@
         "bounds": {
           "x": 1100,
           "y": 540,
-          "width": 82.55,
+          "width": 83,
           "height": 48
         },
         "positioned": true,
@@ -864,7 +864,7 @@
         "bounds": {
           "x": 40,
           "y": 520,
-          "width": 70.44999999999999,
+          "width": 71,
           "height": 40
         },
         "positioned": true,
@@ -903,7 +903,7 @@
         "bounds": {
           "x": 40,
           "y": 300,
-          "width": 264.04999999999995,
+          "width": 265,
           "height": 64
         },
         "positioned": true,
@@ -998,23 +998,23 @@
         "target": "Examples.AbstractFactory.IGuiFactory",
         "points": [
           {
-            "x": 518.75,
+            "x": 519,
             "y": 240
           },
           {
-            "x": 518.75,
+            "x": 519,
             "y": 210
           },
           {
-            "x": 518.75,
+            "x": 519,
             "y": 132
           },
           {
-            "x": 618.75,
+            "x": 619,
             "y": 132
           },
           {
-            "x": 618.75,
+            "x": 619,
             "y": 120
           }
         ],
@@ -1041,23 +1041,23 @@
         "target": "Examples.AbstractFactory.IGuiFactory",
         "points": [
           {
-            "x": 758.75,
+            "x": 759,
             "y": 240
           },
           {
-            "x": 758.75,
+            "x": 759,
             "y": 210
           },
           {
-            "x": 758.75,
+            "x": 759,
             "y": 132
           },
           {
-            "x": 618.75,
+            "x": 619,
             "y": 132
           },
           {
-            "x": 618.75,
+            "x": 619,
             "y": 120
           }
         ],
@@ -1084,31 +1084,31 @@
         "target": "Examples.AbstractFactory.IButton",
         "points": [
           {
-            "x": 935.225,
+            "x": 936,
             "y": 200
           },
           {
-            "x": 935.225,
+            "x": 936,
             "y": 116
           },
           {
-            "x": 1041.275,
+            "x": 1042,
             "y": 116
           },
           {
-            "x": 1041.275,
+            "x": 1042,
             "y": 104
           }
         ],
         "routed": 0,
         "from": {
           "side": "top",
-          "position": 0.5,
+          "position": 0.507,
           "fixed": false
         },
         "to": {
           "side": "bottom",
-          "position": 0.5,
+          "position": 0.506,
           "fixed": false
         },
         "labels": []
@@ -1120,31 +1120,31 @@
         "target": "Examples.AbstractFactory.IButton",
         "points": [
           {
-            "x": 1135.225,
+            "x": 1136,
             "y": 200
           },
           {
-            "x": 1135.225,
+            "x": 1136,
             "y": 116
           },
           {
-            "x": 1041.275,
+            "x": 1042,
             "y": 116
           },
           {
-            "x": 1041.275,
+            "x": 1042,
             "y": 104
           }
         ],
         "routed": 0,
         "from": {
           "side": "top",
-          "position": 0.5,
+          "position": 0.507,
           "fixed": false
         },
         "to": {
           "side": "bottom",
-          "position": 0.5,
+          "position": 0.506,
           "fixed": false
         },
         "labels": []
@@ -1156,19 +1156,19 @@
         "target": "Examples.AbstractFactory.ICheckbox",
         "points": [
           {
-            "x": 941.275,
+            "x": 942,
             "y": 540
           },
           {
-            "x": 941.275,
+            "x": 942,
             "y": 456
           },
           {
-            "x": 1024.765,
+            "x": 1025,
             "y": 456
           },
           {
-            "x": 1024.765,
+            "x": 1025,
             "y": 444
           }
         ],
@@ -1192,19 +1192,19 @@
         "target": "Examples.AbstractFactory.ICheckbox",
         "points": [
           {
-            "x": 1141.275,
+            "x": 1142,
             "y": 540
           },
           {
-            "x": 1141.275,
+            "x": 1142,
             "y": 456
           },
           {
-            "x": 1057.785,
+            "x": 1058,
             "y": 456
           },
           {
-            "x": 1057.785,
+            "x": 1058,
             "y": 444
           }
         ],
@@ -1229,11 +1229,11 @@
         "points": [
           {
             "x": 300,
-            "y": 93.28
+            "y": 93
           },
           {
             "x": 508,
-            "y": 93.28
+            "y": 93
           },
           {
             "x": 508,
@@ -1247,7 +1247,7 @@
         "routed": 0,
         "from": {
           "side": "right",
-          "position": 0.333,
+          "position": 0.331,
           "fixed": false
         },
         "to": {
@@ -1260,8 +1260,8 @@
             "role": "roleName",
             "text": "factory",
             "position": {
-              "x": 396.64,
-              "y": 81.28
+              "x": 396.5,
+              "y": 81
             },
             "anchor": "start",
             "underline": false,
@@ -1299,11 +1299,11 @@
             "y": 20
           },
           {
-            "x": 1041.275,
+            "x": 1042,
             "y": 20
           },
           {
-            "x": 1041.275,
+            "x": 1042,
             "y": 40
           }
         ],
@@ -1315,7 +1315,7 @@
         },
         "to": {
           "side": "top",
-          "position": 0.5,
+          "position": 0.506,
           "fixed": false
         },
         "labels": [
@@ -1323,7 +1323,7 @@
             "role": "roleName",
             "text": "- _button",
             "position": {
-              "x": 1035.275,
+              "x": 1036,
               "y": 34
             },
             "anchor": "end",
@@ -1334,7 +1334,7 @@
             "role": "multiplicity",
             "text": "0..1",
             "position": {
-              "x": 1047.275,
+              "x": 1048,
               "y": 34
             },
             "anchor": "start",
@@ -1364,12 +1364,12 @@
         "target": "Examples.AbstractFactory.IButton",
         "points": [
           {
-            "x": 717.5,
-            "y": 66.64
+            "x": 718,
+            "y": 67
           },
           {
             "x": 746,
-            "y": 66.64
+            "y": 67
           },
           {
             "x": 746,
@@ -1383,7 +1383,7 @@
         "routed": 0,
         "from": {
           "side": "right",
-          "position": 0.333,
+          "position": 0.338,
           "fixed": false
         },
         "to": {
@@ -1400,12 +1400,12 @@
         "target": "Examples.AbstractFactory.ICheckbox",
         "points": [
           {
-            "x": 717.5,
-            "y": 93.36
+            "x": 718,
+            "y": 93
           },
           {
             "x": 988,
-            "y": 93.36
+            "y": 93
           },
           {
             "x": 988,
@@ -1419,7 +1419,7 @@
         "routed": 0,
         "from": {
           "side": "right",
-          "position": 0.667,
+          "position": 0.662,
           "fixed": false
         },
         "to": {
@@ -1436,24 +1436,24 @@
         "target": "Examples.AbstractFactory.Application",
         "points": [
           {
-            "x": 304.05,
+            "x": 305,
             "y": 332
           },
           {
-            "x": 334.05,
+            "x": 335,
             "y": 332
           },
           {
-            "x": 334.05,
+            "x": 335,
             "y": 192
           },
           {
-            "x": 334.05,
-            "y": 146.72
+            "x": 335,
+            "y": 147
           },
           {
             "x": 300,
-            "y": 146.72
+            "y": 147
           }
         ],
         "routed": 3,
@@ -1464,7 +1464,7 @@
         },
         "to": {
           "side": "right",
-          "position": 0.667,
+          "position": 0.669,
           "fixed": false
         },
         "labels": [],
@@ -1480,22 +1480,22 @@
         "target": "Examples.AbstractFactory.AppConfig",
         "points": [
           {
-            "x": 172.025,
+            "x": 173,
             "y": 364
           },
           {
-            "x": 172.025,
+            "x": 173,
             "y": 540
           },
           {
-            "x": 110.45,
+            "x": 111,
             "y": 540
           }
         ],
         "routed": 0,
         "from": {
           "side": "bottom",
-          "position": 0.5,
+          "position": 0.502,
           "fixed": false
         },
         "to": {
@@ -1519,7 +1519,7 @@
         "owner": "Examples.AbstractFactory.IGuiFactory",
         "connector": [
           {
-            "x": 717.5,
+            "x": 718,
             "y": 52
           },
           {

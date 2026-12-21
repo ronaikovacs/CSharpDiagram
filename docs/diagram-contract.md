@@ -539,6 +539,7 @@ interface TextMetrics {
 ```
 
 - The canvas measures `charWidth` with the real font at startup and sends it in `ready`.
+- Box sizes are rounded **up to whole units** (a `Size` attribute is whole already). With whole positions, box borders and anchor points (csd-syntax 4.6) are whole units, so routes are too, and lines that run along one path have exactly equal coordinates (the canvas and SVG export draw their shared part once, T-0105).
 - Characters outside the font's fixed-width range (e.g. CJK, emoji) count as two characters.
 - Tests and export without a canvas use the defaults above.
 

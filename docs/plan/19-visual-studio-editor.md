@@ -1,6 +1,6 @@
 # Phase 19 — Visual Studio: the diagram editor
 
-> Code: `src/Csd.VisualStudio` (new), a WebView2 entry for the canvas, CI · Status: **spikes done** 2026-12-20 (T-0128 to T-0130 in review); tasks T-0131 to T-0138 created
+> Code: `src/Csd.VisualStudio` (new), a WebView2 entry for the canvas, CI · Status: **signed off 2026-12-21 (M13)**; all tasks done, including the Roslyn colouring (ADR 0014, T-0139, T-0140)
 
 ## Goal
 

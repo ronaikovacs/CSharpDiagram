@@ -1,6 +1,6 @@
 # Phase 20 — Visual Studio: commands and public release
 
-> Code: `src/Csd.VisualStudio`, `.github/workflows`, docs and wiki · Status: **contract and tasks** 2026-12-21 (waiting for the user's approval)
+> Code: `src/Csd.VisualStudio`, `.github/workflows`, docs and wiki · Status: **approved** 2026-12-21; in progress
 
 ## Goal
 
@@ -26,7 +26,7 @@ Bring the Visual Studio extension on par with VS Code and publish both under one
 | First upload | The documentation says `publish` creates the listing when it does not exist yet, so no hand upload is planned. If the Marketplace refuses it, the user uploads 1.1.0 by hand once. |
 | Publisher policy | The trusted publishing policy names the publisher, this repository and `release.yml`, not an extension. The user checks that it is still there; no change expected. |
 | New files in projects | An SDK-style project picks up a new file by folder. For an older project, the host adds the file through the project (`IVsProject.AddItem`). |
-| Marketplace name | Proposed: display name `C# Diagram (CSD)` (as VS Code), internal name `csd-visualstudio`. **The user decides.** |
+| Marketplace name | Display name `C# Diagram (CSD)` (as VS Code), internal name `csd-visualstudio`; approved by the user 2026-12-21. |
 | Where the commands go | Visual Studio has no editor title bar: the diagram commands go into the document tab's context menu and an *Extensions → CSD* menu. *Reveal in Diagram* goes into the code view's context menu, and the conversion commands into Solution Explorer's context menus for files, folders and projects. Every command also has a name, so Feature Search finds it. |
 
 ## Contract (2026-12-21)

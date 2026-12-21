@@ -23,3 +23,4 @@ Option 2 for v1. A language server (option 3) is a later module; it would run in
 - No completion for attribute names in v1.
 - Diagnostics are published by the host from `diagram/render` results, so they update while the diagram is open or after the text changes.
 - **Visual Studio (amendment 2026-12-21, P-1):** the TextMate grammar did not colour the code view there (T-0129). The Visual Studio host uses a small classifier of its own (keywords, strings, comments, numbers, attributes) in Visual Studio's colours; the Error List takes the place of the Problems panel.
+- **Visual Studio (amendment 2026-12-21, ADR 0014):** the small classifier is replaced by colouring with Roslyn's compiler API, with in-memory stubs.

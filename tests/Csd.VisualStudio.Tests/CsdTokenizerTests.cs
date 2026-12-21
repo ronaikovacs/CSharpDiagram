@@ -6,7 +6,7 @@ namespace Csd.VisualStudio.Tests;
 public sealed class CsdTokenizerTests
 {
     [Theory]
-    [InlineData("public sealed class A { }", "Keyword:public Keyword:sealed Keyword:class")]
+    [InlineData("public sealed class A { }", "Keyword:public Keyword:sealed Keyword:class Type:A")]
     [InlineData("int x = 42; // the answer", "Keyword:int Number:42 Comment:// the answer")]
     [InlineData("/* a\nb */ void", "Comment:/* a\nb */ Keyword:void")]
     [InlineData("string s = \"a \\\" b\";", "Keyword:string String:\"a \\\" b\"")]
@@ -17,7 +17,17 @@ public sealed class CsdTokenizerTests
     [InlineData("[Layout(1, 2), Note(\"x\")] class", "Attribute:Layout Number:1 Number:2 Attribute:Note String:\"x\" Keyword:class")]
     [InlineData("int[] a = b[0];", "Keyword:int Number:0")]
     [InlineData("double d = 1.5e3; int x2 = 3;", "Keyword:double Number:1.5e3 Keyword:int Number:3")]
-    [InlineData("@class Classy", "")]
+    [InlineData("@class Classy", "Type:@class")]
+    [InlineData("public sealed class Shape : IDrawable, IComparable<Shape> { }", "Keyword:public Keyword:sealed Keyword:class Type:Shape Type:IDrawable Type:IComparable Type:Shape")]
+    [InlineData("public Color Fill { get; set; }", "Keyword:public Type:Color Keyword:get Keyword:set")]
+    [InlineData("List<Shape>? items = new List<Shape>();", "Type:List Type:Shape Keyword:new Type:List Type:Shape")]
+    [InlineData("Shape[] all; Shape? one;", "Type:Shape Type:Shape")]
+    [InlineData("void Draw(Canvas canvas, int size) => canvas.Paint(size);", "Keyword:void Type:Canvas Keyword:int")]
+    [InlineData("x = typeof(Shape); y = nameof(Circle);", "Keyword:typeof Type:Shape Keyword:nameof Type:Circle")]
+    [InlineData("var c = a < b ? x : y; if (n << 2 <= m) { }", "Keyword:var Keyword:if Number:2")]
+    [InlineData("int Size { get; } = flag ? 1 : 2;", "Keyword:int Keyword:get Number:1 Number:2")]
+    [InlineData("x = List<", "")]
+    [InlineData("[Draw<Shape>(Kind.Arrow)] class A { }", "Attribute:Draw Type:Shape Keyword:class Type:A")]
     public void Colours(string text, string expected)
     {
         var tokens = CsdTokenizer.Tokenize(text).Select(t => $"{t.Kind}:{text.Substring(t.Start, t.Length)}");

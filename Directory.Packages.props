@@ -17,6 +17,8 @@
     <!-- Visual Studio extension (Csd.VisualStudio, ADR 0011): 17.14 API, which Visual Studio 2026 supports -->
     <PackageVersion Include="Microsoft.VisualStudio.SDK" Version="17.14.40265" />
     <PackageVersion Include="System.Text.Json" Version="10.0.16" />
+    <!-- Compile-time only: Visual Studio ships and redirects to its own WebView2 (T-0129). -->
+    <PackageVersion Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
     <PackageVersion Include="Microsoft.VSSDK.BuildTools" Version="18.13.1091" />
   </ItemGroup>
   <ItemGroup>

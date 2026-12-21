@@ -230,7 +230,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0131](T-0131-vs-project.md) | task | Project, packaging and Windows CI | review | high | T-0128 |
 | [T-0132](T-0132-vs-engine-client.md) | task | Engine client, .NET lookup and the CSD output pane | review | high | T-0131 |
 | [T-0133](T-0133-vs-diagram-session.md) | task | DiagramSession in C# | review | high | T-0131 |
-| [T-0134](T-0134-vs-diagram-editor.md) | task | Diagram editor: factory, WebView2 pane, buffer edits | todo | high | T-0132, T-0133 |
+| [T-0134](T-0134-vs-diagram-editor.md) | task | Diagram editor: factory, WebView2 pane, buffer edits | review | high | T-0132, T-0133 |
 | [T-0135](T-0135-vs-keyboard-theme.md) | task | Keyboard and theme in the diagram | todo | high | T-0134 |
 | [T-0136](T-0136-vs-code-view.md) | task | Code view colouring and Error List | todo | high | T-0134 |
 | [T-0137](T-0137-vs-settings.md) | task | Settings in Tools → Options | todo | high | T-0134 |

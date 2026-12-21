@@ -20,6 +20,10 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.VisualStudio.SDK" ExcludeAssets="runtime" />
+    <!-- Visual Studio ships WebView2 and redirects older versions to its own: never in the VSIX. -->
+    <PackageReference Include="Microsoft.Web.WebView2" ExcludeAssets="runtime;build;native" GeneratePathProperty="true" />
+    <Reference Include="$(PkgMicrosoft_Web_WebView2)\lib\net462\Microsoft.Web.WebView2.Core.dll" Private="false" />
+    <Reference Include="$(PkgMicrosoft_Web_WebView2)\lib\net462\Microsoft.Web.WebView2.Wpf.dll" Private="false" />
     <PackageReference Include="Microsoft.VSSDK.BuildTools" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
@@ -33,6 +37,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Canvas\index.html" VSIXSubPath="canvas" />
+    <EmbeddedResource Update="VSPackage.resx" MergeWithCTO="true" ManifestResourceName="VSPackage" LogicalName="VSPackage.resources" />
   </ItemGroup>
 
   <!-- Value for the manifest's Identity Version (|%CurrentProject%;GetCsdVersion|). -->
@@ -52,6 +57,12 @@
       <CsdEngineFile Include="$(CsdEngineDir)**\*" Exclude="$(CsdEngineDir)**\*.pdb" />
       <VSIXSourceItem Include="@(CsdEngineFile)" VSIXSubPath="engine\%(RecursiveDir)" />
       <VSIXSourceItem Include="$(CsdWebviewBundle)" VSIXSubPath="canvas" />
+    </ItemGroup>
+  </Target>
+  <!-- WebView2's native loader comes with Visual Studio too (T-0129); the package's copies are not shipped. -->
+  <Target Name="CsdDropWebView2Loader" AfterTargets="GetVsixSourceItems">
+    <ItemGroup>
+      <VSIXSourceItem Remove="@(VSIXSourceItem)" Condition="'%(Filename)' == 'WebView2Loader'" />
     </ItemGroup>
   </Target>
 </Project>

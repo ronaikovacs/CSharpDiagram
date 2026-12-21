@@ -24,6 +24,17 @@ internal sealed class OutputPane
 
     // OutputStringThreadSafe is documented as callable from any thread; the analyzer only sees the interface.
 #pragma warning disable VSTHRD010
-    public void WriteLine(string line) => pane.OutputStringThreadSafe(line + Environment.NewLine);
+    public void WriteLine(string line)
+    {
+        pane.OutputStringThreadSafe(line + Environment.NewLine);
+        // Development aid for the scripted check (docs in README.md): a copy of the log in a file.
+        if (Environment.GetEnvironmentVariable("CSD_LOG_FILE") is { Length: > 0 } file)
+        {
+            lock (PaneId.ToString())
+            {
+                File.AppendAllText(file, DateTime.Now.ToString("HH:mm:ss.fff", System.Globalization.CultureInfo.InvariantCulture) + " " + line + Environment.NewLine);
+            }
+        }
+    }
 #pragma warning restore VSTHRD010
 }

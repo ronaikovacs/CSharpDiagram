@@ -2,11 +2,17 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Csd.VisualStudio.Engine;
 using Microsoft.VisualStudio.Shell;
+using Microsoft.VisualStudio.Shell.Interop;
 
 namespace Csd.VisualStudio;
 
 /// <summary>The extension's package: owns the Output pane and one engine for all diagrams (ADR 0011).</summary>
 [PackageRegistration(UseManagedResourcesOnly = true, AllowsBackgroundLoading = true)]
+[ProvideEditorFactory(typeof(DiagramEditorFactory), 110, TrustLevel = __VSEDITORTRUSTLEVEL.ETL_AlwaysTrusted)]
+[ProvideEditorExtension(typeof(DiagramEditorFactory), ".csd", 100)]
+[ProvideEditorLogicalView(typeof(DiagramEditorFactory), LogicalViewID.Designer)]
+[ProvideEditorLogicalView(typeof(DiagramEditorFactory), LogicalViewID.Code)]
+[ProvideEditorLogicalView(typeof(DiagramEditorFactory), LogicalViewID.TextView)]
 [Guid("5f0c2a53-0f0b-4a7e-9d0a-6f6f1f0c5d11")]
 public sealed class CsdPackage : AsyncPackage
 {
@@ -18,6 +24,9 @@ public sealed class CsdPackage : AsyncPackage
 
     internal void Log(string line) => output?.WriteLine(line);
 
+    /// <summary>The canvas page and bundle inside the extension folder.</summary>
+    internal string CanvasFolder { get; private set; } = "";
+
     /// <inheritdoc/>
     protected override async Task InitializeAsync(CancellationToken cancellationToken, IProgress<ServiceProgressData> progress)
     {
@@ -26,6 +35,9 @@ public sealed class CsdPackage : AsyncPackage
         var folder = Path.GetDirectoryName(typeof(CsdPackage).Assembly.Location)!;
         var locator = RuntimeLocator.ForMachine(VisualStudioFolder());
         engine = new EngineClient(locator.Find, Path.Combine(folder, "engine", "Csd.Engine.dll"), Log);
+        CanvasFolder = Path.Combine(folder, "canvas");
+        await JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
+        RegisterEditorFactory(new DiagramEditorFactory(this));
     }
 
     /// <inheritdoc/>

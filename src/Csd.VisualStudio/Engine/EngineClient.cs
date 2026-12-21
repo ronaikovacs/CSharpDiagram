@@ -44,7 +44,7 @@ public sealed class EngineUnavailableException : Exception
 /// starts on first use with the engine's folder as working directory, <c>initialize</c>, restarts after an exit
 /// unless it exited more than <see cref="MaxExits"/> times within a minute (D-55). Dispose closes the pipes, which ends the engine (T-0130).
 /// </summary>
-public sealed class EngineClient : ISessionEngine, IDisposable
+public sealed class EngineClient : ISessionEngine, Commands.IConversionEngine, IDisposable
 {
     public const int MaxExits = 3;
     public static readonly TimeSpan ExitWindow = TimeSpan.FromMinutes(1);

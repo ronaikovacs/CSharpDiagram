@@ -56,6 +56,8 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
 
     public string Uri => new Uri(path).AbsoluteUri;
 
+    public string FilePath => path;
+
     public int Version => buffer!.CurrentSnapshot.Version.VersionNumber;
 
     public string Text => buffer!.CurrentSnapshot.GetText();
@@ -139,7 +141,7 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
 
     public void Export(ExportFormat format) => package.Log($"Export ({format}) comes with phase 20.");
 
-    public void PullIn(IReadOnlyList<string> names) => package.Log("Pull in comes with phase 20.");
+    public void PullIn(IReadOnlyList<string> names) => package.RunCommand("Add Referenced Type", () => package.Conversion(null).PullInAsync(path, names));
 
     public void Log(string line) => package.Log(line);
 

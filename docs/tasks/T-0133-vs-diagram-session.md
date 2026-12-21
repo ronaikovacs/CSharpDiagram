@@ -23,5 +23,5 @@ The Mediator between one canvas and the engine for one document (diagram-contrac
 
 - `src/Csd.VisualStudio/Session/`: `DiagramSession` and its ports `ISessionDocument`, `ISessionEngine`, `ISessionHost`, plus `EngineCallException` for engine error codes. No Visual Studio types, so the test project compiles the sources directly.
 - The engine's render result stays a `JsonElement`; the `model` message is written from its raw text, so numbers reach the canvas exactly as the engine wrote them (test `Model_numbers_pass_through_unchanged`).
-- `DiagramSessionTests`: all cases of `diagramSession.test.ts`, plus raw-number pass-through and logging of non-engine edit failures (23 tests).
+- `DiagramSessionTests`: all cases of `diagramSession.test.ts`, plus raw-number pass-through, logging of non-engine edit failures, dispose during a render or debounce, and pull-in without references (26 tests).
 - The debounced render runs through `ISessionHost.Run`, so the editor can start it on the JoinableTaskFactory (T-0134).

@@ -100,7 +100,11 @@ public sealed class DiagramSession : IDisposable
                 return;
             }
 
-            await RenderAsync();
+            // The delay can end just before a newer change cancels it.
+            if (!token.IsCancellationRequested)
+            {
+                await RenderAsync();
+            }
         });
     }
 
@@ -109,7 +113,7 @@ public sealed class DiagramSession : IDisposable
     {
         if (lastMessage is null)
         {
-            pendingSelect = ids;
+            pendingSelect = ids.ToList();
         }
         else
         {
@@ -130,6 +134,8 @@ public sealed class DiagramSession : IDisposable
     {
         disposed = true;
         debounce?.Cancel();
+        debounce?.Dispose();
+        debounce = null;
         renderCancel?.Cancel();
     }
 
@@ -279,13 +285,15 @@ public sealed class DiagramSession : IDisposable
 
     private List<string> References(string box)
     {
-        if (Model is { } model && model.TryGetProperty("boxes", out var boxes))
+        if (Model is { } model && model.TryGetProperty("boxes", out var boxes) && boxes.ValueKind == JsonValueKind.Array)
         {
             foreach (var b in boxes.EnumerateArray())
             {
-                if (b.TryGetProperty("id", out var id) && id.GetString() == box)
+                if (b.ValueKind == JsonValueKind.Object && b.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.String && id.GetString() == box)
                 {
-                    return b.TryGetProperty("references", out var refs) ? refs.EnumerateArray().Select(r => r.GetString()!).ToList() : [];
+                    return b.TryGetProperty("references", out var refs) && refs.ValueKind == JsonValueKind.Array
+                        ? refs.EnumerateArray().Where(r => r.ValueKind == JsonValueKind.String).Select(r => r.GetString()!).ToList()
+                        : [];
                 }
             }
         }

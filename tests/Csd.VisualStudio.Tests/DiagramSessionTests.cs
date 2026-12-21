@@ -53,7 +53,7 @@ public sealed class DiagramSessionTests
         var s = new Setup { RenderError = new InvalidOperationException("CSD needs the .NET 10 runtime.") };
         await s.ReadyAsync();
         var diagnostic = JsonNode.Parse(Assert.Single(s.Posted))!["diagnostics"]![0]!;
-        Assert.Equal(("CSD-HOST", "CSD needs the .NET 10 runtime."), ((string?)diagnostic["code"], (string?)diagnostic["message"]));
+        Assert.Equal(("CSD-HOST", "CSD needs the .NET 10 runtime.", "error"), ((string?)diagnostic["code"], (string?)diagnostic["message"], (string?)diagnostic["severity"]));
         Assert.Equal(["render failed: CSD needs the .NET 10 runtime."], s.Log);
     }
 
@@ -286,6 +286,43 @@ public sealed class DiagramSessionTests
         await s.Session.RenderAsync();
         s.Session.Theme(ThemeKind.Dark);
         Assert.Single(s.Posted);
+    }
+
+    [Fact]
+    public async Task Nothing_is_posted_when_dispose_comes_during_a_render()
+    {
+        var s = new Setup();
+        await s.ReadyAsync();
+        var gate = new TaskCompletionSource<bool>();
+        s.RenderHook = async (_, _) => await gate.Task;
+        var render = s.Session.RenderAsync();
+        s.Session.Dispose();
+        gate.SetResult(true);
+        await render;
+        Assert.Single(s.Posted);
+    }
+
+    [Fact]
+    public async Task Dispose_cancels_a_pending_debounced_render()
+    {
+        var s = new Setup(debounceMs: 50);
+        await s.ReadyAsync();
+        s.Version++;
+        s.Session.DocumentChanged();
+        s.Session.Dispose();
+        await s.BackgroundAsync();
+        Assert.Single(s.Renders);
+    }
+
+    [Fact]
+    public async Task PullIn_without_a_model_or_references_does_nothing()
+    {
+        var s = new Setup();
+        await s.Session.ReceiveAsync(new PullInMessage("S.T"));
+        s.RenderJson = p => $$$"""{"documentVersion":{{{p.DocumentVersion}}},"diagnostics":[],"model":{"boxes":[{"id":"S.T"}]}}""";
+        await s.ReadyAsync();
+        await s.Session.ReceiveAsync(new PullInMessage("S.T"));
+        Assert.Empty(s.Opened);
     }
 
     private sealed class Setup : ISessionDocument, ISessionEngine, ISessionHost

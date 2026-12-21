@@ -42,7 +42,7 @@ public interface ISessionHost
 
     void Log(string line);
 
-    /// <summary>Runs work started by the session itself (the debounced render), e.g. on the JoinableTaskFactory.</summary>
+    /// <summary>Runs work started by the session itself (the debounced render) on the UI thread, e.g. with the JoinableTaskFactory, and observes its errors: the session is not thread-safe.</summary>
     void Run(Func<Task> work);
 }
 

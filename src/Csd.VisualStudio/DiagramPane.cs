@@ -448,6 +448,8 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
         }
 
         frame.Show();
+        // Show() may leave the keyboard focus on the frame: give it back to the canvas.
+        view.Focus();
     }
 
     /// <summary>Ctrl+Z / Ctrl+Y / Ctrl+S forwarded by the host page while the canvas has the focus (T-0135).</summary>

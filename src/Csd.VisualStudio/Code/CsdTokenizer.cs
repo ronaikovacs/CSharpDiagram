@@ -101,7 +101,7 @@ public static class CsdTokenizer
                 }
 
                 var word = text.Substring(start, i - start);
-                var previous = PreviousSignificant(text, start);
+                var previous = PreviousSignificant(text, start, tokens);
                 if (attributeDepth == 0 && previous is '[' or ',' or ':' or '.')
                 {
                     tokens.Add(new(start, i - start, CsdTokenKind.Attribute));
@@ -118,6 +118,10 @@ public static class CsdTokenizer
                 else if (enumBody == braceDepth && attributeDepth < 0 && parenDepth == 0 && previous is '{' or ',' or ']')
                 {
                     tokens.Add(new(start, i - start, CsdTokenKind.EnumMember));
+                }
+                else if (Peek(text, i) == '<' && lastWord is not "new" && angleDepth == 0 && IsGenericCall(text, i))
+                {
+                    tokens.Add(new(start, i - start, CsdTokenKind.Method));
                 }
                 else if (previous != '.' && IsTypeName(text, i, lastWord, angleDepth > 0 || (baseList && parenDepth == 0) || (Peek(text, i) == '<' && IsIdentifierStart(Peek(text, i + 1)))))
                 {
@@ -242,17 +246,64 @@ public static class CsdTokenizer
         return Keywords.Contains(text.Substring(i, j - i));
     }
 
-    private static char NextSignificant(string text, int i)
+    /// <summary>The next character that is not white space or inside a comment.</summary>
+    private static char NextSignificant(string text, int i) => Peek(text, SkipSpaceAndComments(text, i));
+
+    private static int SkipSpaceAndComments(string text, int i)
     {
-        for (; i < text.Length; i++)
+        while (i < text.Length)
         {
-            if (!char.IsWhiteSpace(text[i]))
+            if (char.IsWhiteSpace(text[i]))
             {
-                return text[i];
+                i++;
+            }
+            else if (text[i] == '/' && Peek(text, i + 1) == '/')
+            {
+                var end = text.IndexOf('\n', i);
+                i = end < 0 ? text.Length : end + 1;
+            }
+            else if (text[i] == '/' && Peek(text, i + 1) == '*')
+            {
+                var end = text.IndexOf("*/", i + 2, StringComparison.Ordinal);
+                i = end < 0 ? text.Length : end + 2;
+            }
+            else
+            {
+                break;
             }
         }
 
-        return '\0';
+        return i;
+    }
+
+    /// <summary>
+    /// <c>Gen&lt;T, List&lt;U&gt;&gt;(</c>: whether the type argument list starting at <paramref name="open"/> ('&lt;') is followed by '(',
+    /// so the name before it is a generic method. Only simple type-argument text is accepted.
+    /// </summary>
+    private static bool IsGenericCall(string text, int open)
+    {
+        var depth = 0;
+        for (var j = open; j < text.Length; j++)
+        {
+            var c = text[j];
+            if (c == '<')
+            {
+                depth++;
+            }
+            else if (c == '>')
+            {
+                if (--depth == 0)
+                {
+                    return NextSignificant(text, j + 1) == '(';
+                }
+            }
+            else if (!(IsIdentifierPart(c) || c is ',' or '.' or '?' or '[' or ']' or ' ' or '\t'))
+            {
+                return false;
+            }
+        }
+
+        return false;
     }
 
     private static char Peek(string text, int i) => i < text.Length ? text[i] : '\0';
@@ -324,10 +375,23 @@ public static class CsdTokenizer
         return text.Length;
     }
 
-    private static char PreviousSignificant(string text, int i)
+    /// <summary>The previous character that is not white space or inside a comment (comments are already in <paramref name="tokens"/>).</summary>
+    private static char PreviousSignificant(string text, int i, List<CsdToken> tokens)
     {
+        var t = tokens.Count - 1;
         for (i--; i >= 0; i--)
         {
+            while (t >= 0 && tokens[t].Start > i)
+            {
+                t--;
+            }
+
+            if (t >= 0 && tokens[t].Kind == CsdTokenKind.Comment && i < tokens[t].Start + tokens[t].Length)
+            {
+                i = tokens[t].Start;
+                continue;
+            }
+
             if (!char.IsWhiteSpace(text[i]))
             {
                 return text[i];

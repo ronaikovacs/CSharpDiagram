@@ -106,7 +106,7 @@ internal sealed class CsdCommands
 
             case CsdCommand.UpdateFromCode:
             {
-                var csd = package.ActiveDiagram()?.FilePath ?? (ActiveDocumentPath() is { } path && CommandRules.IsCsd(path) ? path : null);
+                var csd = ActiveCsd();
                 package.RunCommand("Update from Code", () => package.Conversion(null).UpdateFromCodeAsync(csd));
                 break;
             }
@@ -122,10 +122,64 @@ internal sealed class CsdCommands
                 break;
             }
 
-            default:
-                package.Log($"{command} comes with T-0144.");
+            case CsdCommand.ExportSvg or CsdCommand.ExportMermaid:
+            {
+                var csd = ActiveCsd();
+                var format = command == CsdCommand.ExportSvg ? Csd.Core.Contracts.ExportFormat.Svg : Csd.Core.Contracts.ExportFormat.Mermaid;
+                package.RunCommand(command == CsdCommand.ExportSvg ? "Export as SVG" : "Export as Mermaid", () => package.Diagram().ExportAsync(csd, format));
                 break;
+            }
+
+            case CsdCommand.RevealInDiagram:
+            {
+                if (ActiveDocumentPath() is { } csd && CommandRules.IsCsd(csd))
+                {
+                    if (Caret() is { } caret)
+                    {
+                        package.RunCommand("Reveal in Diagram", () => package.Diagram().RevealAsync(csd, caret));
+                    }
+                    else
+                    {
+                        package.Log("Reveal in Diagram: no caret in the code view.");
+                    }
+                }
+
+                break;
+            }
         }
+    }
+
+    /// <summary>The active diagram, else the .csd open as code.</summary>
+    private string? ActiveCsd()
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        return package.ActiveDiagram()?.FilePath ?? (ActiveDocumentPath() is { } path && CommandRules.IsCsd(path) ? path : null);
+    }
+
+    /// <summary>
+    /// The caret of the active document's code view (its last active view, so split views count), line and character 0-based.
+    /// Clamped to the line: with virtual space the caret can be past its end.
+    /// </summary>
+    private Csd.Core.Contracts.Position? Caret()
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        if (selection.GetCurrentElementValue((uint)VSConstants.VSSELELEMID.SEID_DocumentFrame, out var value) != VSConstants.S_OK
+            || value is not IVsWindowFrame frame
+            || frame.GetProperty((int)__VSFPROPID.VSFPROPID_DocView, out var docView) != VSConstants.S_OK
+            || docView is not Microsoft.VisualStudio.TextManager.Interop.IVsCodeWindow codeWindow
+            || codeWindow.GetLastActiveView(out var view) != VSConstants.S_OK
+            || view is null
+            || view.GetCaretPos(out var line, out var column) != VSConstants.S_OK)
+        {
+            return null;
+        }
+
+        if (view.GetBuffer(out var lines) == VSConstants.S_OK && lines.GetLengthOfLine(line, out var length) == VSConstants.S_OK)
+        {
+            column = Math.Min(column, length);
+        }
+
+        return new Csd.Core.Contracts.Position(line, column);
     }
 
     /// <summary>One context for all queries of one menu opening (they come within milliseconds of each other).</summary>

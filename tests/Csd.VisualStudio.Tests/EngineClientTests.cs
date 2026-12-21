@@ -76,6 +76,33 @@ public sealed class EngineClientTests
     }
 
     [Fact]
+    public async Task An_engine_that_ends_during_start_is_not_kept_and_the_next_request_tries_again()
+    {
+        var dotnet = RuntimeLocator.ForMachine(null).Find();
+        Assert.True(dotnet is not null, "These tests need an installed .NET 10 runtime.");
+        var log = new List<string>();
+        using var engine = new EngineClient(() => dotnet, Path.Combine(Path.GetDirectoryName(EngineDll)!, "Missing.dll"), line =>
+        {
+            lock (log)
+            {
+                log.Add(line);
+            }
+        });
+
+        for (var i = 0; i < 2; i++)
+        {
+            var error = await Assert.ThrowsAsync<EngineCallException>(() => engine.RenderAsync(new RenderParams("file:///a.csd", 1, "", Metrics), CancellationToken.None));
+            Assert.StartsWith("The CSD engine", error.Message, StringComparison.Ordinal);
+            Assert.Null(engine.ProcessId);
+        }
+
+        lock (log)
+        {
+            Assert.Equal(2, log.Count(l => l.StartsWith("engine start failed", StringComparison.Ordinal)));
+        }
+    }
+
+    [Fact]
     public async Task A_killed_engine_is_restarted_on_the_next_request()
     {
         using var engine = NewClient([]);

@@ -63,7 +63,8 @@ public sealed class RuntimeLocator
             yield return root;
         }
 
-        if (environment("ProgramFiles") is { Length: > 0 } programFiles)
+        // ProgramW6432 is the 64-bit folder even in a 32-bit process.
+        if ((environment("ProgramW6432") ?? environment("ProgramFiles")) is { Length: > 0 } programFiles)
         {
             yield return Path.Combine(programFiles, "dotnet");
         }

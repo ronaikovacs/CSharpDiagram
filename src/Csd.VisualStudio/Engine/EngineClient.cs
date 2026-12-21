@@ -49,6 +49,7 @@ public sealed class EngineClient : ISessionEngine, IDisposable
     public const int MaxExits = 3;
     public static readonly TimeSpan ExitWindow = TimeSpan.FromMinutes(1);
     private static readonly TimeSpan ShutdownGrace = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan InitializeTimeout = TimeSpan.FromSeconds(30);
 
     private readonly Func<string?> dotnet;
     private readonly string engineDll;
@@ -58,7 +59,7 @@ public sealed class EngineClient : ISessionEngine, IDisposable
     private readonly object startLock = new();
     private Running? running;
     private Task<Running>? starting;
-    private bool disposed;
+    private volatile bool disposed;
 
     /// <param name="dotnet">Finds dotnet.exe; <see langword="null"/>: no runtime (usually <see cref="RuntimeLocator.Find"/>).</param>
     public EngineClient(Func<string?> dotnet, string engineDll, Action<string> log, Func<DateTime>? now = null)
@@ -84,14 +85,15 @@ public sealed class EngineClient : ISessionEngine, IDisposable
         var engine = await EnsureAsync();
         try
         {
-            return await engine.Rpc.InvokeWithParameterObjectAsync<T>(method, parameters, cancellationToken);
+            return await engine.Rpc!.InvokeWithParameterObjectAsync<T>(method, parameters, cancellationToken);
         }
         catch (RemoteInvocationException error)
         {
             throw new EngineCallException(error.ErrorCode, error.Message);
         }
-        catch (ConnectionLostException error)
+        catch (Exception error) when (error is ConnectionLostException or ObjectDisposedException)
         {
+            // The engine ended while the request ran; the next request starts a new one.
             throw new EngineCallException(0, "The CSD engine stopped: " + error.Message);
         }
     }
@@ -115,12 +117,12 @@ public sealed class EngineClient : ISessionEngine, IDisposable
             return;
         }
 
-        engine.Rpc.Dispose();
+        engine.Rpc?.Dispose();
         try
         {
             if (!engine.Process.WaitForExit((int)ShutdownGrace.TotalMilliseconds))
             {
-                engine.Process.Kill();
+                engine.Close();
             }
         }
         catch (InvalidOperationException)
@@ -163,7 +165,22 @@ public sealed class EngineClient : ISessionEngine, IDisposable
     {
         try
         {
-            return running = await StartAsync();
+            var engine = await StartAsync();
+            lock (startLock)
+            {
+                // The engine may have ended during initialize, or the client been disposed meanwhile.
+                if (disposed || engine.HasExited)
+                {
+                    engine.Close();
+                    throw disposed
+                        ? new EngineUnavailableException("The CSD engine has been stopped.", EngineUnavailableReason.Stopped)
+                        : new EngineCallException(0, "The CSD engine stopped while starting.");
+                }
+
+                running = engine;
+            }
+
+            return engine;
         }
         finally
         {
@@ -201,6 +218,23 @@ public sealed class EngineClient : ISessionEngine, IDisposable
             RedirectStandardError = true,
         };
         var process = new Process { StartInfo = info, EnableRaisingEvents = true };
+        var engine = new Running(process);
+        // Subscribed before Start, so an early exit is never missed.
+        process.ErrorDataReceived += (_, e) =>
+        {
+            if (e.Data is not null)
+            {
+                log(e.Data);
+            }
+        };
+        process.Exited += (_, _) =>
+        {
+            engine.HasExited = true;
+            log($"engine exited (code {SafeExitCode(process)})");
+            RecordExit();
+            Interlocked.CompareExchange(ref running, null, engine);
+            engine.Rpc?.Dispose();
+        };
         try
         {
             process.Start();
@@ -214,43 +248,21 @@ public sealed class EngineClient : ISessionEngine, IDisposable
             throw new EngineUnavailableException("CSD needs the .NET 10 runtime.", EngineUnavailableReason.Runtime);
         }
 
-        process.ErrorDataReceived += (_, e) =>
-        {
-            if (e.Data is not null)
-            {
-                log(e.Data);
-            }
-        };
-        process.BeginErrorReadLine();
-        var formatter = new SystemTextJsonFormatter { JsonSerializerOptions = new JsonSerializerOptions(ContractJson.Options) };
-        var handler = new HeaderDelimitedMessageHandler(process.StandardInput.BaseStream, process.StandardOutput.BaseStream, formatter);
-        var rpc = new JsonRpc(handler);
-        var engine = new Running(process, rpc);
-        process.Exited += (_, _) =>
-        {
-            log($"engine exited (code {SafeExitCode(process)})");
-            RecordExit();
-            Interlocked.CompareExchange(ref running, null, engine);
-            rpc.Dispose();
-        };
-        rpc.StartListening();
         try
         {
-            var result = await rpc.InvokeWithParameterObjectAsync<InitializeResult>("initialize", new InitializeParams(ProtocolVersion.Current, "visualstudio"));
+            process.BeginErrorReadLine();
+            var formatter = new SystemTextJsonFormatter { JsonSerializerOptions = new JsonSerializerOptions(ContractJson.Options) };
+            engine.Rpc = new JsonRpc(new HeaderDelimitedMessageHandler(process.StandardInput.BaseStream, process.StandardOutput.BaseStream, formatter));
+            engine.Rpc.StartListening();
+            using var timeout = new CancellationTokenSource(InitializeTimeout);
+            var result = await engine.Rpc.InvokeWithParameterObjectAsync<InitializeResult>("initialize", new InitializeParams(ProtocolVersion.Current, "visualstudio"), timeout.Token);
             log($"engine {result.EngineVersion} started (pid {process.Id}, protocol {result.ProtocolVersion})");
         }
-        catch (Exception error) when (error is RemoteInvocationException or ConnectionLostException)
+        catch (Exception error) when (error is not OutOfMemoryException)
         {
-            try
-            {
-                process.Kill();
-            }
-            catch (InvalidOperationException)
-            {
-            }
-
-            rpc.Dispose();
-            throw;
+            log("engine start failed: " + error.Message);
+            engine.Close();
+            throw new EngineCallException(error is RemoteInvocationException remote ? remote.ErrorCode : 0, "The CSD engine did not start: " + error.Message);
         }
 
         return engine;
@@ -278,5 +290,38 @@ public sealed class EngineClient : ISessionEngine, IDisposable
 
     private static string Quote(string path) => "\"" + path + "\"";
 
-    private sealed record Running(Process Process, JsonRpc Rpc);
+    /// <summary>One engine process and its connection.</summary>
+    private sealed class Running
+    {
+        private volatile bool hasExited;
+
+        public Running(Process process) => Process = process;
+
+        public Process Process { get; }
+
+        public JsonRpc? Rpc { get; set; }
+
+        public bool HasExited
+        {
+            get => hasExited;
+            set => hasExited = value;
+        }
+
+        /// <summary>Closes the connection and ends the process; never throws.</summary>
+        public void Close()
+        {
+            Rpc?.Dispose();
+            try
+            {
+                if (!Process.HasExited)
+                {
+                    Process.Kill();
+                }
+            }
+            catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception)
+            {
+                // Already ending.
+            }
+        }
+    }
 }

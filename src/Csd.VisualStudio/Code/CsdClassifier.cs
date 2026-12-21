@@ -40,8 +40,8 @@ internal sealed class CsdClassifierProvider : IClassifierProvider
 internal sealed class CsdClassifier : IClassifier
 {
     private readonly Dictionary<CsdTokenKind, IClassificationType> types;
-    private ITextSnapshot? snapshot;
-    private List<CsdToken> tokens = [];
+    // One immutable pair, swapped as a whole: the editor may ask from several threads.
+    private Tokens? cache;
 
     public CsdClassifier(ITextBuffer buffer, IStandardClassificationService standard, IClassificationTypeRegistryService registry)
     {
@@ -66,21 +66,30 @@ internal sealed class CsdClassifier : IClassifier
 
     public IList<ClassificationSpan> GetClassificationSpans(SnapshotSpan span)
     {
-        if (span.Snapshot != snapshot)
+        var current = cache;
+        if (current is null || current.Snapshot != span.Snapshot)
         {
-            snapshot = span.Snapshot;
-            tokens = CsdTokenizer.Tokenize(snapshot.GetText());
+            current = new Tokens(span.Snapshot, CsdTokenizer.Tokenize(span.Snapshot.GetText()));
+            cache = current;
         }
 
         var result = new List<ClassificationSpan>();
-        foreach (var token in tokens)
+        var length = current.Snapshot.Length;
+        foreach (var token in current.List)
         {
-            if (token.Start + token.Length > span.Start.Position && token.Start < span.End.Position)
+            if (token.Start >= span.End.Position)
             {
-                result.Add(new ClassificationSpan(new SnapshotSpan(snapshot, token.Start, token.Length), types[token.Kind]));
+                break;
+            }
+
+            if (token.Start + token.Length > span.Start.Position && token.Start + token.Length <= length)
+            {
+                result.Add(new ClassificationSpan(new SnapshotSpan(current.Snapshot, token.Start, token.Length), types[token.Kind]));
             }
         }
 
         return result;
     }
+
+    private sealed record Tokens(ITextSnapshot Snapshot, List<CsdToken> List);
 }

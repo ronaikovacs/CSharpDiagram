@@ -25,16 +25,16 @@ internal sealed class ErrorList : IDisposable
         try
         {
             provider.Tasks.Clear();
-            foreach (var d in diagnostics.EnumerateArray())
+            foreach (var d in diagnostics.ValueKind == JsonValueKind.Array ? diagnostics.EnumerateArray() : default)
             {
-                var start = d.GetProperty("range").GetProperty("start");
+                var start = d.TryGetProperty("range", out var range) && range.TryGetProperty("start", out var s) ? s : default;
                 var task = new ErrorTask
                 {
                     Document = path,
-                    Line = start.GetProperty("line").GetInt32(),
-                    Column = start.GetProperty("character").GetInt32(),
-                    Text = $"{d.GetProperty("code").GetString()}: {d.GetProperty("message").GetString()}",
-                    ErrorCategory = d.GetProperty("severity").GetString() switch
+                    Line = Number(start, "line"),
+                    Column = Number(start, "character"),
+                    Text = $"{Text(d, "code")}: {Text(d, "message")}",
+                    ErrorCategory = Text(d, "severity") switch
                     {
                         "error" => TaskErrorCategory.Error,
                         "warning" => TaskErrorCategory.Warning,
@@ -55,6 +55,12 @@ internal sealed class ErrorList : IDisposable
             provider.ResumeRefresh();
         }
     }
+
+    private static int Number(JsonElement e, string name) =>
+        e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var v) && v.TryGetInt32(out var n) ? n : 0;
+
+    private static string Text(JsonElement e, string name) =>
+        e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString()! : "";
 
     public void Dispose()
     {

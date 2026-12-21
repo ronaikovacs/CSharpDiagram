@@ -96,22 +96,23 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
     public void Post(string message)
     {
         ThreadHelper.ThrowIfNotOnUIThread();
-        if (view.CoreWebView2 is not { } core)
-        {
-            return;
-        }
-
-        core.PostWebMessageAsJson(message);
         if (message.StartsWith("{\"type\":\"model\"", StringComparison.Ordinal))
         {
+            // Also before the page exists, so the Error List never misses a model.
             using var json = JsonDocument.Parse(message);
-            errors?.Show(json.RootElement.GetProperty("diagnostics"));
+            if (json.RootElement.TryGetProperty("diagnostics", out var diagnostics))
+            {
+                errors?.Show(diagnostics);
+            }
+
             if (!firstModelLogged && json.RootElement.TryGetProperty("model", out var model))
             {
                 firstModelLogged = true;
                 package.Log($"diagram {Path.GetFileName(path)}: first model shown ({model.GetProperty("boxes").GetArrayLength()} boxes)");
             }
         }
+
+        view.CoreWebView2?.PostWebMessageAsJson(message);
     }
 
     public EditSettings Settings() => DefaultSettings;

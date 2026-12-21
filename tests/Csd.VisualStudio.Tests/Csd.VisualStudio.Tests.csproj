@@ -25,6 +25,7 @@
     <Compile Include="..\..\src\Csd.VisualStudio\Commands\CommandRules.cs" Link="Commands\CommandRules.cs" />
     <Compile Include="..\..\src\Csd.VisualStudio\Commands\Conversion.cs" Link="Commands\Conversion.cs" />
     <Compile Include="..\..\src\Csd.VisualStudio\Commands\ConversionCommands.cs" Link="Commands\ConversionCommands.cs" />
+    <Compile Include="..\..\src\Csd.VisualStudio\Commands\DiagramCommands.cs" Link="Commands\DiagramCommands.cs" />
     <Reference Include="System.Xml.Linq" />
     <PackageReference Include="StreamJsonRpc" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />

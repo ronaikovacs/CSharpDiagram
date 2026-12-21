@@ -106,7 +106,7 @@ internal sealed class CsdCommands
 
             case CsdCommand.UpdateFromCode:
             {
-                var csd = package.ActiveDiagram()?.FilePath ?? (ActiveDocumentPath() is { } path && CommandRules.IsCsd(path) ? path : null);
+                var csd = ActiveCsd();
                 package.RunCommand("Update from Code", () => package.Conversion(null).UpdateFromCodeAsync(csd));
                 break;
             }
@@ -122,10 +122,42 @@ internal sealed class CsdCommands
                 break;
             }
 
-            default:
-                package.Log($"{command} comes with T-0144.");
+            case CsdCommand.ExportSvg or CsdCommand.ExportMermaid:
+            {
+                var csd = ActiveCsd();
+                var format = command == CsdCommand.ExportSvg ? Csd.Core.Contracts.ExportFormat.Svg : Csd.Core.Contracts.ExportFormat.Mermaid;
+                package.RunCommand(command == CsdCommand.ExportSvg ? "Export as SVG" : "Export as Mermaid", () => package.Diagram().ExportAsync(csd, format));
                 break;
+            }
+
+            case CsdCommand.RevealInDiagram:
+            {
+                if (ActiveDocumentPath() is { } csd && CommandRules.IsCsd(csd) && Caret() is { } caret)
+                {
+                    package.RunCommand("Reveal in Diagram", () => package.Diagram().RevealAsync(csd, caret));
+                }
+
+                break;
+            }
         }
+    }
+
+    /// <summary>The active diagram, else the .csd open as code.</summary>
+    private string? ActiveCsd()
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        return package.ActiveDiagram()?.FilePath ?? (ActiveDocumentPath() is { } path && CommandRules.IsCsd(path) ? path : null);
+    }
+
+    /// <summary>The caret of the active code view (line and character, 0-based).</summary>
+    private Csd.Core.Contracts.Position? Caret()
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        return package.Service<Microsoft.VisualStudio.TextManager.Interop.SVsTextManager, Microsoft.VisualStudio.TextManager.Interop.IVsTextManager>() is { } manager
+            && manager.GetActiveView(1, null, out var view) == VSConstants.S_OK
+            && view.GetCaretPos(out var line, out var column) == VSConstants.S_OK
+            ? new Csd.Core.Contracts.Position(line, column)
+            : null;
     }
 
     /// <summary>One context for all queries of one menu opening (they come within milliseconds of each other).</summary>

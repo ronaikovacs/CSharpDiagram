@@ -11,7 +11,7 @@ using Microsoft.VisualStudio.TextManager.Interop;
 namespace Csd.VisualStudio.Commands;
 
 /// <summary>Visual Studio for the conversion commands (Adapter, T-0142): solution, open documents, dialogs, project, messages.</summary>
-internal sealed class VsConversionUi : IConversionUi
+internal sealed class VsConversionUi : IConversionUi, IDiagramUi
 {
     private readonly CsdPackage package;
     private readonly IVsHierarchy? project;
@@ -122,6 +122,54 @@ internal sealed class VsConversionUi : IConversionUi
     }
 
     public int? PickOne(string title, IReadOnlyList<PickItem> items) => PickDialog.One(title, items);
+
+    public TextMetrics? Metrics(string csdPath)
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        return package.DiagramsOf(csdPath).Select(p => p.Metrics).FirstOrDefault(m => m is not null);
+    }
+
+    public string? SaveExport(string title, string defaultPath, string filterName, string extension)
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        var dialog = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = title,
+            InitialDirectory = Path.GetDirectoryName(defaultPath),
+            FileName = Path.GetFileName(defaultPath),
+            Filter = $"{filterName} (*.{extension})|*.{extension}",
+            DefaultExt = "." + extension,
+            AddExtension = true,
+            OverwritePrompt = true,
+        };
+        return dialog.ShowDialog() == true ? dialog.FileName : null;
+    }
+
+    public void WriteFile(string path, string text)
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        File.WriteAllText(path, text, new UTF8Encoding(false));
+    }
+
+    public void CopyToClipboard(string text)
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        System.Windows.Clipboard.SetText(text);
+    }
+
+    public void ShowInDiagram(string csdPath, IReadOnlyList<string> ids)
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        VsShellUtilities.OpenDocument(package, csdPath, VSConstants.LOGVIEWID_Designer, out _, out _, out var frame);
+        frame?.Show();
+        if (ids.Count > 0)
+        {
+            foreach (var pane in package.DiagramsOf(csdPath))
+            {
+                pane.Select(ids);
+            }
+        }
+    }
 
     public IReadOnlyList<int>? PickMany(string title, IReadOnlyList<PickItem> items) => PickDialog.Many(title, items);
 

@@ -56,6 +56,12 @@ public sealed class CsdPackage : AsyncPackage
         return info.Hierarchy is IVsSolution ? null : info.Hierarchy;
     }
 
+    /// <summary>The export and reveal commands (T-0144).</summary>
+    internal Commands.DiagramCommands Diagram() => new(Engine, new Commands.VsConversionUi(this, null));
+
+    /// <summary>The open diagram views of a .csd.</summary>
+    internal IReadOnlyList<DiagramPane> DiagramsOf(string path) => panes.Where(p => string.Equals(p.FilePath, path, StringComparison.OrdinalIgnoreCase)).ToList();
+
     /// <summary>The .csd files open as diagrams.</summary>
     internal IReadOnlyList<string> OpenDiagrams() => panes.Select(p => p.FilePath).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 

@@ -41,6 +41,7 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
     private bool disposed;
     private ErrorList? errors;
     private IUndoTarget? undo;
+    private IReadOnlyList<string>? pendingSelect;
 
     public DiagramPane(CsdPackage package, IVsTextLines lines, string path)
         : base(null)
@@ -139,7 +140,23 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
         }
     }
 
-    public void Export(ExportFormat format) => package.Log($"Export ({format}) comes with phase 20.");
+    public void Export(ExportFormat format) => package.RunCommand(format == ExportFormat.Svg ? "Export as SVG" : "Export as Mermaid", () => package.Diagram().ExportAsync(path, format));
+
+    /// <summary>The text metrics the canvas reported, for exports (D-80).</summary>
+    public TextMetrics? Metrics => session?.TextMetrics;
+
+    /// <summary>Selects elements (Reveal in Diagram); waits for the session if the view has not started yet.</summary>
+    public void Select(IReadOnlyList<string> ids)
+    {
+        if (session is null)
+        {
+            pendingSelect = ids;
+        }
+        else
+        {
+            session.Select(ids);
+        }
+    }
 
     public void PullIn(IReadOnlyList<string> names) => package.RunCommand("Add Referenced Type", () => package.Conversion(null).PullInAsync(path, names));
 
@@ -271,6 +288,12 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
         });
         session = new DiagramSession(this, new EngineAdapter(this), this);
         session.Theme(CurrentTheme());
+        if (pendingSelect is not null)
+        {
+            session.Select(pendingSelect);
+            pendingSelect = null;
+        }
+
         buffer.Changed += OnBufferChanged;
         VSColorTheme.ThemeChanged += OnThemeChanged;
 

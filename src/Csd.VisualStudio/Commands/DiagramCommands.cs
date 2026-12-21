@@ -121,7 +121,7 @@ public sealed class DiagramCommands
         }
 
         ui.WriteFile(target, result.Content);
-        ui.Info($"CSD: exported {Path.GetFileName(target)}.");
+        ui.Info($"CSD: exported {target}.");
     }
 
     /// <summary>Reveal in Diagram (D-56): opens the .csd as a diagram and selects what the caret is in.</summary>

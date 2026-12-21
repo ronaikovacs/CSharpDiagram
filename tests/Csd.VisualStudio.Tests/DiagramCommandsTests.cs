@@ -32,6 +32,25 @@ public sealed class DiagramCommandsTests : IDisposable
         Assert.Contains($"padding: {m.Padding},", ts);
     }
 
+    [Fact]
+    public void Lookup_metrics_are_VS_Codes()
+    {
+        var ts = File.ReadAllText(Path.Combine(PackagingTests.RepoRootPath, "packages", "vscode", "src", "problems.ts"));
+        var m = DiagramCommands.LookupMetrics;
+        Assert.Contains($"LOOKUP_METRICS: TextMetrics = {{ fontFamily: \"{m.FontFamily}\", fontSize: {m.FontSize}, charWidth: {m.CharWidth.ToString(System.Globalization.CultureInfo.InvariantCulture)}, lineHeight: {m.LineHeight}, padding: {m.Padding} }}", ts);
+    }
+
+    [Fact]
+    public async Task Reveal_of_a_closed_file_reads_it_and_a_broken_one_selects_nothing()
+    {
+        File.WriteAllText(Csd, "on disk");
+
+        await Commands.RevealAsync(Csd, new Position(3, 1));
+
+        Assert.Equal(("on disk", 0), (engine.Render!.Text, engine.Render.DocumentVersion));
+        Assert.Empty(ui.Shown!.Value.Ids);
+    }
+
     [Theory]
     [InlineData("Shop.csd", ExportFormat.Svg, "Shop.svg")]
     [InlineData("Shop.CSD", ExportFormat.Mermaid, "Shop.mmd")]
@@ -51,7 +70,7 @@ public sealed class DiagramCommandsTests : IDisposable
         Assert.Equal(new ExportParams(new Uri(Csd).AbsoluteUri, "unsaved", metrics, ExportFormat.Svg), engine.Export);
         Assert.Equal((Path.Combine(temp.Path, "Shop.svg"), "SVG", "svg"), ui.SaveDefault);
         Assert.Equal((ui.SaveAnswer, "<svg/>"), ui.Written);
-        Assert.Equal(["CSD: exported out.svg."], ui.Infos);
+        Assert.Equal([$"CSD: exported {ui.SaveAnswer}."], ui.Infos);
     }
 
     [Fact]
@@ -72,6 +91,7 @@ public sealed class DiagramCommandsTests : IDisposable
         ui.PickAnswer = 1;
         await Commands.ExportAsync(Csd, ExportFormat.Mermaid);
         Assert.Equal("<svg/>", ui.Clipboard);
+        Assert.Equal(ExportFormat.Mermaid, engine.Export!.Format);
         Assert.Equal(["CSD: Mermaid diagram copied to the clipboard."], ui.Infos);
 
         ui.PickAnswer = 0;

@@ -27,4 +27,11 @@ Export as SVG and Mermaid with a save dialog (also from the canvas's own export 
 - Reveal in Diagram: the caret of the active code view. It opens the diagram view (Designer) and selects the element once the view has started.
 - Arrange All was done in T-0141 (one edit, so one undo step).
 - Night mode, decided without the user (D-215): the Mermaid choice is the pick dialog, as VS Code's quick pick.
-- Not checked in Visual Studio yet.
+- After review:
+  - The caret comes from the active document's code view, so split views count, and it is clamped to the line (virtual space).
+  - A busy clipboard is tried again.
+  - The export message shows the full path.
+- The ticked criteria rest on the tests and the shared engine. Not checked in Visual Studio yet (T-0148):
+  - reveal with the .csd open only as code;
+  - reveal from the context menu;
+  - export from the canvas menu.

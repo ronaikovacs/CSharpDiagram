@@ -132,9 +132,16 @@ internal sealed class CsdCommands
 
             case CsdCommand.RevealInDiagram:
             {
-                if (ActiveDocumentPath() is { } csd && CommandRules.IsCsd(csd) && Caret() is { } caret)
+                if (ActiveDocumentPath() is { } csd && CommandRules.IsCsd(csd))
                 {
-                    package.RunCommand("Reveal in Diagram", () => package.Diagram().RevealAsync(csd, caret));
+                    if (Caret() is { } caret)
+                    {
+                        package.RunCommand("Reveal in Diagram", () => package.Diagram().RevealAsync(csd, caret));
+                    }
+                    else
+                    {
+                        package.Log("Reveal in Diagram: no caret in the code view.");
+                    }
                 }
 
                 break;
@@ -149,15 +156,30 @@ internal sealed class CsdCommands
         return package.ActiveDiagram()?.FilePath ?? (ActiveDocumentPath() is { } path && CommandRules.IsCsd(path) ? path : null);
     }
 
-    /// <summary>The caret of the active code view (line and character, 0-based).</summary>
+    /// <summary>
+    /// The caret of the active document's code view (its last active view, so split views count), line and character 0-based.
+    /// Clamped to the line: with virtual space the caret can be past its end.
+    /// </summary>
     private Csd.Core.Contracts.Position? Caret()
     {
         ThreadHelper.ThrowIfNotOnUIThread();
-        return package.Service<Microsoft.VisualStudio.TextManager.Interop.SVsTextManager, Microsoft.VisualStudio.TextManager.Interop.IVsTextManager>() is { } manager
-            && manager.GetActiveView(1, null, out var view) == VSConstants.S_OK
-            && view.GetCaretPos(out var line, out var column) == VSConstants.S_OK
-            ? new Csd.Core.Contracts.Position(line, column)
-            : null;
+        if (selection.GetCurrentElementValue((uint)VSConstants.VSSELELEMID.SEID_DocumentFrame, out var value) != VSConstants.S_OK
+            || value is not IVsWindowFrame frame
+            || frame.GetProperty((int)__VSFPROPID.VSFPROPID_DocView, out var docView) != VSConstants.S_OK
+            || docView is not Microsoft.VisualStudio.TextManager.Interop.IVsCodeWindow codeWindow
+            || codeWindow.GetLastActiveView(out var view) != VSConstants.S_OK
+            || view is null
+            || view.GetCaretPos(out var line, out var column) != VSConstants.S_OK)
+        {
+            return null;
+        }
+
+        if (view.GetBuffer(out var lines) == VSConstants.S_OK && lines.GetLengthOfLine(line, out var length) == VSConstants.S_OK)
+        {
+            column = Math.Min(column, length);
+        }
+
+        return new Csd.Core.Contracts.Position(line, column);
     }
 
     /// <summary>One context for all queries of one menu opening (they come within milliseconds of each other).</summary>

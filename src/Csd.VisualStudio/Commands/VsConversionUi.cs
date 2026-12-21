@@ -154,7 +154,23 @@ internal sealed class VsConversionUi : IConversionUi, IDiagramUi
     public void CopyToClipboard(string text)
     {
         ThreadHelper.ThrowIfNotOnUIThread();
-        System.Windows.Clipboard.SetText(text);
+        // Another program may hold the clipboard for a moment (CLIPBRD_E_CANT_OPEN): try a few times.
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                System.Windows.Clipboard.SetText(text);
+                return;
+            }
+            catch (System.Runtime.InteropServices.COMException) when (attempt < 5)
+            {
+                Thread.Sleep(50);
+            }
+            catch (System.Runtime.InteropServices.COMException error)
+            {
+                throw new InvalidOperationException("the clipboard is in use by another program; try again", error);
+            }
+        }
     }
 
     public void ShowInDiagram(string csdPath, IReadOnlyList<string> ids)

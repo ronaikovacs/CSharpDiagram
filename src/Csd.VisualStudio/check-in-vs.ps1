@@ -31,7 +31,8 @@ while (-not ((Test-Path $log) -and (Select-String -Path $log -Pattern 'first mod
 }
 $started = (Test-Path $log) -and (Select-String -Path $log -Pattern 'first model shown' -Quiet)
 "first model shown: $started after $([int]$sw.Elapsed.TotalSeconds) s"
-if ($started) {
+$devenv.Refresh()
+if ($started -and $devenv.MainWindowHandle -ne [IntPtr]::Zero) {
   # Give the canvas a moment to draw, then capture the window (a locked screen captures the lock screen).
   Start-Sleep -Seconds 2
   Add-Type -AssemblyName System.Drawing
@@ -43,7 +44,7 @@ if ($started) {
   [void][Native.Win]::GetWindowRect($devenv.MainWindowHandle, [ref]$r)
   $bmp = New-Object System.Drawing.Bitmap ($r.Right - $r.Left), ($r.Bottom - $r.Top)
   [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($r.Left, $r.Top, 0, 0, $bmp.Size)
-  $bmp.Save((Join-Path $Out 'screenshot.png'))
+  if ($r.Right -gt $r.Left -and $r.Bottom -gt $r.Top) { $bmp.Save((Join-Path $Out 'screenshot.png')) }
 }
 $engine = Select-String -Path $log -Pattern 'pid (\d+)' -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { [int]$_.Matches[0].Groups[1].Value }
 if (-not $devenv.HasExited) { [void]$devenv.CloseMainWindow(); if (-not $devenv.WaitForExit(20000)) { Stop-Process -Id $devenv.Id -Force; 'Visual Studio had to be closed by force' } }

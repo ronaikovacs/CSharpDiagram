@@ -25,6 +25,7 @@ namespace Csd.VisualStudio;
 /// </summary>
 public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IVsInfoBarUIEvents
 {
+    private const string Origin = "https://csd.invalid/";
     private const string DownloadUrl = "https://dotnet.microsoft.com/download/dotnet/10.0";
     private static readonly EditSettings DefaultSettings = new(TypeLevelEdgeForm.Generic, 4, 10);
     private readonly CsdPackage package;
@@ -36,6 +37,7 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
     private IVsInfoBarUIElement? infoBar;
     private uint infoBarCookie;
     private bool firstModelLogged;
+    private bool disposed;
 
     public DiagramPane(CsdPackage package, IVsTextLines lines, string path)
         : base(null)
@@ -57,14 +59,32 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
     public async Task<bool> ApplyEditsAsync(IReadOnlyList<TextEdit> edits)
     {
         await package.JoinableTaskFactory.SwitchToMainThreadAsync();
+        if (disposed)
+        {
+            return false;
+        }
+
         var snapshot = buffer!.CurrentSnapshot;
         using var edit = buffer.CreateEdit();
-        foreach (var e in edits)
+        try
         {
-            if (!edit.Replace(Span.FromBounds(Offset(snapshot, e.Range.Start), Offset(snapshot, e.Range.End)), e.NewText))
+            foreach (var e in edits)
             {
-                return false;
+                if (!edit.Replace(Span.FromBounds(Offset(snapshot, e.Range.Start), Offset(snapshot, e.Range.End)), e.NewText))
+                {
+                    return false;
+                }
             }
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            // A range outside the text: the session rejects the edit and resends the model.
+            return false;
+        }
+
+        if (edit.HasFailedChanges)
+        {
+            return false;
         }
 
         edit.Apply();
@@ -114,6 +134,11 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
     public void Run(Func<Task> work) => package.JoinableTaskFactory.RunAsync(async () =>
     {
         await package.JoinableTaskFactory.SwitchToMainThreadAsync();
+        if (disposed)
+        {
+            return;
+        }
+
         try
         {
             await work();
@@ -147,9 +172,17 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
 
     protected override void Dispose(bool disposing)
     {
+        // Unconditional (VSTHRD108); WindowPane has no finalizer, so Dispose always comes from the UI thread.
         ThreadHelper.ThrowIfNotOnUIThread();
         if (disposing)
         {
+            disposed = true;
+            if (infoBar is not null)
+            {
+                infoBar.Unadvise(infoBarCookie);
+                infoBar.Close();
+            }
+
             session?.Dispose();
             if (buffer is not null)
             {
@@ -179,6 +212,11 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
         buffer.Changed += OnBufferChanged;
         VSColorTheme.ThemeChanged += OnThemeChanged;
 
+        if (disposed)
+        {
+            return;
+        }
+
         var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CSD", "WebView2");
         await view.EnsureCoreWebView2Async(await CoreWebView2Environment.CreateAsync(null, data));
         var core = view.CoreWebView2;
@@ -187,13 +225,24 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
         core.Settings.IsStatusBarEnabled = false;
         core.Settings.AreDefaultContextMenusEnabled = false;
         core.Settings.AreBrowserAcceleratorKeysEnabled = false;
+        core.Settings.AreHostObjectsAllowed = false;
+        core.Settings.IsGeneralAutofillEnabled = false;
+        core.Settings.AreDefaultScriptDialogsEnabled = false;
+        // Only the canvas page: no other origin is loaded, opened or listened to.
+        core.NavigationStarting += (_, e) => e.Cancel = !e.Uri.StartsWith(Origin, StringComparison.OrdinalIgnoreCase);
+        core.NewWindowRequested += (_, e) => e.Handled = true;
         core.WebMessageReceived += (_, e) =>
         {
+            if (!e.Source.StartsWith(Origin, StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
             var json = e.WebMessageAsJson;
             Run(() => ReceiveAsync(json));
         };
         core.NavigationCompleted += (_, _) => Run(ApplyThemeColorsAsync);
-        core.Navigate("https://csd.invalid/index.html");
+        core.Navigate(Origin + "index.html");
     }
 
     private async Task ReceiveAsync(string json)

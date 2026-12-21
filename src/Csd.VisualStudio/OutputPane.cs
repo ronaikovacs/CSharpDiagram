@@ -6,6 +6,7 @@ namespace Csd.VisualStudio;
 /// <summary>The <em>CSD</em> pane in the Output window: engine log and host events (T-0132). Thread-safe.</summary>
 internal sealed class OutputPane
 {
+    private static readonly object FileLock = new();
     private static readonly Guid PaneId = new("7b1e5d0c-3f4a-4c8e-9a61-2d5c0e8f4b17");
     private readonly IVsOutputWindowPane pane;
 
@@ -30,9 +31,16 @@ internal sealed class OutputPane
         // Development aid for the scripted check (docs in README.md): a copy of the log in a file.
         if (Environment.GetEnvironmentVariable("CSD_LOG_FILE") is { Length: > 0 } file)
         {
-            lock (PaneId.ToString())
+            lock (FileLock)
             {
-                File.AppendAllText(file, DateTime.Now.ToString("HH:mm:ss.fff", System.Globalization.CultureInfo.InvariantCulture) + " " + line + Environment.NewLine);
+                try
+                {
+                    File.AppendAllText(file, DateTime.Now.ToString("HH:mm:ss.fff", System.Globalization.CultureInfo.InvariantCulture) + " " + line + Environment.NewLine);
+                }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+                {
+                    // Only a development aid: never let it fail the caller.
+                }
             }
         }
     }

@@ -125,7 +125,7 @@ internal sealed class VsConversionUi : IConversionUi
 
     public IReadOnlyList<int>? PickMany(string title, IReadOnlyList<PickItem> items) => PickDialog.Many(title, items);
 
-    public void CreateFile(string path, string text)
+    public bool CreateFile(string path, string text)
     {
         ThreadHelper.ThrowIfNotOnUIThread();
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
@@ -138,12 +138,15 @@ internal sealed class VsConversionUi : IConversionUi
             && vsProject.IsDocumentInProject(path, out var found, new VSDOCUMENTPRIORITY[1], out _) == VSConstants.S_OK && found == 0)
         {
             var result = new VSADDRESULT[1];
-            ErrorHandler.ThrowOnFailure(vsProject.AddItem(VSConstants.VSITEMID_ROOT, VSADDITEMOPERATION.VSADDITEMOP_OPENFILE, Path.GetFileName(path), 1, [path], IntPtr.Zero, result));
-            if (result[0] != VSADDRESULT.ADDRESULT_Success)
+            var hr = vsProject.AddItem(VSConstants.VSITEMID_ROOT, VSADDITEMOPERATION.VSADDITEMOP_OPENFILE, Path.GetFileName(path), 1, [path], IntPtr.Zero, result);
+            if (ErrorHandler.Failed(hr) || result[0] != VSADDRESULT.ADDRESULT_Success)
             {
-                Warning($"CSD: {Path.GetFileName(path)} was saved but not added to the project; add it with Add → Existing Item.");
+                package.Log($"{path}: not added to the project (0x{hr:x8}, {result[0]})");
+                return false;
             }
         }
+
+        return true;
     }
 
     public void OpenDiagram(string path)
@@ -170,7 +173,13 @@ internal sealed class VsConversionUi : IConversionUi
                 new() { lStructSize = (uint)System.Runtime.InteropServices.Marshal.SizeOf(typeof(VSBROWSEINFOW)), pwzDlgTitle = title, pwzInitialDir = start, nMaxDirName = MaxPath, pwzDirName = buffer, hwndOwner = owner },
             };
             var hr = shell.GetDirectoryViaBrowseDlg(info);
-            return hr == VSConstants.S_OK ? System.Runtime.InteropServices.Marshal.PtrToStringUni(buffer) : null;
+            if (hr == VSConstants.OLE_E_PROMPTSAVECANCELLED)
+            {
+                return null;
+            }
+
+            ErrorHandler.ThrowOnFailure(hr);
+            return System.Runtime.InteropServices.Marshal.PtrToStringUni(buffer);
         }
         finally
         {

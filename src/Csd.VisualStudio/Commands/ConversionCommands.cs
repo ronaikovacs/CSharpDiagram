@@ -50,8 +50,11 @@ public interface IConversionUi
     /// <summary>Several choices; the indexes, or <c>null</c> if cancelled.</summary>
     IReadOnlyList<int>? PickMany(string title, IReadOnlyList<PickItem> items);
 
-    /// <summary>Writes a new file and adds it to the project the command came from, where the project does not pick it up by itself.</summary>
-    void CreateFile(string path, string text);
+    /// <summary>
+    /// Writes a file and adds it to the project the command came from, where the project does not pick it up by itself;
+    /// <c>false</c> if it was written but could not be added.
+    /// </summary>
+    bool CreateFile(string path, string text);
 
     void OpenDiagram(string path);
 
@@ -110,7 +113,11 @@ public sealed class ConversionCommands
             return;
         }
 
-        ui.CreateFile(target, result.Text);
+        if (!ui.CreateFile(target, result.Text))
+        {
+            ui.Warning($"CSD: {Path.GetFileName(target)} was saved but not added to the project; add it with Add → Existing Item.");
+        }
+
         ui.OpenDiagram(target);
         Show(result.Diagnostics);
     }
@@ -210,7 +217,7 @@ public sealed class ConversionCommands
         if (result.Diagnostics.Count > 0)
         {
             var errors = result.Diagnostics.Count;
-            ui.Warning($"CSD: the diagram has {(errors == 1 ? "an error" : $"{errors} errors")}; fix {(errors == 1 ? "it" : "them")} first (see the Error List).");
+            ui.Warning($"CSD: the diagram has {(errors == 1 ? "an error" : $"{errors} errors")}; fix {(errors == 1 ? "it" : "them")} first. {result.Diagnostics[0].Message} (line {result.Diagnostics[0].Range.Start.Line + 1})");
             return;
         }
 
@@ -237,9 +244,29 @@ public sealed class ConversionCommands
             return;
         }
 
-        foreach (var (path, fileText) in files)
+        var written = 0;
+        var notAdded = new List<string>();
+        try
         {
-            ui.CreateFile(path, fileText);
+            foreach (var (path, fileText) in files)
+            {
+                if (!ui.CreateFile(path, fileText))
+                {
+                    notAdded.Add(Path.GetFileName(path));
+                }
+
+                written++;
+            }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            ui.Warning($"CSD: wrote {written} of {files.Count} files, then: {error.Message}");
+            return;
+        }
+
+        if (notAdded.Count > 0)
+        {
+            ui.Warning($"CSD: {notAdded.Count} of the files were written but not added to the project; add them with Add → Existing Item.");
         }
 
         ui.Info($"CSD: generated {(files.Count == 1 ? "1 file" : $"{files.Count} files")} in {folder}.");

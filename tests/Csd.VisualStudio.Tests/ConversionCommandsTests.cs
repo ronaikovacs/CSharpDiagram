@@ -158,6 +158,7 @@ public sealed class ConversionCommandsTests : IDisposable
         Assert.Equal(temp.Path, ui.FolderStart);
         Assert.Equal([Path.Combine(temp.Path, "out", "Shop", "Order.cs"), Path.Combine(temp.Path, "out", "Customer.cs")], ui.Written);
         Assert.Null(ui.Asked);
+        Assert.Equal("class Order { }", ui.Contents[Path.Combine(temp.Path, "out", "Shop", "Order.cs")]);
         Assert.Equal([$"CSD: generated 2 files in {Path.Combine(temp.Path, "out")}."], ui.Infos);
     }
 
@@ -185,7 +186,8 @@ public sealed class ConversionCommandsTests : IDisposable
         ui.Documents[Csd] = new OpenDocument("text", 1);
         engine.Skeleton = new SkeletonResult([], [new Diagnostic(Origin, DiagnosticSeverity.Error, "CS1002", "; expected")]);
         await Commands.GenerateSkeletonAsync(Csd);
-        Assert.Equal(["CSD: the diagram has an error; fix it first (see the Error List)."], ui.Warnings);
+        Assert.Equal(["CSD: the diagram has an error; fix it first. ; expected (line 1)"], ui.Warnings);
+        Assert.Null(ui.FolderStart);
 
         engine.Skeleton = new SkeletonResult([], []);
         await Commands.GenerateSkeletonAsync(Csd);
@@ -196,6 +198,18 @@ public sealed class ConversionCommandsTests : IDisposable
         Assert.Empty(ui.Written);
         await Commands.GenerateSkeletonAsync(null);
         Assert.Equal("CSD: open a diagram to generate C# from it.", ui.Infos.Last());
+    }
+
+    [Fact]
+    public async Task Files_not_added_to_the_project_give_one_warning()
+    {
+        ui.Documents[Csd] = new OpenDocument("text", 1);
+        ui.FolderAnswer = Path.Combine(temp.Path, "out");
+        ui.AddResult = false;
+
+        await Commands.GenerateSkeletonAsync(Csd);
+
+        Assert.Equal(["CSD: 2 of the files were written but not added to the project; add them with Add → Existing Item."], ui.Warnings);
     }
 
     [Fact]
@@ -314,11 +328,17 @@ public sealed class ConversionCommandsTests : IDisposable
             return PickManyAnswer;
         }
 
-        public void CreateFile(string path, string text)
+        public bool AddResult { get; set; } = true;
+
+        public bool CreateFile(string path, string text)
         {
             Created = (path, text);
             Written.Add(path);
+            Contents[path] = text;
+            return AddResult;
         }
+
+        public Dictionary<string, string> Contents { get; } = [];
 
         public List<string> Written { get; } = [];
 

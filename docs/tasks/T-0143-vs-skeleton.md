@@ -27,4 +27,11 @@ Port *Generate C# Skeleton…*: folder dialog, overwrite question, files added t
   - The overwrite question is OK/Cancel with Cancel as the default.
   - The files are added to an older project where they sit inside its folder (as Create .csd).
 - The text comes from the open document if the .csd is open (unsaved changes count), else from the file.
-- Not checked in Visual Studio yet.
+- After review:
+  - A failing folder dialog is reported.
+  - Files not added to an older project give one warning, not one per file.
+  - A write that fails partway says how many files were written.
+  - The error message quotes the first error, since the Error List is only filled while the diagram is open.
+- "Same files as VS Code" rests on the shared engine call. Not checked in Visual Studio yet, including:
+  - files in subfolders of an older project;
+  - overwriting a .cs that is open with unsaved changes (Visual Studio then offers to reload it).

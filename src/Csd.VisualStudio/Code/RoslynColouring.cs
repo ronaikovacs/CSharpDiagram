@@ -95,7 +95,7 @@ public static class RoslynColouring
     {
         var kind = token.Kind();
         if (kind is SyntaxKind.StringLiteralToken or SyntaxKind.CharacterLiteralToken or SyntaxKind.InterpolatedStringStartToken
-            or SyntaxKind.InterpolatedStringEndToken or SyntaxKind.InterpolatedStringTextToken or SyntaxKind.SingleLineRawStringLiteralToken
+            or SyntaxKind.InterpolatedVerbatimStringStartToken or SyntaxKind.InterpolatedStringEndToken or SyntaxKind.InterpolatedStringTextToken or SyntaxKind.SingleLineRawStringLiteralToken
             or SyntaxKind.MultiLineRawStringLiteralToken or SyntaxKind.InterpolatedSingleLineRawStringStartToken
             or SyntaxKind.InterpolatedMultiLineRawStringStartToken or SyntaxKind.InterpolatedRawStringEndToken
             or SyntaxKind.Utf8StringLiteralToken or SyntaxKind.Utf8SingleLineRawStringLiteralToken or SyntaxKind.Utf8MultiLineRawStringLiteralToken)
@@ -149,6 +149,9 @@ public static class RoslynColouring
         ParameterSyntax p => p.Identifier == token,
         TypeParameterSyntax t => t.Identifier == token,
         LocalFunctionStatementSyntax l => l.Identifier == token,
+        ForEachStatementSyntax f => f.Identifier == token,
+        CatchDeclarationSyntax c => c.Identifier == token,
+        SingleVariableDesignationSyntax d => d.Identifier == token,
         _ => false,
     };
 
@@ -199,7 +202,7 @@ public static class RoslynColouring
         public static string For(SyntaxTree tree, SemanticModel model)
         {
             var attributes = new Dictionary<string, (int Arity, HashSet<string> Named)>(StringComparer.Ordinal);
-            var types = new Dictionary<string, int>(StringComparer.Ordinal);
+            var types = new HashSet<(string Name, int Arity)>();
             var enums = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
 
             foreach (var node in tree.GetRoot().DescendantNodes())
@@ -233,8 +236,7 @@ public static class RoslynColouring
                         break;
                     case SimpleNameSyntax n when n.Parent is not AttributeSyntax && !(n.Parent is MemberAccessExpressionSyntax m && m.Expression == n)
                         && InTypePosition(n) && Unresolved(n, model):
-                        var (typeName, typeArity) = Name(n);
-                        types[typeName] = Math.Max(typeArity, types.TryGetValue(typeName, out var known) ? known : 0);
+                        types.Add(Name(n));
                         break;
                 }
             }
@@ -243,27 +245,33 @@ public static class RoslynColouring
             foreach (var pair in attributes)
             {
                 code.Append($"    [System.AttributeUsage(System.AttributeTargets.All, AllowMultiple = true)] public class {pair.Key}Attribute{Parameters(pair.Value.Arity)} : System.Attribute\n    {{\n        public {pair.Key}Attribute(params object[] args) {{ }}\n");
+                // (an attribute name never needs '@': the "Attribute" suffix makes it no keyword)
                 foreach (var named in pair.Value.Named)
                 {
-                    code.Append($"        public object {named} {{ get; set; }}\n");
+                    code.Append($"        public object {Escape(named)} {{ get; set; }}\n");
                 }
 
                 code.Append("    }\n");
             }
 
             code.Append("}\nnamespace Csd.Generated\n{\n");
-            foreach (var pair in enums.Where(p => !types.ContainsKey(p.Key)))
+            // A name used as X.Y becomes an enum, also when it is used as a type (an enum is one), unless it is generic.
+            foreach (var pair in enums.Where(p => !types.Any(t => t.Name == p.Key && t.Arity > 0)))
             {
-                code.Append($"    internal enum {pair.Key} {{ {string.Join(", ", pair.Value)} }}\n");
+                code.Append($"    internal enum {Escape(pair.Key)} {{ {string.Join(", ", pair.Value.Select(Escape))} }}\n");
             }
 
-            foreach (var pair in types)
+            // One stub per name and arity, so Foo and Foo<T> both resolve.
+            foreach (var (name, arity) in types.Where(t => t.Arity > 0 || !enums.ContainsKey(t.Name)))
             {
-                code.Append($"    internal class {pair.Key}{Parameters(pair.Value)} {{ }}\n");
+                code.Append($"    internal class {Escape(name)}{Parameters(arity)} {{ }}\n");
             }
 
             return attributes.Count + types.Count + enums.Count == 0 ? "" : code.Append("}\n").ToString();
         }
+
+        /// <summary><c>@class</c> stays <c>@class</c> in the stubs.</summary>
+        private static string Escape(string name) => SyntaxFacts.GetKeywordKind(name) != SyntaxKind.None ? "@" + name : name;
 
         private static bool Unresolved(SyntaxNode name, SemanticModel model)
         {

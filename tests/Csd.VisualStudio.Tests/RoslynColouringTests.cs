@@ -49,6 +49,17 @@ public sealed class RoslynColouringTests
         Assert.Contains("var", Of(CsdColour.Keyword));
     }
 
+    [Fact]
+    public void Stubs_cover_keyword_names_both_arities_and_loop_variables()
+    {
+        const string text = "class A { @class One; Box Plain; Box<int> Typed; void M() { Mode m = Mode.@default; foreach (var item in new int[0]) { } } }";
+        string Of(CsdColour c) => string.Join(" ", RoslynColouring.Classify(text).Where(s => s.Colour == c).Select(s => text.Substring(s.Start, s.Length)));
+        Assert.Equal("A @class Box Box", Of(CsdColour.Class));
+        Assert.Equal("Mode Mode", Of(CsdColour.Enum));
+        Assert.Equal("@default", Of(CsdColour.EnumMember));
+        Assert.Contains("item", Of(CsdColour.Local));
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("class")]

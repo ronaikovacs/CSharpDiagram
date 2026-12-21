@@ -44,7 +44,10 @@ internal sealed class CsdClassifierProvider : IClassifierProvider
 internal sealed class CsdClassifier : IClassifier
 {
     private readonly Dictionary<CsdColour, IClassificationType> types = [];
-    private Spans? cache;
+    /// <summary>Above this size every colouring runs in the background, so typing never waits for Roslyn.</summary>
+    private const int BackgroundAbove = 50_000;
+
+    private volatile Spans? cache;
 
     public CsdClassifier(ITextBuffer buffer, IStandardClassificationService standard, IClassificationTypeRegistryService registry)
     {
@@ -82,7 +85,7 @@ internal sealed class CsdClassifier : IClassifier
     /// <summary>Set once Roslyn has coloured anything in this process.</summary>
     private static volatile bool warm;
 
-    private ITextSnapshot? pending;
+    private volatile ITextSnapshot? pending;
 
     /// <summary>Loads Roslyn in the background, so the first code view needs no wait (called when the package loads).</summary>
     internal static void WarmUp() => _ = Task.Run(() =>
@@ -98,28 +101,48 @@ internal sealed class CsdClassifier : IClassifier
         var current = cache;
         if (current is null || current.Snapshot != span.Snapshot)
         {
-            if (!warm)
+            if (!warm || span.Snapshot.Length > BackgroundAbove)
             {
                 ColourInBackground(span.Snapshot);
-                return [];
+                // Meanwhile the last colours, moved along with the edits.
+                return current is null ? [] : Map(current, span);
             }
 
             current = new Spans(span.Snapshot, RoslynColouring.Classify(span.Snapshot.GetText()));
-            cache = current;
+            Keep(current);
         }
 
+        return Map(current, span);
+    }
+
+    /// <summary>Keeps the newest colouring only: an editor request for an older snapshot never replaces a newer one.</summary>
+    private void Keep(Spans spans)
+    {
+        var old = cache;
+        if (old is null || old.Snapshot.Version.VersionNumber <= spans.Snapshot.Version.VersionNumber)
+        {
+            cache = spans;
+        }
+    }
+
+    /// <summary>The colours inside <paramref name="span"/>; colours of an older snapshot are translated to the requested one.</summary>
+    private List<ClassificationSpan> Map(Spans current, SnapshotSpan span)
+    {
         var result = new List<ClassificationSpan>();
         var length = current.Snapshot.Length;
+        var same = current.Snapshot == span.Snapshot;
+        var wanted = same ? span : span.TranslateTo(current.Snapshot, SpanTrackingMode.EdgeInclusive);
         foreach (var token in current.List)
         {
-            if (token.Start >= span.End.Position)
+            if (token.Start >= wanted.End.Position)
             {
                 break;
             }
 
-            if (token.Start + token.Length > span.Start.Position && token.Start + token.Length <= length)
+            if (token.Start + token.Length > wanted.Start.Position && token.Start + token.Length <= length)
             {
-                result.Add(new ClassificationSpan(new SnapshotSpan(current.Snapshot, token.Start, token.Length), types[token.Colour]));
+                var piece = new SnapshotSpan(current.Snapshot, token.Start, token.Length);
+                result.Add(new ClassificationSpan(same ? piece : piece.TranslateTo(span.Snapshot, SpanTrackingMode.EdgeExclusive), types[token.Colour]));
             }
         }
 
@@ -138,10 +161,7 @@ internal sealed class CsdClassifier : IClassifier
         {
             var spans = new Spans(snapshot, RoslynColouring.Classify(snapshot.GetText()));
             warm = true;
-            if (cache is null || cache.Snapshot.Version.VersionNumber < snapshot.Version.VersionNumber)
-            {
-                cache = spans;
-            }
+            Keep(spans);
 
             // Asks the editor to colour again; it calls back with the current snapshot.
             ClassificationChanged?.Invoke(this, new ClassificationChangedEventArgs(new SnapshotSpan(snapshot, 0, snapshot.Length)));

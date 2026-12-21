@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using Csd.Core.Contracts;
 
 namespace Csd.VisualStudio.Theme;
 
@@ -23,6 +24,23 @@ public static class ThemeCss
         "--vscode-menu-selectionBackground", "--vscode-menu-selectionForeground", "--vscode-menu-separatorBackground",
         "--vscode-toolbar-activeBackground",
     ];
+
+    /// <summary>
+    /// High contrast when Windows says so, or when the Visual Studio theme is pure black on white or white on black
+    /// (Visual Studio's own high contrast themes; its normal themes are never that extreme). Otherwise by background brightness.
+    /// </summary>
+    public static ThemeKind Kind(bool windowsHighContrast, (byte R, byte G, byte B) background, (byte R, byte G, byte B) text)
+    {
+        static bool Black((byte R, byte G, byte B) c) => c.R <= 8 && c.G <= 8 && c.B <= 8;
+        static bool White((byte R, byte G, byte B) c) => c.R >= 247 && c.G >= 247 && c.B >= 247;
+        if (windowsHighContrast || (Black(background) && White(text)) || (White(background) && Black(text)))
+        {
+            return ThemeKind.HighContrast;
+        }
+
+        var brightness = (0.299 * background.R) + (0.587 * background.G) + (0.114 * background.B);
+        return brightness < 128 ? ThemeKind.Dark : ThemeKind.Light;
+    }
 
     /// <summary>
     /// The script; only known variable names and numbers go into it, so nothing from outside can be injected.

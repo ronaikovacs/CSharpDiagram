@@ -337,7 +337,11 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
             return;
         }
 
-        await core.ExecuteScriptAsync(ThemeCss.Script(ThemeColors(CurrentTheme())));
+        var kind = CurrentTheme();
+        var colors = ThemeColors(kind).ToList();
+        string Hex(string variable) => colors.FirstOrDefault(c => c.Variable == variable) is { A: > 0 } c ? $"#{c.R:x2}{c.G:x2}{c.B:x2}" : "-";
+        package.Log($"theme {kind}: background {Hex("--vscode-editor-background")}, text {Hex("--vscode-editor-foreground")}, lines {Hex(kind == ThemeKind.HighContrast ? "--vscode-contrastBorder" : "--vscode-editorWidget-border")}");
+        await core.ExecuteScriptAsync(ThemeCss.Script(colors));
     }
 
     /// <summary>
@@ -355,7 +359,8 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
         static CssColor Fixed(string variable, uint rgb, byte alpha = 255) => new(variable, (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, alpha);
 
         // Light high contrast themes get the light values.
-        var dark = VSColorTheme.GetThemedColor(EnvironmentColors.ToolWindowBackgroundColorKey).GetBrightness() < 0.5;
+        var background = VSColorTheme.GetThemedColor(EnvironmentColors.ToolWindowBackgroundColorKey);
+        var dark = ThemeCss.Kind(false, (background.R, background.G, background.B), (0, 0, 0)) == ThemeKind.Dark;
         var contrast = kind == ThemeKind.HighContrast;
         return
         [
@@ -363,7 +368,8 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
             Vs("--vscode-editor-foreground", EnvironmentColors.ToolWindowTextColorKey),
             Vs("--vscode-descriptionForeground", EnvironmentColors.SystemGrayTextColorKey),
             Vs("--vscode-focusBorder", EnvironmentColors.SystemHighlightColorKey),
-            contrast ? Vs("--vscode-contrastBorder", EnvironmentColors.ToolWindowBorderColorKey) : Fixed("--vscode-contrastBorder", 0, 0),
+            // The canvas draws lines with this in high contrast: the text colour always stands out from the background (T-0138).
+            contrast ? Vs("--vscode-contrastBorder", EnvironmentColors.ToolWindowTextColorKey) : Fixed("--vscode-contrastBorder", 0, 0),
             contrast ? Vs("--vscode-contrastActiveBorder", EnvironmentColors.SystemHighlightColorKey) : Fixed("--vscode-contrastActiveBorder", 0, 0),
             Vs("--vscode-editorWidget-background", EnvironmentColors.CommandBarMenuBackgroundGradientBeginColorKey),
             Vs("--vscode-editorWidget-border", EnvironmentColors.CommandBarMenuBorderColorKey),
@@ -383,8 +389,9 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
             Vs("--vscode-menu-separatorBackground", EnvironmentColors.CommandBarMenuSeparatorColorKey),
             Vs("--vscode-toolbar-activeBackground", EnvironmentColors.CommandBarMouseOverBackgroundBeginColorKey),
             Fixed("--vscode-errorForeground", dark ? 0xf48771u : 0xa1260du),
-            Fixed("--vscode-editorWarning-background", 0, 0),
-            Fixed("--vscode-editorWarning-border", dark ? 0xcca700u : 0xbf8803u),
+            // Notes: the canvas's own fill outside high contrast; in high contrast the window colour, so note text (the text colour) stays readable.
+            contrast ? Vs("--vscode-editorWarning-background", EnvironmentColors.ToolWindowBackgroundColorKey) : Fixed("--vscode-editorWarning-background", 0, 0),
+            contrast ? Vs("--vscode-editorWarning-border", EnvironmentColors.ToolWindowTextColorKey) : Fixed("--vscode-editorWarning-border", dark ? 0xcca700u : 0xbf8803u),
             Fixed("--vscode-inputValidation-errorBackground", dark ? 0x5a1d1du : 0xf2dedeu),
             Fixed("--vscode-inputValidation-errorForeground", dark ? 0xccccccu : 0x616161u),
             Fixed("--vscode-inputValidation-errorBorder", 0xbe1100u),
@@ -410,9 +417,12 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
         public IntPtr DefaultScheme;
     }
 
-    private static ThemeKind CurrentTheme() =>
-        HighContrastOn() ? ThemeKind.HighContrast
-        : VSColorTheme.GetThemedColor(EnvironmentColors.ToolWindowBackgroundColorKey).GetBrightness() < 0.5 ? ThemeKind.Dark : ThemeKind.Light;
+    private static ThemeKind CurrentTheme()
+    {
+        var background = VSColorTheme.GetThemedColor(EnvironmentColors.ToolWindowBackgroundColorKey);
+        var text = VSColorTheme.GetThemedColor(EnvironmentColors.ToolWindowTextColorKey);
+        return ThemeCss.Kind(HighContrastOn(), (background.R, background.G, background.B), (text.R, text.G, text.B));
+    }
 
     /// <summary>Edit.Undo / Edit.Redo (Ctrl+Z / Ctrl+Y) while the diagram is active undo the text, as in VS Code (T-0135).</summary>
     private void AddUndoCommands(IUndoTarget target)

@@ -26,3 +26,8 @@ The user installs the VSIX in Visual Studio 2026 and works through a short check
 - Errors are not underlined in the code view → fixed: an error tagger shows the engine's diagnostics as squiggles.
 - High contrast changes nothing → Windows high contrast now also triggers the theme update (Visual Studio does not raise its theme event for it).
 - Overlapping edge segments sometimes split about a pixel apart after snapping: canvas / engine, not Visual Studio; investigated separately.
+
+## Findings, round 3 (2026-12-21)
+
+- Windows contrast themes made the diagram's lines disappear: they were drawn with Visual Studio's tool-window border colour, which matches the background there. Lines now use the text colour in high contrast.
+- Visual Studio's own high contrast theme did not switch the diagram to high contrast: only Windows' setting was read. Now a pure black-on-white or white-on-black Visual Studio theme also counts. Each theme change logs the kind and colours in the CSD output pane.

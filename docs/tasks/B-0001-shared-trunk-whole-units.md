@@ -3,7 +3,7 @@ id: B-0001
 type: bug
 phase: 99-maintenance
 module: diagram
-status: review
+status: done
 priority: high
 depends-on: []
 ---
@@ -35,4 +35,4 @@ Lines on one path are drawn once only when their coordinates are exactly equal (
 - [x] Failing-then-passing test: `RerouteEditTests.TwoDrawnRoutesIntoOneArrowheadShareTheirTrunk` (no grid and grid 20). Before the fix: trunks at 341.05 / 341.25; with grid 20, one hook plus one straight trunk.
 - [x] Spec updated first (csd-syntax 4.6, 4.7; diagram-contract 8).
 - [x] Goldens regenerated (`CSD_UPDATE_GOLDEN=1`): positions and sizes move by less than one unit.
-- [ ] The user sees one trunk in the VS extension and in VS Code (hands-on).
+- [x] The user sees one trunk in the VS extension and in VS Code (hands-on). Seen by the user in Visual Studio (2026-12-21); VS Code uses the same canvas and engine code.

@@ -48,6 +48,14 @@ public sealed class CsdPackage : AsyncPackage
     /// <summary>The conversion commands (T-0142); <paramref name="project"/> is the project a new .csd is added to.</summary>
     internal Commands.ConversionCommands Conversion(IVsHierarchy? project) => new(Engine, new Commands.VsConversionUi(this, project));
 
+    /// <summary>The project of an open document (from the running document table), if any.</summary>
+    internal IVsHierarchy? ProjectOf(string path)
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        var info = new RunningDocumentTable(this).GetDocumentInfo(path);
+        return info.Hierarchy is IVsSolution ? null : info.Hierarchy;
+    }
+
     /// <summary>The .csd files open as diagrams.</summary>
     internal IReadOnlyList<string> OpenDiagrams() => panes.Select(p => p.FilePath).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 

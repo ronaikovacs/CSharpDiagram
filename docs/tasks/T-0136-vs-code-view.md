@@ -12,10 +12,10 @@ depends-on: [T-0134]
 
 ## Description
 
-**The colouring part waits for the user's decision P-1 (docs/reports/2026-12-20-night.md); do the Error List first.** C# colouring for the code view: the TextMate grammar did not colour our buffer in T-0129; the user decides between more TextMate work and a classifier of our own (which would amend ADR 0008). Engine diagnostics go to the Error List; a double-click goes to the line.
+C# colouring for the code view with a classifier of our own (P-1, decided 2026-12-21; ADR 0008 amendment): keywords, strings, comments, numbers, attributes, in Visual Studio's colours. Engine diagnostics go to the Error List; a double-click goes to the line.
 
 ## Acceptance criteria
 
 - [ ] Problems double-click to their line.
-- [ ] After P-1 is decided: the code view is coloured in light and dark.
+- [ ] The code view is coloured in light and dark; the classifier has unit tests.
 - [ ] Problems appear in the Error List while typing (after the render debounce) and disappear when fixed.

@@ -3,7 +3,7 @@
 ## Code
 
 **C#**
-- .NET 10 (`global.json`), `net10.0`, nullable enabled, warnings as errors, latest analyzers, code style enforced in build (`Directory.Build.props`, `.editorconfig`).
+- .NET 10 (`global.json` pins SDK 10.0.400 for CI; `latestMajor` lets newer SDKs build locally), `net10.0`, nullable enabled, warnings as errors, latest analyzers, code style enforced in build (`Directory.Build.props`, `.editorconfig`).
 - File-scoped namespaces; namespaces follow folders (`src/Csd.Core/Model/…` → `Csd.Core.Model`).
 - Module rules in [architecture.md](architecture.md#dependency-rules): public contract in the module's root namespace, implementation in `<Module>.Internal` with `internal` types.
 - Immutable records for data; no static mutable state; `async` methods end with `Async` and use `ConfigureAwait(false)` outside tests.

@@ -5,6 +5,8 @@
     <RootNamespace>Csd.Engine</RootNamespace>
     <!-- Framework-dependent: started as `dotnet Csd.Engine.dll` (ADR 0003, spike T-0006). -->
     <UseAppHost>false</UseAppHost>
+    <!-- Runs on .NET 10 or any later runtime, e.g. when Visual Studio only ships a newer one (P-2, 2026-12-21). -->
+    <RollForward>Major</RollForward>
     <InvariantGlobalization>true</InvariantGlobalization>
     <!-- Only English resources in the VSIX (D-83): the engine shows no localised text. -->
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>

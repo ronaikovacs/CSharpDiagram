@@ -243,7 +243,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | Id | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
 | [T-0141](T-0141-vs-command-table.md) | task | Command table, engine calls, Restart Engine | review | high | — |
-| [T-0142](T-0142-vs-conversion-commands.md) | task | Create .csd, Add to Diagram, Update from Code, Add Referenced Type | todo | high | T-0141 |
+| [T-0142](T-0142-vs-conversion-commands.md) | task | Create .csd, Add to Diagram, Update from Code, Add Referenced Type | review | high | T-0141 |
 | [T-0143](T-0143-vs-skeleton.md) | task | Generate C# Skeleton | todo | medium | T-0142 |
 | [T-0144](T-0144-vs-diagram-commands.md) | task | Export as SVG / Mermaid, Arrange All, Reveal in Diagram | todo | high | T-0141 |
 | [T-0145](T-0145-vs-marketplace-page.md) | task | Marketplace page and publish manifest | todo | medium | T-0144 |

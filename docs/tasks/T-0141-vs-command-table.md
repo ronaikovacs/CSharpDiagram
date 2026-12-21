@@ -38,3 +38,4 @@ Add the Visual Studio command table (`CsdCommands.vsct`) with all CSD commands, 
 - Known limits, checked in T-0148:
   - The document tab's menu acts on the active document. Visual Studio may not activate a tab on right-click.
   - The *Extensions → CSD* Create/Add entries only show while Solution Explorer is the active window.
+- Checked by the user on 2026-12-21 in a test solution: all menus show where expected.

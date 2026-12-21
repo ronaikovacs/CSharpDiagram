@@ -21,6 +21,7 @@ internal sealed class CsdCommands
     private readonly IVsMonitorSelection selection;
     private CommandContext? cached;
     private int cachedAt;
+    private IVsHierarchy? selectedProject;
 
     private CsdCommands(CsdPackage package, IVsMonitorSelection selection)
     {
@@ -88,8 +89,26 @@ internal sealed class CsdCommands
             case CsdCommand.ArrangeAll:
                 package.ActiveDiagram()?.ArrangeAll();
                 break;
-            case CsdCommand.CreateCsd or CsdCommand.AddToDiagram or CsdCommand.UpdateFromCode or CsdCommand.GenerateSkeleton:
-                package.Log($"{command} comes with T-0142.");
+            case CsdCommand.CreateCsd:
+            {
+                var context = ReadContext();
+                package.RunCommand("Create .csd", () => package.Conversion(selectedProject).CreateAsync(context.Selection));
+                break;
+            }
+
+            case CsdCommand.AddToDiagram:
+            {
+                var context = ReadContext();
+                package.RunCommand("Add to Diagram", () => package.Conversion(null).AddToDiagramAsync(context.Selection));
+                break;
+            }
+
+            case CsdCommand.UpdateFromCode:
+                var csd = package.ActiveDiagram()?.FilePath ?? (ActiveDocumentPath() is { } path && CommandRules.IsCsd(path) ? path : null);
+                package.RunCommand("Update from Code", () => package.Conversion(null).UpdateFromCodeAsync(csd));
+                break;
+            case CsdCommand.GenerateSkeleton:
+                package.Log($"{command} comes with T-0143.");
                 break;
             default:
                 package.Log($"{command} comes with T-0144.");
@@ -138,6 +157,7 @@ internal sealed class CsdCommands
     {
         ThreadHelper.ThrowIfNotOnUIThread();
         var nodes = new List<SelectedNode>();
+        selectedProject = null;
         var hierarchyPointer = IntPtr.Zero;
         var containerPointer = IntPtr.Zero;
         try
@@ -153,10 +173,12 @@ internal sealed class CsdCommands
                 var items = new VSITEMSELECTION[count];
                 multi.GetSelectedItems(0, count, items);
                 nodes.AddRange(items.Select(i => Node(i.pHier, i.itemid)));
+                selectedProject = items.Select(i => i.pHier).FirstOrDefault(h => h is not null and not IVsSolution);
             }
             else if (hierarchyPointer != IntPtr.Zero && Marshal.GetObjectForIUnknown(hierarchyPointer) is IVsHierarchy hierarchy)
             {
                 nodes.Add(Node(hierarchy, item));
+                selectedProject = hierarchy as IVsSolution is null ? hierarchy : null;
             }
         }
         finally

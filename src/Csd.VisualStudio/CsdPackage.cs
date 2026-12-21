@@ -37,6 +37,35 @@ public sealed class CsdPackage : AsyncPackage
         return ((Settings.CsdOptionsPage)GetDialogPage(typeof(Settings.CsdOptionsPage))).ToEditSettings();
     }
 
+    /// <summary>A Visual Studio service, or <c>null</c>.</summary>
+    internal TInterface? Service<TService, TInterface>()
+        where TInterface : class
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        return ((IServiceProvider)this).GetService(typeof(TService)) as TInterface;
+    }
+
+    /// <summary>The conversion commands (T-0142); <paramref name="project"/> is the project a new .csd is added to.</summary>
+    internal Commands.ConversionCommands Conversion(IVsHierarchy? project) => new(Engine, new Commands.VsConversionUi(this, project));
+
+    /// <summary>The .csd files open as diagrams.</summary>
+    internal IReadOnlyList<string> OpenDiagrams() => panes.Select(p => p.FilePath).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+
+    /// <summary>Runs a command's work on the UI thread; a failure is logged and shown (as VS Code's failureHandler).</summary>
+    internal void RunCommand(string what, Func<Task> work) => JoinableTaskFactory.RunAsync(async () =>
+    {
+        await JoinableTaskFactory.SwitchToMainThreadAsync();
+        try
+        {
+            await work();
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            Log($"{what} failed: {error}");
+            VsShellUtilities.ShowMessageBox(this, $"CSD: {what} failed: {error.Message}", "CSD", OLEMSGICON.OLEMSGICON_CRITICAL, OLEMSGBUTTON.OLEMSGBUTTON_OK, OLEMSGDEFBUTTON.OLEMSGDEFBUTTON_FIRST);
+        }
+    }).FileAndForget("csd/command");
+
     /// <summary>Called by each diagram pane when it opens and closes (UI thread).</summary>
     internal void Opened(DiagramPane pane) => panes.Add(pane);
 

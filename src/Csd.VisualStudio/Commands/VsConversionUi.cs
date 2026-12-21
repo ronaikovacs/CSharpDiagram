@@ -1,0 +1,187 @@
+using System.Text;
+using Csd.Core.Contracts;
+using Microsoft.VisualStudio;
+using Microsoft.VisualStudio.ComponentModelHost;
+using Microsoft.VisualStudio.Editor;
+using Microsoft.VisualStudio.Shell;
+using Microsoft.VisualStudio.Shell.Interop;
+using Microsoft.VisualStudio.Text;
+using Microsoft.VisualStudio.TextManager.Interop;
+
+namespace Csd.VisualStudio.Commands;
+
+/// <summary>Visual Studio for the conversion commands (Adapter, T-0142): solution, open documents, dialogs, project, messages.</summary>
+internal sealed class VsConversionUi : IConversionUi
+{
+    private readonly CsdPackage package;
+    private readonly IVsHierarchy? project;
+
+    /// <param name="project">The project of the Solution Explorer node the command came from; a new .csd is added to it where needed.</param>
+    public VsConversionUi(CsdPackage package, IVsHierarchy? project)
+    {
+        this.package = package;
+        this.project = project;
+    }
+
+    public string? SolutionFolder
+    {
+        get
+        {
+            ThreadHelper.ThrowIfNotOnUIThread();
+            return package.Service<SVsSolution, IVsSolution>() is { } solution
+                && solution.GetSolutionInfo(out var folder, out _, out _) == VSConstants.S_OK
+                && !string.IsNullOrEmpty(folder) ? folder : null;
+        }
+    }
+
+    public string SourceRoot(string csdPath)
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        var folder = SolutionFolder;
+        return folder is not null && csdPath.StartsWith(folder.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase) ? folder : Path.GetDirectoryName(csdPath)!;
+    }
+
+    public IReadOnlyDictionary<string, string> OpenTexts()
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        var texts = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var document in new RunningDocumentTable(package))
+        {
+            if (CommandRules.IsCs(document.Moniker ?? "") && Buffer(document.DocData) is { } buffer)
+            {
+                texts[Path.GetFullPath(document.Moniker!)] = buffer.CurrentSnapshot.GetText();
+            }
+        }
+
+        return texts;
+    }
+
+    public string? ActiveDiagram()
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        return package.ActiveDiagram()?.FilePath;
+    }
+
+    public IReadOnlyList<string> OpenDiagrams()
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        return package.OpenDiagrams();
+    }
+
+    public OpenDocument? Document(string csdPath)
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        return Find(csdPath) is { } buffer ? new OpenDocument(buffer.CurrentSnapshot.GetText(), buffer.CurrentSnapshot.Version.VersionNumber) : null;
+    }
+
+    public async Task<bool> ApplyEditsAsync(string csdPath, int version, IReadOnlyList<TextEdit> edits)
+    {
+        await package.JoinableTaskFactory.SwitchToMainThreadAsync();
+        if (Find(csdPath) is not { } buffer || buffer.CurrentSnapshot.Version.VersionNumber != version)
+        {
+            return false;
+        }
+
+        // One ITextEdit: one undo step (as the diagram's own edits, diagram-contract 2.3 step 5).
+        var snapshot = buffer.CurrentSnapshot;
+        using var edit = buffer.CreateEdit();
+        foreach (var e in edits)
+        {
+            int Offset(Position p) => snapshot.GetLineFromLineNumber(p.Line).Start.Position + p.Character;
+            if (!edit.Replace(Span.FromBounds(Offset(e.Range.Start), Offset(e.Range.End)), e.NewText))
+            {
+                return false;
+            }
+        }
+
+        if (edit.HasFailedChanges)
+        {
+            return false;
+        }
+
+        edit.Apply();
+        return !edit.Canceled;
+    }
+
+    public string? SaveFile(string title, string defaultPath)
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        var dialog = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = title,
+            InitialDirectory = Path.GetDirectoryName(defaultPath),
+            FileName = Path.GetFileName(defaultPath),
+            Filter = "CSD diagram (*.csd)|*.csd",
+            DefaultExt = ".csd",
+            AddExtension = true,
+            OverwritePrompt = true,
+        };
+        return dialog.ShowDialog() == true ? dialog.FileName : null;
+    }
+
+    public int? PickOne(string title, IReadOnlyList<PickItem> items) => PickDialog.One(title, items);
+
+    public IReadOnlyList<int>? PickMany(string title, IReadOnlyList<PickItem> items) => PickDialog.Many(title, items);
+
+    public void CreateFile(string path, string text)
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        File.WriteAllText(path, text, new UTF8Encoding(false));
+        // An SDK-style project (CPS) includes the file by its folder; an older project needs it added.
+        if (project is IVsProject vsProject && !project.IsCapabilityMatch("CPS")
+            && vsProject.IsDocumentInProject(path, out var found, new VSDOCUMENTPRIORITY[1], out _) == VSConstants.S_OK && found == 0)
+        {
+            var result = new VSADDRESULT[1];
+            ErrorHandler.ThrowOnFailure(vsProject.AddItem(VSConstants.VSITEMID_ROOT, VSADDITEMOPERATION.VSADDITEMOP_OPENFILE, Path.GetFileName(path), 1, [path], IntPtr.Zero, result));
+        }
+    }
+
+    public void OpenDiagram(string path)
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        VsShellUtilities.OpenDocument(package, path);
+    }
+
+    public void Progress(string? text)
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        if (package.Service<SVsStatusbar, IVsStatusbar>() is { } bar)
+        {
+            bar.SetText(text ?? "");
+        }
+    }
+
+    public void Info(string message)
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        Show(message, OLEMSGICON.OLEMSGICON_INFO);
+    }
+
+    public void Warning(string message)
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        Show(message, OLEMSGICON.OLEMSGICON_WARNING);
+    }
+
+    private void Show(string message, OLEMSGICON icon)
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        package.Log(message);
+        VsShellUtilities.ShowMessageBox(package, message, "CSD", icon, OLEMSGBUTTON.OLEMSGBUTTON_OK, OLEMSGDEFBUTTON.OLEMSGDEFBUTTON_FIRST);
+    }
+
+    private ITextBuffer? Find(string path)
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        var table = new RunningDocumentTable(package);
+        return Buffer(table.FindDocument(path));
+    }
+
+    private ITextBuffer? Buffer(object? docData)
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        return docData is IVsTextLines lines && package.Service<SComponentModel, IComponentModel>() is { } mef
+            ? mef.GetService<IVsEditorAdaptersFactoryService>().GetDocumentBuffer(lines)
+            : null;
+    }
+}

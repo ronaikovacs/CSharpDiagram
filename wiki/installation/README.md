@@ -4,6 +4,8 @@
 
 You need **VS Code 1.100 or later** on Windows, macOS or Linux. Everything else is set up for you.
 
+Using Visual Studio 2026? See [CSD in Visual Studio](../visual-studio/README.md).
+
 ## 1. Install the extension
 
 Pick one:

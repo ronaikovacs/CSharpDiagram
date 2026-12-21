@@ -13,6 +13,7 @@
 | The diagram stops updating | Command Palette → **CSD: Restart Engine**. |
 | A box or line is missing | It may be hidden: right-click the background (or the box) → **Show …**. For lines, see [How Relationships Are Drawn](../relationships/README.md#faq). |
 | Edits are slow in a very large file | A known limit for files with hundreds of members; it is being worked on. Splitting the diagram into several `.csd` files helps. |
+| In Visual Studio | See [CSD in Visual Studio](../visual-studio/README.md#if-it-doesnt-work). |
 | Anything else | **View → Output**, choose **CSD** in the list, and include that log when you report the problem. |
 
 ## Questions
@@ -45,7 +46,7 @@ Right-click its line → **No Edge**.
 Class diagrams only.
 
 **Is there a Visual Studio version?**
-Not yet. VS Code is the first host; a Visual Studio extension is planned and will use the same engine.
+Yes, for Visual Studio 2026 (from version 1.1.0), with the same engine and diagrams. See [CSD in Visual Studio](../visual-studio/README.md).
 
 **Where are the exact rules of the format?**
 In the specification: [csd-syntax.md](../../docs/csd-syntax.md).

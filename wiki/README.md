@@ -1,8 +1,8 @@
 # CSD — C# Diagram
 
-**Draw UML class diagrams in VS Code. Save them as plain C#.**
+**Draw UML class diagrams in VS Code or Visual Studio. Save them as plain C#.**
 
-A `.csd` file is a C# file with type declarations and a few layout attributes. VS Code opens it as a diagram you can drag around. Every change you make in the diagram is written back into the C# text, so the file stays readable, diffable and easy to review.
+A `.csd` file is a C# file with type declarations and a few layout attributes. VS Code and Visual Studio open it as a diagram you can drag around. Every change you make in the diagram is written back into the C# text, so the file stays readable, diffable and easy to review.
 
 ![A diagram made with CSD](../examples/UmlDiagrams/UmlDiagrams.svg)
 
@@ -10,7 +10,7 @@ A `.csd` file is a C# file with type declarations and a few layout attributes. V
 
 | I want to… | Read |
 |---|---|
-| install the extension | [Installation](installation/README.md) |
+| install the extension | [Installation](installation/README.md) (VS Code) |
 | make my first diagram in 10 minutes | [Getting Started](getting-started/README.md) |
 | find out how to do something in the diagram | [Working with Diagrams](editor/README.md) |
 | look up a mouse or keyboard action | [Mouse and Keyboard](shortcuts/README.md) |
@@ -18,6 +18,7 @@ A `.csd` file is a C# file with type declarations and a few layout attributes. V
 | understand what is inside a `.csd` file | [CSD Files Explained](csd-files/README.md) |
 | know why a line is (or isn't) drawn | [How Relationships Are Drawn](relationships/README.md) |
 | look up an attribute | [Attribute Cheat Sheet](attributes/README.md) |
+| use CSD in Visual Studio | [CSD in Visual Studio](visual-studio/README.md) |
 | fix a problem | [Troubleshooting and FAQ](troubleshooting/README.md) |
 
 ## The idea in 30 seconds

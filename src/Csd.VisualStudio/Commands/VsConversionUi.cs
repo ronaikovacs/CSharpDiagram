@@ -125,9 +125,10 @@ internal sealed class VsConversionUi : IConversionUi
 
     public IReadOnlyList<int>? PickMany(string title, IReadOnlyList<PickItem> items) => PickDialog.Many(title, items);
 
-    public void CreateFile(string path, string text)
+    public bool CreateFile(string path, string text)
     {
         ThreadHelper.ThrowIfNotOnUIThread();
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, text, new UTF8Encoding(false));
         // An SDK-style project (CPS) includes the file by its folder; an older project needs it added.
         // Only a file inside the project's folder: an older project would copy one from elsewhere.
@@ -137,18 +138,60 @@ internal sealed class VsConversionUi : IConversionUi
             && vsProject.IsDocumentInProject(path, out var found, new VSDOCUMENTPRIORITY[1], out _) == VSConstants.S_OK && found == 0)
         {
             var result = new VSADDRESULT[1];
-            ErrorHandler.ThrowOnFailure(vsProject.AddItem(VSConstants.VSITEMID_ROOT, VSADDITEMOPERATION.VSADDITEMOP_OPENFILE, Path.GetFileName(path), 1, [path], IntPtr.Zero, result));
-            if (result[0] != VSADDRESULT.ADDRESULT_Success)
+            var hr = vsProject.AddItem(VSConstants.VSITEMID_ROOT, VSADDITEMOPERATION.VSADDITEMOP_OPENFILE, Path.GetFileName(path), 1, [path], IntPtr.Zero, result);
+            if (ErrorHandler.Failed(hr) || result[0] != VSADDRESULT.ADDRESULT_Success)
             {
-                Warning($"CSD: {Path.GetFileName(path)} was saved but not added to the project; add it with Add → Existing Item.");
+                package.Log($"{path}: not added to the project (0x{hr:x8}, {result[0]})");
+                return false;
             }
         }
+
+        return true;
     }
 
     public void OpenDiagram(string path)
     {
         ThreadHelper.ThrowIfNotOnUIThread();
         VsShellUtilities.OpenDocument(package, path);
+    }
+
+    public string? PickFolder(string title, string start)
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        if (package.Service<SVsUIShell, IVsUIShell>() is not { } shell)
+        {
+            return null;
+        }
+
+        const int MaxPath = 260;
+        var buffer = System.Runtime.InteropServices.Marshal.AllocCoTaskMem((MaxPath + 1) * 2);
+        try
+        {
+            ErrorHandler.ThrowOnFailure(shell.GetDialogOwnerHwnd(out var owner));
+            var info = new VSBROWSEINFOW[]
+            {
+                new() { lStructSize = (uint)System.Runtime.InteropServices.Marshal.SizeOf(typeof(VSBROWSEINFOW)), pwzDlgTitle = title, pwzInitialDir = start, nMaxDirName = MaxPath, pwzDirName = buffer, hwndOwner = owner },
+            };
+            var hr = shell.GetDirectoryViaBrowseDlg(info);
+            if (hr == VSConstants.OLE_E_PROMPTSAVECANCELLED)
+            {
+                return null;
+            }
+
+            ErrorHandler.ThrowOnFailure(hr);
+            return System.Runtime.InteropServices.Marshal.PtrToStringUni(buffer);
+        }
+        finally
+        {
+            System.Runtime.InteropServices.Marshal.FreeCoTaskMem(buffer);
+        }
+    }
+
+    public bool Confirm(string question)
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        // IDOK = 1; the second button (Cancel) is the default, so Enter never overwrites.
+        return VsShellUtilities.ShowMessageBox(package, question, "CSD", OLEMSGICON.OLEMSGICON_WARNING, OLEMSGBUTTON.OLEMSGBUTTON_OKCANCEL, OLEMSGDEFBUTTON.OLEMSGDEFBUTTON_SECOND) == 1;
     }
 
     public void Progress(string? text)

@@ -146,6 +146,83 @@ public sealed class ConversionCommandsTests : IDisposable
         Assert.Equal(["CSD: no declaration of Nowhere found in the solution's C# files."], ui.Infos);
     }
 
+    [Fact]
+    public async Task Skeleton_writes_every_file_into_the_picked_folder()
+    {
+        File.WriteAllText(Csd, "from disk");
+        ui.FolderAnswer = Path.Combine(temp.Path, "out");
+
+        await Commands.GenerateSkeletonAsync(Csd);
+
+        Assert.Equal("from disk", engine.SkeletonRequest!.Text);
+        Assert.Equal(temp.Path, ui.FolderStart);
+        Assert.Equal([Path.Combine(temp.Path, "out", "Shop", "Order.cs"), Path.Combine(temp.Path, "out", "Customer.cs")], ui.Written);
+        Assert.Null(ui.Asked);
+        Assert.Equal("class Order { }", ui.Contents[Path.Combine(temp.Path, "out", "Shop", "Order.cs")]);
+        Assert.Equal([$"CSD: generated 2 files in {Path.Combine(temp.Path, "out")}."], ui.Infos);
+    }
+
+    [Fact]
+    public async Task Skeleton_uses_the_open_text_and_asks_before_overwriting()
+    {
+        ui.Documents[Csd] = new OpenDocument("unsaved", 4);
+        ui.FolderAnswer = temp.Path;
+        temp.Write("Customer.cs", "old");
+
+        await Commands.GenerateSkeletonAsync(Csd);
+
+        Assert.Equal("unsaved", engine.SkeletonRequest!.Text);
+        Assert.Equal("2 files already exist (of 2 to generate). Overwrite them?", ui.Asked);
+        Assert.Empty(ui.Written);
+
+        ui.ConfirmAnswer = true;
+        await Commands.GenerateSkeletonAsync(Csd);
+        Assert.Equal(2, ui.Written.Count);
+    }
+
+    [Fact]
+    public async Task Skeleton_stops_on_errors_on_no_types_and_on_a_cancelled_folder()
+    {
+        ui.Documents[Csd] = new OpenDocument("text", 1);
+        engine.Skeleton = new SkeletonResult([], [new Diagnostic(Origin, DiagnosticSeverity.Error, "CS1002", "; expected")]);
+        await Commands.GenerateSkeletonAsync(Csd);
+        Assert.Equal(["CSD: the diagram has an error; fix it first. ; expected (line 1)"], ui.Warnings);
+        Assert.Null(ui.FolderStart);
+
+        engine.Skeleton = new SkeletonResult([], []);
+        await Commands.GenerateSkeletonAsync(Csd);
+        Assert.Equal(["CSD: the diagram has no types to generate."], ui.Infos);
+
+        engine.Skeleton = new SkeletonResult([new GeneratedFile("A.cs", "")], []);
+        await Commands.GenerateSkeletonAsync(Csd);
+        Assert.Empty(ui.Written);
+        await Commands.GenerateSkeletonAsync(null);
+        Assert.Equal("CSD: open a diagram to generate C# from it.", ui.Infos.Last());
+    }
+
+    [Fact]
+    public async Task Files_not_added_to_the_project_give_one_warning()
+    {
+        ui.Documents[Csd] = new OpenDocument("text", 1);
+        ui.FolderAnswer = Path.Combine(temp.Path, "out");
+        ui.AddResult = false;
+
+        await Commands.GenerateSkeletonAsync(Csd);
+
+        Assert.Equal(["CSD: 2 of the files were written but not added to the project; add them with Add → Existing Item."], ui.Warnings);
+    }
+
+    [Fact]
+    public async Task Skeleton_refuses_paths_outside_the_folder()
+    {
+        ui.Documents[Csd] = new OpenDocument("text", 1);
+        ui.FolderAnswer = temp.Path;
+        engine.Skeleton = new SkeletonResult([new GeneratedFile("../evil.cs", "")], []);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Commands.GenerateSkeletonAsync(Csd));
+        Assert.Empty(ui.Written);
+    }
+
     private sealed class FakeEngine : IConversionEngine
     {
         public CreateParams? Create { get; private set; }
@@ -160,6 +237,16 @@ public sealed class ConversionCommandsTests : IDisposable
         {
             Create = parameters;
             return Task.FromResult(new CreateResult("created", [Note]));
+        }
+
+        public SkeletonResult Skeleton { get; set; } = new([new GeneratedFile("Shop/Order.cs", "class Order { }"), new GeneratedFile("Customer.cs", "class Customer { }")], []);
+
+        public SkeletonParams? SkeletonRequest { get; private set; }
+
+        public Task<SkeletonResult> SkeletonAsync(SkeletonParams parameters, CancellationToken cancellationToken)
+        {
+            SkeletonRequest = parameters;
+            return Task.FromResult(Skeleton);
         }
 
         public Task<ConvertResult> AddTypesAsync(ConvertParams parameters, CancellationToken cancellationToken) => Record("addTypes", parameters);
@@ -241,7 +328,39 @@ public sealed class ConversionCommandsTests : IDisposable
             return PickManyAnswer;
         }
 
-        public void CreateFile(string path, string text) => Created = (path, text);
+        public bool AddResult { get; set; } = true;
+
+        public bool CreateFile(string path, string text)
+        {
+            Created = (path, text);
+            Written.Add(path);
+            Contents[path] = text;
+            return AddResult;
+        }
+
+        public Dictionary<string, string> Contents { get; } = [];
+
+        public List<string> Written { get; } = [];
+
+        public string? FolderAnswer { get; set; }
+
+        public string? FolderStart { get; private set; }
+
+        public bool ConfirmAnswer { get; set; }
+
+        public string? Asked { get; private set; }
+
+        public string? PickFolder(string title, string start)
+        {
+            FolderStart = start;
+            return FolderAnswer;
+        }
+
+        public bool Confirm(string question)
+        {
+            Asked = question;
+            return ConfirmAnswer;
+        }
 
         public void OpenDiagram(string path) => Opened = path;
 

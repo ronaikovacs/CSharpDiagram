@@ -3,7 +3,7 @@ id: T-0142
 type: task
 phase: 20-visual-studio-commands-and-release
 module: visualstudio
-status: review
+status: done
 priority: high
 depends-on: [T-0141]
 ---
@@ -18,7 +18,7 @@ Port `conversion.ts` (pure helpers, with its tests) and `conversionCommands.ts` 
 
 - [x] Same behaviour as VS Code for the four commands, including the file limit, skipped folders and the overwrite question.
 - [x] Unit tests: the same cases as `conversion.test.ts`.
-- [ ] A new `.csd` appears in an older (non-SDK) project too.
+- [x] A new `.csd` appears in an older (non-SDK) project too.
 
 ## Notes (2026-12-21)
 
@@ -41,3 +41,4 @@ Port `conversion.ts` (pure helpers, with its tests) and `conversionCommands.ts` 
   - A failed buffer edit says so, instead of "the diagram changed".
   - Engine errors point to Restart Engine or the .NET download.
   - The pick dialog uses Visual Studio's theme, gets focus, and ticks with Space.
+- Checked by the user on 2026-12-21 (SDK-style and older project): all four commands work.

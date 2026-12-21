@@ -112,8 +112,16 @@ internal sealed class CsdCommands
             }
 
             case CsdCommand.GenerateSkeleton:
-                package.Log($"{command} comes with T-0143.");
+            {
+                // From Solution Explorer: the selected .csd; else the active diagram or .csd code view.
+                var context = ReadContext();
+                var csd = context.SolutionExplorerActive ? context.Selection.FirstOrDefault()?.Path
+                    : package.ActiveDiagram()?.FilePath ?? (ActiveDocumentPath() is { } path && CommandRules.IsCsd(path) ? path : null);
+                var project = selectedProject ?? (csd is null ? null : package.ProjectOf(csd));
+                package.RunCommand("Generate C# Skeleton", () => package.Conversion(project).GenerateSkeletonAsync(csd));
                 break;
+            }
+
             default:
                 package.Log($"{command} comes with T-0144.");
                 break;

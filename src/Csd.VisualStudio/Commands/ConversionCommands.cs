@@ -10,6 +10,8 @@ public interface IConversionEngine
     Task<ConvertResult> AddTypesAsync(ConvertParams parameters, CancellationToken cancellationToken);
 
     Task<ConvertResult> UpdateAsync(ConvertParams parameters, CancellationToken cancellationToken);
+
+    Task<SkeletonResult> SkeletonAsync(SkeletonParams parameters, CancellationToken cancellationToken);
 }
 
 /// <summary>One choice of a pick list: what is shown, a detail (e.g. a path) and whether it starts ticked.</summary>
@@ -48,10 +50,19 @@ public interface IConversionUi
     /// <summary>Several choices; the indexes, or <c>null</c> if cancelled.</summary>
     IReadOnlyList<int>? PickMany(string title, IReadOnlyList<PickItem> items);
 
-    /// <summary>Writes a new file and adds it to the project the command came from, where the project does not pick it up by itself.</summary>
-    void CreateFile(string path, string text);
+    /// <summary>
+    /// Writes a file and adds it to the project the command came from, where the project does not pick it up by itself;
+    /// <c>false</c> if it was written but could not be added.
+    /// </summary>
+    bool CreateFile(string path, string text);
 
     void OpenDiagram(string path);
+
+    /// <summary>A folder the user picks, starting at <paramref name="start"/>; <c>null</c> if cancelled.</summary>
+    string? PickFolder(string title, string start);
+
+    /// <summary>A yes/no question with a default of no; <c>true</c> for yes.</summary>
+    bool Confirm(string question);
 
     /// <summary>Shows what is going on (status bar); <c>null</c> clears it.</summary>
     void Progress(string? text);
@@ -102,7 +113,11 @@ public sealed class ConversionCommands
             return;
         }
 
-        ui.CreateFile(target, result.Text);
+        if (!ui.CreateFile(target, result.Text))
+        {
+            ui.Warning($"CSD: {Path.GetFileName(target)} was saved but not added to the project; add it with Add → Existing Item.");
+        }
+
         ui.OpenDiagram(target);
         Show(result.Diagnostics);
     }
@@ -183,6 +198,78 @@ public sealed class ConversionCommands
         {
             await ConvertAsync(csd, sources, p => engine.UpdateAsync(p, CancellationToken.None));
         }
+    }
+
+    /// <summary>
+    /// T-0117: one .cs per type of the diagram into a folder the user picks (csd-syntax 6.3, D-199, D-201); asks before overwriting.
+    /// The text is the open document's (unsaved changes count), else the file's. Not undoable, as in VS Code.
+    /// </summary>
+    public async Task GenerateSkeletonAsync(string? csd)
+    {
+        if (csd is null)
+        {
+            ui.Info("CSD: open a diagram to generate C# from it.");
+            return;
+        }
+
+        var text = ui.Document(csd)?.Text ?? File.ReadAllText(csd);
+        var result = await WithProgressAsync("CSD: generating C#…", () => engine.SkeletonAsync(new SkeletonParams(new Uri(csd).AbsoluteUri, text), CancellationToken.None));
+        if (result.Diagnostics.Count > 0)
+        {
+            var errors = result.Diagnostics.Count;
+            ui.Warning($"CSD: the diagram has {(errors == 1 ? "an error" : $"{errors} errors")}; fix {(errors == 1 ? "it" : "them")} first. {result.Diagnostics[0].Message} (line {result.Diagnostics[0].Range.Start.Line + 1})");
+            return;
+        }
+
+        if (result.Files.Count == 0)
+        {
+            ui.Info("CSD: the diagram has no types to generate.");
+            return;
+        }
+
+        if (ui.PickFolder("Generate C# Skeleton into", Path.GetDirectoryName(csd)!) is not { } folder)
+        {
+            return;
+        }
+
+        if (result.Files.Any(f => !Conversion.SafePath(f.Path)))
+        {
+            throw new InvalidOperationException("the engine returned a file path outside the folder");
+        }
+
+        var files = result.Files.Select(f => (Path: Path.Combine(folder, f.Path.Replace('/', '\\')), f.Text)).ToList();
+        var existing = files.Count(f => File.Exists(f.Path));
+        if (existing > 0 && !ui.Confirm(Conversion.OverwriteQuestion(existing, files.Count)))
+        {
+            return;
+        }
+
+        var written = 0;
+        var notAdded = new List<string>();
+        try
+        {
+            foreach (var (path, fileText) in files)
+            {
+                if (!ui.CreateFile(path, fileText))
+                {
+                    notAdded.Add(Path.GetFileName(path));
+                }
+
+                written++;
+            }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            ui.Warning($"CSD: wrote {written} of {files.Count} files, then: {error.Message}");
+            return;
+        }
+
+        if (notAdded.Count > 0)
+        {
+            ui.Warning($"CSD: {notAdded.Count} of the files were written but not added to the project; add them with Add → Existing Item.");
+        }
+
+        ui.Info($"CSD: generated {(files.Count == 1 ? "1 file" : $"{files.Count} files")} in {folder}.");
     }
 
     /// <summary>For the engine, a project stands for its folder.</summary>

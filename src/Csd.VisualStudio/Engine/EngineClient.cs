@@ -79,7 +79,22 @@ public sealed class EngineClient : ISessionEngine, IDisposable
     public Task<EditResult> EditAsync(EditParams parameters, CancellationToken cancellationToken) =>
         RequestAsync<EditResult>("diagram/edit", parameters, cancellationToken);
 
-    /// <summary>Any other engine method, e.g. <c>diagram/export</c> (phase 20).</summary>
+    public Task<CreateResult> CreateAsync(CreateParams parameters, CancellationToken cancellationToken) =>
+        RequestAsync<CreateResult>("csd/create", parameters, cancellationToken);
+
+    public Task<ConvertResult> AddTypesAsync(ConvertParams parameters, CancellationToken cancellationToken) =>
+        RequestAsync<ConvertResult>("csd/addTypes", parameters, cancellationToken);
+
+    public Task<ConvertResult> UpdateAsync(ConvertParams parameters, CancellationToken cancellationToken) =>
+        RequestAsync<ConvertResult>("csd/update", parameters, cancellationToken);
+
+    public Task<SkeletonResult> SkeletonAsync(SkeletonParams parameters, CancellationToken cancellationToken) =>
+        RequestAsync<SkeletonResult>("csd/skeleton", parameters, cancellationToken);
+
+    public Task<ExportResult> ExportAsync(ExportParams parameters, CancellationToken cancellationToken) =>
+        RequestAsync<ExportResult>("diagram/export", parameters, cancellationToken);
+
+    /// <summary>Any engine method of diagram-contract 6.</summary>
     public async Task<T> RequestAsync<T>(string method, object parameters, CancellationToken cancellationToken)
     {
         var engine = await EnsureAsync();
@@ -104,6 +119,19 @@ public sealed class EngineClient : ISessionEngine, IDisposable
         lock (exits)
         {
             exits.Clear();
+        }
+    }
+
+    /// <summary>Restart Engine: forgets earlier exits and ends the running engine; the next request starts a new one.</summary>
+    public void Restart()
+    {
+        Reset();
+        var engine = Interlocked.Exchange(ref running, null);
+        if (engine is not null)
+        {
+            // Asked for: not counted as a crash (D-55).
+            engine.Stopping = true;
+            engine.Close();
         }
     }
 
@@ -231,7 +259,11 @@ public sealed class EngineClient : ISessionEngine, IDisposable
         {
             engine.HasExited = true;
             log($"engine exited (code {SafeExitCode(process)})");
-            RecordExit();
+            if (!engine.Stopping)
+            {
+                RecordExit();
+            }
+
             Interlocked.CompareExchange(ref running, null, engine);
             engine.Rpc?.Dispose();
         };
@@ -300,6 +332,9 @@ public sealed class EngineClient : ISessionEngine, IDisposable
         public Process Process { get; }
 
         public JsonRpc? Rpc { get; set; }
+
+        /// <summary>Set before a Restart Engine ends it, so its exit is not counted.</summary>
+        public volatile bool Stopping;
 
         public bool HasExited
         {

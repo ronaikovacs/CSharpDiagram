@@ -22,6 +22,8 @@
     <Compile Include="..\..\src\Csd.VisualStudio\Code\RoslynColouring.cs" Link="Code\RoslynColouring.cs" />
     <Compile Include="..\..\src\Csd.VisualStudio\Settings\CsdSettings.cs" Link="Settings\CsdSettings.cs" />
     <Compile Include="..\..\src\Csd.VisualStudio\Theme\ThemeCss.cs" Link="Theme\ThemeCss.cs" />
+    <Compile Include="..\..\src\Csd.VisualStudio\Commands\CommandRules.cs" Link="Commands\CommandRules.cs" />
+    <Reference Include="System.Xml.Linq" />
     <PackageReference Include="StreamJsonRpc" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <!-- Build order only: the packaging tests read the VSIX. -->

@@ -1,0 +1,153 @@
+using System.ComponentModel.Design;
+using System.Runtime.InteropServices;
+using Microsoft.VisualStudio;
+using Microsoft.VisualStudio.Shell;
+using Microsoft.VisualStudio.Shell.Interop;
+
+namespace Csd.VisualStudio.Commands;
+
+/// <summary>
+/// The CSD commands of CsdCommands.vsct (T-0141): one <see cref="OleMenuCommand"/> each (Command pattern), shown by <see cref="CommandRules"/>.
+/// Reads Solution Explorer's selection and the active document; the work itself is done by the package, the diagram pane and the engine.
+/// </summary>
+internal sealed class CsdCommands
+{
+    public static readonly Guid CommandSet = new("9b1d7e0a-3c55-4f0e-8a2b-1d6c0f4e7a21");
+
+    /// <summary>The persistence slot of Solution Explorer (StandardToolWindows.SolutionExplorer).</summary>
+    private static readonly Guid SolutionExplorer = new("3AE79031-E1BC-11D0-8F78-00A0C9110057");
+
+    private readonly CsdPackage package;
+    private readonly IVsMonitorSelection selection;
+
+    private CsdCommands(CsdPackage package, IVsMonitorSelection selection)
+    {
+        this.package = package;
+        this.selection = selection;
+    }
+
+    public static async Task InitializeAsync(CsdPackage package)
+    {
+        await package.JoinableTaskFactory.SwitchToMainThreadAsync(package.DisposalToken);
+        var menus = (OleMenuCommandService?)await package.GetServiceAsync(typeof(IMenuCommandService)) ?? throw new InvalidOperationException("No menu command service.");
+        var selection = (IVsMonitorSelection?)await package.GetServiceAsync(typeof(SVsShellMonitorSelection)) ?? throw new InvalidOperationException("No selection service.");
+        var commands = new CsdCommands(package, selection);
+        foreach (CsdCommand command in Enum.GetValues(typeof(CsdCommand)))
+        {
+            var menuCommand = new OleMenuCommand((_, _) => commands.Execute(command), new CommandID(CommandSet, (int)command));
+            menuCommand.BeforeQueryStatus += (sender, _) => commands.Query((OleMenuCommand)sender, command);
+            menus.AddCommand(menuCommand);
+        }
+    }
+
+    private void Query(OleMenuCommand menuCommand, CsdCommand command)
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        var visible = CommandRules.Visible(command, Context());
+        menuCommand.Visible = visible;
+        menuCommand.Enabled = visible;
+    }
+
+    private void Execute(CsdCommand command)
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        switch (command)
+        {
+            case CsdCommand.RestartEngine:
+                package.RestartEngine();
+                break;
+            case CsdCommand.OpenAsCode:
+                package.ActiveDiagram()?.OpenAsCode(null);
+                break;
+            case CsdCommand.ArrangeAll:
+                package.ActiveDiagram()?.ArrangeAll();
+                break;
+            case CsdCommand.CreateCsd or CsdCommand.AddToDiagram or CsdCommand.UpdateFromCode or CsdCommand.GenerateSkeleton:
+                package.Log($"{command} comes with T-0142.");
+                break;
+            default:
+                package.Log($"{command} comes with T-0144.");
+                break;
+        }
+    }
+
+    private CommandContext Context()
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        var explorer = selection.GetCurrentElementValue((uint)VSConstants.VSSELELEMID.SEID_WindowFrame, out var window) == VSConstants.S_OK
+            && window is IVsWindowFrame frame
+            && frame.GetGuidProperty((int)__VSFPROPID.VSFPROPID_GuidPersistenceSlot, out var slot) == VSConstants.S_OK
+            && slot == SolutionExplorer;
+        var diagram = package.ActiveDiagram() is not null;
+        var code = !diagram && ActiveDocumentPath() is { } path && CommandRules.IsCsd(path);
+        return new CommandContext(explorer ? SelectedNodes() : Array.Empty<SelectedNode>(), explorer, diagram, code);
+    }
+
+    private string? ActiveDocumentPath()
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        return selection.GetCurrentElementValue((uint)VSConstants.VSSELELEMID.SEID_DocumentFrame, out var value) == VSConstants.S_OK
+            && value is IVsWindowFrame frame
+            && frame.GetProperty((int)__VSFPROPID.VSFPROPID_pszMkDocument, out var document) == VSConstants.S_OK
+            ? document as string
+            : null;
+    }
+
+    /// <summary>Solution Explorer's selected nodes; nodes without a path (the solution, solution folders, references) are left out.</summary>
+    private List<SelectedNode> SelectedNodes()
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        var nodes = new List<SelectedNode>();
+        var hierarchyPointer = IntPtr.Zero;
+        var containerPointer = IntPtr.Zero;
+        try
+        {
+            if (selection.GetCurrentSelection(out hierarchyPointer, out var item, out var multi, out containerPointer) != VSConstants.S_OK)
+            {
+                return nodes;
+            }
+
+            if (multi is not null)
+            {
+                multi.GetSelectionInfo(out var count, out _);
+                var items = new VSITEMSELECTION[count];
+                multi.GetSelectedItems(0, count, items);
+                nodes.AddRange(items.Select(i => Node(i.pHier, i.itemid)).OfType<SelectedNode>());
+            }
+            else if (hierarchyPointer != IntPtr.Zero && Marshal.GetObjectForIUnknown(hierarchyPointer) is IVsHierarchy hierarchy && Node(hierarchy, item) is { } node)
+            {
+                nodes.Add(node);
+            }
+        }
+        finally
+        {
+            if (hierarchyPointer != IntPtr.Zero)
+            {
+                Marshal.Release(hierarchyPointer);
+            }
+
+            if (containerPointer != IntPtr.Zero)
+            {
+                Marshal.Release(containerPointer);
+            }
+        }
+
+        return nodes;
+    }
+
+    private static SelectedNode? Node(IVsHierarchy? hierarchy, uint item)
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        if (hierarchy is null || hierarchy.GetCanonicalName(item, out var name) != VSConstants.S_OK || string.IsNullOrEmpty(name) || !Path.IsPathRooted(name))
+        {
+            return null;
+        }
+
+        if (item == VSConstants.VSITEMID_ROOT)
+        {
+            return File.Exists(name) ? new SelectedNode(name, NodeKind.Project) : null;
+        }
+
+        return Directory.Exists(name) ? new SelectedNode(name.TrimEnd('\\'), NodeKind.Folder) : new SelectedNode(name, NodeKind.File);
+    }
+}

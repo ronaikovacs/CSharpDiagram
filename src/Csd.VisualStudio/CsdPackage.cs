@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Csd.VisualStudio.Engine;
+using Microsoft.VisualStudio;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Shell.Interop;
 
@@ -14,10 +15,14 @@ namespace Csd.VisualStudio;
 [ProvideEditorLogicalView(typeof(DiagramEditorFactory), LogicalViewID.Designer)]
 [ProvideEditorLogicalView(typeof(DiagramEditorFactory), LogicalViewID.Code)]
 [ProvideEditorLogicalView(typeof(DiagramEditorFactory), LogicalViewID.TextView)]
+[ProvideMenuResource("Menus.ctmenu", 1)]
+// The Solution Explorer commands are shown once the package is loaded: load it in the background when a solution opens.
+[ProvideAutoLoad(VSConstants.UICONTEXT.SolutionExists_string, PackageAutoLoadFlags.BackgroundLoad)]
 [Guid("5f0c2a53-0f0b-4a7e-9d0a-6f6f1f0c5d11")]
 public sealed class CsdPackage : AsyncPackage
 {
     private OutputPane? output;
+    private readonly List<DiagramPane> panes = new();
     private EngineClient? engine;
 
     /// <summary>The engine, started on the first request; the editor (T-0134) uses it.</summary>
@@ -30,6 +35,30 @@ public sealed class CsdPackage : AsyncPackage
     {
         ThreadHelper.ThrowIfNotOnUIThread();
         return ((Settings.CsdOptionsPage)GetDialogPage(typeof(Settings.CsdOptionsPage))).ToEditSettings();
+    }
+
+    /// <summary>Called by each diagram pane when it opens and closes (UI thread).</summary>
+    internal void Opened(DiagramPane pane) => panes.Add(pane);
+
+    internal void Closed(DiagramPane pane) => panes.Remove(pane);
+
+    /// <summary>The diagram view of the active document, if the active document is shown as a diagram.</summary>
+    internal DiagramPane? ActiveDiagram()
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        return panes.FirstOrDefault(p => p.IsActiveDocument());
+    }
+
+    /// <summary>Restart Engine: forgets earlier exits, restarts the engine and renders every open diagram again (as VS Code).</summary>
+    internal void RestartEngine()
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        Engine.Restart();
+        Log("engine restart requested");
+        foreach (var pane in panes)
+        {
+            pane.RenderAgain();
+        }
     }
 
     /// <summary>The canvas page and bundle inside the extension folder.</summary>
@@ -48,6 +77,7 @@ public sealed class CsdPackage : AsyncPackage
         CanvasFolder = Path.Combine(folder, "canvas");
         await JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
         RegisterEditorFactory(new DiagramEditorFactory(this));
+        await Commands.CsdCommands.InitializeAsync(this);
     }
 
     /// <inheritdoc/>

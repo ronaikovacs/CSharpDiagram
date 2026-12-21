@@ -49,6 +49,7 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
         this.lines = lines;
         this.path = path;
         Content = view;
+        package.Opened(this);
         view.Loaded += (_, _) => Run(StartAsync);
     }
 
@@ -141,6 +142,32 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
 
     public void Log(string line) => package.Log(line);
 
+    /// <summary>Whether this view is the active document's window (Arrange All, Open as Code, T-0141).</summary>
+    public bool IsActiveDocument()
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        var monitor = (IVsMonitorSelection?)GetService(typeof(SVsShellMonitorSelection));
+        return monitor is not null
+            && monitor.GetCurrentElementValue((uint)VSConstants.VSSELELEMID.SEID_DocumentFrame, out var active) == VSConstants.S_OK
+            && active is not null
+            && ReferenceEquals(active, GetService(typeof(SVsWindowFrame)));
+    }
+
+    /// <summary>Renders again, e.g. after Restart Engine.</summary>
+    public void RenderAgain() => Run(() => session?.RenderAsync() ?? Task.CompletedTask);
+
+    /// <summary>Arrange All: one edit, so one undo step undoes it.</summary>
+    public void ArrangeAll()
+    {
+        if (session?.TextMetrics is null)
+        {
+            package.Log("Arrange All: the diagram is still loading; try again in a moment.");
+            return;
+        }
+
+        Run(() => session.ArrangeAllAsync());
+    }
+
     public void Run(Func<Task> work) => package.JoinableTaskFactory.RunAsync(async () =>
     {
         await package.JoinableTaskFactory.SwitchToMainThreadAsync();
@@ -193,6 +220,7 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
                 infoBar.Close();
             }
 
+            package.Closed(this);
             session?.Dispose();
             errors?.Dispose();
             if (buffer is not null)

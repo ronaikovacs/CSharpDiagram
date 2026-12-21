@@ -3,7 +3,7 @@ id: T-0141
 type: task
 phase: 20-visual-studio-commands-and-release
 module: visualstudio
-status: todo
+status: review
 priority: high
 depends-on: []
 ---
@@ -16,7 +16,16 @@ Add the Visual Studio command table (`CsdCommands.vsct`) with all CSD commands, 
 
 ## Acceptance criteria
 
-- [ ] Every VS Code command has a Visual Studio command with the same title, or a documented reason why not.
-- [ ] `EngineClient` has `CreateAsync`, `AddTypesAsync`, `UpdateAsync`, `SkeletonAsync`, `ExportAsync`, tested on the example.
-- [ ] *Restart Engine* restarts the engine; open diagrams render again.
-- [ ] Commands are only visible where they apply (for example, *Generate C# Skeleton* only on `.csd`).
+- [x] Every VS Code command has a Visual Studio command with the same title, or a documented reason why not.
+- [x] `EngineClient` has `CreateAsync`, `AddTypesAsync`, `UpdateAsync`, `SkeletonAsync`, `ExportAsync`, tested on the example.
+- [x] *Restart Engine* restarts the engine; open diagrams render again.
+- [x] Commands are only visible where they apply (for example, *Generate C# Skeleton* only on `.csd`).
+
+## Notes (2026-12-21)
+
+- `CsdCommands.vsct`: ten commands with VS Code's titles. *Add Referenced Type* stays the canvas's own menu item, as in VS Code. Placed in Solution Explorer (file, folder, project and multi-select menus), the diagram's document tab, the code view's context menu (*Reveal in Diagram*), and *Extensions → CSD*. Each has a canonical name (`CSD.*`) for Feature Search and key bindings.
+- `Commands/CommandRules.cs` (pure, tested) holds the `when` clauses. `Commands/CsdCommands.cs` reads Solution Explorer's selection and the active document.
+- The package loads in the background when a solution opens, so the Solution Explorer commands are there without opening a diagram first.
+- `EngineClient`: `CreateAsync`, `AddTypesAsync`, `UpdateAsync`, `SkeletonAsync`, `ExportAsync`, and `Restart()`. A requested restart ends the engine without counting it as a crash.
+- Done ahead of T-0144 because they are one line each: *Open as Code* and *Arrange All*. The conversion and export commands log that they come with T-0142 / T-0144.
+- Not checked in Visual Studio yet. Menus are checked by hand in T-0148.

@@ -41,6 +41,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Canvas\index.html" VSIXSubPath="canvas" />
+    <VSCTCompile Include="CsdCommands.vsct" ResourceName="Menus.ctmenu" />
     <EmbeddedResource Update="VSPackage.resx" MergeWithCTO="true" ManifestResourceName="VSPackage" LogicalName="VSPackage.resources" />
   </ItemGroup>
 

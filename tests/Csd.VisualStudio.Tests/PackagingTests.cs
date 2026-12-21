@@ -29,11 +29,42 @@ public sealed class PackagingTests
     [InlineData("engine/Csd.Engine.runtimeconfig.json")]
     [InlineData("canvas/index.html")]
     [InlineData("canvas/webview.js")]
+    [InlineData("Marketplace/LICENSE.txt")]
+    [InlineData("Marketplace/icon.png")]
+    [InlineData("Marketplace/diagram.png")]
+    [InlineData("Marketplace/THIRD-PARTY-NOTICES.md")]
     public void VsixContains(string path)
     {
         using var vsix = OpenVsix();
 
         Assert.Contains(vsix.Entries, e => e.FullName.Replace('\\', '/') == path);
+    }
+
+    [Fact]
+    public void ManifestNamesTheMarketplaceFilesItShips()
+    {
+        using var vsix = OpenVsix();
+        using var manifest = vsix.GetEntry("extension.vsixmanifest")!.Open();
+        var metadata = XDocument.Load(manifest).Descendants().First(e => e.Name.LocalName == "Metadata");
+        foreach (var name in new[] { "License", "Icon", "PreviewImage" })
+        {
+            var path = metadata.Elements().Single(e => e.Name.LocalName == name).Value.Replace('\\', '/');
+            Assert.Contains(vsix.Entries, e => e.FullName.Replace('\\', '/') == path);
+        }
+    }
+
+    [Fact]
+    public void PublishManifestNamesThePublisherTheInternalNameAndAnExistingOverview()
+    {
+        var folder = Path.Combine(RepoRoot, "src", "Csd.VisualStudio", "Marketplace");
+        using var json = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "publishManifest.json")));
+        var root = json.RootElement;
+        Assert.Equal("ronaikovacs", root.GetProperty("publisher").GetString());
+        Assert.Equal("csd-visualstudio", root.GetProperty("identity").GetProperty("internalName").GetString());
+        Assert.True(File.Exists(Path.Combine(folder, root.GetProperty("overview").GetString()!)));
+        var overview = File.ReadAllText(Path.Combine(folder, "overview.md"));
+        // VsixPublisher uploads only the overview: images must be absolute URLs.
+        Assert.DoesNotMatch(@"!\[[^\]]*\]\((?!https://)", overview);
     }
 
     [Fact]

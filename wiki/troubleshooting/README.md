@@ -13,6 +13,7 @@
 | The diagram stops updating | Command Palette → **CSD: Restart Engine**. |
 | A box or line is missing | It may be hidden: right-click the background (or the box) → **Show …**. For lines, see [How Relationships Are Drawn](../relationships/README.md#faq). |
 | Edits are slow in a very large file | A known limit for files with hundreds of members; it is being worked on. Splitting the diagram into several `.csd` files helps. |
+| In Visual Studio | See [CSD in Visual Studio](../visual-studio/README.md#if-it-doesnt-work). |
 | Anything else | **View → Output**, choose **CSD** in the list, and include that log when you report the problem. |
 
 ## Questions

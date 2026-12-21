@@ -3,7 +3,7 @@ id: T-0139
 type: spike
 phase: 19-visual-studio-editor
 module: visualstudio
-status: review
+status: done
 priority: medium
 depends-on: [T-0136]
 ---

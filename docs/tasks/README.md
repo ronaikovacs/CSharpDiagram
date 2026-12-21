@@ -235,8 +235,8 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0136](T-0136-vs-code-view.md) | task | Code view colouring and Error List | review | high | T-0134 |
 | [T-0137](T-0137-vs-settings.md) | task | Settings in Tools → Options | review | high | T-0134 |
 | [T-0138](T-0138-vs-phase-19-check.md) | task | Check the local VSIX (user) | doing | high | T-0135, T-0136, T-0137 |
-| [T-0139](T-0139-spike-roslyn-colouring.md) | spike | Code view colouring with Roslyn (ADR 0014) | review | medium | T-0136 |
-| [T-0140](T-0140-vs-roslyn-colouring.md) | task | Code view colouring with Roslyn | review | medium | T-0139 |
+| [T-0139](T-0139-spike-roslyn-colouring.md) | spike | Code view colouring with Roslyn (ADR 0014) | done | medium | T-0136 |
+| [T-0140](T-0140-vs-roslyn-colouring.md) | task | Code view colouring with Roslyn | done | medium | T-0139 |
 
 ## Phase 99 — Maintenance
 

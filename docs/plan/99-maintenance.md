@@ -14,7 +14,7 @@ Keep the released extension healthy: fix bugs, update dependencies, ship release
 |---|---|---|
 | Bug triage | On new bugs | `B-NNNN` files in [../tasks/](../tasks/README.md), priority and module set |
 | Dependency updates | Monthly | NuGet (`Directory.Packages.props`), npm (`package-lock.json`), .NET SDK (`global.json`), VS Code engine version |
-| Releases | When fixes or features are ready | Version bump (SemVer) in `packages/vscode/package.json`, changelog, then push the tag `v<version>`: the *Release* workflow runs CI, builds the VSIX and creates a GitHub release with it (D-83). Marketplace publish later (needs a publisher account; user does the publishing) |
+| Releases | When fixes or features are ready | Version bump (SemVer) in `packages/vscode/package.json`, changelog, then push the tag `v<version>`: the *Release* workflow runs CI, builds both extensions, creates a GitHub release with both VSIX files and publishes them (D-83, T-0147; see below) |
 | Refactoring | As needed | Behaviour unchanged; architecture tests must pass |
 | Docs | With every change | Specs, contract, ADRs, task index |
 
@@ -24,9 +24,13 @@ Later features (Mermaid export, language server, attribute library, Visual Studi
 
 `.github/workflows/release.yml`:
 
-- **Tag `v<version>`** (must equal `packages/vscode/package.json`, else the run fails): runs the CI workflow, builds the extension and the engine, packages `csd-vscode-<version>.vsix`, and creates a GitHub release with the VSIX and generated notes. A tag with `-` (e.g. `v0.2.0-rc.1`) makes a pre-release.
-- **Manual run** (*Actions → Release → Run workflow* on a branch): the same build; the VSIX is only a workflow artifact, no release.
-- A release that already exists is not replaced: delete it (or use a new tag) before re-running.
+- **Tag `v<version>`** (must equal `packages/vscode/package.json`, else the run fails): runs the CI workflow, then builds both extensions, `csd-vscode-<version>.vsix` on Linux and `csd-visualstudio-<version>.vsix` on Windows (T-0147). The Visual Studio VSIX takes its version from the same `package.json` (ADR 0013), and a packaging test checks it. Then it creates one GitHub release with both files and generated notes. A tag with `-` (e.g. `v0.2.0-rc.1`) makes a pre-release.
+- **Stable tags** also publish:
+  - the VS Code extension to the Marketplace (`vsce --oidc`) and to Open VSX (secret `OVSX_PAT`, skipped without it);
+  - the Visual Studio extension to the Marketplace (`VsixPublisher.exe publish … -oidc`, from the `Microsoft.VSSDK.BuildTools` package, with `src/Csd.VisualStudio/Marketplace/publishManifest.json`).
+  - Each is a separate job, so it can be re-run on its own. No token is stored for the Marketplace: its Trusted Publishing policy trusts this workflow file.
+- **Manual run** (*Actions → Release → Run workflow*, on any branch or tag) is the dry run: the same builds; both VSIX files are only workflow artifacts. No release, nothing published.
+- A failed publish job: **Re-run failed jobs** keeps the release. A release that already exists is not replaced, so *Re-run all jobs* needs it deleted first. That would also publish the other extension again; the Marketplace rejects a version it already has.
 - The engine is published with English resources only (`SatelliteResourceLanguages=en`); its XML docs are left out of the VSIX.
 
 To release: bump the version, commit, then

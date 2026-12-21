@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json;
 using Csd.Core.Contracts;
+using Csd.VisualStudio.Code;
 using Csd.VisualStudio.Engine;
 using Csd.VisualStudio.Session;
 using Microsoft.VisualStudio;
@@ -38,6 +39,7 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
     private uint infoBarCookie;
     private bool firstModelLogged;
     private bool disposed;
+    private ErrorList? errors;
 
     public DiagramPane(CsdPackage package, IVsTextLines lines, string path)
         : base(null)
@@ -100,10 +102,11 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
         }
 
         core.PostWebMessageAsJson(message);
-        if (!firstModelLogged && message.StartsWith("{\"type\":\"model\"", StringComparison.Ordinal))
+        if (message.StartsWith("{\"type\":\"model\"", StringComparison.Ordinal))
         {
             using var json = JsonDocument.Parse(message);
-            if (json.RootElement.TryGetProperty("model", out var model))
+            errors?.Show(json.RootElement.GetProperty("diagnostics"));
+            if (!firstModelLogged && json.RootElement.TryGetProperty("model", out var model))
             {
                 firstModelLogged = true;
                 package.Log($"diagram {Path.GetFileName(path)}: first model shown ({model.GetProperty("boxes").GetArrayLength()} boxes)");
@@ -184,6 +187,7 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
             }
 
             session?.Dispose();
+            errors?.Dispose();
             if (buffer is not null)
             {
                 buffer.Changed -= OnBufferChanged;
@@ -207,6 +211,19 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
         buffer = mef.GetService<IVsEditorAdaptersFactoryService>().GetDocumentBuffer(lines) ?? throw new InvalidOperationException("The document has no text buffer.");
         // Without an undo manager the diagram's edits would not be recorded (T-0129).
         mef.GetService<ITextBufferUndoManagerProvider>().GetTextBufferUndoManager(buffer);
+        // The code view's colouring hangs on the csd content type (P-1); a buffer made by our factory starts as plain text.
+        if (!buffer.ContentType.IsOfType(CsdContentType.Name) && mef.GetService<Microsoft.VisualStudio.Utilities.IContentTypeRegistryService>().GetContentType(CsdContentType.Name) is { } csd)
+        {
+            buffer.ChangeContentType(csd, null);
+        }
+
+        package.Log($"diagram {Path.GetFileName(path)}: content type {buffer.ContentType.TypeName}");
+        errors = new ErrorList(package, path, (line, column) =>
+        {
+            // The Error List raises Navigate on the UI thread.
+            ThreadHelper.ThrowIfNotOnUIThread();
+            OpenAsCode(new Range(new Position(line, column), new Position(line, column)));
+        });
         session = new DiagramSession(this, new EngineAdapter(this), this);
         session.Theme(CurrentTheme());
         buffer.Changed += OnBufferChanged;

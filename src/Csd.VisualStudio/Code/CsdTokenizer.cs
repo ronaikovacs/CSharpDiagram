@@ -8,6 +8,7 @@ public enum CsdTokenKind
     Comment,
     Number,
     Attribute,
+    Type,
 }
 
 /// <summary>A coloured piece of the text.</summary>
@@ -38,6 +39,11 @@ public static class CsdTokenizer
         var i = 0;
         // -1: not inside [ ]; otherwise the depth of ( ) inside an attribute list.
         var attributeDepth = -1;
+        // For type names: ( ) depth, < > depth after a generic name, inside a base list, and the last word seen.
+        var parenDepth = 0;
+        var angleDepth = 0;
+        var baseList = false;
+        string? lastWord = null;
         while (i < text.Length)
         {
             var c = text[i];
@@ -87,14 +93,32 @@ public static class CsdTokenizer
                 }
 
                 var word = text.Substring(start, i - start);
-                if (attributeDepth == 0 && PreviousSignificant(text, start) is '[' or ',' or ':' or '.')
+                var previous = PreviousSignificant(text, start);
+                if (attributeDepth == 0 && previous is '[' or ',' or ':' or '.')
                 {
                     tokens.Add(new(start, i - start, CsdTokenKind.Attribute));
+                }
+                else if (word == "where")
+                {
+                    baseList = false;
+                    tokens.Add(new(start, i - start, CsdTokenKind.Keyword));
                 }
                 else if (Keywords.Contains(word))
                 {
                     tokens.Add(new(start, i - start, CsdTokenKind.Keyword));
                 }
+                else if (previous != '.' && IsTypeName(text, i, lastWord, angleDepth > 0 || (baseList && parenDepth == 0) || NextSignificant(text, i) == '<'))
+                {
+                    tokens.Add(new(start, i - start, CsdTokenKind.Type));
+                }
+
+                if (NextSignificant(text, i) == '<' && previous != '.' || (angleDepth > 0 && NextSignificant(text, i) == '<'))
+                {
+                    angleDepth++;
+                    i = text.IndexOf('<', i) + 1;
+                }
+
+                lastWord = word;
             }
             else
             {
@@ -115,11 +139,75 @@ public static class CsdTokenizer
                     attributeDepth = -1;
                 }
 
+                parenDepth = c == '(' ? parenDepth + 1 : c == ')' ? Math.Max(0, parenDepth - 1) : parenDepth;
+                angleDepth = c == '>' && angleDepth > 0 ? angleDepth - 1 : c is ';' or '{' or '(' or ')' or '=' ? 0 : angleDepth;
+                baseList = c == ':' && parenDepth == 0 && attributeDepth < 0 ? lastWord is not null && !Keywords.Contains(lastWord) : c is '{' or ';' ? false : baseList;
+                if (c is '{' or '}' or ';')
+                {
+                    lastWord = null;
+                }
+
                 i++;
             }
         }
 
         return tokens;
+    }
+
+    private static readonly HashSet<string> TypeIntroducers = new(StringComparer.Ordinal)
+    {
+        "class", "interface", "struct", "enum", "record", "new", "typeof", "nameof", "is", "as", "delegate", "event",
+    };
+
+    /// <summary>
+    /// A heuristic, for colouring only: after <c>class</c>, <c>new</c> and the like, inside generics or a base list,
+    /// or a name followed by another name (<c>Color Fill</c>, also <c>Shape? s</c>, <c>Shape[] s</c>).
+    /// </summary>
+    private static bool IsTypeName(string text, int end, string? lastWord, bool inTypeContext)
+    {
+        if (inTypeContext || (lastWord is not null && TypeIntroducers.Contains(lastWord)))
+        {
+            return true;
+        }
+
+        var j = end;
+        while (j < text.Length && (text[j] == '?' || (text[j] == '[' && Peek(text, j + 1) == ']') || text[j] == ']'))
+        {
+            j++;
+        }
+
+        var spaced = j < text.Length && text[j] is ' ' or '\t';
+        while (j < text.Length && text[j] is ' ' or '\t')
+        {
+            j++;
+        }
+
+        return spaced && j < text.Length && (IsIdentifierStart(text[j]) || (text[j] == '@' && IsIdentifierStart(Peek(text, j + 1)))) && !StartsWithKeyword(text, j);
+    }
+
+    private static bool StartsWithKeyword(string text, int i)
+    {
+        var j = i;
+        while (j < text.Length && IsIdentifierPart(text[j]))
+        {
+            j++;
+        }
+
+        // "Color where", "Shape in" and the like: the next word is a keyword, so this one is not a declaration type.
+        return Keywords.Contains(text.Substring(i, j - i));
+    }
+
+    private static char NextSignificant(string text, int i)
+    {
+        for (; i < text.Length; i++)
+        {
+            if (!char.IsWhiteSpace(text[i]))
+            {
+                return text[i];
+            }
+        }
+
+        return '\0';
     }
 
     private static char Peek(string text, int i) => i < text.Length ? text[i] : '\0';

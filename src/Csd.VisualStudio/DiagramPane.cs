@@ -104,6 +104,7 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
             if (json.RootElement.TryGetProperty("diagnostics", out var diagnostics))
             {
                 errors?.Show(diagnostics);
+                BufferDiagnostics.For(buffer!).Update(buffer!.CurrentSnapshot, diagnostics);
             }
 
             if (!firstModelLogged && json.RootElement.TryGetProperty("model", out var model))
@@ -196,6 +197,12 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
             errors?.Dispose();
             if (buffer is not null)
             {
+                BufferDiagnostics.For(buffer).Clear();
+            }
+
+            Microsoft.Win32.SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+            if (buffer is not null)
+            {
                 buffer.Changed -= OnBufferChanged;
             }
 
@@ -235,6 +242,8 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
         session.Theme(CurrentTheme());
         buffer.Changed += OnBufferChanged;
         VSColorTheme.ThemeChanged += OnThemeChanged;
+        // Windows high contrast does not raise Visual Studio's theme event (T-0138).
+        Microsoft.Win32.SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
 
         if (disposed)
         {
@@ -294,6 +303,18 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
     }
 
     private void OnBufferChanged(object? sender, TextContentChangedEventArgs e) => session?.DocumentChanged();
+
+    private void OnUserPreferenceChanged(object sender, Microsoft.Win32.UserPreferenceChangedEventArgs e)
+    {
+        if (e.Category is Microsoft.Win32.UserPreferenceCategory.Accessibility or Microsoft.Win32.UserPreferenceCategory.Color or Microsoft.Win32.UserPreferenceCategory.General)
+        {
+            Run(() =>
+            {
+                session?.Theme(CurrentTheme());
+                return ApplyThemeColorsAsync();
+            });
+        }
+    }
 
     private void OnThemeChanged(ThemeChangedEventArgs e)
     {

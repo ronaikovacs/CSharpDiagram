@@ -8,6 +8,7 @@ namespace Csd.VisualStudio;
 
 /// <summary>The extension's package: owns the Output pane and one engine for all diagrams (ADR 0011).</summary>
 [PackageRegistration(UseManagedResourcesOnly = true, AllowsBackgroundLoading = true)]
+[ProvideOptionPage(typeof(Settings.CsdOptionsPage), "CSD", "General", 0, 0, supportsAutomation: true)]
 [ProvideEditorFactory(typeof(DiagramEditorFactory), 110, TrustLevel = __VSEDITORTRUSTLEVEL.ETL_AlwaysTrusted)]
 [ProvideEditorExtension(typeof(DiagramEditorFactory), ".csd", 100)]
 [ProvideEditorLogicalView(typeof(DiagramEditorFactory), LogicalViewID.Designer)]
@@ -23,6 +24,13 @@ public sealed class CsdPackage : AsyncPackage
     internal EngineClient Engine => engine ?? throw new InvalidOperationException("The package is not initialised.");
 
     internal void Log(string line) => output?.WriteLine(line);
+
+    /// <summary>The settings for <c>diagram/edit</c>, read for each edit, so changes apply at once.</summary>
+    internal Csd.Core.Contracts.EditSettings EditSettings()
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        return ((Settings.CsdOptionsPage)GetDialogPage(typeof(Settings.CsdOptionsPage))).ToEditSettings();
+    }
 
     /// <summary>The canvas page and bundle inside the extension folder.</summary>
     internal string CanvasFolder { get; private set; } = "";

@@ -9,6 +9,8 @@ public enum CsdTokenKind
     Number,
     Attribute,
     Type,
+    Method,
+    EnumMember,
 }
 
 /// <summary>A coloured piece of the text.</summary>
@@ -44,6 +46,11 @@ public static class CsdTokenizer
         var angleDepth = 0;
         var baseList = false;
         var declaring = false;
+        // Methods, constructors and enum members: { } depth, the depth of an enum's body, and the names of declared types.
+        var braceDepth = 0;
+        var enumBody = -1;
+        var enumPending = false;
+        var declared = new HashSet<string>(StringComparer.Ordinal);
         string? lastWord = null;
         while (i < text.Length)
         {
@@ -108,9 +115,22 @@ public static class CsdTokenizer
                 {
                     tokens.Add(new(start, i - start, CsdTokenKind.Keyword));
                 }
+                else if (enumBody == braceDepth && attributeDepth < 0 && parenDepth == 0 && previous is '{' or ',' or ']')
+                {
+                    tokens.Add(new(start, i - start, CsdTokenKind.EnumMember));
+                }
                 else if (previous != '.' && IsTypeName(text, i, lastWord, angleDepth > 0 || (baseList && parenDepth == 0) || (Peek(text, i) == '<' && IsIdentifierStart(Peek(text, i + 1)))))
                 {
                     tokens.Add(new(start, i - start, CsdTokenKind.Type));
+                    if (lastWord is "class" or "interface" or "struct" or "record" or "enum")
+                    {
+                        declared.Add(word);
+                    }
+                }
+                else if (NextSignificant(text, i) == '(')
+                {
+                    // A constructor is coloured like its class, as Visual Studio does.
+                    tokens.Add(new(start, i - start, declared.Contains(word) && previous != '.' ? CsdTokenKind.Type : CsdTokenKind.Method));
                 }
 
                 // Generics only as Name<X (no space, no '<<' or '<='), so 'a < b' and 'a << 2' stay operators.
@@ -121,6 +141,7 @@ public static class CsdTokenizer
                 }
 
                 declaring |= word is "class" or "interface" or "struct" or "record" or "enum";
+                enumPending |= word == "enum";
                 lastWord = word;
             }
             else
@@ -146,6 +167,25 @@ public static class CsdTokenizer
                 angleDepth = c == '>' && angleDepth > 0 ? angleDepth - 1 : c is ';' or '{' or '(' or ')' or '=' ? 0 : angleDepth;
                 // A base list only follows a type declaration, so a ternary ?: never starts one.
                 baseList = c == ':' && declaring && parenDepth == 0 && attributeDepth < 0 ? true : c is '{' or ';' ? false : baseList;
+                if (c == '{')
+                {
+                    braceDepth++;
+                    if (enumPending)
+                    {
+                        enumBody = braceDepth;
+                        enumPending = false;
+                    }
+                }
+                else if (c == '}')
+                {
+                    enumBody = enumBody == braceDepth ? -1 : enumBody;
+                    braceDepth = Math.Max(0, braceDepth - 1);
+                }
+                else if (c == ';')
+                {
+                    enumPending = false;
+                }
+
                 if (c is '{' or '}' or ';')
                 {
                     lastWord = null;

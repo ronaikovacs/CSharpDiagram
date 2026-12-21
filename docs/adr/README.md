@@ -15,5 +15,6 @@
 | [0011](0011-visual-studio-host.md) | Visual Studio host: in-process VSSDK editor with WebView2 | Accepted |
 | [0012](0012-dotnet-runtime-in-visual-studio.md) | Finding .NET 10 in Visual Studio | Accepted |
 | [0013](0013-one-version-for-both-extensions.md) | One version for both extensions | Accepted |
+| [0014](0014-roslyn-colouring-in-visual-studio.md) | Code view colouring in Visual Studio with Roslyn | Proposed |
 
 New ADRs: copy the structure (Context, Options, Decision, Consequences, Status), number them consecutively and add them here and in [architecture.md](../architecture.md).

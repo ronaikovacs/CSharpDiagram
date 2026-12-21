@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The CSD commands (T-0141): one per VS Code command, with the same titles. Visibility is decided by CommandRules (DynamicVisibility). -->
+<CommandTable xmlns="http://schemas.microsoft.com/VisualStudio/2005-10-18/CommandTable" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <Extern href="stdidcmd.h" />
+  <Extern href="vsshlids.h" />
+
+  <Commands package="guidCsdPackage">
+    <Menus>
+      <Menu guid="guidCsdCommands" id="menuCsd" priority="0x0100" type="Menu">
+        <Parent guid="guidCsdCommands" id="grpExtensionsMenu" />
+        <Strings>
+          <ButtonText>CSD</ButtonText>
+        </Strings>
+      </Menu>
+    </Menus>
+
+    <Groups>
+      <Group guid="guidCsdCommands" id="grpExtensionsMenu" priority="0x0600">
+        <Parent guid="guidSHLMainMenu" id="IDM_VS_MENU_EXTENSIONS" />
+      </Group>
+      <Group guid="guidCsdCommands" id="grpCsdMenu" priority="0x0100">
+        <Parent guid="guidCsdCommands" id="menuCsd" />
+      </Group>
+      <Group guid="guidCsdCommands" id="grpCsdMenuEngine" priority="0x0200">
+        <Parent guid="guidCsdCommands" id="menuCsd" />
+      </Group>
+      <Group guid="guidCsdCommands" id="grpSolutionExplorer" priority="0x0600">
+        <Parent guid="guidSHLMainMenu" id="IDM_VS_CTXT_ITEMNODE" />
+      </Group>
+      <Group guid="guidCsdCommands" id="grpDocumentTab" priority="0x0600">
+        <Parent guid="guidSHLMainMenu" id="IDM_VS_CTXT_EZDOCWINTAB" />
+      </Group>
+      <Group guid="guidCsdCommands" id="grpCodeWindow" priority="0x0600">
+        <Parent guid="guidSHLMainMenu" id="IDM_VS_CTXT_CODEWIN" />
+      </Group>
+    </Groups>
+
+    <Buttons>
+      <Button guid="guidCsdCommands" id="cmdCreateCsd" priority="0x0100" type="Button">
+        <Parent guid="guidCsdCommands" id="grpSolutionExplorer" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <CommandFlag>DefaultInvisible</CommandFlag>
+        <Strings>
+          <ButtonText>Create .csd</ButtonText>
+          <CanonicalName>.CSD.CreateCsd</CanonicalName>
+          <LocCanonicalName>.CSD.CreateCsd</LocCanonicalName>
+        </Strings>
+      </Button>
+      <Button guid="guidCsdCommands" id="cmdAddToDiagram" priority="0x0110" type="Button">
+        <Parent guid="guidCsdCommands" id="grpSolutionExplorer" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <CommandFlag>DefaultInvisible</CommandFlag>
+        <Strings>
+          <ButtonText>Add to Diagram</ButtonText>
+          <CanonicalName>.CSD.AddToDiagram</CanonicalName>
+          <LocCanonicalName>.CSD.AddToDiagram</LocCanonicalName>
+        </Strings>
+      </Button>
+      <Button guid="guidCsdCommands" id="cmdUpdateFromCode" priority="0x0120" type="Button">
+        <Parent guid="guidCsdCommands" id="grpCsdMenu" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <CommandFlag>DefaultInvisible</CommandFlag>
+        <Strings>
+          <ButtonText>Update from Code</ButtonText>
+          <CanonicalName>.CSD.UpdateFromCode</CanonicalName>
+          <LocCanonicalName>.CSD.UpdateFromCode</LocCanonicalName>
+        </Strings>
+      </Button>
+      <Button guid="guidCsdCommands" id="cmdGenerateSkeleton" priority="0x0130" type="Button">
+        <Parent guid="guidCsdCommands" id="grpCsdMenu" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <CommandFlag>DefaultInvisible</CommandFlag>
+        <Strings>
+          <ButtonText>Generate C# Skeleton…</ButtonText>
+          <CanonicalName>.CSD.GenerateSkeleton</CanonicalName>
+          <LocCanonicalName>.CSD.GenerateSkeleton</LocCanonicalName>
+        </Strings>
+      </Button>
+      <Button guid="guidCsdCommands" id="cmdOpenAsCode" priority="0x0140" type="Button">
+        <Parent guid="guidCsdCommands" id="grpCsdMenu" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <CommandFlag>DefaultInvisible</CommandFlag>
+        <Strings>
+          <ButtonText>Open as Code</ButtonText>
+          <CanonicalName>.CSD.OpenAsCode</CanonicalName>
+          <LocCanonicalName>.CSD.OpenAsCode</LocCanonicalName>
+        </Strings>
+      </Button>
+      <Button guid="guidCsdCommands" id="cmdRevealInDiagram" priority="0x0150" type="Button">
+        <Parent guid="guidCsdCommands" id="grpCsdMenu" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <CommandFlag>DefaultInvisible</CommandFlag>
+        <Strings>
+          <ButtonText>Reveal in Diagram</ButtonText>
+          <CanonicalName>.CSD.RevealInDiagram</CanonicalName>
+          <LocCanonicalName>.CSD.RevealInDiagram</LocCanonicalName>
+        </Strings>
+      </Button>
+      <Button guid="guidCsdCommands" id="cmdExportSvg" priority="0x0160" type="Button">
+        <Parent guid="guidCsdCommands" id="grpCsdMenu" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <CommandFlag>DefaultInvisible</CommandFlag>
+        <Strings>
+          <ButtonText>Export as SVG</ButtonText>
+          <CanonicalName>.CSD.ExportSvg</CanonicalName>
+          <LocCanonicalName>.CSD.ExportSvg</LocCanonicalName>
+        </Strings>
+      </Button>
+      <Button guid="guidCsdCommands" id="cmdExportMermaid" priority="0x0170" type="Button">
+        <Parent guid="guidCsdCommands" id="grpCsdMenu" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <CommandFlag>DefaultInvisible</CommandFlag>
+        <Strings>
+          <ButtonText>Export as Mermaid</ButtonText>
+          <CanonicalName>.CSD.ExportMermaid</CanonicalName>
+          <LocCanonicalName>.CSD.ExportMermaid</LocCanonicalName>
+        </Strings>
+      </Button>
+      <Button guid="guidCsdCommands" id="cmdArrangeAll" priority="0x0180" type="Button">
+        <Parent guid="guidCsdCommands" id="grpCsdMenu" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <CommandFlag>DefaultInvisible</CommandFlag>
+        <Strings>
+          <ButtonText>Arrange All</ButtonText>
+          <CanonicalName>.CSD.ArrangeAll</CanonicalName>
+          <LocCanonicalName>.CSD.ArrangeAll</LocCanonicalName>
+        </Strings>
+      </Button>
+      <Button guid="guidCsdCommands" id="cmdRestartEngine" priority="0x0100" type="Button">
+        <Parent guid="guidCsdCommands" id="grpCsdMenuEngine" />
+        <Strings>
+          <ButtonText>Restart Engine</ButtonText>
+          <CanonicalName>.CSD.RestartEngine</CanonicalName>
+          <LocCanonicalName>.CSD.RestartEngine</LocCanonicalName>
+        </Strings>
+      </Button>
+    </Buttons>
+  </Commands>
+
+  <CommandPlacements>
+    <!-- Solution Explorer: files, folders, projects; several selected nodes. -->
+    <CommandPlacement guid="guidCsdCommands" id="grpSolutionExplorer" priority="0x0600"><Parent guid="guidSHLMainMenu" id="IDM_VS_CTXT_FOLDERNODE" /></CommandPlacement>
+    <CommandPlacement guid="guidCsdCommands" id="grpSolutionExplorer" priority="0x0600"><Parent guid="guidSHLMainMenu" id="IDM_VS_CTXT_PROJNODE" /></CommandPlacement>
+    <CommandPlacement guid="guidCsdCommands" id="grpSolutionExplorer" priority="0x0600"><Parent guid="guidSHLMainMenu" id="IDM_VS_CTXT_XPROJ_MULTIITEM" /></CommandPlacement>
+    <CommandPlacement guid="guidCsdCommands" id="grpSolutionExplorer" priority="0x0600"><Parent guid="guidSHLMainMenu" id="IDM_VS_CTXT_XPROJ_PROJITEM" /></CommandPlacement>
+    <CommandPlacement guid="guidCsdCommands" id="grpSolutionExplorer" priority="0x0600"><Parent guid="guidSHLMainMenu" id="IDM_VS_CTXT_XPROJ_MULTIPROJ" /></CommandPlacement>
+    <CommandPlacement guid="guidCsdCommands" id="cmdGenerateSkeleton" priority="0x0120"><Parent guid="guidCsdCommands" id="grpSolutionExplorer" /></CommandPlacement>
+    <!-- The CSD menu also has the Solution Explorer commands, so Feature Search and the menu list every command. -->
+    <CommandPlacement guid="guidCsdCommands" id="cmdCreateCsd" priority="0x0100"><Parent guid="guidCsdCommands" id="grpCsdMenu" /></CommandPlacement>
+    <CommandPlacement guid="guidCsdCommands" id="cmdAddToDiagram" priority="0x0110"><Parent guid="guidCsdCommands" id="grpCsdMenu" /></CommandPlacement>
+    <!-- The diagram's document tab. -->
+    <CommandPlacement guid="guidCsdCommands" id="cmdUpdateFromCode" priority="0x0100"><Parent guid="guidCsdCommands" id="grpDocumentTab" /></CommandPlacement>
+    <CommandPlacement guid="guidCsdCommands" id="cmdGenerateSkeleton" priority="0x0110"><Parent guid="guidCsdCommands" id="grpDocumentTab" /></CommandPlacement>
+    <CommandPlacement guid="guidCsdCommands" id="cmdExportSvg" priority="0x0120"><Parent guid="guidCsdCommands" id="grpDocumentTab" /></CommandPlacement>
+    <CommandPlacement guid="guidCsdCommands" id="cmdExportMermaid" priority="0x0130"><Parent guid="guidCsdCommands" id="grpDocumentTab" /></CommandPlacement>
+    <CommandPlacement guid="guidCsdCommands" id="cmdArrangeAll" priority="0x0140"><Parent guid="guidCsdCommands" id="grpDocumentTab" /></CommandPlacement>
+    <CommandPlacement guid="guidCsdCommands" id="cmdOpenAsCode" priority="0x0150"><Parent guid="guidCsdCommands" id="grpDocumentTab" /></CommandPlacement>
+    <!-- The code view of a .csd. -->
+    <CommandPlacement guid="guidCsdCommands" id="cmdRevealInDiagram" priority="0x0100"><Parent guid="guidCsdCommands" id="grpCodeWindow" /></CommandPlacement>
+  </CommandPlacements>
+
+  <Symbols>
+    <GuidSymbol name="guidCsdPackage" value="{5f0c2a53-0f0b-4a7e-9d0a-6f6f1f0c5d11}" />
+    <GuidSymbol name="guidCsdCommands" value="{9b1d7e0a-3c55-4f0e-8a2b-1d6c0f4e7a21}">
+      <IDSymbol name="cmdCreateCsd" value="0x0100" />
+      <IDSymbol name="cmdAddToDiagram" value="0x0101" />
+      <IDSymbol name="cmdUpdateFromCode" value="0x0102" />
+      <IDSymbol name="cmdGenerateSkeleton" value="0x0103" />
+      <IDSymbol name="cmdOpenAsCode" value="0x0104" />
+      <IDSymbol name="cmdRevealInDiagram" value="0x0105" />
+      <IDSymbol name="cmdRestartEngine" value="0x0106" />
+      <IDSymbol name="cmdExportSvg" value="0x0107" />
+      <IDSymbol name="cmdExportMermaid" value="0x0108" />
+      <IDSymbol name="cmdArrangeAll" value="0x0109" />
+      <IDSymbol name="menuCsd" value="0x1000" />
+      <IDSymbol name="grpExtensionsMenu" value="0x1010" />
+      <IDSymbol name="grpCsdMenu" value="0x1011" />
+      <IDSymbol name="grpCsdMenuEngine" value="0x1012" />
+      <IDSymbol name="grpSolutionExplorer" value="0x1020" />
+      <IDSymbol name="grpDocumentTab" value="0x1021" />
+      <IDSymbol name="grpCodeWindow" value="0x1022" />
+    </GuidSymbol>
+  </Symbols>
+</CommandTable>

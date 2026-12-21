@@ -118,6 +118,47 @@ public sealed class EngineClientTests
     }
 
     [Fact]
+    public async Task Serves_the_command_requests_on_the_fixture()
+    {
+        using var engine = NewClient([]);
+        const string source = "namespace Shop; public class Order { public int Id { get; set; } } public class Customer { public List<Order> Orders { get; } = new(); }";
+        var sources = new[] { new SourceFile("C:/src/Shop.cs", source) };
+
+        var created = await engine.CreateAsync(new CreateParams(sources), CancellationToken.None);
+        var added = await engine.AddTypesAsync(new ConvertParams("file:///a.csd", 1, Fixture, sources), CancellationToken.None);
+        var updated = await engine.UpdateAsync(new ConvertParams("file:///a.csd", 1, Fixture, sources), CancellationToken.None);
+        var skeleton = await engine.SkeletonAsync(new SkeletonParams("file:///a.csd", Fixture), CancellationToken.None);
+        var svg = await engine.ExportAsync(new ExportParams("file:///a.csd", Fixture, Metrics, ExportFormat.Svg), CancellationToken.None);
+        var mermaid = await engine.ExportAsync(new ExportParams("file:///a.csd", Fixture, Metrics, ExportFormat.Mermaid), CancellationToken.None);
+
+        Assert.Contains("class Customer", created.Text);
+        Assert.NotEmpty(added.Edits);
+        Assert.Equal(1, updated.DocumentVersion);
+        Assert.Contains(skeleton.Files, f => f.Path.EndsWith(".cs", StringComparison.Ordinal));
+        Assert.Contains("<svg", svg.Content);
+        Assert.Contains("classDiagram", mermaid.Content);
+    }
+
+    [Fact]
+    public async Task Restart_ends_the_engine_without_counting_it_as_a_crash()
+    {
+        var log = new List<string>();
+        using var engine = NewClient(log);
+        for (var i = 0; i <= EngineClient.MaxExits + 1; i++)
+        {
+            await engine.RenderAsync(new RenderParams("file:///a.csd", 1, Fixture, Metrics), CancellationToken.None);
+            var process = Process.GetProcessById(engine.ProcessId!.Value);
+
+            engine.Restart();
+
+            Assert.True(process.WaitForExit(5000));
+        }
+
+        await engine.RenderAsync(new RenderParams("file:///a.csd", 1, Fixture, Metrics), CancellationToken.None);
+        Assert.NotNull(engine.ProcessId);
+    }
+
+    [Fact]
     public async Task Dispose_ends_the_engine_and_later_requests_fail()
     {
         var engine = NewClient([]);

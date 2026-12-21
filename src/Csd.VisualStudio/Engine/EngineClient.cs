@@ -59,6 +59,7 @@ public sealed class EngineClient : ISessionEngine, IDisposable
     private readonly object startLock = new();
     private Running? running;
     private Task<Running>? starting;
+    private bool restartRequested;
     private volatile bool disposed;
 
     /// <param name="dotnet">Finds dotnet.exe; <see langword="null"/>: no runtime (usually <see cref="RuntimeLocator.Find"/>).</param>
@@ -79,7 +80,22 @@ public sealed class EngineClient : ISessionEngine, IDisposable
     public Task<EditResult> EditAsync(EditParams parameters, CancellationToken cancellationToken) =>
         RequestAsync<EditResult>("diagram/edit", parameters, cancellationToken);
 
-    /// <summary>Any other engine method, e.g. <c>diagram/export</c> (phase 20).</summary>
+    public Task<CreateResult> CreateAsync(CreateParams parameters, CancellationToken cancellationToken) =>
+        RequestAsync<CreateResult>("csd/create", parameters, cancellationToken);
+
+    public Task<ConvertResult> AddTypesAsync(ConvertParams parameters, CancellationToken cancellationToken) =>
+        RequestAsync<ConvertResult>("csd/addTypes", parameters, cancellationToken);
+
+    public Task<ConvertResult> UpdateAsync(ConvertParams parameters, CancellationToken cancellationToken) =>
+        RequestAsync<ConvertResult>("csd/update", parameters, cancellationToken);
+
+    public Task<SkeletonResult> SkeletonAsync(SkeletonParams parameters, CancellationToken cancellationToken) =>
+        RequestAsync<SkeletonResult>("csd/skeleton", parameters, cancellationToken);
+
+    public Task<ExportResult> ExportAsync(ExportParams parameters, CancellationToken cancellationToken) =>
+        RequestAsync<ExportResult>("diagram/export", parameters, cancellationToken);
+
+    /// <summary>Any engine method of diagram-contract 6.</summary>
     public async Task<T> RequestAsync<T>(string method, object parameters, CancellationToken cancellationToken)
     {
         var engine = await EnsureAsync();
@@ -104,6 +120,25 @@ public sealed class EngineClient : ISessionEngine, IDisposable
         lock (exits)
         {
             exits.Clear();
+        }
+    }
+
+    /// <summary>Restart Engine: forgets earlier exits and ends the running engine; the next request starts a new one.</summary>
+    public void Restart()
+    {
+        Reset();
+        lock (startLock)
+        {
+            // A start in progress (it may hang until its timeout) is closed as soon as it is done; the next request starts a new one.
+            restartRequested = starting is not null;
+        }
+
+        var engine = Interlocked.Exchange(ref running, null);
+        if (engine is not null)
+        {
+            // Asked for: not counted as a crash (D-55).
+            engine.Stopping = true;
+            engine.Close();
         }
     }
 
@@ -169,6 +204,14 @@ public sealed class EngineClient : ISessionEngine, IDisposable
             lock (startLock)
             {
                 // The engine may have ended during initialize, or the client been disposed meanwhile.
+                if (restartRequested && !disposed && !engine.HasExited)
+                {
+                    restartRequested = false;
+                    engine.Stopping = true;
+                    engine.Close();
+                    throw new EngineCallException(0, "The CSD engine was restarted while starting.");
+                }
+
                 if (disposed || engine.HasExited)
                 {
                     engine.Close();
@@ -231,7 +274,11 @@ public sealed class EngineClient : ISessionEngine, IDisposable
         {
             engine.HasExited = true;
             log($"engine exited (code {SafeExitCode(process)})");
-            RecordExit();
+            if (!engine.Stopping)
+            {
+                RecordExit();
+            }
+
             Interlocked.CompareExchange(ref running, null, engine);
             engine.Rpc?.Dispose();
         };
@@ -300,6 +347,9 @@ public sealed class EngineClient : ISessionEngine, IDisposable
         public Process Process { get; }
 
         public JsonRpc? Rpc { get; set; }
+
+        /// <summary>Set before a Restart Engine ends it, so its exit is not counted.</summary>
+        public volatile bool Stopping;
 
         public bool HasExited
         {

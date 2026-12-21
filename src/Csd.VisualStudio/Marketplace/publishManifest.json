@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json.schemastore.org/vsix-publish",
+  "categories": ["modeling", "coding"],
+  "identity": {
+    "internalName": "csd-visualstudio"
+  },
+  "overview": "overview.md",
+  "priceCategory": "free",
+  "publisher": "ronaikovacs",
+  "private": false,
+  "qna": false,
+  "repo": "https://github.com/ronaikovacs/CSharpDiagram"
+}

@@ -42,6 +42,12 @@
   <ItemGroup>
     <Content Include="Canvas\index.html" VSIXSubPath="canvas" />
     <VSCTCompile Include="CsdCommands.vsct" ResourceName="Menus.ctmenu" />
+    <!-- Marketplace page (T-0145): shown in the VSIX installer and Manage Extensions; overview.md and publishManifest.json are for VsixPublisher only. -->
+    <Content Include="Marketplace\icon.png" IncludeInVSIX="true" />
+    <None Include="Marketplace\diagram.png" />
+    <Content Include="Marketplace\THIRD-PARTY-NOTICES.md" IncludeInVSIX="true" />
+    <None Include="Marketplace\overview.md" />
+    <None Include="Marketplace\publishManifest.json" />
     <EmbeddedResource Update="VSPackage.resx" MergeWithCTO="true" ManifestResourceName="VSPackage" LogicalName="VSPackage.resources" />
   </ItemGroup>
 
@@ -58,10 +64,16 @@
     <RemoveDir Directories="$(CsdEngineDir)" />
     <MSBuild Projects="..\Csd.Engine\Csd.Engine.csproj" Targets="Restore" Properties="Configuration=Release;CsdRestore=true" />
     <MSBuild Projects="..\Csd.Engine\Csd.Engine.csproj" Targets="Publish" Properties="Configuration=Release;PublishDir=$(CsdEngineDir)" />
+    <Copy SourceFiles="..\..\LICENSE" DestinationFiles="$(IntermediateOutputPath)LICENSE.txt" SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <FileWrites Include="$(IntermediateOutputPath)LICENSE.txt" />
+    </ItemGroup>
     <ItemGroup>
       <CsdEngineFile Include="$(CsdEngineDir)**\*" Exclude="$(CsdEngineDir)**\*.pdb" />
       <VSIXSourceItem Include="@(CsdEngineFile)" VSIXSubPath="engine\%(RecursiveDir)" />
       <VSIXSourceItem Include="$(CsdWebviewBundle)" VSIXSubPath="canvas" />
+      <!-- The repository's licence as Marketplace\LICENSE.txt (the manifest's License); copied, so there is one licence file in the repository. -->
+      <VSIXSourceItem Include="$(MSBuildProjectDirectory)\$(IntermediateOutputPath)LICENSE.txt" VSIXSubPath="Marketplace" />
     </ItemGroup>
   </Target>
   <!-- WebView2's native loader comes with Visual Studio too (T-0129); the package's copies are not shipped. -->

@@ -3,7 +3,7 @@ id: T-0136
 type: task
 phase: 19-visual-studio-editor
 module: visualstudio
-status: review
+status: done
 priority: high
 depends-on: [T-0134]
 ---

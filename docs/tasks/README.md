@@ -224,17 +224,17 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 
 | Task | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
-| [T-0128](T-0128-spike-vs-project-and-build.md) | spike | Visual Studio project, contract types and CI build | review | high | — |
-| [T-0129](T-0129-spike-vs-diagram-editor.md) | spike | The canvas in a Visual Studio editor window | review | high | T-0128 |
-| [T-0130](T-0130-spike-vs-engine-and-runtime.md) | spike | Find .NET 10 and run the engine from Visual Studio | review | high | T-0128 |
-| [T-0131](T-0131-vs-project.md) | task | Project, packaging and Windows CI | review | high | T-0128 |
-| [T-0132](T-0132-vs-engine-client.md) | task | Engine client, .NET lookup and the CSD output pane | review | high | T-0131 |
-| [T-0133](T-0133-vs-diagram-session.md) | task | DiagramSession in C# | review | high | T-0131 |
-| [T-0134](T-0134-vs-diagram-editor.md) | task | Diagram editor: factory, WebView2 pane, buffer edits | review | high | T-0132, T-0133 |
-| [T-0135](T-0135-vs-keyboard-theme.md) | task | Keyboard and theme in the diagram | review | high | T-0134 |
-| [T-0136](T-0136-vs-code-view.md) | task | Code view colouring and Error List | review | high | T-0134 |
-| [T-0137](T-0137-vs-settings.md) | task | Settings in Tools → Options | review | high | T-0134 |
-| [T-0138](T-0138-vs-phase-19-check.md) | task | Check the local VSIX (user) | doing | high | T-0135, T-0136, T-0137 |
+| [T-0128](T-0128-spike-vs-project-and-build.md) | spike | Visual Studio project, contract types and CI build | done | high | — |
+| [T-0129](T-0129-spike-vs-diagram-editor.md) | spike | The canvas in a Visual Studio editor window | done | high | T-0128 |
+| [T-0130](T-0130-spike-vs-engine-and-runtime.md) | spike | Find .NET 10 and run the engine from Visual Studio | done | high | T-0128 |
+| [T-0131](T-0131-vs-project.md) | task | Project, packaging and Windows CI | done | high | T-0128 |
+| [T-0132](T-0132-vs-engine-client.md) | task | Engine client, .NET lookup and the CSD output pane | done | high | T-0131 |
+| [T-0133](T-0133-vs-diagram-session.md) | task | DiagramSession in C# | done | high | T-0131 |
+| [T-0134](T-0134-vs-diagram-editor.md) | task | Diagram editor: factory, WebView2 pane, buffer edits | done | high | T-0132, T-0133 |
+| [T-0135](T-0135-vs-keyboard-theme.md) | task | Keyboard and theme in the diagram | done | high | T-0134 |
+| [T-0136](T-0136-vs-code-view.md) | task | Code view colouring and Error List | done | high | T-0134 |
+| [T-0137](T-0137-vs-settings.md) | task | Settings in Tools → Options | done | high | T-0134 |
+| [T-0138](T-0138-vs-phase-19-check.md) | task | Check the local VSIX (user) | done | high | T-0135, T-0136, T-0137 |
 | [T-0139](T-0139-spike-roslyn-colouring.md) | spike | Code view colouring with Roslyn (ADR 0014) | done | medium | T-0136 |
 | [T-0140](T-0140-vs-roslyn-colouring.md) | task | Code view colouring with Roslyn | done | medium | T-0139 |
 

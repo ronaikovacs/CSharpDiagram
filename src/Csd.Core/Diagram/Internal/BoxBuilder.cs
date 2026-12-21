@@ -42,8 +42,9 @@ internal sealed class BoxBuilder(CsdModel model, VisibilityResolver visibility, 
         }
 
         var size = type.Attributes.OfType<A.Size>().LastOrDefault();
-        var width = size?.Width ?? widest + (2 * _m.Padding);
-        var height = size?.Height ?? top;
+        // B-0001: sizes are whole units, so box borders and the anchors on them (and every Draw bend) are whole units too.
+        var width = size?.Width ?? Math.Ceiling(widest + (2 * _m.Padding) - 1e-9);
+        var height = size?.Height ?? Math.Ceiling(top - 1e-9);
         var color = type.Attributes.OfType<A.Color>().LastOrDefault();
         var position = type.Attributes.OfType<A.Position>().LastOrDefault();
         return new Box(

@@ -180,11 +180,17 @@ export function slideOnBox(box: Rect, p: Point, gap = 0): { side: Side; position
   // Rounded first, then clamped inward, so the gap is never short.
   const rounded = Math.min(Math.floor((1 - margin) * 1000) / 1000, Math.max(Math.ceil(margin * 1000) / 1000, Math.round(position * 1000) / 1000));
   const point =
-    side === "top" ? { x: box.x + box.width * rounded, y: box.y }
-    : side === "bottom" ? { x: box.x + box.width * rounded, y: box.y + box.height }
-    : side === "left" ? { x: box.x, y: box.y + box.height * rounded }
-    : { x: box.x + box.width, y: box.y + box.height * rounded };
+    side === "top" ? { x: wholeOnSide(box.x, box.width, rounded), y: box.y }
+    : side === "bottom" ? { x: wholeOnSide(box.x, box.width, rounded), y: box.y + box.height }
+    : side === "left" ? { x: box.x, y: wholeOnSide(box.y, box.height, rounded) }
+    : { x: box.x + box.width, y: wholeOnSide(box.y, box.height, rounded) };
   return { side, position: rounded, point };
+}
+
+/** B-0001: the engine's anchor point, start + length × position in whole units (half away from zero), kept on the side. */
+function wholeOnSide(start: number, length: number, position: number): number {
+  const v = start + length * position;
+  return Math.min(start + length, Math.max(start, Math.sign(v) * Math.round(Math.abs(v))));
 }
 
 /**
@@ -198,7 +204,7 @@ export function snapOnSide(box: Rect, slid: { side: Side; position: number; poin
   const [low, high] = horizontal ? [box.x, box.x + box.width] : [box.y, box.y + box.height];
   const clear = (p: Point) => along(p) >= low + gap - EPS && along(p) <= high - gap + EPS;
   const onSide = (p: Point) => (slid.side === "top" ? same(p.y, box.y) : slid.side === "bottom" ? same(p.y, box.y + box.height) : slid.side === "left" ? same(p.x, box.x) : same(p.x, box.x + box.width));
-  const middle = horizontal ? { x: box.x + box.width / 2, y: slid.point.y } : { x: slid.point.x, y: box.y + box.height / 2 };
+  const middle = horizontal ? { x: wholeOnSide(box.x, box.width, 0.5), y: slid.point.y } : { x: slid.point.x, y: wholeOnSide(box.y, box.height, 0.5) };
   const candidates = [middle, ...others.filter((p) => onSide(p) && clear(p))];
   let best: Point | undefined;
   for (const c of candidates) {
@@ -213,7 +219,8 @@ export function snapOnSide(box: Rect, slid: { side: Side; position: number; poin
   }
 
   const point = horizontal ? { x: best.x, y: slid.point.y } : { x: slid.point.x, y: best.y };
-  const position = Math.round(((horizontal ? point.x - box.x : point.y - box.y) / (horizontal ? box.width : box.height)) * 1000) / 1000;
+  // The middle is position 0.5 exactly (its point is rounded to whole units, B-0001).
+  const position = best === middle ? 0.5 : Math.round(((horizontal ? point.x - box.x : point.y - box.y) / (horizontal ? box.width : box.height)) * 1000) / 1000;
   return { side: slid.side, position: Math.min(1, Math.max(0, position)), point };
 }
 

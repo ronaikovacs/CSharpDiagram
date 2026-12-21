@@ -52,7 +52,9 @@ public class RerouteEditTests
     [Fact]
     public void GridSnapsBendsAndNumbersAreWhole()
     {
-        Assert.Equal([40, -50, 40], RouteCanonicalizer.Path([new(100, 50), new(137, 50), new(137, -9), new(171, -9)], Side.Right, Settings with { Grid = 20 }));
+        // B-0001: the end stays where it is (whole units) and a bend in line with it keeps its line; other bends snap to the grid.
+        Assert.Equal([40, -50, 31, -30], RouteCanonicalizer.Path([new(100, 50), new(137, 50), new(137, -9), new(171, -9), new(171, -30)], Side.Right, Settings with { Grid = 20 }));
+        Assert.Equal([40, -59, 31], RouteCanonicalizer.Path([new(100, 50), new(137, 50), new(137, -9), new(171, -9)], Side.Right, Settings with { Grid = 20 }));
         Assert.Equal([40, -60], RouteCanonicalizer.Path([new(100, 50), new(140.4, 50), new(140.4, -9.6)], Side.Right, Settings));
     }
 
@@ -124,7 +126,8 @@ public class RerouteEditTests
 
         Assert.Contains("To(Side.Bottom, 0.25)", result, StringComparison.Ordinal);
         var end = EdgeOf(result).Points[^1];
-        Assert.True(Math.Abs(end.X - bottom.X) < 0.01 && Math.Abs(end.Y - bottom.Y) < 0.01, $"{end}");
+        // Anchor points are whole units (B-0001).
+        Assert.Equal(new Point(Math.Round(bottom.X, MidpointRounding.AwayFromZero), bottom.Y), end);
     }
 
     [Fact]
@@ -229,7 +232,7 @@ public class RerouteEditTests
     {
         var t = BoundsOf(Stacked, "S.T");
         var l = BoundsOf(Stacked, "S.L");
-        var x = t.X + (t.Width / 2);
+        var x = Math.Round(t.X + (t.Width / 2), MidpointRounding.AwayFromZero);
         var below = l.Y + l.Height + 30;
 
         // From T's bottom down through L, round and back into L's right side: it ends on L's top (D-92).
@@ -261,10 +264,10 @@ public class RerouteEditTests
         var text = Apply(Offset, new RerouteEdgeEdit(Id, drawn));
         var points = EdgeOf(text).Points;
 
-        Assert.Contains("Draw(278, 92, 90, 8)]", text, StringComparison.Ordinal);
+        Assert.Contains("Draw(277, 92, 90, 8)]", text, StringComparison.Ordinal);
         Assert.Equal(6, points.Count);
         Assert.Equal(new Point(l.X, y), points[^1]);
-        Assert.Equal(390.05, points[^2].X, 3);
+        Assert.Equal(390, points[^2].X);
     }
 
     [Fact]
@@ -304,5 +307,39 @@ public class RerouteEditTests
 
         Assert.Equal(l.X, end.X);
         Assert.InRange(end.Y, l.Y, l.Y + l.Height);
+    }
+
+    // --- B-0001: routes that share a line keep exactly the same coordinates ----------------------
+
+    private const string Shared = Head + "[Position(300, 0)] interface IShape { } [Position(0, 200)] class Al : IShape { } [Position(500, 200)] class Bravissimo : IShape { }";
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(20.0)]
+    public void TwoDrawnRoutesIntoOneArrowheadShareTheirTrunk(double? grid)
+    {
+        var settings = Settings with { Grid = grid };
+        var text = Shared;
+        var target = BoundsOf(text, "S.IShape");
+        var trunk = target.X + (target.Width / 2);
+
+        // Both routes leave their box's top, meet on one horizontal line and run up one trunk into the interface.
+        foreach (var source in new[] { "S.Al", "S.Bravissimo" })
+        {
+            var box = BoundsOf(text, source);
+            var x = box.X + (box.Width / 2);
+            var drawn = new List<Point> { new(x, box.Y), new(x, 120), new(trunk, 120), new(trunk, target.Y + target.Height) };
+            text = Apply(text, new RerouteEdgeEdit($"realization:{source}->IShape", drawn), settings);
+        }
+
+        var edges = Render(text).Model.Edges;
+        var a = edges.Single(e => e.Source == "S.Al").Points;
+        var b = edges.Single(e => e.Source == "S.Bravissimo").Points;
+
+        // After each route's own corner on the shared horizontal line, both run on exactly the same points, in whole units.
+        static List<Point> SharedPart(IReadOnlyList<Point> points) => [.. points.SkipWhile(p => p.Y > 120).Skip(1)];
+        Assert.NotEmpty(SharedPart(a));
+        Assert.Equal(SharedPart(a), SharedPart(b));
+        Assert.All(a.Concat(b), p => Assert.True(p.X == Math.Round(p.X) && p.Y == Math.Round(p.Y), $"{p} is not in whole units"));
     }
 }

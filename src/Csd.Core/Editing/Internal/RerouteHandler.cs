@@ -25,13 +25,14 @@ internal static class RerouteHandler
         var targetBounds = e.Edge.Target == e.Edge.Source ? null : c.Diagram.Model.Boxes.FirstOrDefault(b => b.Id == e.Edge.Target)?.Bounds;
         points = RouteCanonicalizer.ClipToBoxes(points, source.Bounds, targetBounds);
         var (side, position) = RouteCanonicalizer.Anchor(source.Bounds, points[0], RouteCanonicalizer.FirstDirection(points));
-        var path = RouteCanonicalizer.Path(points, side, c.Settings);
+        var start = RouteCanonicalizer.Point(source.Bounds, side, position);
+        var path = RouteCanonicalizer.Path(points, side, c.Settings, start);
         var (typeArgument, prefix) = e.Form(c.Settings);
         var tolerance = Math.Max(Math.Max(c.Settings.JogThreshold, (c.Settings.Grid ?? 0) / 2), 1);
 
         // Candidates are compared with the canonical line (jogs merged, stub and grid applied), ending at the drawn end.
         var end = points[^1];
-        var drawn = Simplify(RouteCanonicalizer.Polyline(RouteCanonicalizer.Point(source.Bounds, side, position), side, path, end, c.Settings.JogThreshold));
+        var drawn = Simplify(RouteCanonicalizer.Polyline(start, side, path, end, c.Settings.JogThreshold));
 
         var from = $"{prefix}Side.{side}{(Math.Abs(position - 0.5) < 1e-9 ? "" : $", {Coordinates.Fraction(position)}")}";
         var text = AttributeWriter.Set(c.Text, e.Owner, "From", from, e.Is<A.From>, typeArgument);

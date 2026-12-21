@@ -165,7 +165,8 @@ public class BoxTests
         Assert.Equal(headerHeight, compartment.Top);
         Assert.Equal([headerHeight + m.LineHeight, headerHeight + (2 * m.LineHeight)], compartment.Lines.Select(l => l.Baseline));
         Assert.Equal(headerHeight + (2 * m.LineHeight) + m.Padding, box.Bounds.Height);
-        Assert.Equal((("«interface»".Length * m.CharWidth) + (2 * m.Padding)), box.Bounds.Width, 6);
+        // Sizes are whole units, rounded up (B-0001).
+        Assert.Equal(Math.Ceiling(("«interface»".Length * m.CharWidth) + (2 * m.Padding)), box.Bounds.Width);
     }
 
     [Fact]
@@ -193,7 +194,7 @@ public class BoxTests
         Assert.Equal(4, TextMeasurer.Columns("a😀b"));
         Assert.Equal(3, TextMeasurer.Columns("äöü"));
         Assert.All(["🚀", "✅", "🫠", "🀄"], e => Assert.Equal(2, TextMeasurer.Columns(e)));
-        Assert.Equal((4 * TextMetrics.Default.CharWidth) + (2 * TextMetrics.Default.Padding), BoxOf("class 注文 {}", "S.注文").Bounds.Width, 6);
+        Assert.Equal(Math.Ceiling((4 * TextMetrics.Default.CharWidth) + (2 * TextMetrics.Default.Padding)), BoxOf("class 注文 {}", "S.注文").Bounds.Width);
     }
 
     // --- Fixture -------------------------------------------------------------------------------

@@ -411,6 +411,7 @@ By default, the router chooses where an edge meets a box. `From` and `To` fix th
 
 - `side` is `Side.Top`, `Side.Right`, `Side.Bottom` or `Side.Left`.
 - `position` is the point along that side, from `0.0` (left or top end) to `1.0` (right or bottom end). Default: `0.5`, the middle. A value outside 0–1 produces a warning and is clamped.
+- The anchor point is in **whole units**: the point at `position` is rounded to the nearest whole unit along the side (halves away from zero). Box sizes are whole units too (diagram-contract 8), so a `Draw` path (4.7), whose numbers are whole, puts every bend on whole units, and lines from different boxes that run along one path have exactly the same coordinates.
 
 Which end is which:
 
@@ -489,7 +490,7 @@ When the editor writes a route (after the user has drawn or changed it on the ca
 | **Minimum stub.** The first number is at least the minimum stub length (app setting), so the edge never runs back into its own box. | `40, 0, -35` → `5` → `10`; `40, 0, -50` → `-10` → `10` |
 | **Tail.** The path ends at the last bend the router would not produce itself. The final segments to the target stay automatic. | |
 | **Automatic route.** If no numbers are left, `Draw` is removed. `From` is kept, so the start stays where the user put it. | `From(Side.Right), Draw(40)`, when the router would draw the same → `From(Side.Right)` |
-| **Grid.** All numbers are whole units. If a grid is set, bends are snapped to grid points. | |
+| **Grid.** All numbers are whole units, measured from the anchor point (4.6). If a grid is set, bends are snapped to grid points, except a coordinate a bend shares with the drawn end: the end stays on the target box in whole units and the segments into it keep its line, so lines drawn into one anchor share their last segment. | |
 
 The jog threshold and minimum stub length are app settings (see [app-decisions.md](app-decisions.md)), not part of the `.csd` syntax.
 

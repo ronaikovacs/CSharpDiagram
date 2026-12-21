@@ -154,8 +154,9 @@ public class RoutingTests
 
         Assert.Equal(new Anchor(Side.Bottom, 0.25, true), edge.From);
         Assert.Equal(new Anchor(Side.Left, 0.8, true), edge.To);
-        Assert.Equal(new Point(Math.Round(t.X + (t.Width * 0.25), 3), t.Y + t.Height), edge.Points[0]);
-        Assert.Equal(new Point(l.X, Math.Round(l.Y + (l.Height * 0.8), 3)), edge.Points[^1]);
+        // Anchor points are whole units (csd-syntax 4.6, B-0001).
+        Assert.Equal(new Point(Math.Round(t.X + (t.Width * 0.25), MidpointRounding.AwayFromZero), t.Y + t.Height), edge.Points[0]);
+        Assert.Equal(new Point(l.X, Math.Round(l.Y + (l.Height * 0.8), MidpointRounding.AwayFromZero)), edge.Points[^1]);
         AssertSound(model);
     }
 

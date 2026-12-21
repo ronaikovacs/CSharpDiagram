@@ -98,7 +98,8 @@ describe("GestureController", () => {
     const bottom = { x: target.bounds.x + target.bounds.width / 4, y: target.bounds.y + target.bounds.height + 2 };
     const { result, provisional } = drag({ id: association.id, part: "end:to" }, association.points[association.points.length - 1]!, bottom);
     expect(result).toMatchObject({ edit: { kind: "setAnchor", edge: association.id, end: "to", side: "bottom", position: 0.25 } });
-    expect(provisional?.edges?.get(association.id)?.at(-1)).toEqual({ x: bottom.x, y: target.bounds.y + target.bounds.height });
+    // The engine's anchor point, in whole units (B-0001).
+    expect(provisional?.edges?.get(association.id)?.at(-1)).toEqual({ x: Math.round(bottom.x), y: target.bounds.y + target.bounds.height });
   });
 
   it("a dragged line end snaps to another line end on the same side, and to the middle (D-86)", () => {
@@ -107,8 +108,10 @@ describe("GestureController", () => {
     const target = model.boxes.find((b) => b.id === win.target)!.bounds;
     const other = mac.points.at(-1)!;
     const near = { x: other.x + 4, y: other.y + 1 };
-    const joined = drag({ id: win.id, part: "end:to" }, win.points.at(-1)!, near).result;
-    expect(joined).toMatchObject({ edit: { kind: "setAnchor", end: "to", position: Math.round(((other.x - target.x) / target.width) * 1000) / 1000 } });
+    const joined = drag({ id: win.id, part: "end:to" }, win.points.at(-1)!, near);
+    expect(joined.result).toMatchObject({ edit: { kind: "setAnchor", end: "to" } });
+    // The ends join on one point (anchor points are whole units, B-0001; this one is also the side's middle).
+    expect(joined.provisional?.edges?.get(win.id)?.at(-1)).toEqual(other);
 
     const middle = { x: target.x + target.width / 2 - 4, y: target.y + target.height };
     expect(drag({ id: win.id, part: "end:to" }, win.points.at(-1)!, middle).result).toMatchObject({ edit: { kind: "setAnchor", position: 0.5 } });

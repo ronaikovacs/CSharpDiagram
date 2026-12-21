@@ -26,6 +26,7 @@
     <Reference Include="$(PkgMicrosoft_Web_WebView2)\lib\net462\Microsoft.Web.WebView2.Wpf.dll" Private="false" />
     <PackageReference Include="Microsoft.VSSDK.BuildTools" PrivateAssets="all" />
     <Reference Include="System.ComponentModel.Composition" />
+    <Reference Include="System.Design" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\Csd.Core\Contracts\*.cs" Link="Contracts\%(Filename)%(Extension)" />

@@ -2,17 +2,18 @@ using System.Diagnostics;
 using System.Text.Json;
 using Csd.Core.Contracts;
 using Csd.VisualStudio.Code;
-using Csd.VisualStudio.Engine;
 using Csd.VisualStudio.Session;
+using Csd.VisualStudio.Theme;
+using Microsoft.VisualStudio.PlatformUI;
+using Microsoft.VisualStudio.Text.Operations;
+using Csd.VisualStudio.Engine;
 using Microsoft.VisualStudio;
 using Microsoft.VisualStudio.ComponentModelHost;
 using Microsoft.VisualStudio.Editor;
 using Microsoft.VisualStudio.Imaging;
-using Microsoft.VisualStudio.PlatformUI;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Shell.Interop;
 using Microsoft.VisualStudio.Text;
-using Microsoft.VisualStudio.Text.Operations;
 using Microsoft.VisualStudio.TextManager.Interop;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
@@ -39,6 +40,7 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
     private bool firstModelLogged;
     private bool disposed;
     private ErrorList? errors;
+    private IUndoTarget? undo;
 
     public DiagramPane(CsdPackage package, IVsTextLines lines, string path)
         : base(null)
@@ -214,7 +216,8 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
         var mef = (IComponentModel?)GetService(typeof(SComponentModel)) ?? throw new InvalidOperationException("No component model.");
         buffer = mef.GetService<IVsEditorAdaptersFactoryService>().GetDocumentBuffer(lines) ?? throw new InvalidOperationException("The document has no text buffer.");
         // Without an undo manager the diagram's edits would not be recorded (T-0129).
-        mef.GetService<ITextBufferUndoManagerProvider>().GetTextBufferUndoManager(buffer);
+        var history = mef.GetService<ITextBufferUndoManagerProvider>().GetTextBufferUndoManager(buffer).TextBufferUndoHistory;
+        undo = new HistoryTarget(history);
         // The code view's colouring hangs on the csd content type (P-1); a buffer made by our factory starts as plain text.
         if (!buffer.ContentType.IsOfType(CsdContentType.Name) && mef.GetService<Microsoft.VisualStudio.Utilities.IContentTypeRegistryService>().GetContentType(CsdContentType.Name) is { } csd)
         {
@@ -236,6 +239,11 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
         if (disposed)
         {
             return;
+        }
+
+        if (undo is not null)
+        {
+            AddUndoCommands(undo);
         }
 
         var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CSD", "WebView2");
@@ -260,6 +268,12 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
             }
 
             var json = e.WebMessageAsJson;
+            if (UndoCommands.KeyCommand(json) is { } command)
+            {
+                Run(() => KeyAsync(command));
+                return;
+            }
+
             Run(() => ReceiveAsync(json));
         };
         core.NavigationCompleted += (_, _) => Run(ApplyThemeColorsAsync);
@@ -287,7 +301,7 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
         Run(ApplyThemeColorsAsync);
     }
 
-    /// <summary>Visual Studio colours as the canvas's CSS variables; the full mapping is T-0135.</summary>
+    /// <summary>Visual Studio colours as the canvas's CSS variables (T-0135); called at load and on every theme change.</summary>
     private async Task ApplyThemeColorsAsync()
     {
         if (view.CoreWebView2 is not { } core)
@@ -295,19 +309,107 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
             return;
         }
 
-        static string Css(ThemeResourceKey key)
+        await core.ExecuteScriptAsync(ThemeCss.Script(ThemeColors(CurrentTheme())));
+    }
+
+    /// <summary>
+    /// D-213: Visual Studio has no error or warning colours for tool windows; those use VS Code's default values for the theme kind.
+    /// The contrast borders are only set in high contrast, as in VS Code.
+    /// </summary>
+    private static IEnumerable<CssColor> ThemeColors(ThemeKind kind)
+    {
+        static CssColor Vs(string variable, ThemeResourceKey key)
         {
             var c = VSColorTheme.GetThemedColor(key);
-            return $"#{c.R:x2}{c.G:x2}{c.B:x2}";
+            return new CssColor(variable, c.R, c.G, c.B, c.A);
         }
 
-        await core.ExecuteScriptAsync(
-            $"document.documentElement.style.setProperty('--vscode-editor-background','{Css(EnvironmentColors.ToolWindowBackgroundColorKey)}');"
-            + $"document.documentElement.style.setProperty('--vscode-editor-foreground','{Css(EnvironmentColors.ToolWindowTextColorKey)}');");
+        static CssColor Fixed(string variable, uint rgb, byte alpha = 255) => new(variable, (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, alpha);
+
+        // Light high contrast themes get the light values.
+        var dark = VSColorTheme.GetThemedColor(EnvironmentColors.ToolWindowBackgroundColorKey).GetBrightness() < 0.5;
+        var contrast = kind == ThemeKind.HighContrast;
+        return
+        [
+            Vs("--vscode-editor-background", EnvironmentColors.ToolWindowBackgroundColorKey),
+            Vs("--vscode-editor-foreground", EnvironmentColors.ToolWindowTextColorKey),
+            Vs("--vscode-descriptionForeground", EnvironmentColors.SystemGrayTextColorKey),
+            Vs("--vscode-focusBorder", EnvironmentColors.SystemHighlightColorKey),
+            contrast ? Vs("--vscode-contrastBorder", EnvironmentColors.ToolWindowBorderColorKey) : Fixed("--vscode-contrastBorder", 0, 0),
+            contrast ? Vs("--vscode-contrastActiveBorder", EnvironmentColors.SystemHighlightColorKey) : Fixed("--vscode-contrastActiveBorder", 0, 0),
+            Vs("--vscode-editorWidget-background", EnvironmentColors.CommandBarMenuBackgroundGradientBeginColorKey),
+            Vs("--vscode-editorWidget-border", EnvironmentColors.CommandBarMenuBorderColorKey),
+            Vs("--vscode-button-background", CommonControlsColors.ButtonDefaultColorKey),
+            Vs("--vscode-button-foreground", CommonControlsColors.ButtonDefaultTextColorKey),
+            Vs("--vscode-button-border", CommonControlsColors.ButtonBorderColorKey),
+            Vs("--vscode-button-secondaryBackground", CommonControlsColors.ButtonColorKey),
+            Vs("--vscode-button-secondaryForeground", CommonControlsColors.ButtonTextColorKey),
+            Vs("--vscode-input-background", CommonControlsColors.TextBoxBackgroundColorKey),
+            Vs("--vscode-input-foreground", CommonControlsColors.TextBoxTextColorKey),
+            Vs("--vscode-input-border", CommonControlsColors.TextBoxBorderColorKey),
+            Vs("--vscode-menu-background", EnvironmentColors.CommandBarMenuBackgroundGradientBeginColorKey),
+            Vs("--vscode-menu-foreground", EnvironmentColors.CommandBarTextActiveColorKey),
+            Vs("--vscode-menu-border", EnvironmentColors.CommandBarMenuBorderColorKey),
+            Vs("--vscode-menu-selectionBackground", EnvironmentColors.CommandBarMenuItemMouseOverColorKey),
+            Vs("--vscode-menu-selectionForeground", EnvironmentColors.CommandBarMenuItemMouseOverTextColorKey),
+            Vs("--vscode-menu-separatorBackground", EnvironmentColors.CommandBarMenuSeparatorColorKey),
+            Vs("--vscode-toolbar-activeBackground", EnvironmentColors.CommandBarMouseOverBackgroundBeginColorKey),
+            Fixed("--vscode-errorForeground", dark ? 0xf48771u : 0xa1260du),
+            Fixed("--vscode-editorWarning-background", 0, 0),
+            Fixed("--vscode-editorWarning-border", dark ? 0xcca700u : 0xbf8803u),
+            Fixed("--vscode-inputValidation-errorBackground", dark ? 0x5a1d1du : 0xf2dedeu),
+            Fixed("--vscode-inputValidation-errorForeground", dark ? 0xccccccu : 0x616161u),
+            Fixed("--vscode-inputValidation-errorBorder", 0xbe1100u),
+        ];
     }
 
     private static ThemeKind CurrentTheme() =>
-        VSColorTheme.GetThemedColor(EnvironmentColors.ToolWindowBackgroundColorKey).GetBrightness() < 0.5 ? ThemeKind.Dark : ThemeKind.Light;
+        System.Windows.SystemParameters.HighContrast ? ThemeKind.HighContrast
+        : VSColorTheme.GetThemedColor(EnvironmentColors.ToolWindowBackgroundColorKey).GetBrightness() < 0.5 ? ThemeKind.Dark : ThemeKind.Light;
+
+    /// <summary>Edit.Undo / Edit.Redo (Ctrl+Z / Ctrl+Y) while the diagram is active undo the text, as in VS Code (T-0135).</summary>
+    private void AddUndoCommands(IUndoTarget target)
+    {
+        if (GetService(typeof(System.ComponentModel.Design.IMenuCommandService)) is not OleMenuCommandService commands)
+        {
+            package.Log("diagram: no command service, undo keys not connected");
+            return;
+        }
+
+        foreach (var id in new[] { UndoCommands.UndoId, UndoCommands.RedoId })
+        {
+            var command = new OleMenuCommand((_, _) => UndoCommands.Execute(id, target), new System.ComponentModel.Design.CommandID(VSConstants.GUID_VSStandardCommandSet97, (int)id));
+            command.BeforeQueryStatus += (_, _) => command.Enabled = UndoCommands.Query(id, target) == true;
+            commands.AddCommand(command);
+        }
+    }
+
+    /// <summary>Ctrl+Z / Ctrl+Y / Ctrl+S forwarded by the host page while the canvas has the focus (T-0135).</summary>
+    private async Task KeyAsync(uint command)
+    {
+        await package.JoinableTaskFactory.SwitchToMainThreadAsync();
+        if (command == UndoCommands.SaveId)
+        {
+            var group = VSConstants.GUID_VSStandardCommandSet97;
+            object arg = null!;
+            (GetService(typeof(SVsUIShell)) as IVsUIShell)?.PostExecCommand(ref group, command, 0, ref arg);
+        }
+        else if (undo is not null)
+        {
+            UndoCommands.Execute(command, undo);
+        }
+    }
+
+    private sealed class HistoryTarget(ITextUndoHistory history) : IUndoTarget
+    {
+        public bool CanUndo => history.CanUndo;
+
+        public bool CanRedo => history.CanRedo;
+
+        public void Undo() => history.Undo(1);
+
+        public void Redo() => history.Redo(1);
+    }
 
     private void ShowRuntimeInfoBar()
     {

@@ -10,6 +10,18 @@
 <script>
 window.acquireVsCodeApi = () => ({ postMessage: (m) => chrome.webview.postMessage(m) });
 chrome.webview.addEventListener("message", (e) => window.dispatchEvent(new MessageEvent("message", { data: e.data })));
+// Keys focus in WebView2 hides from Visual Studio (T-0135): undo, redo and save go to the host, except in text fields, which keep their own undo.
+window.addEventListener("keydown", (e) => {
+  if (!e.ctrlKey || e.altKey || e.metaKey) return;
+  const t = e.target;
+  if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || (t instanceof HTMLElement && t.isContentEditable)) return;
+  const k = e.key.toLowerCase();
+  const key = k === "s" ? "save" : k === "y" || (k === "z" && e.shiftKey) ? "redo" : k === "z" ? "undo" : undefined;
+  if (key === undefined) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  chrome.webview.postMessage({ type: "csd.vs.key", key });
+}, true);
 </script>
 <script src="webview.js"></script>
 </body>

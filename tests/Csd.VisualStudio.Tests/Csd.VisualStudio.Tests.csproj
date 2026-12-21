@@ -21,6 +21,7 @@
     <Compile Include="..\..\src\Csd.VisualStudio\Engine\*.cs" Link="Engine\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\Csd.VisualStudio\Code\CsdTokenizer.cs" Link="Code\CsdTokenizer.cs" />
     <Compile Include="..\..\src\Csd.VisualStudio\Settings\CsdSettings.cs" Link="Settings\CsdSettings.cs" />
+    <Compile Include="..\..\src\Csd.VisualStudio\Theme\ThemeCss.cs" Link="Theme\ThemeCss.cs" />
     <PackageReference Include="StreamJsonRpc" />
     <!-- Build order only: the packaging tests read the VSIX. -->
     <ProjectReference Include="..\..\src\Csd.VisualStudio\Csd.VisualStudio.csproj" ReferenceOutputAssembly="false" />

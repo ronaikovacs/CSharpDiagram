@@ -1,6 +1,6 @@
 # ADR 0014: Code view colouring in Visual Studio with Roslyn
 
-- **Status:** Proposed (spike T-0139)
+- **Status:** Accepted (spike T-0139, 2026-12-21)
 - **Date:** 2026-12-21
 
 ## Context
@@ -19,7 +19,7 @@ The Visual Studio code view is coloured by a small lexer of our own (ADR 0008 am
 
 ## Decision
 
-Option 3, if spike T-0139 confirms it.
+Option 3. Spike T-0139 confirmed it: C# colours (checked by the user), no Roslyn shipped, 9–16 ms per colouring in Visual Studio after a cold first run of about 0.6 s.
 
 - The host compiles against the repository's pinned `Microsoft.CodeAnalysis.CSharp` (5.12) as compile-only. The VSIX ships no Roslyn assembly: Visual Studio loads its own (5.13 in Visual Studio 18.13, with a binding redirect `0.0.0.0–5.13.0.0`).
 - The file format does not change: the stubs and the attribute library exist only in memory.

@@ -60,6 +60,7 @@ Open and edit a `.csd` as a diagram in Visual Studio 2026, as well as in VS Code
 | [T-0137](../tasks/T-0137-vs-settings.md) | Settings in Tools → Options | T-0134 |
 | [T-0138](../tasks/T-0138-vs-phase-19-check.md) | Check the local VSIX (user) | T-0135, T-0136, T-0137 |
 | [T-0139](../tasks/T-0139-spike-roslyn-colouring.md) | Spike: code view colouring with Roslyn (ADR 0014) | T-0136 |
+| [T-0140](../tasks/T-0140-vs-roslyn-colouring.md) | Code view colouring with Roslyn | T-0139 |
 
 ## Contract (detailed 2026-12-20, after the spikes)
 

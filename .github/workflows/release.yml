@@ -1,8 +1,10 @@
 name: Release
 
-# Builds the VSIX (D-83). A pushed tag `v<version>` (equal to packages/vscode/package.json) creates a
-# GitHub release with the VSIX attached and, for stable tags, publishes it to the Marketplace and Open VSX
-# (Trusted Publishing; Open VSX needs the secret OVSX_PAT); a manual run only uploads the VSIX as a workflow artifact.
+# Builds both extensions (D-83, ADR 0013, T-0147). A pushed tag `v<version>` (equal to packages/vscode/package.json,
+# which both extensions take their version from) creates one GitHub release with both VSIX files and, for stable tags,
+# publishes the VS Code extension to the Marketplace and Open VSX and the Visual Studio extension to the Marketplace
+# (Trusted Publishing, OIDC: no stored token; Open VSX needs the secret OVSX_PAT).
+# A manual run (workflow_dispatch) is the dry run: it builds both and uploads them as workflow artifacts only.
 on:
   push:
     tags: ["v*"]
@@ -17,11 +19,11 @@ jobs:
     uses: ./.github/workflows/ci.yml
 
   package:
-    name: Package and release
+    name: Package the VS Code extension
     needs: ci
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -52,20 +54,72 @@ jobs:
           name: csd-vscode-${{ steps.version.outputs.version }}
           path: csd-vscode-*.vsix
           if-no-files-found: error
-      - name: Create the GitHub release
-        if: github.ref_type == 'tag'
+
+  package-visualstudio:
+    name: Package the Visual Studio extension
+    needs: ci
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: npm ci
+      # The VSIX takes the canvas bundle from the VS Code extension's build, and its version from package.json (ADR 0013).
+      - run: npm run build
+      - run: dotnet build Csd.VisualStudio.slnx --configuration Release
+      # Includes the check that the VSIX carries package.json's version.
+      - run: dotnet test Csd.VisualStudio.slnx --no-build --configuration Release
+      - name: Name the VSIX after the version
+        run: |
+          $version = node -p "require('./packages/vscode/package.json').version"
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") {
+            Write-Output "::error::Tag $env:GITHUB_REF_NAME does not match package.json version $version"
+            exit 1
+          }
+          Copy-Item src/Csd.VisualStudio/bin/Release/net48/Csd.VisualStudio.vsix "csd-visualstudio-$version.vsix"
+          "version=$version" >> $env:GITHUB_OUTPUT
+        id: version
+      - uses: actions/upload-artifact@v7
+        with:
+          name: csd-visualstudio-${{ steps.version.outputs.version }}
+          path: csd-visualstudio-*.vsix
+          if-no-files-found: error
+
+  release:
+    name: Create the GitHub release
+    needs: [package, package-visualstudio]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: csd-*
+          merge-multiple: true
+      - name: Create the release with both VSIX files
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           flags="--generate-notes"
           case "${GITHUB_REF_NAME}" in *-*) flags="$flags --prerelease" ;; esac
-          gh release create "${GITHUB_REF_NAME}" csd-vscode-*.vsix --title "${GITHUB_REF_NAME}" $flags
+          gh release create "${GITHUB_REF_NAME}" csd-vscode-*.vsix csd-visualstudio-*.vsix --title "${GITHUB_REF_NAME}" --verify-tag $flags
 
   # Publishing (T-0125, T-0126): stable tags only. Separate jobs, so one can be re-run on its own.
   # The Marketplace trusts this workflow file (Trusted Publishing, OIDC): no token is stored.
   marketplace:
     name: Publish to the VS Code Marketplace
-    needs: package
+    needs: [package, release]
     if: github.ref_type == 'tag' && !contains(github.ref_name, '-')
     runs-on: ubuntu-latest
     permissions:
@@ -85,10 +139,43 @@ jobs:
       - working-directory: packages/vscode
         run: npx vsce publish --oidc --packagePath "../../csd-vscode-${GITHUB_REF_NAME#v}.vsix"
 
+  # Visual Studio Marketplace (T-0147): VsixPublisher from the Microsoft.VSSDK.BuildTools package (18.13+ has -oidc;
+  # the runner's own Visual Studio may be older). The publisher's Trusted Publishing policy names this repository and
+  # release.yml, not an extension, so it covers this one too. The first publish creates the listing.
+  marketplace-visualstudio:
+    name: Publish to the Visual Studio Marketplace
+    needs: [package-visualstudio, release]
+    if: github.ref_type == 'tag' && !contains(github.ref_name, '-')
+    runs-on: windows-latest
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: csd-visualstudio-*
+          merge-multiple: true
+      - name: Restore VsixPublisher
+        run: dotnet restore src/Csd.VisualStudio/Csd.VisualStudio.csproj
+      - name: Publish
+        run: |
+          $version = ([xml](Get-Content Directory.Packages.props)).Project.ItemGroup.PackageVersion | Where-Object Include -eq 'Microsoft.VSSDK.BuildTools' | Select-Object -ExpandProperty Version
+          $publisher = Join-Path $env:USERPROFILE ".nuget/packages/microsoft.vssdk.buildtools/$version/tools/vssdk/bin/VsixPublisher.exe"
+          if (-not (Test-Path $publisher)) { Write-Output "::error::VsixPublisher not found at $publisher"; exit 1 }
+          & $publisher publish -payload "csd-visualstudio-$($env:GITHUB_REF_NAME.TrimStart('v')).vsix" -publishManifest src/Csd.VisualStudio/Marketplace/publishManifest.json -oidc
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
   # Open VSX takes the first version of an extension only with a token (secret OVSX_PAT); skipped without it.
   open-vsx:
     name: Publish to Open VSX
-    needs: package
+    needs: [package, release]
     if: github.ref_type == 'tag' && !contains(github.ref_name, '-')
     runs-on: ubuntu-latest
     permissions:

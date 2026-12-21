@@ -31,7 +31,6 @@ public sealed class PackagingTests
     [InlineData("canvas/webview.js")]
     [InlineData("Marketplace/LICENSE.txt")]
     [InlineData("Marketplace/icon.png")]
-    [InlineData("Marketplace/diagram.png")]
     [InlineData("Marketplace/THIRD-PARTY-NOTICES.md")]
     public void VsixContains(string path)
     {
@@ -62,9 +61,28 @@ public sealed class PackagingTests
         Assert.Equal("ronaikovacs", root.GetProperty("publisher").GetString());
         Assert.Equal("csd-visualstudio", root.GetProperty("identity").GetProperty("internalName").GetString());
         Assert.True(File.Exists(Path.Combine(folder, root.GetProperty("overview").GetString()!)));
+        Assert.InRange(root.GetProperty("categories").GetArrayLength(), 1, 3);
         var overview = File.ReadAllText(Path.Combine(folder, "overview.md"));
         // VsixPublisher uploads only the overview: images must be absolute URLs.
         Assert.DoesNotMatch(@"!\[[^\]]*\]\((?!https://)", overview);
+        Assert.DoesNotMatch(@"<img\s[^>]*src=""(?!https://)", overview);
+    }
+
+    [Fact]
+    public void NoticesNameEveryThirdPartyLibraryOfTheEngine()
+    {
+        var notices = File.ReadAllText(Path.Combine(RepoRoot, "src", "Csd.VisualStudio", "Marketplace", "THIRD-PARTY-NOTICES.md"));
+        using var vsix = OpenVsix();
+        var libraries = vsix.Entries.Select(e => e.FullName.Replace('\\', '/'))
+            .Where(n => n.StartsWith("engine/", StringComparison.Ordinal) && n.EndsWith(".dll", StringComparison.Ordinal) && n.IndexOf('/', 7) < 0)
+            .Select(n => Path.GetFileNameWithoutExtension(n))
+            .Where(n => !n.StartsWith("Csd.", StringComparison.Ordinal));
+        foreach (var library in libraries)
+        {
+            // Package names may differ from the file (Threading.Only → Threading.dll; Roslyn's resource folders are skipped above).
+            var name = library.Split('.').Length > 2 ? string.Join(".", library.Split('.').Take(3)) : library;
+            Assert.True(notices.Contains(name) || notices.Contains(library.Split('.')[0] + "." + library.Split('.')[1]), $"{library} is not in the notices");
+        }
     }
 
     [Fact]

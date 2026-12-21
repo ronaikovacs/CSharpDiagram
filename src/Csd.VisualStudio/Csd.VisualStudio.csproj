@@ -44,7 +44,7 @@
     <VSCTCompile Include="CsdCommands.vsct" ResourceName="Menus.ctmenu" />
     <!-- Marketplace page (T-0145): shown in the VSIX installer and Manage Extensions; overview.md and publishManifest.json are for VsixPublisher only. -->
     <Content Include="Marketplace\icon.png" IncludeInVSIX="true" />
-    <Content Include="Marketplace\diagram.png" IncludeInVSIX="true" />
+    <None Include="Marketplace\diagram.png" />
     <Content Include="Marketplace\THIRD-PARTY-NOTICES.md" IncludeInVSIX="true" />
     <None Include="Marketplace\overview.md" />
     <None Include="Marketplace\publishManifest.json" />
@@ -65,6 +65,9 @@
     <MSBuild Projects="..\Csd.Engine\Csd.Engine.csproj" Targets="Restore" Properties="Configuration=Release;CsdRestore=true" />
     <MSBuild Projects="..\Csd.Engine\Csd.Engine.csproj" Targets="Publish" Properties="Configuration=Release;PublishDir=$(CsdEngineDir)" />
     <Copy SourceFiles="..\..\LICENSE" DestinationFiles="$(IntermediateOutputPath)LICENSE.txt" SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <FileWrites Include="$(IntermediateOutputPath)LICENSE.txt" />
+    </ItemGroup>
     <ItemGroup>
       <CsdEngineFile Include="$(CsdEngineDir)**\*" Exclude="$(CsdEngineDir)**\*.pdb" />
       <VSIXSourceItem Include="@(CsdEngineFile)" VSIXSubPath="engine\%(RecursiveDir)" />

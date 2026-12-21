@@ -7,8 +7,8 @@
     <MoreInfo>https://github.com/ronaikovacs/CSharpDiagram</MoreInfo>
     <License>Marketplace\LICENSE.txt</License>
     <Icon>Marketplace\icon.png</Icon>
-    <PreviewImage>Marketplace\diagram.png</PreviewImage>
-    <Tags>uml, class diagram, diagram, c#, csharp, modeling, mermaid, svg</Tags>
+    <PreviewImage>Marketplace\icon.png</PreviewImage>
+    <Tags>uml;class diagram;diagram;c#;csharp;modeling;mermaid;svg</Tags>
   </Metadata>
   <Installation>
     <InstallationTarget Id="Microsoft.VisualStudio.Community" Version="[18.0,)">

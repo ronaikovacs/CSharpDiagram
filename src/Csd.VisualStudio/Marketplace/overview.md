@@ -9,7 +9,7 @@ A `.csd` file is a C# file with type declarations and a few layout attributes. V
 ## Features
 
 - **Edit as a diagram.** Drag boxes, add classes, interfaces, records and enums from the palette, add and edit members in a form, draw relationships with the connector handle.
-- **The text is the source of truth.** Lines come from the code: a property of type `Customer` *is* the association. Open the same file as code at any time (**Open as Code**); the code view is coloured as C#, errors are underlined and listed in the Error List, and undo works across both views.
+- **The text is the source of truth.** Lines come from the code: a property of type `Customer` *is* the association. Open the same file as code at any time (**Open as Code**); the code view is coloured as C#; while the diagram is open, errors are underlined and listed in the Error List; undo works across both views.
 - **From code to diagram.** **Create .csd** from C# files, folders or projects, **Add to Diagram**, **Update from Code**, **Add Referenced Type**.
 - **From diagram to code.** **Generate C# Skeleton…** writes one compilable `.cs` file per type.
 - **Layout.** **Arrange All** and **Arrange Selection** lay boxes out in layers; line routes can be drawn by hand.
@@ -50,12 +50,12 @@ The [wiki](https://github.com/ronaikovacs/CSharpDiagram/blob/main/wiki/README.md
 |---|---|
 | Create .csd, Add to Diagram | Solution Explorer right-click on C# files, folders or projects |
 | Generate C# Skeleton… | Solution Explorer right-click on a `.csd`, the diagram's tab |
-| Update from Code, Export as SVG, Export as Mermaid, Arrange All, Open as Code | the diagram's tab (right-click) |
+| Update from Code, Export as SVG, Export as Mermaid, Arrange All, Open as Code | the diagram's tab (right-click); export, Arrange All and Open as Code also on the diagram's background (right-click) |
 | Reveal in Diagram | right-click in a `.csd` open as code |
 | Add Referenced Type…, Arrange Selection | right-click in the diagram |
 | Restart Engine | **Extensions → CSD** |
 
-Every command is also under **Extensions → CSD** and in Feature Search (Ctrl+Q).
+All commands except the diagram's own (Add Referenced Type…, Arrange Selection) are also under **Extensions → CSD** and in Feature Search (Ctrl+Q), where they apply.
 
 ## Requirements
 
@@ -70,7 +70,7 @@ The same diagrams in VS Code: [C# Diagram (CSD) for VS Code](https://marketplace
 
 - CSD runs entirely on your machine and sends **no telemetry**. Diagrams and code never leave your computer.
 - The extension makes no network requests. If .NET 10 is missing, it only shows a link to Microsoft's download page.
-- Your `.csd` and C# files are only parsed, never compiled or run. Files are written only where you choose.
+- Your `.csd` and C# files are only parsed, never built or run. Files are written only where you choose.
 
 ## Feedback
 

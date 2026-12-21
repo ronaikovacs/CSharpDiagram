@@ -33,3 +33,10 @@ Marketplace overview, icon, screenshots taken in Visual Studio, licence, third-p
   - **D-218:** categories `modeling` and `coding`.
 - VsixPublisher has no dry run that skips the upload, so "accepts the manifest and the VSIX" is checked at the first publish (T-0149). Its required fields are covered by a test.
 - Both criteria stay open: VsixPublisher acceptance and the screenshots.
+- After review:
+  - The page no longer claims that every command is in the CSD menu.
+  - It says the Error List is filled only while the diagram is open, and that files are "never built".
+  - The VSIX preview image is now the square icon (the 1300×780 screenshot is only on the overview).
+  - Tags are separated by semicolons.
+  - A test checks that the notices name every engine library.
+- The overview's image and the wiki link resolve only after merge and T-0146; both are on `main` before T-0149.

@@ -9,6 +9,8 @@ public sealed class PackagingTests
 {
     private static readonly string RepoRoot = FindRepoRoot();
 
+    internal static string RepoRootPath => RepoRoot;
+
     [Fact]
     public void VsixVersionEqualsTheVsCodeExtension()
     {

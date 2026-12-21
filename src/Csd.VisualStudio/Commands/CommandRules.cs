@@ -21,6 +21,9 @@ public enum NodeKind
     File,
     Folder,
     Project,
+
+    /// <summary>Anything else: the solution, references, nodes without a file.</summary>
+    Other,
 }
 
 /// <summary>One selected Solution Explorer node: its full path (for a project, the project file).</summary>
@@ -41,7 +44,7 @@ public static class CommandRules
     public static bool Visible(CsdCommand command, CommandContext context)
     {
         var explorer = context.SolutionExplorerActive;
-        var sources = explorer && context.Selection.Count > 0 && context.Selection.All(n => n.Kind != NodeKind.File || IsCs(n.Path));
+        var sources = explorer && context.Selection.Count > 0 && context.Selection.All(n => n.Kind is NodeKind.Folder or NodeKind.Project || (n.Kind == NodeKind.File && IsCs(n.Path)));
         var csdDocument = context.DiagramActive || context.CsdCodeActive;
         return command switch
         {

@@ -74,6 +74,9 @@ public sealed class CommandTests
         Assert.False(CommandRules.Visible(CsdCommand.CreateCsd, Of(new(@"C:\a.cs", NodeKind.File), new(@"C:\b.json", NodeKind.File))));
         Assert.False(CommandRules.Visible(CsdCommand.GenerateSkeleton, Of(new(@"C:\a.csd", NodeKind.File), new(@"C:\b.csd", NodeKind.File))));
         Assert.False(CommandRules.Visible(CsdCommand.CreateCsd, Of()));
+        // The solution node, references and other nodes without a file.
+        Assert.False(CommandRules.Visible(CsdCommand.CreateCsd, Of(new SelectedNode("", NodeKind.Other))));
+        Assert.False(CommandRules.Visible(CsdCommand.AddToDiagram, Of(new(@"C:\a.cs", NodeKind.File), new("", NodeKind.Other))));
     }
 
     [Theory]

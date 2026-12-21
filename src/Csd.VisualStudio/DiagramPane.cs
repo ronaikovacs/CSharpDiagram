@@ -50,6 +50,7 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
         this.path = path;
         Content = view;
         package.Opened(this);
+        CsdClassifier.WarmUp();
         view.Loaded += (_, _) => Run(StartAsync);
     }
 

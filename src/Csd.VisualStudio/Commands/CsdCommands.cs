@@ -19,6 +19,8 @@ internal sealed class CsdCommands
 
     private readonly CsdPackage package;
     private readonly IVsMonitorSelection selection;
+    private CommandContext? cached;
+    private int cachedAt;
 
     private CsdCommands(CsdPackage package, IVsMonitorSelection selection)
     {
@@ -43,12 +45,36 @@ internal sealed class CsdCommands
     private void Query(OleMenuCommand menuCommand, CsdCommand command)
     {
         ThreadHelper.ThrowIfNotOnUIThread();
-        var visible = CommandRules.Visible(command, Context());
+        bool visible;
+        try
+        {
+            visible = command == CsdCommand.RestartEngine || CommandRules.Visible(command, Context());
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            // A menu query must never throw: the shell would blame the package.
+            package.Log($"{command}: {error.Message}");
+            visible = false;
+        }
+
         menuCommand.Visible = visible;
         menuCommand.Enabled = visible;
     }
 
     private void Execute(CsdCommand command)
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        try
+        {
+            Run(command);
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            package.Log($"{command} failed: {error}");
+        }
+    }
+
+    private void Run(CsdCommand command)
     {
         ThreadHelper.ThrowIfNotOnUIThread();
         switch (command)
@@ -71,7 +97,21 @@ internal sealed class CsdCommands
         }
     }
 
+    /// <summary>One context for all queries of one menu opening (they come within milliseconds of each other).</summary>
     private CommandContext Context()
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        var now = Environment.TickCount;
+        if (cached is null || unchecked(now - cachedAt) > 200)
+        {
+            cached = ReadContext();
+            cachedAt = now;
+        }
+
+        return cached;
+    }
+
+    private CommandContext ReadContext()
     {
         ThreadHelper.ThrowIfNotOnUIThread();
         var explorer = selection.GetCurrentElementValue((uint)VSConstants.VSSELELEMID.SEID_WindowFrame, out var window) == VSConstants.S_OK
@@ -93,7 +133,7 @@ internal sealed class CsdCommands
             : null;
     }
 
-    /// <summary>Solution Explorer's selected nodes; nodes without a path (the solution, solution folders, references) are left out.</summary>
+    /// <summary>Solution Explorer's selected nodes; the solution, solution folders, references and other nodes without a file are <see cref="NodeKind.Other"/>.</summary>
     private List<SelectedNode> SelectedNodes()
     {
         ThreadHelper.ThrowIfNotOnUIThread();
@@ -112,11 +152,11 @@ internal sealed class CsdCommands
                 multi.GetSelectionInfo(out var count, out _);
                 var items = new VSITEMSELECTION[count];
                 multi.GetSelectedItems(0, count, items);
-                nodes.AddRange(items.Select(i => Node(i.pHier, i.itemid)).OfType<SelectedNode>());
+                nodes.AddRange(items.Select(i => Node(i.pHier, i.itemid)));
             }
-            else if (hierarchyPointer != IntPtr.Zero && Marshal.GetObjectForIUnknown(hierarchyPointer) is IVsHierarchy hierarchy && Node(hierarchy, item) is { } node)
+            else if (hierarchyPointer != IntPtr.Zero && Marshal.GetObjectForIUnknown(hierarchyPointer) is IVsHierarchy hierarchy)
             {
-                nodes.Add(node);
+                nodes.Add(Node(hierarchy, item));
             }
         }
         finally
@@ -135,17 +175,25 @@ internal sealed class CsdCommands
         return nodes;
     }
 
-    private static SelectedNode? Node(IVsHierarchy? hierarchy, uint item)
+    private static SelectedNode Node(IVsHierarchy? hierarchy, uint item)
     {
         ThreadHelper.ThrowIfNotOnUIThread();
-        if (hierarchy is null || hierarchy.GetCanonicalName(item, out var name) != VSConstants.S_OK || string.IsNullOrEmpty(name) || !Path.IsPathRooted(name))
+        var other = new SelectedNode("", NodeKind.Other);
+        if (hierarchy is null or IVsSolution || hierarchy.GetCanonicalName(item, out var name) != VSConstants.S_OK || string.IsNullOrEmpty(name) || name.IndexOfAny(Path.GetInvalidPathChars()) >= 0 || !Path.IsPathRooted(name))
         {
-            return null;
+            return other;
         }
 
         if (item == VSConstants.VSITEMID_ROOT)
         {
-            return File.Exists(name) ? new SelectedNode(name, NodeKind.Project) : null;
+            // A project file; a solution (.sln, .slnx) or a solution folder is not a project.
+            return name.EndsWith("proj", StringComparison.OrdinalIgnoreCase) ? new SelectedNode(name, NodeKind.Project) : other;
+        }
+
+        // Source files without touching the disk; anything else is a folder if it is one.
+        if (CommandRules.IsCs(name) || CommandRules.IsCsd(name))
+        {
+            return new SelectedNode(name, NodeKind.File);
         }
 
         return Directory.Exists(name) ? new SelectedNode(name.TrimEnd('\\'), NodeKind.Folder) : new SelectedNode(name, NodeKind.File);

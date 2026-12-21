@@ -143,6 +143,7 @@
     <CommandPlacement guid="guidCsdCommands" id="grpSolutionExplorer" priority="0x0600"><Parent guid="guidSHLMainMenu" id="IDM_VS_CTXT_PROJNODE" /></CommandPlacement>
     <CommandPlacement guid="guidCsdCommands" id="grpSolutionExplorer" priority="0x0600"><Parent guid="guidSHLMainMenu" id="IDM_VS_CTXT_XPROJ_MULTIITEM" /></CommandPlacement>
     <CommandPlacement guid="guidCsdCommands" id="grpSolutionExplorer" priority="0x0600"><Parent guid="guidSHLMainMenu" id="IDM_VS_CTXT_XPROJ_PROJITEM" /></CommandPlacement>
+    <CommandPlacement guid="guidCsdCommands" id="grpSolutionExplorer" priority="0x0600"><Parent guid="guidSHLMainMenu" id="IDM_VS_CTXT_XPROJ_MULTIPROJ" /></CommandPlacement>
     <CommandPlacement guid="guidCsdCommands" id="cmdGenerateSkeleton" priority="0x0120"><Parent guid="guidCsdCommands" id="grpSolutionExplorer" /></CommandPlacement>
     <!-- The CSD menu also has the Solution Explorer commands, so Feature Search and the menu list every command. -->
     <CommandPlacement guid="guidCsdCommands" id="cmdCreateCsd" priority="0x0100"><Parent guid="guidCsdCommands" id="grpCsdMenu" /></CommandPlacement>

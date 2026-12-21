@@ -59,6 +59,7 @@ public sealed class EngineClient : ISessionEngine, IDisposable
     private readonly object startLock = new();
     private Running? running;
     private Task<Running>? starting;
+    private bool restartRequested;
     private volatile bool disposed;
 
     /// <param name="dotnet">Finds dotnet.exe; <see langword="null"/>: no runtime (usually <see cref="RuntimeLocator.Find"/>).</param>
@@ -126,6 +127,12 @@ public sealed class EngineClient : ISessionEngine, IDisposable
     public void Restart()
     {
         Reset();
+        lock (startLock)
+        {
+            // A start in progress (it may hang until its timeout) is closed as soon as it is done; the next request starts a new one.
+            restartRequested = starting is not null;
+        }
+
         var engine = Interlocked.Exchange(ref running, null);
         if (engine is not null)
         {
@@ -197,6 +204,14 @@ public sealed class EngineClient : ISessionEngine, IDisposable
             lock (startLock)
             {
                 // The engine may have ended during initialize, or the client been disposed meanwhile.
+                if (restartRequested && !disposed && !engine.HasExited)
+                {
+                    restartRequested = false;
+                    engine.Stopping = true;
+                    engine.Close();
+                    throw new EngineCallException(0, "The CSD engine was restarted while starting.");
+                }
+
                 if (disposed || engine.HasExited)
                 {
                     engine.Close();

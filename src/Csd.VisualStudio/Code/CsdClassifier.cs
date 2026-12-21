@@ -32,8 +32,11 @@ internal sealed class CsdClassifierProvider : IClassifierProvider
     [Import]
     internal IClassificationTypeRegistryService Registry { get; set; } = null!;
 
-    public IClassifier GetClassifier(ITextBuffer textBuffer) =>
-        textBuffer.Properties.GetOrCreateSingletonProperty(() => new CsdClassifier(textBuffer, Standard, Registry));
+    public IClassifier GetClassifier(ITextBuffer textBuffer)
+    {
+        CsdClassifier.WarmUp();
+        return textBuffer.Properties.GetOrCreateSingletonProperty(() => new CsdClassifier(textBuffer, Standard, Registry));
+    }
 }
 
 /// <summary>
@@ -84,17 +87,27 @@ internal sealed class CsdClassifier : IClassifier
 
     /// <summary>Set once Roslyn has coloured anything in this process.</summary>
     private static volatile bool warm;
+    private static int warming;
 
     private volatile ITextSnapshot? pending;
 
     /// <summary>Loads Roslyn in the background, so the first code view needs no wait (called when the package loads).</summary>
-    internal static void WarmUp() => _ = Task.Run(() =>
+    /// <summary>Loads Roslyn once, in the background, when the first .csd opens (not at every solution open).</summary>
+    internal static void WarmUp()
+    {
+        if (Interlocked.Exchange(ref warming, 1) == 1)
+        {
+            return;
+        }
+
+        _ = Task.Run(() =>
     {
         var watch = System.Diagnostics.Stopwatch.StartNew();
         RoslynColouring.Classify("namespace N; [Csd.Hide] public enum E { A } public class C { public E M(int p) => E.A; }");
         warm = true;
         Log?.Invoke($"colouring ready in {watch.ElapsedMilliseconds} ms");
     });
+    }
 
     public IList<ClassificationSpan> GetClassificationSpans(SnapshotSpan span)
     {

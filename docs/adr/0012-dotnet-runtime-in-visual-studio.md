@@ -25,3 +25,4 @@ Option 1, in this order:
 - Most Visual Studio 2026 users should need no extra install; T-0130 checks this.
 - If a later Visual Studio moves its copy, step 3 still gives the user a way forward.
 - The host never downloads anything itself, so the privacy statement stays simple.
+- The engine rolls forward to newer major runtimes (`RollForward=Major`, 2026-12-21), so Visual Studio's own copy (step 2) is also used when it is .NET 11 or later.

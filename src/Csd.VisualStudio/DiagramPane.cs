@@ -28,7 +28,6 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
 {
     private const string Origin = "https://csd.invalid/";
     private const string DownloadUrl = "https://dotnet.microsoft.com/download/dotnet/10.0";
-    private static readonly EditSettings DefaultSettings = new(TypeLevelEdgeForm.Generic, 4, 10);
     private readonly CsdPackage package;
     private readonly IVsTextLines lines;
     private readonly string path;
@@ -115,7 +114,7 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
         view.CoreWebView2?.PostWebMessageAsJson(message);
     }
 
-    public EditSettings Settings() => DefaultSettings;
+    public EditSettings Settings() => package.EditSettings();
 
     public void OpenAsCode(Range? range)
     {

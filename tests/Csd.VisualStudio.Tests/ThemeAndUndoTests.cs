@@ -22,6 +22,10 @@ public sealed class ThemeAndUndoTests
     [InlineData(false, 0x1f, 0xcc, "Dark")]
     [InlineData(false, 0xf5, 0x1e, "Light")]
     [InlineData(false, 0xfe, 0x40, "Light")]
+    [InlineData(false, 0x00, 0xcc, "Dark")]
+    [InlineData(false, 0x08, 0xf7, "HighContrast")]
+    [InlineData(false, 0x09, 0xf7, "Dark")]
+    [InlineData(false, 0xf6, 0x00, "Light")]
     public void The_theme_kind_follows_Windows_and_extreme_Visual_Studio_themes(bool windows, int background, int text, string expected)
     {
         var kind = ThemeCss.Kind(windows, ((byte)background, (byte)background, (byte)background), ((byte)text, (byte)text, (byte)text));

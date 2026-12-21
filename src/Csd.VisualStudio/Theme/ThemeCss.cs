@@ -1,6 +1,6 @@
 using System.Globalization;
-using Csd.Core.Contracts;
 using System.Text;
+using Csd.Core.Contracts;
 
 namespace Csd.VisualStudio.Theme;
 

@@ -359,7 +359,8 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
         static CssColor Fixed(string variable, uint rgb, byte alpha = 255) => new(variable, (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, alpha);
 
         // Light high contrast themes get the light values.
-        var dark = VSColorTheme.GetThemedColor(EnvironmentColors.ToolWindowBackgroundColorKey).GetBrightness() < 0.5;
+        var background = VSColorTheme.GetThemedColor(EnvironmentColors.ToolWindowBackgroundColorKey);
+        var dark = ThemeCss.Kind(false, (background.R, background.G, background.B), (0, 0, 0)) == ThemeKind.Dark;
         var contrast = kind == ThemeKind.HighContrast;
         return
         [
@@ -388,8 +389,9 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
             Vs("--vscode-menu-separatorBackground", EnvironmentColors.CommandBarMenuSeparatorColorKey),
             Vs("--vscode-toolbar-activeBackground", EnvironmentColors.CommandBarMouseOverBackgroundBeginColorKey),
             Fixed("--vscode-errorForeground", dark ? 0xf48771u : 0xa1260du),
-            Fixed("--vscode-editorWarning-background", 0, 0),
-            Fixed("--vscode-editorWarning-border", dark ? 0xcca700u : 0xbf8803u),
+            // Notes: the canvas's own fill outside high contrast; in high contrast the window colour, so note text (the text colour) stays readable.
+            contrast ? Vs("--vscode-editorWarning-background", EnvironmentColors.ToolWindowBackgroundColorKey) : Fixed("--vscode-editorWarning-background", 0, 0),
+            contrast ? Vs("--vscode-editorWarning-border", EnvironmentColors.ToolWindowTextColorKey) : Fixed("--vscode-editorWarning-border", dark ? 0xcca700u : 0xbf8803u),
             Fixed("--vscode-inputValidation-errorBackground", dark ? 0x5a1d1du : 0xf2dedeu),
             Fixed("--vscode-inputValidation-errorForeground", dark ? 0xccccccu : 0x616161u),
             Fixed("--vscode-inputValidation-errorBorder", 0xbe1100u),

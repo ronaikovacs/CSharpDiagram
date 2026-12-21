@@ -54,6 +54,9 @@ internal sealed class CsdClassifier : IClassifier
             // Roslyn's "class name" when C# is installed, else Visual Studio's type colour.
             [CsdTokenKind.Attribute] = registry.GetClassificationType("class name") ?? standard.SymbolReference,
             [CsdTokenKind.Type] = registry.GetClassificationType("class name") ?? standard.SymbolReference,
+            // Roslyn's names when C# is installed; without it, plain identifiers.
+            [CsdTokenKind.Method] = registry.GetClassificationType("method name") ?? standard.Identifier,
+            [CsdTokenKind.EnumMember] = registry.GetClassificationType("enum member name") ?? standard.Identifier,
         };
         buffer.Changed += (_, e) =>
         {

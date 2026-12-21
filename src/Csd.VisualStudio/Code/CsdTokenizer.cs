@@ -9,6 +9,8 @@ public enum CsdTokenKind
     Number,
     Attribute,
     Type,
+    Method,
+    EnumMember,
 }
 
 /// <summary>A coloured piece of the text.</summary>
@@ -44,6 +46,11 @@ public static class CsdTokenizer
         var angleDepth = 0;
         var baseList = false;
         var declaring = false;
+        // Methods, constructors and enum members: { } depth, the depth of an enum's body, and the names of declared types.
+        var braceDepth = 0;
+        var enumBody = -1;
+        var enumPending = false;
+        var declared = new HashSet<string>(StringComparer.Ordinal);
         string? lastWord = null;
         while (i < text.Length)
         {
@@ -94,7 +101,7 @@ public static class CsdTokenizer
                 }
 
                 var word = text.Substring(start, i - start);
-                var previous = PreviousSignificant(text, start);
+                var previous = PreviousSignificant(text, start, tokens);
                 if (attributeDepth == 0 && previous is '[' or ',' or ':' or '.')
                 {
                     tokens.Add(new(start, i - start, CsdTokenKind.Attribute));
@@ -108,9 +115,26 @@ public static class CsdTokenizer
                 {
                     tokens.Add(new(start, i - start, CsdTokenKind.Keyword));
                 }
+                else if (enumBody == braceDepth && attributeDepth < 0 && parenDepth == 0 && previous is '{' or ',' or ']')
+                {
+                    tokens.Add(new(start, i - start, CsdTokenKind.EnumMember));
+                }
+                else if (Peek(text, i) == '<' && lastWord is not "new" && angleDepth == 0 && IsGenericCall(text, i))
+                {
+                    tokens.Add(new(start, i - start, CsdTokenKind.Method));
+                }
                 else if (previous != '.' && IsTypeName(text, i, lastWord, angleDepth > 0 || (baseList && parenDepth == 0) || (Peek(text, i) == '<' && IsIdentifierStart(Peek(text, i + 1)))))
                 {
                     tokens.Add(new(start, i - start, CsdTokenKind.Type));
+                    if (lastWord is "class" or "interface" or "struct" or "record" or "enum")
+                    {
+                        declared.Add(word);
+                    }
+                }
+                else if (NextSignificant(text, i) == '(')
+                {
+                    // A constructor is coloured like its class, as Visual Studio does.
+                    tokens.Add(new(start, i - start, declared.Contains(word) && previous != '.' ? CsdTokenKind.Type : CsdTokenKind.Method));
                 }
 
                 // Generics only as Name<X (no space, no '<<' or '<='), so 'a < b' and 'a << 2' stay operators.
@@ -121,6 +145,7 @@ public static class CsdTokenizer
                 }
 
                 declaring |= word is "class" or "interface" or "struct" or "record" or "enum";
+                enumPending |= word == "enum";
                 lastWord = word;
             }
             else
@@ -146,6 +171,25 @@ public static class CsdTokenizer
                 angleDepth = c == '>' && angleDepth > 0 ? angleDepth - 1 : c is ';' or '{' or '(' or ')' or '=' ? 0 : angleDepth;
                 // A base list only follows a type declaration, so a ternary ?: never starts one.
                 baseList = c == ':' && declaring && parenDepth == 0 && attributeDepth < 0 ? true : c is '{' or ';' ? false : baseList;
+                if (c == '{')
+                {
+                    braceDepth++;
+                    if (enumPending)
+                    {
+                        enumBody = braceDepth;
+                        enumPending = false;
+                    }
+                }
+                else if (c == '}')
+                {
+                    enumBody = enumBody == braceDepth ? -1 : enumBody;
+                    braceDepth = Math.Max(0, braceDepth - 1);
+                }
+                else if (c == ';')
+                {
+                    enumPending = false;
+                }
+
                 if (c is '{' or '}' or ';')
                 {
                     lastWord = null;
@@ -202,17 +246,64 @@ public static class CsdTokenizer
         return Keywords.Contains(text.Substring(i, j - i));
     }
 
-    private static char NextSignificant(string text, int i)
+    /// <summary>The next character that is not white space or inside a comment.</summary>
+    private static char NextSignificant(string text, int i) => Peek(text, SkipSpaceAndComments(text, i));
+
+    private static int SkipSpaceAndComments(string text, int i)
     {
-        for (; i < text.Length; i++)
+        while (i < text.Length)
         {
-            if (!char.IsWhiteSpace(text[i]))
+            if (char.IsWhiteSpace(text[i]))
             {
-                return text[i];
+                i++;
+            }
+            else if (text[i] == '/' && Peek(text, i + 1) == '/')
+            {
+                var end = text.IndexOf('\n', i);
+                i = end < 0 ? text.Length : end + 1;
+            }
+            else if (text[i] == '/' && Peek(text, i + 1) == '*')
+            {
+                var end = text.IndexOf("*/", i + 2, StringComparison.Ordinal);
+                i = end < 0 ? text.Length : end + 2;
+            }
+            else
+            {
+                break;
             }
         }
 
-        return '\0';
+        return i;
+    }
+
+    /// <summary>
+    /// <c>Gen&lt;T, List&lt;U&gt;&gt;(</c>: whether the type argument list starting at <paramref name="open"/> ('&lt;') is followed by '(',
+    /// so the name before it is a generic method. Only simple type-argument text is accepted.
+    /// </summary>
+    private static bool IsGenericCall(string text, int open)
+    {
+        var depth = 0;
+        for (var j = open; j < text.Length; j++)
+        {
+            var c = text[j];
+            if (c == '<')
+            {
+                depth++;
+            }
+            else if (c == '>')
+            {
+                if (--depth == 0)
+                {
+                    return NextSignificant(text, j + 1) == '(';
+                }
+            }
+            else if (!(IsIdentifierPart(c) || c is ',' or '.' or '?' or '[' or ']' or ' ' or '\t'))
+            {
+                return false;
+            }
+        }
+
+        return false;
     }
 
     private static char Peek(string text, int i) => i < text.Length ? text[i] : '\0';
@@ -284,10 +375,23 @@ public static class CsdTokenizer
         return text.Length;
     }
 
-    private static char PreviousSignificant(string text, int i)
+    /// <summary>The previous character that is not white space or inside a comment (comments are already in <paramref name="tokens"/>).</summary>
+    private static char PreviousSignificant(string text, int i, List<CsdToken> tokens)
     {
+        var t = tokens.Count - 1;
         for (i--; i >= 0; i--)
         {
+            while (t >= 0 && tokens[t].Start > i)
+            {
+                t--;
+            }
+
+            if (t >= 0 && tokens[t].Kind == CsdTokenKind.Comment && i < tokens[t].Start + tokens[t].Length)
+            {
+                i = tokens[t].Start;
+                continue;
+            }
+
             if (!char.IsWhiteSpace(text[i]))
             {
                 return text[i];

@@ -11,6 +11,8 @@
 window.acquireVsCodeApi = () => ({ postMessage: (m) => chrome.webview.postMessage(m) });
 chrome.webview.addEventListener("message", (e) => window.dispatchEvent(new MessageEvent("message", { data: e.data })));
 // Keys focus in WebView2 hides from Visual Studio (T-0135): undo, redo and save go to the host, except in text fields, which keep their own undo.
+// A click inside WebView2 does not activate the Visual Studio tab by itself (T-0138): tell the host.
+window.addEventListener("pointerdown", () => chrome.webview.postMessage({ type: "csd.vs.focus" }), true);
 window.addEventListener("keydown", (e) => {
   if (!e.ctrlKey || e.altKey || e.metaKey) return;
   const t = e.target;

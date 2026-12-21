@@ -278,6 +278,12 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
             }
 
             var json = e.WebMessageAsJson;
+            if (json.StartsWith("{\"type\":\"csd.vs.focus\"", StringComparison.Ordinal))
+            {
+                Run(ActivateAsync);
+                return;
+            }
+
             if (UndoCommands.KeyCommand(json) is { } command)
             {
                 Run(() => KeyAsync(command));
@@ -423,6 +429,27 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
             command.BeforeQueryStatus += (_, _) => command.Enabled = UndoCommands.Query(id, target) == true;
             commands.AddCommand(command);
         }
+    }
+
+    /// <summary>Makes the diagram the active tab after a click into the canvas, unless it already is (T-0138).</summary>
+    private async Task ActivateAsync()
+    {
+        await package.JoinableTaskFactory.SwitchToMainThreadAsync();
+        if (GetService(typeof(SVsWindowFrame)) is not IVsWindowFrame frame)
+        {
+            return;
+        }
+
+        if (GetService(typeof(SVsShellMonitorSelection)) is IVsMonitorSelection selection
+            && selection.GetCurrentElementValue((uint)VSConstants.VSSELELEMID.SEID_WindowFrame, out var active) == VSConstants.S_OK
+            && ReferenceEquals(active, frame))
+        {
+            return;
+        }
+
+        frame.Show();
+        // Show() may leave the keyboard focus on the frame: give it back to the canvas.
+        view.Focus();
     }
 
     /// <summary>Ctrl+Z / Ctrl+Y / Ctrl+S forwarded by the host page while the canvas has the focus (T-0135).</summary>

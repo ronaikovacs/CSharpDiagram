@@ -57,7 +57,8 @@ jobs:
       - run: dotnet test Csd.VisualStudio.slnx --no-build --configuration Release
       - uses: actions/upload-artifact@v7
         with:
-          name: csd-visualstudio-vsix
+          # Not named csd-*: the release workflow downloads csd-* artifacts of the same run.
+          name: visualstudio-vsix-ci
           path: src/Csd.VisualStudio/bin/Release/net48/Csd.VisualStudio.vsix
 
   extension:

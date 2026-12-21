@@ -92,7 +92,8 @@ internal sealed class CsdCommands
             case CsdCommand.CreateCsd:
             {
                 var context = ReadContext();
-                package.RunCommand("Create .csd", () => package.Conversion(selectedProject).CreateAsync(context.Selection));
+                var project = selectedProject;
+                package.RunCommand("Create .csd", () => package.Conversion(project).CreateAsync(context.Selection));
                 break;
             }
 
@@ -104,9 +105,12 @@ internal sealed class CsdCommands
             }
 
             case CsdCommand.UpdateFromCode:
+            {
                 var csd = package.ActiveDiagram()?.FilePath ?? (ActiveDocumentPath() is { } path && CommandRules.IsCsd(path) ? path : null);
                 package.RunCommand("Update from Code", () => package.Conversion(null).UpdateFromCodeAsync(csd));
                 break;
+            }
+
             case CsdCommand.GenerateSkeleton:
                 package.Log($"{command} comes with T-0143.");
                 break;
@@ -133,6 +137,7 @@ internal sealed class CsdCommands
     private CommandContext ReadContext()
     {
         ThreadHelper.ThrowIfNotOnUIThread();
+        selectedProject = null;
         var explorer = selection.GetCurrentElementValue((uint)VSConstants.VSSELELEMID.SEID_WindowFrame, out var window) == VSConstants.S_OK
             && window is IVsWindowFrame frame
             && frame.GetGuidProperty((int)__VSFPROPID.VSFPROPID_GuidPersistenceSlot, out var slot) == VSConstants.S_OK

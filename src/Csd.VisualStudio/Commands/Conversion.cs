@@ -34,7 +34,7 @@ public static class Conversion
     /// <summary>The suggested name of a new .csd: <c>Orders.cs</c> → <c>Orders.csd</c>, folder <c>Orders</c> → <c>Orders.csd</c>.</summary>
     public static string SuggestedName(string name, bool isFolder)
     {
-        var stem = isFolder ? name : Regex.Replace(name, @"\.cs$", "", RegexOptions.IgnoreCase);
+        var stem = isFolder ? name : Regex.Replace(name, @"\.cs\z", "", RegexOptions.IgnoreCase);
         return (stem.Length > 0 ? stem : "Diagram") + ".csd";
     }
 
@@ -56,7 +56,7 @@ public static class Conversion
         var found = new List<Declaration>();
         foreach (var name in names)
         {
-            if (!Regex.IsMatch(name, "^[A-Za-z_][A-Za-z0-9_]*$"))
+            if (!Regex.IsMatch(name, @"^[A-Za-z_][A-Za-z0-9_]*\z"))
             {
                 continue;
             }
@@ -134,7 +134,9 @@ public static class Conversion
 
                 foreach (var sub in Directory.EnumerateDirectories(current))
                 {
-                    if (!SkippedFolders.Contains(Path.GetFileName(sub), StringComparer.OrdinalIgnoreCase))
+                    // Junctions and links are not followed: they can loop, or repeat a tree that is searched anyway.
+                    if (!SkippedFolders.Contains(Path.GetFileName(sub), StringComparer.OrdinalIgnoreCase)
+                        && (File.GetAttributes(sub) & FileAttributes.ReparsePoint) == 0)
                     {
                         pending.Push(sub);
                     }

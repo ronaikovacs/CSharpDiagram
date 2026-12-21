@@ -47,9 +47,11 @@ internal sealed class VsConversionUi : IConversionUi
         var texts = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var document in new RunningDocumentTable(package))
         {
-            if (CommandRules.IsCs(document.Moniker ?? "") && Buffer(document.DocData) is { } buffer)
+            var moniker = document.Moniker ?? "";
+            // Virtual or generated documents may have monikers that are no paths.
+            if (CommandRules.IsCs(moniker) && moniker.IndexOfAny(Path.GetInvalidPathChars()) < 0 && Path.IsPathRooted(moniker) && Buffer(document.DocData) is { } buffer)
             {
-                texts[Path.GetFullPath(document.Moniker!)] = buffer.CurrentSnapshot.GetText();
+                texts[Path.GetFullPath(moniker)] = buffer.CurrentSnapshot.GetText();
             }
         }
 
@@ -90,13 +92,13 @@ internal sealed class VsConversionUi : IConversionUi
             int Offset(Position p) => snapshot.GetLineFromLineNumber(p.Line).Start.Position + p.Character;
             if (!edit.Replace(Span.FromBounds(Offset(e.Range.Start), Offset(e.Range.End)), e.NewText))
             {
-                return false;
+                throw new InvalidOperationException("Visual Studio did not apply the edits (is the file read-only?)");
             }
         }
 
         if (edit.HasFailedChanges)
         {
-            return false;
+            throw new InvalidOperationException("Visual Studio did not apply the edits (is the file read-only?)");
         }
 
         edit.Apply();
@@ -128,11 +130,18 @@ internal sealed class VsConversionUi : IConversionUi
         ThreadHelper.ThrowIfNotOnUIThread();
         File.WriteAllText(path, text, new UTF8Encoding(false));
         // An SDK-style project (CPS) includes the file by its folder; an older project needs it added.
+        // Only a file inside the project's folder: an older project would copy one from elsewhere.
         if (project is IVsProject vsProject && !project.IsCapabilityMatch("CPS")
+            && project.GetCanonicalName(VSConstants.VSITEMID_ROOT, out var projectFile) == VSConstants.S_OK && !string.IsNullOrEmpty(projectFile)
+            && path.StartsWith(Path.GetDirectoryName(projectFile)!.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase)
             && vsProject.IsDocumentInProject(path, out var found, new VSDOCUMENTPRIORITY[1], out _) == VSConstants.S_OK && found == 0)
         {
             var result = new VSADDRESULT[1];
             ErrorHandler.ThrowOnFailure(vsProject.AddItem(VSConstants.VSITEMID_ROOT, VSADDITEMOPERATION.VSADDITEMOP_OPENFILE, Path.GetFileName(path), 1, [path], IntPtr.Zero, result));
+            if (result[0] != VSADDRESULT.ADDRESULT_Success)
+            {
+                Warning($"CSD: {Path.GetFileName(path)} was saved but not added to the project; add it with Add → Existing Item.");
+            }
         }
     }
 

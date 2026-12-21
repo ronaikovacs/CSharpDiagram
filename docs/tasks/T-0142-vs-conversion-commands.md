@@ -34,3 +34,10 @@ Port `conversion.ts` (pure helpers, with its tests) and `conversionCommands.ts` 
   - Notes and warnings are message boxes (VS Code: notifications).
 - The canvas's *Add Referenced Type…* now works through the same path.
 - Not checked in Visual Studio yet: the older (non-SDK) project case (`IVsProject.AddItem`, criterion 3) is open until the user's check.
+- After review:
+  - A new file is added to an older project only when it is inside the project folder, and a failed add is reported.
+  - Links and junctions are not followed.
+  - Unreadable files are left out with a warning.
+  - A failed buffer edit says so, instead of "the diagram changed".
+  - Engine errors point to Restart Engine or the .NET download.
+  - The pick dialog uses Visual Studio's theme, gets focus, and ticks with Space.

@@ -126,6 +126,18 @@ public sealed class ConversionCommandsTests : IDisposable
     }
 
     [Fact]
+    public async Task An_unreadable_file_is_left_out_with_a_warning()
+    {
+        using (File.Open(Path.Combine(temp.Path, "Shop", "Order.cs"), FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            await Commands.CreateAsync([new SelectedNode(Path.Combine(temp.Path, "Shop"), NodeKind.Folder)]);
+        }
+
+        Assert.Equal(["Shop/Customer.cs"], engine.Create!.Sources.Select(s => s.Path));
+        Assert.Equal(["CSD: could not read Order.cs; left out."], ui.Warnings);
+    }
+
+    [Fact]
     public async Task Pull_in_of_unknown_names_says_so()
     {
         await Commands.PullInAsync(Csd, ["Nowhere"]);

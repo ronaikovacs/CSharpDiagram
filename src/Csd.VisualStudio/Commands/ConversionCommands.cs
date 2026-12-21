@@ -215,12 +215,25 @@ public sealed class ConversionCommands
         IReadOnlyList<string> files;
         bool truncated;
         IReadOnlyList<SourceFile> sources;
+        var unreadable = new List<string>();
         try
         {
             (files, truncated, sources) = await Task.Run(() =>
             {
                 var (limited, more) = Conversion.LimitFiles(Conversion.FindSources(items));
-                var read = limited.Select(f => new SourceFile(Conversion.RelativePath(root, f), open.TryGetValue(f, out var text) ? text : File.ReadAllText(f))).ToList();
+                var read = new List<SourceFile>();
+                foreach (var file in limited)
+                {
+                    try
+                    {
+                        read.Add(new SourceFile(Conversion.RelativePath(root, file), open.TryGetValue(file, out var text) ? text : File.ReadAllText(file)));
+                    }
+                    catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+                    {
+                        unreadable.Add(Path.GetFileName(file));
+                    }
+                }
+
                 return (limited, more, (IReadOnlyList<SourceFile>)read);
             });
         }
@@ -229,12 +242,17 @@ public sealed class ConversionCommands
             ui.Progress(null);
         }
 
+        if (unreadable.Count > 0)
+        {
+            ui.Warning($"CSD: could not read {string.Join(", ", unreadable.Take(5))}{(unreadable.Count > 5 ? $" and {unreadable.Count - 5} more" : "")}; left out.");
+        }
+
         if (truncated)
         {
             ui.Warning($"CSD: more than {Conversion.MaxSourceFiles} C# files; only the first {Conversion.MaxSourceFiles} are read.");
         }
 
-        if (files.Count == 0)
+        if (sources.Count == 0)
         {
             ui.Info("CSD: no C# files (.cs) found.");
             return null;

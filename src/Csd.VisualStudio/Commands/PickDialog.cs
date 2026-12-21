@@ -19,6 +19,8 @@ internal sealed class PickDialog : DialogWindow
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         HasMinimizeButton = false;
         HasMaximizeButton = false;
+        // Visual Studio's look for the standard controls (dark, light, high contrast).
+        ThemedDialogStyleLoader.SetUseDefaultThemedDialogStyles(this, true);
         foreach (var item in items)
         {
             var text = new TextBlock { Text = item.Detail.Length > 0 ? $"{item.Label}   {item.Detail}" : item.Label, TextTrimming = TextTrimming.CharacterEllipsis };
@@ -34,11 +36,36 @@ internal sealed class PickDialog : DialogWindow
             }
         }
 
-        if (!many && list.Items.Count > 0)
+        if (list.Items.Count > 0)
         {
             list.SelectedIndex = 0;
-            list.MouseDoubleClick += (_, _) => DialogResult = true;
         }
+
+        if (!many)
+        {
+            // Only a double-click on an item, not on empty space.
+            list.MouseDoubleClick += (_, e) =>
+            {
+                if (ItemsControl.ContainerFromElement(list, (DependencyObject)e.OriginalSource) is ListBoxItem)
+                {
+                    DialogResult = true;
+                }
+            };
+        }
+        else
+        {
+            // Space ticks the selected item's box, so the list works without the mouse.
+            list.KeyDown += (_, e) =>
+            {
+                if (e.Key == System.Windows.Input.Key.Space && list.SelectedItem is CheckBox box)
+                {
+                    box.IsChecked = box.IsChecked != true;
+                    e.Handled = true;
+                }
+            };
+        }
+
+        Loaded += (_, _) => (list.ItemContainerGenerator.ContainerFromIndex(0) as UIElement ?? list).Focus();
 
         var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 75, Margin = new Thickness(0, 0, 8, 0) };
         ok.Click += (_, _) => DialogResult = true;

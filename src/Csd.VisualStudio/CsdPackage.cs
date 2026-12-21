@@ -54,15 +54,22 @@ public sealed class CsdPackage : AsyncPackage
     /// <summary>Runs a command's work on the UI thread; a failure is logged and shown (as VS Code's failureHandler).</summary>
     internal void RunCommand(string what, Func<Task> work) => JoinableTaskFactory.RunAsync(async () =>
     {
-        await JoinableTaskFactory.SwitchToMainThreadAsync();
+        await JoinableTaskFactory.SwitchToMainThreadAsync(DisposalToken);
         try
         {
             await work();
         }
-        catch (Exception error) when (error is not OutOfMemoryException)
+        catch (Exception error) when (error is not OutOfMemoryException and not OperationCanceledException)
         {
             Log($"{what} failed: {error}");
-            VsShellUtilities.ShowMessageBox(this, $"CSD: {what} failed: {error.Message}", "CSD", OLEMSGICON.OLEMSGICON_CRITICAL, OLEMSGBUTTON.OLEMSGBUTTON_OK, OLEMSGDEFBUTTON.OLEMSGDEFBUTTON_FIRST);
+            // D-55: the restart limit points to Restart Engine; a missing runtime to the download (as the diagram's info bar).
+            var hint = (error as EngineUnavailableException)?.Reason switch
+            {
+                EngineUnavailableReason.Restarts => " Use Extensions → CSD → Restart Engine.",
+                EngineUnavailableReason.Runtime => " Download it from https://dotnet.microsoft.com/download/dotnet/10.0.",
+                _ => "",
+            };
+            VsShellUtilities.ShowMessageBox(this, $"CSD: {what} failed: {error.Message}{hint}", "CSD", OLEMSGICON.OLEMSGICON_CRITICAL, OLEMSGBUTTON.OLEMSGBUTTON_OK, OLEMSGDEFBUTTON.OLEMSGDEFBUTTON_FIRST);
         }
     }).FileAndForget("csd/command");
 

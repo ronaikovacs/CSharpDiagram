@@ -26,7 +26,11 @@ public sealed class CsdPackage : AsyncPackage
     internal void Log(string line) => output?.WriteLine(line);
 
     /// <summary>The settings for <c>diagram/edit</c>, read for each edit, so changes apply at once.</summary>
-    internal Csd.Core.Contracts.EditSettings EditSettings() => ((Settings.CsdOptionsPage)GetDialogPage(typeof(Settings.CsdOptionsPage))).ToEditSettings();
+    internal Csd.Core.Contracts.EditSettings EditSettings()
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        return ((Settings.CsdOptionsPage)GetDialogPage(typeof(Settings.CsdOptionsPage))).ToEditSettings();
+    }
 
     /// <summary>The canvas page and bundle inside the extension folder.</summary>
     internal string CanvasFolder { get; private set; } = "";

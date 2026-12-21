@@ -24,6 +24,27 @@ public sealed class CsdSettingsTests
         Assert.Equal(new EditSettings(TypeLevelEdgeForm.String, 2, 6, 8), CsdSettings.ToEditSettings(TypeLevelEdgeForm.String, 2, 6, 8));
     }
 
+    [Fact]
+    public void The_string_form_is_passed_on()
+    {
+        Assert.Equal(TypeLevelEdgeForm.String, CsdSettings.ToEditSettings(TypeLevelEdgeForm.String, 4, 10, 0).TypeLevelEdgeForm);
+    }
+
+    [Fact]
+    public void An_invalid_jog_threshold_with_a_grid_falls_back_to_the_default()
+    {
+        Assert.Equal(new EditSettings(TypeLevelEdgeForm.Generic, 4, 10, 8), CsdSettings.ToEditSettings(TypeLevelEdgeForm.Generic, -2, 10, 8));
+    }
+
+    [Theory]
+    [InlineData(double.NaN)]
+    [InlineData(double.NegativeInfinity)]
+    [InlineData(-3)]
+    public void An_invalid_grid_alone_means_no_grid(double grid)
+    {
+        Assert.Equal(new EditSettings(TypeLevelEdgeForm.Generic, 5, 12), CsdSettings.ToEditSettings(TypeLevelEdgeForm.Generic, 5, 12, grid));
+    }
+
     [Theory]
     [InlineData(-1)]
     [InlineData(double.NaN)]

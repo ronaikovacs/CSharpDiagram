@@ -1,10 +1,13 @@
 using System.ComponentModel;
+using System.Runtime.InteropServices;
 using Csd.Core.Contracts;
 using Microsoft.VisualStudio.Shell;
 
 namespace Csd.VisualStudio.Settings;
 
 /// <summary>Tools → Options → CSD → General: the settings of VS Code's <c>csd.*</c> with the same defaults (T-0137).</summary>
+[Guid("3d6f0b8e-2a71-4c5e-b9d4-6e0a8f1c2b53")]
+[ComVisible(true)]
 public sealed class CsdOptionsPage : DialogPage
 {
     [Category("Edits")]

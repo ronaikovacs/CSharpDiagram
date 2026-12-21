@@ -23,4 +23,4 @@ The settings of `csd.*` in VS Code (type-level edge form, route jog threshold, m
 
 - Tools → Options → CSD → General (`Settings/CsdOptionsPage`): type-level edge form, jog threshold, minimum stub, grid, with VS Code's defaults and descriptions.
 - `Settings/CsdSettings` maps them to `EditSettings` like `settings.ts`, read for every edit. **D-211:** an options page cannot tell whether the user changed a value, so the jog threshold follows the grid while it is at its default 4 (VS Code: while the user has not set it).
-- 6 unit tests; `check-in-vs.ps1` still opens the diagram with the page registered.
+- 11 unit tests; `check-in-vs.ps1` still opens the diagram with the page registered.

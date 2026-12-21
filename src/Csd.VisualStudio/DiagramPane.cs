@@ -114,7 +114,11 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
         view.CoreWebView2?.PostWebMessageAsJson(message);
     }
 
-    public EditSettings Settings() => package.EditSettings();
+    public EditSettings Settings()
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        return package.EditSettings();
+    }
 
     public void OpenAsCode(Range? range)
     {

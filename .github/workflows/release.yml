@@ -96,7 +96,10 @@ jobs:
           $cache = if ($env:NUGET_PACKAGES) { $env:NUGET_PACKAGES } else { Join-Path $env:USERPROFILE ".nuget/packages" }
           $publisher = Join-Path $cache "microsoft.vssdk.buildtools/$version/tools/vssdk/bin/VsixPublisher.exe"
           if (-not (Test-Path $publisher)) { Write-Output "::error::VsixPublisher not found at $publisher"; exit 1 }
-          & $publisher help publish | Select-String -Pattern '-oidc' -Quiet | Out-Null
+          # Without arguments `publish` lists its flags (and exits with an error code).
+          $flags = & $publisher publish 2>&1 | Out-String
+          if ($flags -notmatch '-oidc') { Write-Output "::error::This VsixPublisher has no -oidc flag"; exit 1 }
+          exit 0
       - uses: actions/upload-artifact@v7
         with:
           name: csd-visualstudio-${{ steps.version.outputs.version }}

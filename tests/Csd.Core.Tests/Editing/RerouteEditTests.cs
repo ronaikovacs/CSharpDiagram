@@ -1,3 +1,4 @@
+using System.Globalization;
 using Csd.Core.Contracts;
 using Csd.Core.Diagram;
 using Csd.Core.Editing.Internal;
@@ -208,6 +209,34 @@ public class RerouteEditTests
     private const string Offset = Head + "[Position(0, 0)] class T { public L L { get; } } [Position(400, 100)] class L { }";
 
     private const string Stacked = Head + "[Position(100, 0)] class T { [From(Side.Top)] public L L { get; } } [Position(100, 200)] class L { }";
+
+    /// <summary>T-0156: what the canvas sends when an end segment is dragged past its box comes back as the same line.</summary>
+    [Theory]
+    [InlineData("50,60 50,90 200,90 200,30 300,30", "From(Side.Bottom)")] // first segment, below
+    [InlineData("50,0 50,-30 200,-30 200,30 300,30", "From(Side.Top)")] // first segment, above
+    [InlineData("100,30 200,30 200,90 350,90 350,60", "From(Side.Right)")] // last segment, below; the router ends there by itself, so no To (D-40)
+    [InlineData("100,30 200,30 200,-30 350,-30 350,0", "From(Side.Right)")] // last segment, above
+    [InlineData("100,30 200,30 200,80 350,80 350,60", "From(Side.Right)")] // last segment, below, nearest allowed
+    [InlineData("50,60 50,90 350,90 350,60", "From(Side.Bottom)")] // one segment, below both boxes
+    [InlineData("50,0 50,-20 350,-20 350,0", "From(Side.Top)")] // one segment, above both, nearest allowed
+    public void AnEndSegmentDraggedPastItsBoxKeepsTheDrawnLine(string line, string expected)
+    {
+        var drawn = line.Split(' ').Select(p => p.Split(',')).Select(p => new Point(int.Parse(p[0], CultureInfo.InvariantCulture), int.Parse(p[1], CultureInfo.InvariantCulture))).ToList();
+
+        var result = Apply(Sized, new RerouteEdgeEdit(Id, drawn));
+
+        Assert.Contains(expected, result, StringComparison.Ordinal);
+        Assert.Equal(drawn, EdgeOf(result).Points);
+    }
+
+    /// <summary>T-0156: the canvas shows a line that reaches the target box as the engine clips it (`clipToBoxes`).</summary>
+    [Fact]
+    public void AnEndSegmentDraggedIntoTheOtherBoxEndsWhereItEntersIt()
+    {
+        var (source, target) = (new Rect(0, 0, 100, 60), new Rect(300, 100, 100, 60));
+
+        Assert.Equal([new(50, 60), new(50, 130), new(300, 130)], RouteCanonicalizer.ClipToBoxes([new(50, 60), new(50, 130), new(350, 130), new(350, 100)], source, target));
+    }
 
     [Fact]
     public void APathRunningBackThroughItsSourceStartsWhereItLeavesIt()

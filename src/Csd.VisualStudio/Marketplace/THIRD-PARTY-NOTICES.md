@@ -1,6 +1,6 @@
 # Third-party notices
 
-The CSD extension for Visual Studio bundles the packages below, all in its `engine/` folder. The extension itself uses only libraries that Visual Studio provides (StreamJsonRpc, System.Text.Json, WebView2, Roslyn), so it ships none of them. All are under the MIT licence (checked 2026-12-15; re-check when a dependency changes); each link leads to the project and its licence text. `Microsoft.VisualStudio.Threading.Only` ships as `Microsoft.VisualStudio.Threading.dll`.
+The CSD extension for Visual Studio bundles the packages below, all in its `engine/` folder. The extension itself uses only libraries that Visual Studio provides (StreamJsonRpc, System.Text.Json, WebView2, Roslyn), so it ships none of them. All are under the MIT licence (checked 2026-12-22; re-check when a dependency changes); each link leads to the project and its licence text. `Microsoft.VisualStudio.Threading.Only` ships as `Microsoft.VisualStudio.Threading.dll`.
 
 ## .NET engine (`engine/`)
 
@@ -8,7 +8,7 @@ The CSD extension for Visual Studio bundles the packages below, all in its `engi
 |---|---|---|---|---|
 | Microsoft.CodeAnalysis.CSharp, Microsoft.CodeAnalysis.Common (Roslyn) | 5.12.0 | MIT | © Microsoft Corporation | https://github.com/dotnet/roslyn |
 | AutomaticGraphLayout (MSAGL) | 1.1.12 | MIT | © Microsoft Corporation | https://github.com/microsoft/automatic-graph-layout |
-| StreamJsonRpc | 2.26.150 | MIT | © Microsoft Corporation | https://github.com/microsoft/vs-streamjsonrpc |
+| StreamJsonRpc | 2.26.154 | MIT | © Microsoft Corporation | https://github.com/microsoft/vs-streamjsonrpc |
 | Microsoft.VisualStudio.Threading.Only | 18.7.23 | MIT | © Microsoft Corporation | https://github.com/microsoft/vs-threading |
 | Microsoft.VisualStudio.Validation | 17.13.22 | MIT | © Microsoft Corporation | https://github.com/microsoft/vs-validation |
 | Nerdbank.Streams | 2.13.16 | MIT | © Andrew Arnott | https://github.com/AArnott/Nerdbank.Streams |
@@ -17,7 +17,7 @@ The CSD extension for Visual Studio bundles the packages below, all in its `engi
 | MessagePack, MessagePack.Annotations | 2.5.307 | MIT | © Yoshifumi Kawai and contributors | https://github.com/MessagePack-CSharp/MessagePack-CSharp |
 | Newtonsoft.Json | 13.0.4 | MIT | © 2008 James Newton-King | https://github.com/JamesNK/Newtonsoft.Json |
 | Microsoft.NET.StringTools | 17.6.3 | MIT | © Microsoft Corporation | https://github.com/dotnet/msbuild |
-| Microsoft.Extensions.* (Configuration, DependencyInjection, Logging, Options, Primitives) | 10.0.15 | MIT | © Microsoft Corporation | https://github.com/dotnet/runtime |
+| Microsoft.Extensions.* (Configuration, DependencyInjection, Logging, Options, Primitives) | 10.0.16 | MIT | © Microsoft Corporation | https://github.com/dotnet/runtime |
 
 ## MIT licence
 

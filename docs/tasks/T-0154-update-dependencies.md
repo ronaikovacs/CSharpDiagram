@@ -58,6 +58,7 @@ Held back, with the reason:
 - `@vscode/test-electron` 4: needs Node.js 24.5; the project supports 22 and up.
 - `Microsoft.CodeAnalysis.CSharp` 5.13: the Visual Studio extension compiles against it and Visual Studio loads its own, so a newer one would shut out older Visual Studio 2026 updates (ADR 0014).
 - `Microsoft.VisualStudio.SDK` 18 and `Microsoft.Web.WebView2`: 17.14 API and compile-only, by ADR 0011 and T-0129.
+- `xunit` 2.9.3 is the last 2.x; version 3 is a separate package (`xunit.v3`) and a migration of its own.
 - `System.Text.Json` and `Microsoft.Extensions.*` 11: they belong to .NET 11; we are on .NET 10.
 
 Security:

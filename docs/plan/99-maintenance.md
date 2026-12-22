@@ -28,6 +28,7 @@ Later features (Mermaid export, language server, attribute library, Visual Studi
 - **Stable tags** also publish:
   - the VS Code extension to the Marketplace (`vsce --oidc`) and to Open VSX (secret `OVSX_PAT`, skipped without it);
   - the Visual Studio extension to the Marketplace (`.github/scripts/publish-visualstudio.ps1`, with `src/Csd.VisualStudio/Marketplace/publishManifest.json`; it pins a VsixPublisher version that works, T-0149).
+  - The Visual Studio upload is refused (VsixPub0029) unless `Publisher` in `source.extension.vsixmanifest` equals the publisher's display name on the Marketplace, now `ronaikovacs`. Change both together.
   - Each is a separate job, so it can be re-run on its own. No token is stored for the Marketplace: its Trusted Publishing policy trusts this workflow file.
 - **Manual run** (*Actions → Release → Run workflow*, on any branch or tag) is the dry run: the same builds; both VSIX files are only workflow artifacts. No release, nothing published.
 - **Manual run with `publish_visualstudio_tag`** (e.g. `v1.1.0`, on `main`): publishes only that release's Visual Studio VSIX, with the script and listing text of the branch it runs on. For when that upload failed and the workflow itself needed a fix.

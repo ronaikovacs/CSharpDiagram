@@ -246,7 +246,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0142](T-0142-vs-conversion-commands.md) | task | Create .csd, Add to Diagram, Update from Code, Add Referenced Type | done | high | T-0141 |
 | [T-0143](T-0143-vs-skeleton.md) | task | Generate C# Skeleton | done | medium | T-0142 |
 | [T-0144](T-0144-vs-diagram-commands.md) | task | Export as SVG / Mermaid, Arrange All, Reveal in Diagram | done | high | T-0141 |
-| [T-0145](T-0145-vs-marketplace-page.md) | task | Marketplace page and publish manifest | review | medium | T-0144 |
+| [T-0145](T-0145-vs-marketplace-page.md) | task | Marketplace page and publish manifest | done | medium | T-0144 |
 | [T-0146](T-0146-vs-wiki.md) | task | Wiki: Visual Studio | done | low | T-0144 |
 | [T-0147](T-0147-release-both.md) | task | Release workflow for both extensions | done | high | T-0145 |
 | [T-0148](T-0148-vs-phase-20-check.md) | task | Check the release VSIX (user) | done | high | T-0142, T-0143, T-0144, T-0145, T-0147 |

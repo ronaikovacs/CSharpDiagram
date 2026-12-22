@@ -3,7 +3,7 @@ id: T-0145
 type: task
 phase: 20-visual-studio-commands-and-release
 module: visualstudio
-status: review
+status: done
 priority: medium
 depends-on: [T-0144]
 ---
@@ -16,7 +16,7 @@ Marketplace overview, icon, screenshots taken in Visual Studio, licence, third-p
 
 ## Acceptance criteria
 
-- [ ] `VsixPublisher` accepts the manifest and the VSIX (dry run where possible).
+- [x] `VsixPublisher` accepts the manifest and the VSIX (dry run where possible).
 - [x] Screenshots show light and dark themes.
 
 ## Notes (2026-12-21, night mode)
@@ -41,3 +41,4 @@ Marketplace overview, icon, screenshots taken in Visual Studio, licence, third-p
   - A test checks that the notices name every engine library.
 - The overview's image and the wiki link resolve only after merge and T-0146; both are on `main` before T-0149.
 - 2026-12-22: D-216 is done. `diagram-dark.png` and `diagram-light.png` are taken in Visual Studio (title and status bars cropped off, as they show the account and folders); `diagram.png` is gone.
+- 2026-12-22: VsixPublisher accepted the manifest and the VSIX ([run 51095413557](https://github.com/ronaikovacs/CSharpDiagram/actions/runs/51095413557), T-0149).

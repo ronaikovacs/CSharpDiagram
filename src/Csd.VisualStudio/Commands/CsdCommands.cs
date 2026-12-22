@@ -261,15 +261,20 @@ internal sealed class CsdCommands
     {
         ThreadHelper.ThrowIfNotOnUIThread();
         var other = new SelectedNode("", NodeKind.Other);
-        if (hierarchy is null or IVsSolution || hierarchy.GetCanonicalName(item, out var name) != VSConstants.S_OK || string.IsNullOrEmpty(name) || name.IndexOfAny(Path.GetInvalidPathChars()) >= 0 || !Path.IsPathRooted(name))
+        if (hierarchy is null or IVsSolution)
         {
             return other;
         }
 
         if (item == VSConstants.VSITEMID_ROOT)
         {
-            // A project file; a solution (.sln, .slnx) or a solution folder is not a project.
-            return name.EndsWith("proj", StringComparison.OrdinalIgnoreCase) ? new SelectedNode(name, NodeKind.Project) : other;
+            // A solution (.sln, .slnx) or a solution folder is not a project.
+            return VsConversionUi.ProjectFile(hierarchy) is { } project ? new SelectedNode(project, NodeKind.Project) : other;
+        }
+
+        if (hierarchy.GetCanonicalName(item, out var name) != VSConstants.S_OK || string.IsNullOrEmpty(name) || name.IndexOfAny(Path.GetInvalidPathChars()) >= 0 || !Path.IsPathRooted(name))
+        {
+            return other;
         }
 
         // Source files without touching the disk; anything else is a folder if it is one.

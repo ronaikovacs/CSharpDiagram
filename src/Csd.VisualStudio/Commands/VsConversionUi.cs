@@ -205,8 +205,7 @@ internal sealed class VsConversionUi : IConversionUi, IDiagramUi
         }
 
         var project = projects[owner];
-        if (project.IsCapabilityMatch("CPS") || project is not IVsProject vsProject
-            || (vsProject.IsDocumentInProject(path, out var found, new VSDOCUMENTPRIORITY[1], out _) == VSConstants.S_OK && found != 0))
+        if (project.IsCapabilityMatch("CPS") || project is not IVsProject vsProject || IsMember(project, vsProject, path))
         {
             return true;
         }
@@ -232,6 +231,28 @@ internal sealed class VsConversionUi : IConversionUi, IDiagramUi
         return false;
     }
 
+    /// <summary>
+    /// Whether the project includes the file. A non-member item (a file that only lies in the project's folder,
+    /// greyed under Show All Files) does not count.
+    /// </summary>
+    private static bool IsMember(IVsHierarchy hierarchy, IVsProject project, string path)
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        return project.IsDocumentInProject(path, out var found, new VSDOCUMENTPRIORITY[1], out var item) == VSConstants.S_OK && found != 0
+            && !(hierarchy.GetProperty(item, (int)__VSHPROPID.VSHPROPID_IsNonMemberItem, out var nonMember) == VSConstants.S_OK && nonMember is true);
+    }
+
+    /// <summary>
+    /// The path of a project's file (<c>*proj</c>), or <c>null</c> for a solution folder and the like.
+    /// Not from GetCanonicalName: an older C# project gives its folder there (B-0002).
+    /// </summary>
+    internal static string? ProjectFile(IVsHierarchy hierarchy)
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        return hierarchy is IVsProject project && project.GetMkDocument(VSConstants.VSITEMID_ROOT, out var file) == VSConstants.S_OK
+            && file is not null && file.EndsWith("proj", StringComparison.OrdinalIgnoreCase) ? file : null;
+    }
+
     /// <summary>The solution's loaded projects by project file.</summary>
     private Dictionary<string, IVsHierarchy> ProjectFiles()
     {
@@ -247,7 +268,7 @@ internal sealed class VsConversionUi : IConversionUi, IDiagramUi
         var next = new IVsHierarchy[1];
         while (hierarchies.Next(1, next, out var fetched) == VSConstants.S_OK && fetched == 1)
         {
-            if (next[0].GetCanonicalName(VSConstants.VSITEMID_ROOT, out var file) == VSConstants.S_OK && !string.IsNullOrEmpty(file))
+            if (ProjectFile(next[0]) is { } file)
             {
                 projects[file] = next[0];
             }

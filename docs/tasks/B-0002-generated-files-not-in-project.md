@@ -23,6 +23,9 @@ The host added files to the project of the `.csd`, not to the project of the tar
 - `Conversion.OwningProject` picks the project whose folder holds the written file (the innermost if nested). It is used for every new file, *Create .csd* too.
 - An older project gets the file with `ProjectItems.AddFromFile`. Tried in Visual Studio on a copy of `Legacy`: a file three folders deep was added in place (`Sub\Examples\Deep\A.cs`).
 - Not a bug, but from the same check: Extension Manager showed only one sentence about the extension, so the manifest's description now says more.
+- **Second cause**, found after the user's re-check on 2026-12-22: `GetCanonicalName` on the root of an older C# project gives its *folder*, not the project file. So Legacy was not recognised as a project at all. `VsConversionUi.ProjectFile` now asks `GetMkDocument`, which gives the file for both kinds.
+- The Solution Explorer selection used the same call, so an older project's own node did not count as a project for *Create .csd* and *Add to Diagram*. Fixed with the same helper.
+- Checked in Visual Studio in a separate profile, with a temporary hook that called `CreateFile` on a copy of the solution: new files three folders deep and an existing file were added to `Legacy`, and files already in the project were not added twice.
 
 Known limits:
 

@@ -1,6 +1,6 @@
 # CSD documentation
 
-**Using CSD?** Start with the [wiki](../wiki/README.md): installation, a first diagram, the editor and the file format.
+**Using CSD?** Start with the [wiki](https://github.com/ronaikovacs/CSharpDiagram/wiki): installation, a first diagram, the editor and the file format.
 
 | Document | Contents |
 |---|---|

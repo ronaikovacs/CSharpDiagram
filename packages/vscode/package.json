@@ -29,7 +29,7 @@
   "bugs": {
     "url": "https://github.com/ronaikovacs/CSharpDiagram/issues"
   },
-  "homepage": "https://github.com/ronaikovacs/CSharpDiagram/blob/main/wiki/README.md",
+  "homepage": "https://github.com/ronaikovacs/CSharpDiagram/wiki",
   "engines": {
     "vscode": "^1.100.0"
   },

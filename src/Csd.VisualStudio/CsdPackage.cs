@@ -17,6 +17,8 @@ namespace Csd.VisualStudio;
 [ProvideEditorLogicalView(typeof(DiagramEditorFactory), LogicalViewID.TextView)]
 [ProvideMenuResource("Menus.ctmenu", 1)]
 [CsdFileIcon]
+// Visual Studio loads the icon from this assembly, also before the package itself is loaded.
+[ProvideBindingPath]
 // The Solution Explorer commands are shown once the package is loaded: load it in the background when a solution opens.
 [ProvideAutoLoad(VSConstants.UICONTEXT.SolutionExists_string, PackageAutoLoadFlags.BackgroundLoad)]
 [Guid("5f0c2a53-0f0b-4a7e-9d0a-6f6f1f0c5d11")]

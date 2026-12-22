@@ -21,6 +21,7 @@ The line colour was the theme's widget border colour (`--vscode-editorWidget-bor
 ## Fix
 
 - The line colour is 60% of the theme's text colour mixed into its background, in both editors (approved by the user from before/after pictures; those showed 55%, raised to 60% so VS Code's default light theme stays above 3:1 on boxes too).
+- On boxes with a user colour (always pastel), the separators are a fixed grey in every theme, like their dark text.
 - High contrast themes still use their own border colour. The SVG export keeps its fixed dark grey.
 - A theme whose own text is pale stays lower (Solarized Light: about 2:1).
 

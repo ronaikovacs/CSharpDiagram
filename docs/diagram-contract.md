@@ -429,7 +429,7 @@ After applying the edits, the host passes `renamed` to the canvas (7.1), which m
 // params
 { uri: string; text: string; metrics: TextMetrics; format: "svg" | "mermaid" }
 // result
-{ content: string }   // svg: a standalone SVG file, drawn as the canvas draws it in the light theme, no external references
+{ content: string }   // svg: a standalone SVG file, drawn as the canvas draws it in the light theme (lines in a fixed dark grey, B-0003), no external references
                       // mermaid (T-0114): a Mermaid classDiagram of what the canvas shows, without layout (see below)
 ```
 

@@ -15,9 +15,14 @@ const contrast = (a: Rgb, b: Rgb): number => {
 describe("line colour (B-0003)", () => {
   const mixes = [...CANVAS_CSS.matchAll(/--csd-line: color-mix\(in srgb, var\(--csd-fg\) (\d+)%, var\(--csd-bg\)\);/g)].map((m) => Number(m[1]) / 100);
 
-  it("is mixed from text and background in light and dark, and the contrast border in high contrast", () => {
-    expect(mixes).toHaveLength(2);
+  it("is mixed from text and background (dark only changes those two), and the contrast border in high contrast", () => {
+    expect(mixes).toHaveLength(1);
     expect(CANVAS_CSS).toContain("--csd-line: var(--vscode-contrastBorder, #ffffff);");
+  });
+
+  it("keeps separators dark on the pastel user colours", () => {
+    const stroke = /\.csd-filled \.csd-separator \{ stroke: (#[0-9a-f]{6}); \}/.exec(CANVAS_CSS)![1]!;
+    expect(contrast(rgb(stroke), rgb("#f0f8ff"))).toBeGreaterThanOrEqual(3);
   });
 
   it.each([

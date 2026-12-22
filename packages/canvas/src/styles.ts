@@ -16,7 +16,7 @@ export const CANVAS_CSS = `
   --csd-note-line: var(--vscode-editorWarning-border, #a89a3c);
   background: var(--csd-bg); color: var(--csd-fg); }
 .csd-root.csd-theme-dark { --csd-bg: var(--vscode-editor-background, #1e1e1e); --csd-fg: var(--vscode-editor-foreground, #d4d4d4);
-  --csd-line: color-mix(in srgb, var(--csd-fg) 60%, var(--csd-bg)); --csd-box: var(--vscode-editorWidget-background, #252526);
+  --csd-box: var(--vscode-editorWidget-background, #252526);
   --csd-note: var(--vscode-editorWarning-background, #4b4520); --csd-note-line: var(--vscode-editorWarning-border, #c8b95a); }
 .csd-root.csd-theme-highContrast { --csd-bg: var(--vscode-editor-background, #000000); --csd-fg: var(--vscode-editor-foreground, #ffffff);
   --csd-line: var(--vscode-contrastBorder, #ffffff); --csd-box: var(--vscode-editorWidget-background, #000000);
@@ -28,7 +28,8 @@ export const CANVAS_CSS = `
 .csd-box-shape { fill: var(--csd-box); stroke: var(--csd-line); stroke-width: 1; }
 .csd-separator { stroke: var(--csd-line); stroke-width: 1; }
 .csd-name { font-weight: bold; }
-/* User colours are light pastels, so their text stays dark in every theme. */
+/* User colours are light pastels, so their text and separators stay dark in every theme. */
+.csd-filled .csd-separator { stroke: #777777; }
 .csd-filled text { fill: #222222; }
 .csd-filled .csd-stereotype { fill: #555555 !important; }
 .csd-stereotype { fill: var(--csd-muted) !important; }

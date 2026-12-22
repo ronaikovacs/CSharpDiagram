@@ -23,7 +23,7 @@ public static class SvgExporter
 
     private static readonly XNamespace Svg = "http://www.w3.org/2000/svg";
 
-    /// <summary>The canvas's CSS with its light-theme fallback colours fixed (D-79).</summary>
+    /// <summary>The canvas's CSS with its light-theme fallback colours fixed (D-79); lines are a fixed dark grey, as a file has no theme to mix them from (B-0003).</summary>
     private const string Css = """
 
         .csd-diagram text { fill: #222222; white-space: pre; }

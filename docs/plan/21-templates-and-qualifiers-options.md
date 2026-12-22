@@ -9,7 +9,7 @@
 | # | Question | Options | Recommended |
 |---|---|---|---|
 | Q1 | How is a generic type drawn? | A: `Repository<T>` as today. B: UML's dashed box. C: a file setting, A by default | **C.** C# readers know `<T>`; whoever needs UML notation can switch |
-| Q2 | Are constraints shown? | No (as today) / in the dashed box (`T : IEntity`) / also with `<T>`, as a line under the name | **In the dashed box only.** With `<T>` the box stays as compact as now |
+| Q2 | Are constraints shown? | Not in the box, as today (their types can be drawn as dependencies) / in the dashed box (`T : IEntity`) / also with `<T>`, as a line under the name | **In the dashed box only.** With `<T>` the box stays as compact as now |
 | Q3 | Is the binding shown on the line to a generic base type? | No (as today; the line does not say `Order`) / `«bind» T → Order` | **Yes, together with the dashed box.** The line stays a generalization |
 | Q4 | Edit type parameters and constraints in the diagram? | No, only in the text / a popup to add, rename and remove them | **Yes, as a second step.** A rename has to reach every use of `T` in the type |
 
@@ -20,7 +20,7 @@
 | # | Question | Options | Recommended |
 |---|---|---|---|
 | Q5 | Can the qualifier have a name? | Always `key` / a new attribute on the member, `[Qualifier("sku")]` | **The attribute**, also editable in the association popup |
-| Q6 | Which types are qualified? | Dictionaries only / also `ILookup<K, V>` (many per key) and the immutable and frozen dictionaries / also indexers and own types | **Also lookups and the immutable and frozen dictionaries.** Indexers and own types would need guessing |
+| Q6 | Which types are qualified? | Dictionaries only, as today (the immutable ones and `SortedList` included) / also `ILookup<K, V>` (many per key) and frozen dictionaries / also indexers and own types | **Also lookups and frozen dictionaries.** Indexers and own types would need guessing |
 | Q7 | Turn an association into a qualified one, and back? | No / fields for name and type in the association popup | **Yes:** `List<Product>` becomes `Dictionary<string, Product>`; clearing the fields turns it back |
 | Q8 | Change the multiplicity of a qualified association? | No (as today) / `0..1` and `*` | **Yes:** `Dictionary<K, Product>` and `Dictionary<K, List<Product>>` |
 
@@ -28,8 +28,8 @@
 
 - **File format:** one new attribute (`Qualifier`) and one new diagram setting. Existing files look the same. Older versions of CSD do not know the two and draw the file as today.
 - **Contract:** the box gets its template parameters, the edge its binding label, and the association popup its qualifier fields.
-- **SVG export** shows what the diagram shows. **Mermaid** has neither notation, so its output stays as it is.
-- **Update from Code** has to keep `Qualifier`, like the other diagram attributes.
+- **SVG export** shows what the diagram shows. **Mermaid** has no template box, so generic types stay as they are. It has no qualifier either: the export already writes the qualifier into the line's label, so a name shows there.
+- **Convert to Code** has to remove `Qualifier` and **Update from Code** has to keep `Qualifier`, like the other diagram attributes.
 
 ## Q9: when?
 

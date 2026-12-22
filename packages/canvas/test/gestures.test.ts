@@ -154,15 +154,16 @@ describe("GestureController", () => {
 
   it("an end segment past its box: snaps to parallel segments, stops at the other box, and a loop stays on its box (T-0156)", () => {
     const box = (id: string, x: number, y: number) => ({ ...factory, id, bounds: { x, y, width: 100, height: 60 } }) as Box;
-    const dragged = (points: Edge["points"], target: string, dy: number) => {
+    const dragged = (points: Edge["points"], target: string, dy: number, dx = 0, part = "segment:0") => {
       const edge = { ...bent, id: "e", source: "s", target, points } as Edge;
       const c = new GestureController({ ...model, boxes: [box("s", 0, 0), box("t", 300, 100)], notes: [], edges: [edge] });
-      c.down({ id: "e", part: "segment:0" }, P(110, 30));
-      return (c.up(P(110, 30 + dy)) as { edit: { points: unknown } }).edit.points;
+      c.down({ id: "e", part }, P(110, 30));
+      return (c.up(P(110 + dx, 30 + dy)) as { edit: { points: unknown } }).edit.points;
     };
     expect(dragged([P(100, 30), P(150, 30), P(150, 90), P(250, 90), P(250, 130), P(300, 130)], "t", 58)).toEqual([P(50, 60), P(50, 90), P(250, 90), P(250, 130), P(300, 130)]);
     expect(dragged([P(100, 30), P(350, 30), P(350, 100)], "t", 100)).toEqual([P(50, 60), P(50, 130), P(300, 130)]);
     expect(dragged([P(100, 30), P(120, 30), P(120, -20), P(50, -20), P(50, 0)], "s", -50)).toEqual([P(100, 0), P(120, 0), P(120, -20), P(50, -20), P(50, 0)]);
+    expect(dragged([P(100, 30), P(120, 30), P(120, -20), P(50, -20), P(50, 0)], "s", 0, -140, "segment:1")).toEqual([P(0, 30), P(-20, 30), P(-20, -20), P(50, -20), P(50, 0)]);
   });
 
   it("a segment moves as a whole, also with a point on its straight run (T-0156)", () => {

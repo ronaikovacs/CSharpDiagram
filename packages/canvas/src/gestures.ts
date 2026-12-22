@@ -462,7 +462,7 @@ export class GestureController {
     const moved = at < 0 ? this.snapEnds(edge, index, delta) : this.snapEnds({ ...edge, points: line }, at, delta);
     // Shown as the engine will draw it, also where the moved segment reaches one of the boxes.
     const { from, to } = this.ends(edge);
-    return edge.source === edge.target ? moved : clipToBoxes(moved, from, to);
+    return clipToBoxes(moved, from, edge.source === edge.target ? undefined : to);
   }
 
   /**

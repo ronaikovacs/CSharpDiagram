@@ -29,6 +29,8 @@ public sealed class PackagingTests
     [InlineData("engine/Csd.Engine.runtimeconfig.json")]
     [InlineData("canvas/index.html")]
     [InlineData("canvas/webview.js")]
+    [InlineData("Images/Csd.imagemanifest")]
+    [InlineData("Images/CsdFile.xaml")]
     [InlineData("Marketplace/LICENSE.txt")]
     [InlineData("Marketplace/icon.png")]
     [InlineData("Marketplace/THIRD-PARTY-NOTICES.md")]
@@ -50,6 +52,32 @@ public sealed class PackagingTests
             var path = metadata.Elements().Single(e => e.Name.LocalName == name).Value.Replace('\\', '/');
             Assert.Contains(vsix.Entries, e => e.FullName.Replace('\\', '/') == path);
         }
+    }
+
+    [Fact]
+    public void ShortDescriptionFitsTheMarketplace()
+    {
+        using var vsix = OpenVsix();
+        using var manifest = vsix.GetEntry("extension.vsixmanifest")!.Open();
+        var description = XDocument.Load(manifest).Descendants().First(e => e.Name.LocalName == "Description").Value;
+
+        // The Marketplace cuts longer ones (T-0151).
+        Assert.InRange(description.Length, 1, 200);
+    }
+
+    [Fact]
+    public void CsdFilesHaveTheIconOfTheImageManifest()
+    {
+        using var vsix = OpenVsix();
+        var pkgdef = Read(vsix.Entries.Single(e => e.FullName.EndsWith(".pkgdef", StringComparison.OrdinalIgnoreCase)));
+        var moniker = Regex.Match(pkgdef, @"\[\$RootKey\$\\ShellFileAssociations\\\.csd\]\s+""DefaultIconMoniker""=""([^"":]+):(\d+)""", RegexOptions.IgnoreCase);
+        Assert.True(moniker.Success, "No icon registered for .csd.");
+
+        var images = XDocument.Parse(Read(vsix.GetEntry("Images/Csd.imagemanifest")!).TrimStart('\uFEFF'));
+        string Symbol(string name) => images.Descendants().Single(e => e.Attribute("Name")?.Value == name).Attribute("Value")!.Value.Trim('{', '}');
+        Assert.Equal(Symbol("CsdImages"), moniker.Groups[1].Value, ignoreCase: true);
+        Assert.Equal(Symbol("CsdFile"), moniker.Groups[2].Value);
+        Assert.Equal(@"$(ManifestFolder)\CsdFile.xaml", images.Descendants().Single(e => e.Name.LocalName == "Source").Attribute("Uri")!.Value);
     }
 
     [Fact]
@@ -107,6 +135,12 @@ public sealed class PackagingTests
 
         Assert.DoesNotContain(items, i => i.Contains("Csd.Core") && !i.Contains(@"Csd.Core\Contracts\"));
         Assert.DoesNotContain(project.Descendants(), e => e.Name.LocalName == "ProjectReference");
+    }
+
+    private static string Read(ZipArchiveEntry entry)
+    {
+        using var reader = new StreamReader(entry.Open());
+        return reader.ReadToEnd();
     }
 
     private static ZipArchive OpenVsix()

@@ -3,7 +3,7 @@ id: T-0150
 type: task
 phase: 21-polish
 module: vscode, visualstudio
-status: todo
+status: review
 priority: medium
 depends-on: []
 ---
@@ -26,7 +26,12 @@ Not included: the icon in Windows File Explorer.
 ## Acceptance criteria
 
 - [x] The user has picked the drawing.
-- [ ] VS Code shows the icon in the Explorer and on tabs, in a light and a dark theme.
+- [ ] VS Code shows the icon in the Explorer (seen) and on tabs, in a light and a dark theme.
 - [ ] Visual Studio shows the icon in Solution Explorer, in a light and a dark theme.
-- [ ] The icon is readable at 16×16.
-- [ ] Packaging tests check that both VSIX files contain the icon and its registration.
+- [x] The icon is readable at 16×16.
+- [x] Packaging tests check that both VSIX files contain the icon and its registration.
+
+## Notes
+
+- 2026-12-22 (night mode): seen in VS Code with its default dark and light themes, with a throwaway profile (Explorer; not on a `.csd` tab, as the extension does not start there). Visual Studio was in use, so its icon was only rendered from the file; the check in Solution Explorer is part of T-0158.
+- Visual Studio: the image is a loose XAML file next to `Images/Csd.imagemanifest`, so it needs no loaded assembly of ours; `CsdFileIconAttribute` writes the registration into the `.pkgdef`.

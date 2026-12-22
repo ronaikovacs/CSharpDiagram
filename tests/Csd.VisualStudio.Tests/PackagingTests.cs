@@ -30,7 +30,6 @@ public sealed class PackagingTests
     [InlineData("canvas/index.html")]
     [InlineData("canvas/webview.js")]
     [InlineData("Images/Csd.imagemanifest")]
-    [InlineData("Images/CsdFile.xaml")]
     [InlineData("Marketplace/LICENSE.txt")]
     [InlineData("Marketplace/icon.png")]
     [InlineData("Marketplace/THIRD-PARTY-NOTICES.md")]
@@ -77,7 +76,19 @@ public sealed class PackagingTests
         string Symbol(string name) => images.Descendants().Single(e => e.Attribute("Name")?.Value == name).Attribute("Value")!.Value.Trim('{', '}');
         Assert.Equal(Symbol("CsdImages"), moniker.Groups[1].Value, ignoreCase: true);
         Assert.Equal(Symbol("CsdFile"), moniker.Groups[2].Value);
-        Assert.Equal(@"$(ManifestFolder)\CsdFile.xaml", images.Descendants().Single(e => e.Name.LocalName == "Source").Attribute("Uri")!.Value);
+
+        // Visual Studio takes only an image compiled into an assembly that it can find; anything else shows no icon, without an error.
+        Assert.Equal("/Csd.VisualStudio;Component/Images/CsdFile.xaml", images.Descendants().Single(e => e.Name.LocalName == "Source").Attribute("Uri")!.Value);
+        Assert.Matches(@"\[\$RootKey\$\\BindingPaths\\\{[^}]+\}\]\s+""\$PackageFolder\$""=""""", pkgdef);
+        using var dll = new MemoryStream();
+        using (var entry = vsix.GetEntry("Csd.VisualStudio.dll")!.Open())
+        {
+            entry.CopyTo(dll);
+        }
+
+        using var stream = System.Reflection.Assembly.Load(dll.ToArray()).GetManifestResourceStream("Csd.VisualStudio.g.resources")!;
+        using var resources = new System.Resources.ResourceReader(stream);
+        Assert.Contains("images/csdfile.baml", resources.Cast<System.Collections.DictionaryEntry>().Select(e => (string)e.Key));
     }
 
     [Fact]

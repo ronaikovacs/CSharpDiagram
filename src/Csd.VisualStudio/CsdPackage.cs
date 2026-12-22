@@ -45,19 +45,11 @@ public sealed class CsdPackage : AsyncPackage
         return ((IServiceProvider)this).GetService(typeof(TService)) as TInterface;
     }
 
-    /// <summary>The conversion commands (T-0142); <paramref name="project"/> is the project a new .csd is added to.</summary>
-    internal Commands.ConversionCommands Conversion(IVsHierarchy? project) => new(Engine, new Commands.VsConversionUi(this, project));
-
-    /// <summary>The project of an open document (from the running document table), if any.</summary>
-    internal IVsHierarchy? ProjectOf(string path)
-    {
-        ThreadHelper.ThrowIfNotOnUIThread();
-        var info = new RunningDocumentTable(this).GetDocumentInfo(path);
-        return info.Hierarchy is IVsSolution ? null : info.Hierarchy;
-    }
+    /// <summary>The conversion commands (T-0142).</summary>
+    internal Commands.ConversionCommands Conversion() => new(Engine, new Commands.VsConversionUi(this));
 
     /// <summary>The export and reveal commands (T-0144).</summary>
-    internal Commands.DiagramCommands Diagram() => new(Engine, new Commands.VsConversionUi(this, null));
+    internal Commands.DiagramCommands Diagram() => new(Engine, new Commands.VsConversionUi(this));
 
     /// <summary>The open diagram views of a .csd.</summary>
     internal IReadOnlyList<DiagramPane> DiagramsOf(string path) => panes.Where(p => string.Equals(p.FilePath, path, StringComparison.OrdinalIgnoreCase)).ToList();

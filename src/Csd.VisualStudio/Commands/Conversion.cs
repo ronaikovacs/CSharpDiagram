@@ -77,6 +77,18 @@ public static class Conversion
         path.Length > 0 && !path.Contains('\\') && !Regex.IsMatch(path, "^[A-Za-z]:") && path.Split('/').All(p => p.Length > 0 && p != "." && p != "..");
 
     /// <summary>
+    /// The project file whose folder holds <paramref name="path"/>, the innermost one if projects are nested; <c>null</c> if none (B-0002).
+    /// Solution folders and other hierarchies without a project file (<c>*proj</c>) don't count.
+    /// </summary>
+    public static string? OwningProject(IEnumerable<string> projectFiles, string path) => projectFiles
+        .Where(p => p.EndsWith("proj", StringComparison.OrdinalIgnoreCase) && p.IndexOfAny(Path.GetInvalidPathChars()) < 0 && Path.IsPathRooted(p))
+        .Select(p => (File: p, Folder: Path.GetDirectoryName(p)!.TrimEnd('\\') + "\\"))
+        .Where(p => path.StartsWith(p.Folder, StringComparison.OrdinalIgnoreCase))
+        .OrderByDescending(p => p.Folder.Length)
+        .Select(p => p.File)
+        .FirstOrDefault();
+
+    /// <summary>
     /// The .cs files of the items, sorted by path: a .cs file itself, every .cs below a folder (skipping <see cref="SkippedFolders"/>),
     /// at most <paramref name="limit"/> + 1, so the caller can tell that there were more.
     /// </summary>

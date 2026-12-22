@@ -3,7 +3,7 @@ id: T-0155
 type: chore
 phase: 21-polish
 module: none
-status: todo
+status: review
 priority: low
 depends-on: []
 ---
@@ -18,4 +18,4 @@ Merge it as part of the next release: from then on the Marketplace pages link to
 
 ## Acceptance criteria
 
-- [ ] `wiki/` is gone and no current doc links to it (old reports and tasks may name it, without a link).
+- [x] `wiki/` is gone and no current doc links to it (old reports and tasks may name it, without a link).

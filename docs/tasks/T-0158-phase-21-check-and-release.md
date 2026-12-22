@@ -3,7 +3,7 @@ id: T-0158
 type: task
 phase: 21-polish
 module: none
-status: doing
+status: done
 priority: high
 depends-on: [T-0150, T-0151, T-0152, T-0154, T-0155, T-0156, T-0157]
 ---
@@ -17,14 +17,10 @@ The user checks a build of both extensions; with the user's go-ahead both are re
 ## Acceptance criteria
 
 - [x] The user has checked the icon and the line ends in both editors.
-- [ ] Both Marketplace pages show the new version, the full short description and working links to the GitHub wiki.
+- [x] Both Marketplace pages show the new version, the full short description and working links to the GitHub wiki.
 
 ## Notes
 
 2026-12-22: the user checked both editors (the Visual Studio icon after a fix, #176) and gave the go-ahead for 1.2.0.
 
-With the release:
-
-- Merge #173 (T-0155, the old `wiki/` files).
-- Give the *Unreleased* part of the changelog its version and date.
-- Describe the new line-end drag in the GitHub wiki (the pages on working with diagrams and on shortcuts). They describe 1.1.0 until then.
+Released on 2026-12-22 with tag `v1.2.0` ([run 51145863274](https://github.com/ronaikovacs/CSharpDiagram/actions/runs/51145863274)), after a dry run. Merged with it: #173 (T-0155). The GitHub wiki describes the new line-end drag. Both Marketplace pages were checked: version 1.2.0, the full description, every link to the wiki works.

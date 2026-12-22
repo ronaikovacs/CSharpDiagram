@@ -14,14 +14,8 @@ namespace Csd.VisualStudio.Commands;
 internal sealed class VsConversionUi : IConversionUi, IDiagramUi
 {
     private readonly CsdPackage package;
-    private readonly IVsHierarchy? project;
 
-    /// <param name="project">The project of the Solution Explorer node the command came from; a new .csd is added to it where needed.</param>
-    public VsConversionUi(CsdPackage package, IVsHierarchy? project)
-    {
-        this.package = package;
-        this.project = project;
-    }
+    public VsConversionUi(CsdPackage package) => this.package = package;
 
     public string? SolutionFolder
     {
@@ -194,23 +188,72 @@ internal sealed class VsConversionUi : IConversionUi, IDiagramUi
         ThreadHelper.ThrowIfNotOnUIThread();
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, text, new UTF8Encoding(false));
-        // An SDK-style project (CPS) includes the file by its folder; an older project needs it added.
-        // Only a file inside the project's folder: an older project would copy one from elsewhere.
-        if (project is IVsProject vsProject && !project.IsCapabilityMatch("CPS")
-            && project.GetCanonicalName(VSConstants.VSITEMID_ROOT, out var projectFile) == VSConstants.S_OK && !string.IsNullOrEmpty(projectFile)
-            && path.StartsWith(Path.GetDirectoryName(projectFile)!.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase)
-            && vsProject.IsDocumentInProject(path, out var found, new VSDOCUMENTPRIORITY[1], out _) == VSConstants.S_OK && found == 0)
+        return AddToProject(path);
+    }
+
+    /// <summary>
+    /// Adds a written file to the project whose folder it is in, wherever the .csd is (B-0002). An SDK-style project (CPS)
+    /// includes the file by its folder; an older project needs it added. <c>false</c> if that failed.
+    /// </summary>
+    private bool AddToProject(string path)
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        var projects = ProjectFiles();
+        if (Conversion.OwningProject(projects.Keys, path) is not { } owner)
         {
-            var result = new VSADDRESULT[1];
-            var hr = vsProject.AddItem(VSConstants.VSITEMID_ROOT, VSADDITEMOPERATION.VSADDITEMOP_OPENFILE, Path.GetFileName(path), 1, [path], IntPtr.Zero, result);
-            if (ErrorHandler.Failed(hr) || result[0] != VSADDRESULT.ADDRESULT_Success)
+            return true;
+        }
+
+        var project = projects[owner];
+        if (project.IsCapabilityMatch("CPS") || project is not IVsProject vsProject
+            || (vsProject.IsDocumentInProject(path, out var found, new VSDOCUMENTPRIORITY[1], out _) == VSConstants.S_OK && found != 0))
+        {
+            return true;
+        }
+
+        try
+        {
+            // AddFromFile keeps the file where it is and adds the folders above it; IVsProject.AddItem on the root node need not.
+            if (project.GetProperty(VSConstants.VSITEMID_ROOT, (int)__VSHPROPID.VSHPROPID_ExtObject, out var automation) == VSConstants.S_OK
+                && automation is EnvDTE.Project { ProjectItems: { } items })
             {
-                package.Log($"{path}: not added to the project (0x{hr:x8}, {result[0]})");
-                return false;
+                items.AddFromFile(path);
+                return true;
+            }
+
+            package.Log($"{path}: not added to {owner}: the project has no automation object");
+        }
+        catch (Exception error) when (error is System.Runtime.InteropServices.COMException or ArgumentException or InvalidOperationException or NotImplementedException
+            or IOException or UnauthorizedAccessException)
+        {
+            package.Log($"{path}: not added to {owner}: {error.Message}");
+        }
+
+        return false;
+    }
+
+    /// <summary>The solution's loaded projects by project file.</summary>
+    private Dictionary<string, IVsHierarchy> ProjectFiles()
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        var projects = new Dictionary<string, IVsHierarchy>(StringComparer.OrdinalIgnoreCase);
+        var all = Guid.Empty;
+        if (package.Service<SVsSolution, IVsSolution>() is not { } solution
+            || solution.GetProjectEnum((uint)__VSENUMPROJFLAGS.EPF_LOADEDINSOLUTION, ref all, out var hierarchies) != VSConstants.S_OK)
+        {
+            return projects;
+        }
+
+        var next = new IVsHierarchy[1];
+        while (hierarchies.Next(1, next, out var fetched) == VSConstants.S_OK && fetched == 1)
+        {
+            if (next[0].GetCanonicalName(VSConstants.VSITEMID_ROOT, out var file) == VSConstants.S_OK && !string.IsNullOrEmpty(file))
+            {
+                projects[file] = next[0];
             }
         }
 
-        return true;
+        return projects;
     }
 
     public void OpenDiagram(string path)

@@ -85,6 +85,20 @@ public sealed class ConversionTests
     [InlineData("./x.cs", false)]
     public void Accepts_relative_paths_inside_the_folder_only(string path, bool safe) => Assert.Equal(safe, Conversion.SafePath(path));
 
+    [Theory]
+    [InlineData(@"C:\s\Legacy\Sub\Deep\A.cs", @"C:\s\Legacy\Legacy.csproj")] // not the .csd's project (B-0002)
+    [InlineData(@"c:\S\legacy\A.cs", @"C:\s\Legacy\Legacy.csproj")]
+    [InlineData(@"C:\s\Shop\Tests\T.cs", @"C:\s\Shop\Tests\Tests.csproj")] // nested: the innermost
+    [InlineData(@"C:\s\Shop\TestsOther\T.cs", @"C:\s\Shop\Shop.csproj")] // whole folder names only
+    [InlineData(@"C:\s\A.cs", null)]
+    [InlineData(@"C:\s\Legacy2\A.cs", null)]
+    public void Finds_the_project_that_owns_a_file(string path, string? expected)
+    {
+        string[] projects = [@"C:\s\Shop\Shop.csproj", @"C:\s\Legacy\Legacy.csproj", @"C:\s\Shop\Tests\Tests.csproj", "{2150E333-8FDC-42A3-9474-1A3956D46DE8}", @"C:\s\Shop.slnx", "Miscellaneous Files"];
+
+        Assert.Equal(expected, Conversion.OwningProject(projects, path));
+    }
+
     [Fact]
     public void Finds_cs_files_below_folders_without_bin_obj_node_modules_and_git()
     {

@@ -275,3 +275,4 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | Id | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
 | [B-0001](B-0001-shared-trunk-whole-units.md) | bug | Lines on one path drawn about a pixel apart | done | high | — |
+| [B-0002](B-0002-generated-files-not-in-project.md) | bug | Generated files missing from the project | review | high | — |

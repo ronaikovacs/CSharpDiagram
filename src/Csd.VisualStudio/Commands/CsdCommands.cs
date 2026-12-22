@@ -21,7 +21,6 @@ internal sealed class CsdCommands
     private readonly IVsMonitorSelection selection;
     private CommandContext? cached;
     private int cachedAt;
-    private IVsHierarchy? selectedProject;
 
     private CsdCommands(CsdPackage package, IVsMonitorSelection selection)
     {
@@ -92,22 +91,21 @@ internal sealed class CsdCommands
             case CsdCommand.CreateCsd:
             {
                 var context = ReadContext();
-                var project = selectedProject;
-                package.RunCommand("Create .csd", () => package.Conversion(project).CreateAsync(context.Selection));
+                package.RunCommand("Create .csd", () => package.Conversion().CreateAsync(context.Selection));
                 break;
             }
 
             case CsdCommand.AddToDiagram:
             {
                 var context = ReadContext();
-                package.RunCommand("Add to Diagram", () => package.Conversion(null).AddToDiagramAsync(context.Selection));
+                package.RunCommand("Add to Diagram", () => package.Conversion().AddToDiagramAsync(context.Selection));
                 break;
             }
 
             case CsdCommand.UpdateFromCode:
             {
                 var csd = ActiveCsd();
-                package.RunCommand("Update from Code", () => package.Conversion(null).UpdateFromCodeAsync(csd));
+                package.RunCommand("Update from Code", () => package.Conversion().UpdateFromCodeAsync(csd));
                 break;
             }
 
@@ -117,8 +115,7 @@ internal sealed class CsdCommands
                 var context = ReadContext();
                 var csd = context.SolutionExplorerActive ? context.Selection.FirstOrDefault()?.Path
                     : package.ActiveDiagram()?.FilePath ?? (ActiveDocumentPath() is { } path && CommandRules.IsCsd(path) ? path : null);
-                var project = selectedProject ?? (csd is null ? null : package.ProjectOf(csd));
-                package.RunCommand("Generate C# Skeleton", () => package.Conversion(project).GenerateSkeletonAsync(csd));
+                package.RunCommand("Generate C# Skeleton", () => package.Conversion().GenerateSkeletonAsync(csd));
                 break;
             }
 
@@ -199,7 +196,6 @@ internal sealed class CsdCommands
     private CommandContext ReadContext()
     {
         ThreadHelper.ThrowIfNotOnUIThread();
-        selectedProject = null;
         var explorer = selection.GetCurrentElementValue((uint)VSConstants.VSSELELEMID.SEID_WindowFrame, out var window) == VSConstants.S_OK
             && window is IVsWindowFrame frame
             && frame.GetGuidProperty((int)__VSFPROPID.VSFPROPID_GuidPersistenceSlot, out var slot) == VSConstants.S_OK
@@ -224,7 +220,6 @@ internal sealed class CsdCommands
     {
         ThreadHelper.ThrowIfNotOnUIThread();
         var nodes = new List<SelectedNode>();
-        selectedProject = null;
         var hierarchyPointer = IntPtr.Zero;
         var containerPointer = IntPtr.Zero;
         try
@@ -240,12 +235,10 @@ internal sealed class CsdCommands
                 var items = new VSITEMSELECTION[count];
                 multi.GetSelectedItems(0, count, items);
                 nodes.AddRange(items.Select(i => Node(i.pHier, i.itemid)));
-                selectedProject = items.Select(i => i.pHier).FirstOrDefault(h => h is not null and not IVsSolution);
             }
             else if (hierarchyPointer != IntPtr.Zero && Marshal.GetObjectForIUnknown(hierarchyPointer) is IVsHierarchy hierarchy)
             {
                 nodes.Add(Node(hierarchy, item));
-                selectedProject = hierarchy as IVsSolution is null ? hierarchy : null;
             }
         }
         finally

@@ -25,7 +25,7 @@ Bring the Visual Studio extension on par with VS Code and publish both under one
 | Publishing without a token | `VsixPublisher.exe publish … -oidc` works with the copy in the `Microsoft.VSSDK.BuildTools` 18.13 package, which CI already restores. Visual Studio 18.13 has it too. |
 | First upload | The documentation says `publish` creates the listing when it does not exist yet, so no hand upload is planned. If the Marketplace refuses it, the user uploads 1.1.0 by hand once. |
 | Publisher policy | The trusted publishing policy names the publisher, this repository and `release.yml`, not an extension. The user checks that it is still there; no change expected. |
-| New files in projects | An SDK-style project picks up a new file by folder. For an older project, the host adds the file through the project (`IVsProject.AddItem`). |
+| New files in projects | An SDK-style project picks up a new file by folder. For an older project, the host adds the file to the project whose folder it is in, wherever the `.csd` is (B-0002), with `ProjectItems.AddFromFile`, which keeps the file in place and adds its folders. |
 | Marketplace name | Display name `C# Diagram (CSD)` (as VS Code), internal name `csd-visualstudio`; approved by the user 2026-12-21. |
 | Where the commands go | Visual Studio has no editor title bar: the diagram commands go into the document tab's context menu and an *Extensions → CSD* menu. *Reveal in Diagram* goes into the code view's context menu, and the conversion commands into Solution Explorer's context menus for files, folders and projects. Every command also has a name, so Feature Search finds it. |
 

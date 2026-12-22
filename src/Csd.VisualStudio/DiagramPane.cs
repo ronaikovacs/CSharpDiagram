@@ -158,7 +158,7 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
         }
     }
 
-    public void PullIn(IReadOnlyList<string> names) => package.RunCommand("Add Referenced Type", () => package.Conversion(null).PullInAsync(path, names));
+    public void PullIn(IReadOnlyList<string> names) => package.RunCommand("Add Referenced Type", () => package.Conversion().PullInAsync(path, names));
 
     public void Log(string line) => package.Log(line);
 

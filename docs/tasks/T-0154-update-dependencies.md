@@ -24,6 +24,7 @@ Bring the npm and NuGet packages up to date. State on 2026-12-22 for npm (`npm o
 
 - New major versions one at a time, each with its release notes read. One that needs larger changes becomes its own task.
 - `@types/node` stays on the Node.js version the project uses (22).
+- `@types/vscode` must fit the oldest VS Code we support (`engines.vscode`, now `^1.100.0`); it is already newer than that. Decide: lower the types or raise the minimum.
 - VsixPublisher stays pinned at 18.12.1606 unless a newer one is shown to publish (T-0149).
 - The user decides whether to turn on GitHub's Dependabot alerts (off today).
 

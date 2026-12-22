@@ -17,4 +17,4 @@ The user checks a build of both extensions; with the user's go-ahead both are re
 ## Acceptance criteria
 
 - [ ] The user has checked the icon and the line ends in both editors.
-- [ ] Both Marketplace pages show the new version, the full short description and the GitHub wiki links.
+- [ ] Both Marketplace pages show the new version, the full short description and working links to the GitHub wiki.

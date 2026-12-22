@@ -8,13 +8,13 @@ Show and edit UML templates (generic types) and qualifiers (keyed associations) 
 
 ## Entry criteria
 
-- Phase 21 signed off and released.
+- Phase 21 signed off and released (proposed order; the user may start this phase earlier).
 
 ## Tasks
 
 | Task | Title | Depends on |
 |---|---|---|
-| [T-0159](../tasks/T-0159-ask-template-and-qualifier-questions.md) | Ask the user the open questions, record the answers, create the tasks | — |
+| [T-0159](../tasks/T-0159-ask-template-and-qualifier-questions.md) | Ask the user the open questions, record the answers, create the tasks | T-0158 |
 
 **T-0159 comes first; nothing is built before it is done.** The other tasks depend on the answers, so they are created there.
 

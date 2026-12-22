@@ -244,12 +244,12 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 |---|---|---|---|---|---|
 | [T-0141](T-0141-vs-command-table.md) | task | Command table, engine calls, Restart Engine | done | high | — |
 | [T-0142](T-0142-vs-conversion-commands.md) | task | Create .csd, Add to Diagram, Update from Code, Add Referenced Type | done | high | T-0141 |
-| [T-0143](T-0143-vs-skeleton.md) | task | Generate C# Skeleton | review | medium | T-0142 |
-| [T-0144](T-0144-vs-diagram-commands.md) | task | Export as SVG / Mermaid, Arrange All, Reveal in Diagram | review | high | T-0141 |
+| [T-0143](T-0143-vs-skeleton.md) | task | Generate C# Skeleton | done | medium | T-0142 |
+| [T-0144](T-0144-vs-diagram-commands.md) | task | Export as SVG / Mermaid, Arrange All, Reveal in Diagram | done | high | T-0141 |
 | [T-0145](T-0145-vs-marketplace-page.md) | task | Marketplace page and publish manifest | review | medium | T-0144 |
-| [T-0146](T-0146-vs-wiki.md) | task | Wiki: Visual Studio | review | low | T-0144 |
-| [T-0147](T-0147-release-both.md) | task | Release workflow for both extensions | review | high | T-0145 |
-| [T-0148](T-0148-vs-phase-20-check.md) | task | Check the release VSIX (user) | todo | high | T-0142, T-0143, T-0144, T-0145, T-0147 |
+| [T-0146](T-0146-vs-wiki.md) | task | Wiki: Visual Studio | done | low | T-0144 |
+| [T-0147](T-0147-release-both.md) | task | Release workflow for both extensions | done | high | T-0145 |
+| [T-0148](T-0148-vs-phase-20-check.md) | task | Check the release VSIX (user) | done | high | T-0142, T-0143, T-0144, T-0145, T-0147 |
 | [T-0149](T-0149-release-1-1-0.md) | task | Release 1.1.0 | todo | high | T-0148 |
 
 ## Phase 99 — Maintenance
@@ -275,4 +275,4 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | Id | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
 | [B-0001](B-0001-shared-trunk-whole-units.md) | bug | Lines on one path drawn about a pixel apart | done | high | — |
-| [B-0002](B-0002-generated-files-not-in-project.md) | bug | Generated files missing from the project | review | high | — |
+| [B-0002](B-0002-generated-files-not-in-project.md) | bug | Generated files missing from the project | done | high | — |

@@ -64,6 +64,10 @@ The [wiki](https://github.com/ronaikovacs/CSharpDiagram/blob/main/wiki/README.md
 - VS Code 1.100 or later, on Windows, macOS or Linux.
 - The .NET 10 runtime, installed automatically through the .NET Install Tool.
 
+## Also for Visual Studio
+
+The same diagrams in Visual Studio 2026: [C# Diagram (CSD) for Visual Studio](https://marketplace.visualstudio.com/items?itemName=ronaikovacs.csd-visualstudio).
+
 ## Privacy
 
 - CSD runs entirely on your machine and sends **no telemetry**. Diagrams and code never leave your computer.

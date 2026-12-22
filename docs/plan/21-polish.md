@@ -1,6 +1,6 @@
 # Phase 21 — Polish after the first Visual Studio release
 
-> Code: `packages/vscode`, `src/Csd.VisualStudio`, docs · Status: **collecting tasks** (since 2026-12-22); not started, needs the user's go-ahead
+> Code: `packages/vscode`, `src/Csd.VisualStudio`, docs · Status: **in progress** (approved by the user on 2026-12-22)
 
 ## Goal
 

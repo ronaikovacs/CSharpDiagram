@@ -27,9 +27,10 @@ Later features (Mermaid export, language server, attribute library, Visual Studi
 - **Tag `v<version>`** (must equal `packages/vscode/package.json`, else the run fails): runs the CI workflow, then builds both extensions, `csd-vscode-<version>.vsix` on Linux and `csd-visualstudio-<version>.vsix` on Windows (T-0147). The Visual Studio VSIX takes its version from the same `package.json` (ADR 0013), and a packaging test checks it. Then it creates one GitHub release with both files and generated notes. A tag with `-` (e.g. `v0.2.0-rc.1`) makes a pre-release.
 - **Stable tags** also publish:
   - the VS Code extension to the Marketplace (`vsce --oidc`) and to Open VSX (secret `OVSX_PAT`, skipped without it);
-  - the Visual Studio extension to the Marketplace (`VsixPublisher.exe publish … -oidc`, from the `Microsoft.VSSDK.BuildTools` package, with `src/Csd.VisualStudio/Marketplace/publishManifest.json`).
+  - the Visual Studio extension to the Marketplace (`.github/scripts/publish-visualstudio.ps1`, with `src/Csd.VisualStudio/Marketplace/publishManifest.json`; it pins a VsixPublisher version that works, T-0149).
   - Each is a separate job, so it can be re-run on its own. No token is stored for the Marketplace: its Trusted Publishing policy trusts this workflow file.
 - **Manual run** (*Actions → Release → Run workflow*, on any branch or tag) is the dry run: the same builds; both VSIX files are only workflow artifacts. No release, nothing published.
+- **Manual run with `publish_visualstudio_tag`** (e.g. `v1.1.0`, on `main`): publishes only that release's Visual Studio VSIX, with the script and listing text of the branch it runs on. For when that upload failed and the workflow itself needed a fix.
 - A failed publish job: **Re-run failed jobs** keeps the release. A release that already exists is not replaced, so *Re-run all jobs* needs it deleted first. That would also publish the other extension again; the Marketplace rejects a version it already has.
 - The engine is published with English resources only (`SatelliteResourceLanguages=en`); its XML docs are left out of the VSIX.
 

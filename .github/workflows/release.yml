@@ -5,11 +5,17 @@ name: Release
 # publishes the VS Code extension to the Marketplace and Open VSX and the Visual Studio extension to the Marketplace
 # (Trusted Publishing, OIDC: no stored token; Open VSX needs the secret OVSX_PAT).
 # A manual run (workflow_dispatch, on any ref, even a tag) is the dry run: it builds both, checks that VsixPublisher
-# is there, and uploads them as workflow artifacts only. Only a pushed tag releases and publishes.
+# runs, and uploads them as workflow artifacts only. Only a pushed tag releases and publishes, with one exception:
+# a manual run with `publish_visualstudio_tag` publishes the VSIX of that existing GitHub release to the Visual Studio
+# Marketplace and does nothing else, for when only that upload failed (re-running the job would use the tag's old workflow).
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      publish_visualstudio_tag:
+        description: "Only publish this release's Visual Studio VSIX to the Marketplace (e.g. v1.1.0). Empty: dry run."
+        default: ""
 
 permissions:
   contents: read
@@ -17,6 +23,7 @@ permissions:
 jobs:
   ci:
     name: CI
+    if: inputs.publish_visualstudio_tag == ''
     uses: ./.github/workflows/ci.yml
 
   package:
@@ -89,17 +96,9 @@ jobs:
           Copy-Item src/Csd.VisualStudio/bin/Release/net48/Csd.VisualStudio.vsix "csd-visualstudio-$version.vsix"
           "version=$version" >> $env:GITHUB_OUTPUT
         id: version
-      # The publish job uses this path; checked here so the dry run covers it (a re-run can't fix the workflow).
-      - name: Check VsixPublisher is in the package cache
-        run: |
-          $version = ([xml](Get-Content Directory.Packages.props)).Project.ItemGroup.PackageVersion | Where-Object Include -eq 'Microsoft.VSSDK.BuildTools' | Select-Object -ExpandProperty Version
-          $cache = if ($env:NUGET_PACKAGES) { $env:NUGET_PACKAGES } else { Join-Path $env:USERPROFILE ".nuget/packages" }
-          $publisher = Join-Path $cache "microsoft.vssdk.buildtools/$version/tools/vssdk/bin/VsixPublisher.exe"
-          if (-not (Test-Path $publisher)) { Write-Output "::error::VsixPublisher not found at $publisher"; exit 1 }
-          # Without arguments `publish` lists its flags (and exits with an error code).
-          $flags = & $publisher publish 2>&1 | Out-String
-          if ($flags -notmatch '-oidc') { Write-Output "::error::This VsixPublisher has no -oidc flag"; exit 1 }
-          exit 0
+      # Checked here so the dry run covers it.
+      - name: Check VsixPublisher runs
+        run: ./.github/scripts/publish-visualstudio.ps1
       - uses: actions/upload-artifact@v7
         with:
           name: csd-visualstudio-${{ steps.version.outputs.version }}
@@ -151,13 +150,15 @@ jobs:
       - working-directory: packages/vscode
         run: npx vsce publish --oidc --packagePath "../../csd-vscode-${GITHUB_REF_NAME#v}.vsix"
 
-  # Visual Studio Marketplace (T-0147): VsixPublisher from the Microsoft.VSSDK.BuildTools package (18.13+ has -oidc;
-  # the runner's own Visual Studio may be older). The publisher's Trusted Publishing policy names this repository and
-  # release.yml, not an extension, so it covers this one too. The first publish creates the listing.
+  # Visual Studio Marketplace (T-0147, T-0149): the VSIX of the GitHub release. The publisher's Trusted Publishing policy names
+  # this repository and release.yml, not an extension, so it covers this one too. The first publish creates the listing.
   marketplace-visualstudio:
     name: Publish to the Visual Studio Marketplace
     needs: [package-visualstudio, release]
-    if: github.event_name == 'push' && github.ref_type == 'tag' && !contains(github.ref_name, '-')
+    if: >-
+      !cancelled() && (inputs.publish_visualstudio_tag != '' ||
+      (github.event_name == 'push' && github.ref_type == 'tag' && !contains(github.ref_name, '-') &&
+      needs.package-visualstudio.result == 'success' && needs.release.result == 'success'))
     runs-on: windows-latest
     permissions:
       contents: read
@@ -165,25 +166,19 @@ jobs:
     defaults:
       run:
         shell: pwsh
+    env:
+      TAG: ${{ inputs.publish_visualstudio_tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
-        with:
-          global-json-file: global.json
-      - uses: actions/download-artifact@v7
-        with:
-          pattern: csd-visualstudio-*
-          merge-multiple: true
-      - name: Restore VsixPublisher
-        run: dotnet restore src/Csd.VisualStudio/Csd.VisualStudio.csproj
-      - name: Publish
+      - name: Download the released VSIX
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          $version = ([xml](Get-Content Directory.Packages.props)).Project.ItemGroup.PackageVersion | Where-Object Include -eq 'Microsoft.VSSDK.BuildTools' | Select-Object -ExpandProperty Version
-          $cache = if ($env:NUGET_PACKAGES) { $env:NUGET_PACKAGES } else { Join-Path $env:USERPROFILE ".nuget/packages" }
-          $publisher = Join-Path $cache "microsoft.vssdk.buildtools/$version/tools/vssdk/bin/VsixPublisher.exe"
-          if (-not (Test-Path $publisher)) { Write-Output "::error::VsixPublisher not found at $publisher"; exit 1 }
-          & $publisher publish -payload "csd-visualstudio-$($env:GITHUB_REF_NAME.TrimStart('v')).vsix" -publishManifest src/Csd.VisualStudio/Marketplace/publishManifest.json -oidc
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($env:TAG -notmatch '^v\d+\.\d+\.\d+$') { Write-Output "::error::$env:TAG is not a stable release tag"; exit 1 }
+          gh release download $env:TAG --pattern "csd-visualstudio-$($env:TAG.TrimStart('v')).vsix"
+          exit $LASTEXITCODE
+      - name: Publish
+        run: ./.github/scripts/publish-visualstudio.ps1 -Vsix "csd-visualstudio-$($env:TAG.TrimStart('v')).vsix"
 
   # Open VSX takes the first version of an extension only with a token (secret OVSX_PAT); skipped without it.
   open-vsx:

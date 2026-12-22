@@ -3,7 +3,7 @@ id: T-0152
 type: task
 phase: 21-polish
 module: none
-status: todo
+status: done
 priority: low
 depends-on: []
 ---
@@ -16,4 +16,4 @@ The intro of `CLAUDE.md` describes only the VS Code extension. Add the Visual St
 
 ## Acceptance criteria
 
-- [ ] The intro and the commands cover both extensions.
+- [x] The intro and the commands cover both extensions.

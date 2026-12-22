@@ -3,7 +3,7 @@ id: T-0151
 type: task
 phase: 21-polish
 module: visualstudio
-status: todo
+status: done
 priority: low
 depends-on: []
 ---
@@ -16,4 +16,4 @@ The Marketplace cuts the short description at 200 characters, so it ends in "Fre
 
 ## Acceptance criteria
 
-- [ ] `Description` has at most 200 characters, and a packaging test checks it.
+- [x] `Description` has at most 200 characters, and a packaging test checks it.

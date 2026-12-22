@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { PackageManager, listFiles } from "@vscode/vsce";
 import { describe, expect, it } from "vitest";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -10,11 +11,11 @@ describe("the .csd file icon (T-0150)", () => {
   };
   const icon = manifest.contributes.languages.find((l) => l.id === "csd")?.icon;
 
-  it.each(["light", "dark"] as const)("exists for %s themes and is packaged", (theme) => {
+  it.each(["light", "dark"] as const)("exists for %s themes and is packaged", async (theme) => {
     const path = icon?.[theme];
     expect(path).toBeDefined();
     expect(existsSync(`${root}/${path}`)).toBe(true);
-    // .vscodeignore leaves out images/*.svg (the Marketplace icon's source), but not this folder.
-    expect(path).toMatch(/^\.\/images\/file-icons\//);
+    // .vscodeignore leaves out some SVG files, so ask vsce what goes into the VSIX.
+    expect(await listFiles({ cwd: root, packageManager: PackageManager.None })).toContain(path!.replace("./", ""));
   });
 });

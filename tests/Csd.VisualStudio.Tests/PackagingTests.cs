@@ -77,6 +77,7 @@ public sealed class PackagingTests
         string Symbol(string name) => images.Descendants().Single(e => e.Attribute("Name")?.Value == name).Attribute("Value")!.Value.Trim('{', '}');
         Assert.Equal(Symbol("CsdImages"), moniker.Groups[1].Value, ignoreCase: true);
         Assert.Equal(Symbol("CsdFile"), moniker.Groups[2].Value);
+        Assert.Equal(@"$(ManifestFolder)\CsdFile.xaml", images.Descendants().Single(e => e.Name.LocalName == "Source").Attribute("Uri")!.Value);
     }
 
     [Fact]

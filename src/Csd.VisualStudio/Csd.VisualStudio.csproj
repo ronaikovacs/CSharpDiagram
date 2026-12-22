@@ -44,7 +44,8 @@
     <VSCTCompile Include="CsdCommands.vsct" ResourceName="Menus.ctmenu" />
     <!-- Marketplace page (T-0145): shown in the VSIX installer and Manage Extensions; overview.md and publishManifest.json are for VsixPublisher only. -->
     <Content Include="Marketplace\icon.png" IncludeInVSIX="true" />
-    <None Include="Marketplace\diagram.png" />
+    <None Include="Marketplace\diagram-dark.png" />
+    <None Include="Marketplace\diagram-light.png" />
     <Content Include="Marketplace\THIRD-PARTY-NOTICES.md" IncludeInVSIX="true" />
     <None Include="Marketplace\overview.md" />
     <None Include="Marketplace\publishManifest.json" />

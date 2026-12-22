@@ -1,12 +1,14 @@
 // Canvas CSS. Colours come from the host's theme variables (VS Code: --vscode-*), with fallbacks for a plain page
 // and for WebView2. The contract carries no colours (diagram-contract 7.1); the theme kind only switches the fallbacks.
+// Lines are the diagram's content, so they are mixed from the theme's text and background (about 3:1 or more in the default
+// themes); a theme's border colour is meant to be faint (B-0003). High contrast uses its own border colour.
 
 export const CANVAS_CSS = `
 .csd-root:focus { outline: none; }
 .csd-root { position: relative; overflow: hidden; width: 100%; height: 100%; user-select: none;
   --csd-bg: var(--vscode-editor-background, #ffffff);
   --csd-fg: var(--vscode-editor-foreground, #222222);
-  --csd-line: var(--vscode-editorWidget-border, #444444);
+  --csd-line: color-mix(in srgb, var(--csd-fg) 60%, var(--csd-bg));
   --csd-box: var(--vscode-editorWidget-background, #ffffff);
   --csd-muted: var(--vscode-descriptionForeground, #666666);
   --csd-accent: var(--vscode-focusBorder, #0078d4);
@@ -14,7 +16,7 @@ export const CANVAS_CSS = `
   --csd-note-line: var(--vscode-editorWarning-border, #a89a3c);
   background: var(--csd-bg); color: var(--csd-fg); }
 .csd-root.csd-theme-dark { --csd-bg: var(--vscode-editor-background, #1e1e1e); --csd-fg: var(--vscode-editor-foreground, #d4d4d4);
-  --csd-line: var(--vscode-editorWidget-border, #a0a0a0); --csd-box: var(--vscode-editorWidget-background, #252526);
+  --csd-box: var(--vscode-editorWidget-background, #252526);
   --csd-note: var(--vscode-editorWarning-background, #4b4520); --csd-note-line: var(--vscode-editorWarning-border, #c8b95a); }
 .csd-root.csd-theme-highContrast { --csd-bg: var(--vscode-editor-background, #000000); --csd-fg: var(--vscode-editor-foreground, #ffffff);
   --csd-line: var(--vscode-contrastBorder, #ffffff); --csd-box: var(--vscode-editorWidget-background, #000000);
@@ -26,7 +28,8 @@ export const CANVAS_CSS = `
 .csd-box-shape { fill: var(--csd-box); stroke: var(--csd-line); stroke-width: 1; }
 .csd-separator { stroke: var(--csd-line); stroke-width: 1; }
 .csd-name { font-weight: bold; }
-/* User colours are light pastels, so their text stays dark in every theme. */
+/* User colours are light pastels, so their text and separators stay dark in every theme. */
+.csd-filled .csd-separator { stroke: #777777; }
 .csd-filled text { fill: #222222; }
 .csd-filled .csd-stereotype { fill: #555555 !important; }
 .csd-stereotype { fill: var(--csd-muted) !important; }

@@ -4,7 +4,7 @@
 
 A `.csd` file is a C# file with type declarations and a few layout attributes. Visual Studio opens it as a diagram you can drag around. Every change you make in the diagram is written back into the C# text, so the file stays readable, diffable and easy to review.
 
-![A class diagram in CSD](https://github.com/ronaikovacs/CSharpDiagram/raw/HEAD/src/Csd.VisualStudio/Marketplace/diagram.png)
+![A class diagram in Visual Studio, dark theme](https://github.com/ronaikovacs/CSharpDiagram/raw/HEAD/src/Csd.VisualStudio/Marketplace/diagram-dark.png)
 
 ## Features
 
@@ -15,6 +15,8 @@ A `.csd` file is a C# file with type declarations and a few layout attributes. V
 - **Layout.** **Arrange All** and **Arrange Selection** lay boxes out in layers; line routes can be drawn by hand.
 - **Export.** **Export as SVG** and **Export as Mermaid** (a `classDiagram` for GitHub and other Markdown).
 - **Fits Visual Studio.** Light, dark and high contrast themes, settings under **Tools → Options → CSD**.
+
+![The same diagram in the light theme](https://github.com/ronaikovacs/CSharpDiagram/raw/HEAD/src/Csd.VisualStudio/Marketplace/diagram-light.png)
 
 ## The idea in 30 seconds
 

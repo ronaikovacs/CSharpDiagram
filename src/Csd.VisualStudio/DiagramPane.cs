@@ -394,7 +394,7 @@ public sealed class DiagramPane : WindowPane, ISessionDocument, ISessionHost, IV
         var kind = CurrentTheme();
         var colors = ThemeColors(kind).ToList();
         string Hex(string variable) => colors.FirstOrDefault(c => c.Variable == variable) is { A: > 0 } c ? $"#{c.R:x2}{c.G:x2}{c.B:x2}" : "-";
-        package.Log($"theme {kind}: background {Hex("--vscode-editor-background")}, text {Hex("--vscode-editor-foreground")}, lines {Hex(kind == ThemeKind.HighContrast ? "--vscode-contrastBorder" : "--vscode-editorWidget-border")}");
+        package.Log($"theme {kind}: background {Hex("--vscode-editor-background")}, text {Hex("--vscode-editor-foreground")}, borders {Hex(kind == ThemeKind.HighContrast ? "--vscode-contrastBorder" : "--vscode-editorWidget-border")}");
         await core.ExecuteScriptAsync(ThemeCss.Script(colors));
     }
 

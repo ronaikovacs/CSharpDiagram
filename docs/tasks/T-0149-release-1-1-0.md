@@ -3,7 +3,7 @@ id: T-0149
 type: task
 phase: 20-visual-studio-commands-and-release
 module: visualstudio
-status: todo
+status: doing
 priority: high
 depends-on: [T-0148]
 ---

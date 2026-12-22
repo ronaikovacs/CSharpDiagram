@@ -250,7 +250,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0146](T-0146-vs-wiki.md) | task | Wiki: Visual Studio | done | low | T-0144 |
 | [T-0147](T-0147-release-both.md) | task | Release workflow for both extensions | done | high | T-0145 |
 | [T-0148](T-0148-vs-phase-20-check.md) | task | Check the release VSIX (user) | done | high | T-0142, T-0143, T-0144, T-0145, T-0147 |
-| [T-0149](T-0149-release-1-1-0.md) | task | Release 1.1.0 | todo | high | T-0148 |
+| [T-0149](T-0149-release-1-1-0.md) | task | Release 1.1.0 | doing | high | T-0148 |
 
 ## Phase 99 — Maintenance
 
@@ -276,3 +276,4 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 |---|---|---|---|---|---|
 | [B-0001](B-0001-shared-trunk-whole-units.md) | bug | Lines on one path drawn about a pixel apart | done | high | — |
 | [B-0002](B-0002-generated-files-not-in-project.md) | bug | Generated files missing from the project | done | high | — |
+| [B-0003](B-0003-faint-lines.md) | bug | Diagram lines too faint in light and dark themes | done | high | — |

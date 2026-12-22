@@ -17,7 +17,7 @@ Marketplace overview, icon, screenshots taken in Visual Studio, licence, third-p
 ## Acceptance criteria
 
 - [ ] `VsixPublisher` accepts the manifest and the VSIX (dry run where possible).
-- [ ] Screenshots show light and dark themes.
+- [x] Screenshots show light and dark themes.
 
 ## Notes (2026-12-21, night mode)
 
@@ -40,3 +40,4 @@ Marketplace overview, icon, screenshots taken in Visual Studio, licence, third-p
   - Tags are separated by semicolons.
   - A test checks that the notices name every engine library.
 - The overview's image and the wiki link resolve only after merge and T-0146; both are on `main` before T-0149.
+- 2026-12-22: D-216 is done. `diagram-dark.png` and `diagram-light.png` are taken in Visual Studio (title and status bars cropped off, as they show the account and folders); `diagram.png` is gone.

@@ -26,6 +26,7 @@
 | 18 | Public release on the VS Code Marketplace | [18-public-release.md](18-public-release.md) | 15–17 | M12 v1.0.0 on the Marketplace |
 | 19 | Visual Studio: the diagram editor | [19-visual-studio-editor.md](19-visual-studio-editor.md) | 18 | M13 Diagram editor usable in Visual Studio 2026 |
 | 20 | Visual Studio: commands and public release | [20-visual-studio-commands-and-release.md](20-visual-studio-commands-and-release.md) | 19 | M14 Both extensions published under one version |
+| 21 | Polish after the first Visual Studio release | [21-polish.md](21-polish.md) | 20 | |
 | 99 | Maintenance | [99-maintenance.md](99-maintenance.md) | M5 | |
 
 Order follows dependencies and risk: the contract first (everything depends on it), then the engine pipeline in data-flow order, with the canvas built in parallel against fixtures. Conversion and Export come last because the editor is usable without them. Each of them adds its own Service method, JSON-RPC method and VS Code command on top of phases 06 and 08.

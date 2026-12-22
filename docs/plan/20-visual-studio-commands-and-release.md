@@ -1,6 +1,6 @@
 # Phase 20 — Visual Studio: commands and public release
 
-> Code: `src/Csd.VisualStudio`, `.github/workflows`, docs and wiki · Status: **approved** 2026-12-21; in progress
+> Code: `src/Csd.VisualStudio`, `.github/workflows`, docs and wiki · Status: **signed off 2026-12-22 (M14)**; all tasks done, 1.1.0 published for both editors
 
 ## Goal
 
@@ -22,7 +22,7 @@ Bring the Visual Studio extension on par with VS Code and publish both under one
 
 | Topic | Result |
 |---|---|
-| Publishing without a token | `VsixPublisher.exe publish … -oidc` works with the copy in the `Microsoft.VSSDK.BuildTools` 18.13 package, which CI already restores. Visual Studio 18.13 has it too. |
+| Publishing without a token | `VsixPublisher.exe publish … -oidc` works with the copy in the `Microsoft.VSSDK.BuildTools` 18.13 package, which CI already restores. Visual Studio 18.13 has it too. (Not so at the first release: 18.13 was refused, so a script pins 18.12.1606 and exchanges the token itself, T-0149.) |
 | First upload | The documentation says `publish` creates the listing when it does not exist yet, so no hand upload is planned. If the Marketplace refuses it, the user uploads 1.1.0 by hand once. |
 | Publisher policy | The trusted publishing policy names the publisher, this repository and `release.yml`, not an extension. The user checks that it is still there; no change expected. |
 | New files in projects | An SDK-style project picks up a new file by folder. For an older project, the host adds the file to the project whose folder it is in, wherever the `.csd` is (B-0002), with `ProjectItems.AddFromFile`, which keeps the file in place and adds its folders. |

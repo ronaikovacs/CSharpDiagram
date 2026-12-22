@@ -229,6 +229,15 @@ public class RerouteEditTests
         Assert.Equal(drawn, EdgeOf(result).Points);
     }
 
+    /// <summary>T-0156: the canvas shows a line that reaches the target box as the engine clips it (`clipToBoxes`).</summary>
+    [Fact]
+    public void AnEndSegmentDraggedIntoTheOtherBoxEndsWhereItEntersIt()
+    {
+        var (source, target) = (new Rect(0, 0, 100, 60), new Rect(300, 100, 100, 60));
+
+        Assert.Equal([new(50, 60), new(50, 130), new(300, 130)], RouteCanonicalizer.ClipToBoxes([new(50, 60), new(50, 130), new(350, 130), new(350, 100)], source, target));
+    }
+
     [Fact]
     public void APathRunningBackThroughItsSourceStartsWhereItLeavesIt()
     {

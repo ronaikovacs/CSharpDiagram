@@ -1,6 +1,6 @@
 import type { Point } from "@csd/contract";
 import { describe, expect, it } from "vitest";
-import { insertStep, moveCorner, moveSegment, simplePath, simplify, slideOnBox, snapOnSide, straightenCorner, followBox, straightBetween, straightLine } from "../src/routeEditing";
+import { clipToBoxes, insertStep, moveCorner, moveSegment, simplePath, simplify, slideOnBox, snapOnSide, straightenCorner, followBox, straightBetween, straightLine } from "../src/routeEditing";
 
 const P = (x: number, y: number): Point => ({ x, y });
 
@@ -61,6 +61,13 @@ describe("route editing", () => {
     it("the new segment has its minimum length; nearer the box the end stays at the edge", () => {
       expect(moveSegment(route, 2, P(0, 38), { from, to }, past).at(-1)).toEqual(P(300, 160));
       expect(moveSegment(route, 2, P(0, 42), { from, to }, past).slice(-2)).toEqual([P(350, 180), P(350, 160)]);
+    });
+
+    it("is clipped where it reaches a box, as the engine does (D-92)", () => {
+      const line = moveSegment([P(100, 30), P(350, 30), P(350, 100)], 0, P(0, 100), { from, to }, past);
+      expect(clipToBoxes(line, from, to)).toEqual([P(50, 60), P(50, 130), P(300, 130)]);
+      expect(clipToBoxes([P(100, 30), P(150, 30), P(150, 40), P(-20, 40), P(-20, 130), P(300, 130)], from, to)).toEqual([P(0, 40), P(-20, 40), P(-20, 130), P(300, 130)]);
+      expect(clipToBoxes(route, from, to)).toEqual(route);
     });
 
     it("a line of one segment is joined to each box it is dragged past", () => {

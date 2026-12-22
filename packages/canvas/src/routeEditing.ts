@@ -263,6 +263,32 @@ export function snapOnSide(box: Rect, slid: { side: Side; position: number; poin
   return { side: slid.side, position: Math.min(1, Math.max(0, position)), point };
 }
 
+/**
+ * D-92, as the engine clips a drawn line: it starts where it last leaves `from` and ends where it first enters `to`.
+ * Running along a border, or up to one unit inside, does not count. Unchanged if nothing of the line would be left.
+ */
+export function clipToBoxes(points: readonly Point[], from: Rect | undefined, to: Rect | undefined): Point[] {
+  const inner = (r: Rect): Rect => ({ x: r.x + 1, y: r.y + 1, width: Math.max(0, r.width - 2), height: Math.max(0, r.height - 2) });
+  const into = (line: readonly Point[], box: Rect) => line.findIndex((p, i) => line[i + 1] !== undefined && crossesInterior(inner(box), p, line[i + 1]!));
+  // The line up to where it first enters `box`.
+  const upTo = (line: Point[], box: Rect | undefined): Point[] => {
+    const i = box === undefined ? -1 : into(line, box);
+    if (box === undefined || i < 0) {
+      return line;
+    }
+
+    const [a, b] = [line[i]!, line[i + 1]!];
+    const clamp = (v: number, low: number, size: number) => Math.min(low + size, Math.max(low, v));
+    const entry = isHorizontal(a, b) ? { x: clamp(a.x, box.x, box.width), y: a.y } : { x: a.x, y: clamp(a.y, box.y, box.height) };
+    // Starts inside or on the box: there is no entry to cut at.
+    return i === 0 && same(entry.x, a.x) && same(entry.y, a.y) ? line : [...line.slice(0, i + 1), entry];
+  };
+
+  const start = upTo([...points].reverse(), from).reverse();
+  const clipped = simplify(upTo(start, to));
+  return clipped.length >= 2 ? clipped : [...points];
+}
+
 /** True if the orthogonal segment a → b runs through the inside of `box` (touching its border does not count). */
 export function crossesInterior(box: Rect, a: Point, b: Point): boolean {
   const [x0, x1] = [Math.min(a.x, b.x), Math.max(a.x, b.x)];

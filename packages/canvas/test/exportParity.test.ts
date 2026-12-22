@@ -50,7 +50,7 @@ describe("export parity", () => {
     expect(exported).toEqual(canvas);
   });
 
-  it("the export's colours are the canvas's light-theme fallbacks", () => {
+  it("the export's colours are the canvas's light-theme fallbacks, except its fixed line colour", () => {
     const light = CANVAS_CSS.slice(CANVAS_CSS.indexOf(".csd-root {"), CANVAS_CSS.indexOf(".csd-root.csd-theme-dark"));
     const fallbacks = new Set([...light.matchAll(/#[0-9a-f]{6}/gi)].map((m) => m[0].toLowerCase()));
     const svg = readFileSync(golden, "utf8");
@@ -58,7 +58,8 @@ describe("export parity", () => {
     const used = [...style.matchAll(/#[0-9a-f]{6}/gi)].map((m) => m[0].toLowerCase());
 
     expect(used.length).toBeGreaterThan(5);
+    // #444444: the canvas mixes its line colour from the theme (B-0003); a file has no theme, so its lines are a fixed dark grey.
     // #555555 is the canvas's fixed stereotype colour on user fills (.csd-filled .csd-stereotype).
-    expect(used.filter((c) => !fallbacks.has(c) && c !== "#555555")).toEqual([]);
+    expect(used.filter((c) => !fallbacks.has(c) && c !== "#444444" && c !== "#555555")).toEqual([]);
   });
 });

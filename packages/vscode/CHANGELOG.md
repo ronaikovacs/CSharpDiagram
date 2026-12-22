@@ -2,7 +2,7 @@
 
 What changed in each release of CSD (C# Diagram). Versions follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 1.2.0 — 2026-12-22
 
 - `.csd` files have their own icon in VS Code and Visual Studio. In VS Code, an icon theme with its own icon for `.csd` still wins.
 - The first or last segment of a line can be dragged past its box: a new segment then joins it to the side it was dragged past.

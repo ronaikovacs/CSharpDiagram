@@ -3,7 +3,7 @@ id: T-0156
 type: task
 phase: 21-polish
 module: canvas
-status: review
+status: done
 priority: high
 depends-on: []
 ---
@@ -37,11 +37,11 @@ The engine should need no change: `rerouteEdge` already takes `From`, `To` and `
 
 ## Acceptance criteria
 
-- [ ] Spec updated (done, decided in night mode) and approved by the user.
+- [x] Spec updated (decided in night mode) and checked by the user.
 - [x] The first and the last segment can be dragged past either edge of their box, horizontal and vertical; one new segment joins them to the box.
 - [x] What is shown while dragging matches the line after the drop.
 - [x] Within the box side, dragging works as before.
-- [ ] One undo step; canvas and engine tests (done); checked by the user in both editors.
+- [x] One undo step; canvas and engine tests; checked by the user in both editors.
 
 ## Notes
 

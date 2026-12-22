@@ -1,6 +1,6 @@
 # Phase 21 — Polish after the first Visual Studio release
 
-> Code: `packages/vscode`, `src/Csd.VisualStudio`, docs · Status: **in progress** (approved by the user on 2026-12-22)
+> Code: `packages/vscode`, `src/Csd.VisualStudio`, docs · Status: **done 2026-12-22 (M15)**; 1.2.0 published for both editors
 
 ## Goal
 

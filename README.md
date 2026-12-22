@@ -1,6 +1,6 @@
 # CSD — C# Diagram
 
-UML class diagrams written as C#. A `.csd` file holds C# type declarations plus layout attributes; the VS Code extension opens it as a drag-and-drop diagram.
+UML class diagrams written as C#. A `.csd` file holds C# type declarations plus layout attributes; the extensions for VS Code and Visual Studio 2026 open it as a drag-and-drop diagram.
 
 **[Wiki](wiki/README.md)**: install the extension, make a first diagram, learn the format. Developer docs: [docs/README.md](docs/README.md).
 

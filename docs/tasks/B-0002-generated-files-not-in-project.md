@@ -3,7 +3,7 @@ id: B-0002
 type: bug
 phase: 20-visual-studio-commands-and-release
 module: visualstudio
-status: review
+status: done
 priority: high
 depends-on: []
 ---
@@ -35,4 +35,4 @@ Known limits:
 ## Acceptance criteria
 
 - [x] Tests for the choice of project.
-- [ ] The user sees the folder and files in Solution Explorer for an older project.
+- [x] The user sees the folder and files in Solution Explorer for an older project.

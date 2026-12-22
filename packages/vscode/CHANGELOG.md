@@ -2,6 +2,12 @@
 
 What changed in each release of CSD (C# Diagram). Versions follow [Semantic Versioning](https://semver.org/).
 
+## 1.1.0 — 2026-12-22
+
+- **CSD is now also an extension for Visual Studio 2026**: [C# Diagram (CSD) for Visual Studio](https://marketplace.visualstudio.com/items?itemName=ronaikovacs.csd-visualstudio), with the same diagrams, files and engine. Both extensions share one version from now on.
+- Diagram lines and box borders are easier to see in light and dark themes.
+- Lines that share a path into one arrowhead are drawn exactly on top of each other; before, they could be about a pixel apart.
+
 ## 1.0.0 — 2026-12-20
 
 - First release on the Visual Studio Marketplace, as `ronaikovacs.csd-vscode`. If you installed an earlier version from a VSIX file (`csd.csd-vscode`), uninstall it first: VS Code treats it as a different extension.

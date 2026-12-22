@@ -3,7 +3,7 @@ id: T-0146
 type: task
 phase: 20-visual-studio-commands-and-release
 module: visualstudio
-status: review
+status: done
 priority: low
 depends-on: [T-0144]
 ---

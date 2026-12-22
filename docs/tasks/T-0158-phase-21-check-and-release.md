@@ -18,3 +18,11 @@ The user checks a build of both extensions; with the user's go-ahead both are re
 
 - [ ] The user has checked the icon and the line ends in both editors.
 - [ ] Both Marketplace pages show the new version, the full short description and working links to the GitHub wiki.
+
+## Notes
+
+With the release:
+
+- Merge #173 (T-0155, the old `wiki/` files).
+- Give the *Unreleased* part of the changelog its version and date.
+- Describe the new line-end drag in the GitHub wiki (the pages on working with diagrams and on shortcuts). They describe 1.1.0 until then.

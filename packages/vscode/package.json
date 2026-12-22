@@ -61,6 +61,10 @@
         "extensions": [
           ".csd"
         ],
+        "icon": {
+          "light": "./images/file-icons/csd-light.svg",
+          "dark": "./images/file-icons/csd-dark.svg"
+        },
         "configuration": "./language-configuration.json"
       }
     ],

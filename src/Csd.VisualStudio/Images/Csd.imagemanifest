@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The .csd file icon (T-0150). Visual Studio finds image manifests in the extensions' folders; CsdFileIconAttribute points .csd files to it. -->
+<ImageManifest xmlns="http://schemas.microsoft.com/VisualStudio/ImageManifestSchema/2014">
+  <Symbols>
+    <Guid Name="CsdImages" Value="{8c1f6d0e-3b52-4f5b-9a57-2f0c4f7b6e21}" />
+    <ID Name="CsdFile" Value="1" />
+  </Symbols>
+  <Images>
+    <Image Guid="$(CsdImages)" ID="$(CsdFile)">
+      <Source Uri="$(ManifestFolder)\CsdFile.xaml" />
+    </Image>
+  </Images>
+  <ImageLists />
+</ImageManifest>

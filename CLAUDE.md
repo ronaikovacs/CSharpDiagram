@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-CSD: UML class diagrams written as C# (`.csd`), edited as diagrams in a VS Code extension. A .NET 10 engine (`src/Csd.Core`, `src/Csd.Engine`) parses and rewrites `.csd` text; a TypeScript + SVG canvas (`packages/canvas`) draws it; the VS Code extension (`packages/vscode`) hosts both.
+CSD: UML class diagrams written as C# (`.csd`), edited as diagrams in extensions for VS Code and Visual Studio 2026. A .NET 10 engine (`src/Csd.Core`, `src/Csd.Engine`) parses and rewrites `.csd` text; a TypeScript + SVG canvas (`packages/canvas`) draws it; the VS Code extension (`packages/vscode`) and the Visual Studio extension (`src/Csd.VisualStudio`) host both. They share one version, `packages/vscode/package.json` (ADR 0013).
 
 ## Read first
 
@@ -28,5 +28,6 @@ CSD: UML class diagrams written as C# (`.csd`), edited as diagrams in a VS Code 
 ## Commands
 
 - `dotnet build Csd.slnx` / `dotnet test Csd.slnx`
+- Visual Studio extension (Windows): `npm run build`, then `dotnet build Csd.VisualStudio.slnx` / `dotnet test Csd.VisualStudio.slnx`
 - `npm install`, `npm run typecheck`, `npm run build`, `npm test` (root; Node.js ≥ 22)
 - Canvas dev harness: `npm run dev -w @csd/canvas`

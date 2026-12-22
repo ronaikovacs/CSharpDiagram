@@ -38,6 +38,10 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Canvas\index.html" VSIXSubPath="canvas" />
+    <!-- The .csd file icon (T-0150): loose files, so Visual Studio needs no assembly of ours to show it. -->
+    <Page Remove="Images\CsdFile.xaml" />
+    <Content Include="Images\CsdFile.xaml" IncludeInVSIX="true" />
+    <Content Include="Images\Csd.imagemanifest" IncludeInVSIX="true" />
     <VSCTCompile Include="CsdCommands.vsct" ResourceName="Menus.ctmenu" />
     <!-- Marketplace page (T-0145): shown in the VSIX installer and Manage Extensions; overview.md and publishManifest.json are for VsixPublisher only. -->
     <Content Include="Marketplace\icon.png" IncludeInVSIX="true" />

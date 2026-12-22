@@ -3,7 +3,7 @@ id: T-0150
 type: task
 phase: 21-polish
 module: vscode, visualstudio
-status: review
+status: done
 priority: medium
 depends-on: []
 ---
@@ -26,8 +26,8 @@ Not included: the icon in Windows File Explorer.
 ## Acceptance criteria
 
 - [x] The user has picked the drawing.
-- [ ] VS Code shows the icon in the Explorer (seen) and on tabs, in a light and a dark theme.
-- [ ] Visual Studio shows the icon in Solution Explorer, in a light and a dark theme.
+- [x] VS Code shows the icon in the Explorer (seen) and on tabs, in a light and a dark theme.
+- [x] Visual Studio shows the icon in Solution Explorer, in a light and a dark theme.
 - [x] The icon is readable at 16×16.
 - [x] Packaging tests check that both VSIX files contain the icon and its registration.
 
@@ -35,3 +35,4 @@ Not included: the icon in Windows File Explorer.
 
 - 2026-12-22 (night mode): seen in VS Code with its default dark and light themes, with a throwaway profile (Explorer; not on a `.csd` tab, as the extension does not start there). Visual Studio was in use, so its icon was only rendered from the file; the check in Solution Explorer is part of T-0158.
 - 2026-12-22, the user's check: VS Code works; Visual Studio showed no icon. The image was a loose XAML file, which Visual Studio's image library refuses ("Unsupported URI syntax") without telling anyone. Now the image is compiled into `Csd.VisualStudio.dll` (uncompiled XAML gives no picture either), `Images/Csd.imagemanifest` points into the assembly, and `ProvideBindingPath` lets Visual Studio find it. `CsdFileIconAttribute` writes the registration into the `.pkgdef`.
+- 2026-12-22: the user checked the icon in both editors; it works.

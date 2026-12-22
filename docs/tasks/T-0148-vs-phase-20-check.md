@@ -22,4 +22,4 @@ The user installs the release VSIX (from the dry run) and tries every command.
 
 - Signed off by the user on 2026-12-22 ("Yes, all work"), after two rounds on B-0002 (generated files missing from an older project).
 - Checked with a VSIX built locally from the same code, not the dry run's file.
-- Still open: the Visual Studio screenshots for the Marketplace page (D-216, T-0145), and why Extension Manager shows no licence for a locally installed VSIX (look again once it is published).
+- Still open (the screenshots, D-216, are done): why Extension Manager shows no licence for a locally installed VSIX (look again once it is published).

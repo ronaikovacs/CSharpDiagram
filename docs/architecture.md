@@ -18,7 +18,7 @@ Three components, each replaceable on its own ([ADR 0001](adr/0001-engine-canvas
 - **The text is the only source of truth.** The canvas never changes the diagram directly (diagram-contract 2.3).
 - **The engine computes all geometry** and is stateless ([ADR 0004](adr/0004-json-rpc-stateless-engine.md)).
 - **The canvas is plain TypeScript + SVG** ([ADR 0005](adr/0005-canvas-typescript-svg.md)), reused later in Visual Studio's WebView2.
-- **A second host, for Visual Studio 2026, is planned** (phases 19 and 20, [ADR 0011](adr/0011-visual-studio-host.md)): `src/Csd.VisualStudio`, C#, in its own solution. It uses the same engine process and canvas, finds .NET itself ([ADR 0012](adr/0012-dotnet-runtime-in-visual-studio.md)) and shares the version with VS Code ([ADR 0013](adr/0013-one-version-for-both-extensions.md)).
+- **A second host, for Visual Studio 2026** (phases 19 and 20, [ADR 0011](adr/0011-visual-studio-host.md)): `src/Csd.VisualStudio`, C#, in its own solution. It uses the same engine process and canvas, finds .NET itself ([ADR 0012](adr/0012-dotnet-runtime-in-visual-studio.md)) and shares the version with VS Code ([ADR 0013](adr/0013-one-version-for-both-extensions.md)).
 
 ## Repository layout
 

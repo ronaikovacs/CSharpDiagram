@@ -1,6 +1,6 @@
 import type { Point } from "@csd/contract";
 import { describe, expect, it } from "vitest";
-import { insertStep, moveCorner, moveSegment, simplePath, simplify, slideOnBox, snapOnSide, straightenCorner, followBox, straightBetween, straightLine } from "../src/routeEditing";
+import { clipToBoxes, insertStep, moveCorner, moveSegment, simplePath, simplify, slideOnBox, snapOnSide, straightenCorner, followBox, straightBetween, straightLine } from "../src/routeEditing";
 
 const P = (x: number, y: number): Point => ({ x, y });
 
@@ -35,6 +35,50 @@ describe("route editing", () => {
   it("an end slid along the side stops at the box corner", () => {
     const moved = moveSegment(route, 0, P(0, 100), { from: { x: 0, y: 0, width: 100, height: 60 } });
     expect(moved[0]).toEqual(P(100, 60));
+  });
+
+  describe("an end segment dragged past its box (T-0156)", () => {
+    const from = { x: 0, y: 0, width: 100, height: 60 };
+    const to = { x: 300, y: 100, width: 100, height: 60 };
+    const past = { from: 10, to: 20 };
+
+    it("the first segment is joined to the side it was dragged past", () => {
+      expect(moveSegment(route, 0, P(0, 60), { from, to }, past)).toEqual([P(50, 60), P(50, 90), P(150, 90), P(150, 130), P(300, 130)]);
+      expect(moveSegment(route, 0, P(0, -60), { from, to }, past)).toEqual([P(50, 0), P(50, -30), P(150, -30), P(150, 130), P(300, 130)]);
+    });
+
+    it("the last segment too: the new segment ends at the box", () => {
+      expect(moveSegment(route, 2, P(0, 70), { from, to }, past)).toEqual([P(100, 30), P(150, 30), P(150, 200), P(350, 200), P(350, 160)]);
+      expect(moveSegment(route, 2, P(0, -60), { from, to }, past)).toEqual([P(100, 30), P(150, 30), P(150, 70), P(350, 70), P(350, 100)]);
+    });
+
+    it("vertical segments go past the left and right sides", () => {
+      const down = [P(50, 60), P(50, 80), P(200, 80), P(200, 200)];
+      expect(moveSegment(down, 0, P(-90, 0), { from }, past)).toEqual([P(0, 30), P(-40, 30), P(-40, 80), P(200, 80), P(200, 200)]);
+      expect(moveSegment(down, 0, P(70, 0), { from }, past)).toEqual([P(100, 30), P(120, 30), P(120, 80), P(200, 80), P(200, 200)]);
+    });
+
+    it("the new segment has its minimum length; nearer the box the end stays at the edge", () => {
+      expect(moveSegment(route, 2, P(0, 38), { from, to }, past).at(-1)).toEqual(P(300, 160));
+      expect(moveSegment(route, 2, P(0, 42), { from, to }, past).slice(-2)).toEqual([P(350, 180), P(350, 160)]);
+    });
+
+    it("is clipped where it reaches a box, as the engine does (D-92)", () => {
+      const line = moveSegment([P(100, 30), P(350, 30), P(350, 100)], 0, P(0, 100), { from, to }, past);
+      expect(clipToBoxes(line, from, to)).toEqual([P(50, 60), P(50, 130), P(300, 130)]);
+      expect(clipToBoxes([P(100, 30), P(150, 30), P(150, 40), P(-20, 40), P(-20, 130), P(300, 130)], from, to)).toEqual([P(0, 40), P(-20, 40), P(-20, 130), P(300, 130)]);
+      expect(clipToBoxes(route, from, to)).toEqual(route);
+    });
+
+    it("a line of one segment is joined to each box it is dragged past", () => {
+      const line = [P(100, 30), P(300, 30)];
+      const level = { x: 300, y: 0, width: 100, height: 60 };
+      const tall = { x: 300, y: 0, width: 100, height: 200 };
+      expect(moveSegment(line, 0, P(0, 70), { from, to: level }, past)).toEqual([P(50, 60), P(50, 100), P(350, 100), P(350, 60)]);
+      expect(moveSegment(line, 0, P(0, 70), { from, to: tall }, past)).toEqual([P(50, 60), P(50, 100), P(300, 100)]);
+      // 72 is clear of the source, but too near the target: both ends have to fit.
+      expect(moveSegment(line, 0, P(0, 42), { from, to: level }, past)).toEqual([P(50, 60), P(50, 80), P(350, 80), P(350, 60)]);
+    });
   });
 
   it("the reviewer's case: no stub along the border", () => {

@@ -11,6 +11,9 @@
     <!-- CS1591: missing XML comment; documentation is required on public module contracts, enforced in review, not by the build. -->
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <Deterministic>true</Deterministic>
+    <!-- One version for both extensions and the engine (ADR 0013): taken from the VS Code extension. A VSIX version has no pre-release suffix, so only major.minor.patch is used. -->
+    <CsdVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)packages/vscode/package.json')), '"version":\s*"(\d+\.\d+\.\d+)').Groups[1].Value)</CsdVersion>
+    <Version>$(CsdVersion)</Version>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <!-- ADR 0003: the shipped engine has no .pdb files. -->

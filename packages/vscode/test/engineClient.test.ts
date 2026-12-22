@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { ErrorCodes } from "@csd/contract";
 import { ResponseError } from "vscode-jsonrpc/node";
 import { afterEach, describe, expect, it } from "vitest";
@@ -30,6 +31,13 @@ describe("EngineClient", () => {
     const { c } = client();
     const result = await c.render(render);
     expect(JSON.parse(JSON.stringify(result))).toEqual(goldenModel);
+  });
+
+  it("reports the extension's version (ADR 0013)", async () => {
+    const { c, log } = client();
+    await c.render(render);
+    const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string };
+    expect(log.some((l) => l.startsWith(`engine ${version}+`) || l.startsWith(`engine ${version} `))).toBe(true);
   });
 
   it("edits return text edits; an unknown id is invalidEdit (-32012)", async () => {

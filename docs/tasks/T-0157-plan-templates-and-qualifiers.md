@@ -3,7 +3,7 @@ id: T-0157
 type: spike
 phase: 21-polish
 module: none
-status: doing
+status: done
 priority: high
 depends-on: []
 ---
@@ -12,7 +12,7 @@ depends-on: []
 
 ## Description
 
-Requested by the user on 2026-12-22: plan how CSD shows and edits UML templates (generic types) and qualifiers. The result is a decision and tasks, not code.
+Requested by the user on 2026-12-22: plan how CSD shows and edits UML templates (generic types) and qualifiers. The result is a paper with options, not code; the decisions and tasks moved to phase 22 (T-0159).
 
 What exists:
 
@@ -39,10 +39,12 @@ For both: SVG and Mermaid export, *Update from Code*, and whether the file forma
 
 ## Acceptance criteria
 
-- [ ] The options are shown to the user with pictures and a recommendation; the user has decided.
-- [ ] The decisions are recorded (ADR where needed), with the changes planned for csd-syntax and diagram-contract.
-- [ ] Implementation tasks exist, in this phase or in a phase of their own, as the user decides.
+- [x] The options are written down with pictures and a recommendation.
+- [x] The user has decided where the work goes: a phase of its own (22).
+
+Moved to [T-0159](T-0159-ask-template-and-qualifier-questions.md): the answers to the questions, the decision records and the implementation tasks.
 
 ## Notes
 
-- 2026-12-22 (night mode): options with pictures and recommendations are in [21-templates-and-qualifiers-options.md](../plan/21-templates-and-qualifiers-options.md). Waiting for the user's decisions (Q1–Q9); the tasks come after that.
+- 2026-12-22 (night mode): options with pictures and recommendations are in [22-templates-and-qualifiers-options.md](../plan/22-templates-and-qualifiers-options.md).
+- 2026-12-22: the user made it a separate phase, [22](../plan/22-templates-and-qualifiers.md), whose first task asks the questions.

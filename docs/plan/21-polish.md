@@ -4,7 +4,7 @@
 
 ## Goal
 
-Small improvements for both editors after 1.1.0, plus two larger pieces: line ends that can be dragged past their box, and a plan for UML templates and qualifiers.
+Small improvements for both editors after 1.1.0, plus two larger pieces: line ends that can be dragged past their box, and an options paper for UML templates and qualifiers (built in [phase 22](22-templates-and-qualifiers.md)).
 
 ## Entry criteria
 

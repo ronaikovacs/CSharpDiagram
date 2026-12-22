@@ -36,7 +36,8 @@ describe("EngineClient", () => {
   it("reports the extension's version (ADR 0013)", async () => {
     const { c, log } = client();
     await c.render(render);
-    const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string };
+    const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string };
+    const version = manifest.version.split("-")[0]!; // The engine's version has no pre-release suffix (Directory.Build.props).
     expect(log.some((l) => l.startsWith(`engine ${version}+`) || l.startsWith(`engine ${version} `))).toBe(true);
   });
 

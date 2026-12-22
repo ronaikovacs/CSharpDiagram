@@ -3,7 +3,7 @@ id: T-0153
 type: task
 phase: 21-polish
 module: none
-status: doing
+status: done
 priority: medium
 depends-on: []
 ---
@@ -18,6 +18,6 @@ The files under `wiki/` stay as short "this page moved" notes, because the publi
 
 ## Acceptance criteria
 
-- [ ] Every page is in the GitHub wiki; links and the picture work.
-- [ ] The old addresses lead to the new pages.
-- [ ] README files, `package.json` and the Visual Studio Marketplace page link to the GitHub wiki (on the Marketplaces with the next release).
+- [x] Every page is in the GitHub wiki; links and the picture work.
+- [x] The old addresses lead to the new pages.
+- [x] README files, `package.json` and the Visual Studio Marketplace page link to the GitHub wiki (on the Marketplaces with the next release).

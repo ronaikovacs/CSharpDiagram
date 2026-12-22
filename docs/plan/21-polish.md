@@ -18,6 +18,7 @@ Small improvements for both editors after 1.1.0.
 | [T-0150](../tasks/T-0150-csd-file-icon.md) | File icon for .csd | — |
 | [T-0151](../tasks/T-0151-vs-short-description.md) | Shorten the Visual Studio short description | — |
 | [T-0152](../tasks/T-0152-claude-md-visual-studio.md) | CLAUDE.md: mention Visual Studio | — |
+| [T-0153](../tasks/T-0153-github-wiki.md) | Move the wiki to GitHub's wiki | — |
 
 Agents: as in phase 20 (implementer, a separate reviewer per PR, green CI before merge).
 

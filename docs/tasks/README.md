@@ -259,6 +259,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0150](T-0150-csd-file-icon.md) | task | File icon for .csd | todo | medium | — |
 | [T-0151](T-0151-vs-short-description.md) | task | Shorten the Visual Studio short description | todo | low | — |
 | [T-0152](T-0152-claude-md-visual-studio.md) | task | CLAUDE.md: mention Visual Studio | todo | low | — |
+| [T-0153](T-0153-github-wiki.md) | task | Move the wiki to GitHub's wiki | done | medium | — |
 
 ## Phase 99 — Maintenance
 

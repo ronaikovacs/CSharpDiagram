@@ -3,7 +3,7 @@ id: T-0157
 type: spike
 phase: 21-polish
 module: none
-status: todo
+status: doing
 priority: high
 depends-on: []
 ---
@@ -42,3 +42,7 @@ For both: SVG and Mermaid export, *Update from Code*, and whether the file forma
 - [ ] The options are shown to the user with pictures and a recommendation; the user has decided.
 - [ ] The decisions are recorded (ADR where needed), with the changes planned for csd-syntax and diagram-contract.
 - [ ] Implementation tasks exist, in this phase or in a phase of their own, as the user decides.
+
+## Notes
+
+- 2026-12-22 (night mode): options with pictures and recommendations are in [21-templates-and-qualifiers-options.md](../plan/21-templates-and-qualifiers-options.md). Waiting for the user's decisions (Q1–Q9); the tasks come after that.

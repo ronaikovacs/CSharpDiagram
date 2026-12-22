@@ -1,6 +1,6 @@
 # Templates and qualifiers: options (T-0157)
 
-> Prepared on 2026-12-22 in night mode. **Nothing here is decided.** Answer with the question numbers, for example "all as recommended, except Q2".
+> Prepared on 2026-12-22 in night mode. **Only Q9 is decided** (a phase of its own, 22). Q1–Q8 are asked when [phase 22](22-templates-and-qualifiers.md) starts (T-0159).
 
 ## Templates (generic types)
 
@@ -33,4 +33,4 @@
 
 ## Q9: when?
 
-Recommended: **a phase of its own (22), after the next release**, in this order: qualifiers (Q5, Q6, Q8), converting (Q7), template display (Q1–Q3), template editing (Q4). Qualifiers come first because they are smaller and today's fixed `key` is the bigger gap.
+Decided by the user on 2026-12-22: **a phase of its own (22)**. Recommended: after the next release, in this order: qualifiers (Q5, Q6, Q8), converting (Q7), template display (Q1–Q3), template editing (Q4). Qualifiers come first because they are smaller and today's fixed `key` is the bigger gap.

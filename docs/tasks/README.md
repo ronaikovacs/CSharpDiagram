@@ -263,8 +263,14 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0154](T-0154-update-dependencies.md) | chore | Update dependencies | review | medium | — |
 | [T-0155](T-0155-remove-wiki-notes.md) | chore | Remove the old wiki files (with the release) | todo | low | — |
 | [T-0156](T-0156-drag-end-segment-past-box.md) | task | Drag an end segment past its box | review | high | — |
-| [T-0157](T-0157-plan-templates-and-qualifiers.md) | spike | Plan templates and qualifiers | doing | high | — |
+| [T-0157](T-0157-plan-templates-and-qualifiers.md) | spike | Plan templates and qualifiers | done | high | — |
 | [T-0158](T-0158-phase-21-check-and-release.md) | task | Check and release phase 21 | todo | high | T-0150..T-0157 |
+
+## Phase 22 — Templates and qualifiers ([plan](../plan/22-templates-and-qualifiers.md))
+
+| Id | Type | Title | Status | Priority | Depends on |
+|---|---|---|---|---|---|
+| [T-0159](T-0159-ask-template-and-qualifier-questions.md) | spike | Ask the template and qualifier questions | todo | high | T-0158 |
 
 ## Phase 99 — Maintenance
 

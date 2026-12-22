@@ -3,7 +3,7 @@
 import type { Box, CanvasEdit, DiagramModel, Edge, Note, Point, Rect } from "@csd/contract";
 import { boxAt } from "./connect.js";
 import { markerLength, type Provisional } from "./render.js";
-import { type RouteEnds, followBox, insertStep, isCorner, moveCorner, moveSegment, simplePath, simplify, slideOnBox, snapOnSide, straightBetween, straightenCorner } from "./routeEditing.js";
+import { type PastGaps, type RouteEnds, followBox, insertStep, isCorner, isHorizontal, moveCorner, moveSegment, onSegment, simplePath, simplify, slideOnBox, snapOnSide, straightBetween, straightenCorner } from "./routeEditing.js";
 
 export interface HitTarget {
   id: string;
@@ -338,7 +338,7 @@ export class GestureController {
       }
       case "segment": {
         const { edge, index } = drag;
-        const points = drag.step ? insertStep(edge.points, index, this.start, delta) : this.snapEnds(edge, index, delta);
+        const points = drag.step ? insertStep(edge.points, index, this.start, delta) : this.moveWhole(edge, index, delta);
         return this.rerouteOutcome(edge, points);
       }
       case "corner": {
@@ -441,11 +441,30 @@ export class GestureController {
     return best === undefined ? delta : horizontal ? { x: delta.x, y: best - a.y } : { x: best - a.x, y: delta.y };
   }
 
-  /** Moves segment `index`; a first or last segment's end snaps along its box side (D-86), a middle one onto parallel ones (D-93). */
+  /** Moves the whole visible segment that `index` is a part of: points on a straight run (the end of a Draw path) do not split it (T-0156). */
+  private moveWhole(edge: Edge, index: number, delta: Point): Point[] {
+    const line = simplify(edge.points);
+    const a = edge.points[index]!;
+    const b = edge.points[index + 1]!;
+    const middle = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    const at = line.findIndex((p, i) => {
+      const q = line[i + 1];
+      return q !== undefined && isHorizontal(p, q) === isHorizontal(a, b) && onSegment(middle, p, q);
+    });
+    return at < 0 ? this.snapEnds(edge, index, delta) : this.snapEnds({ ...edge, points: line }, at, delta);
+  }
+
+  /**
+   * Moves segment `index`; a first or last segment's end snaps along its box side (D-86) or, past the box, gets a segment
+   * that joins it to the box (T-0156); a middle one snaps onto parallel ones (D-93).
+   */
   private snapEnds(edge: Edge, index: number, dragged: Point): Point[] {
     const delta = this.collapse(edge, index, dragged);
     const ends = this.ends(edge);
-    const moved = moveSegment(edge.points, index, delta, ends);
+    // The joining segment has room for its marker and a bit of line, like the step of a moved box (D-94).
+    const past: PastGaps = { from: markerLength(edge.kind, "from") + STEP_GAP, to: markerLength(edge.kind, "to") + STEP_GAP };
+    const moved = moveSegment(edge.points, index, delta, ends, past);
+    const horizontal = isHorizontal(edge.points[index]!, edge.points[index + 1]!);
     const last = index + 1 === edge.points.length - 1;
     for (const [isEnd, box, id, at] of [
       [index === 0, ends.from, edge.source, 0],
@@ -457,11 +476,15 @@ export class GestureController {
       }
 
       const slid = slideOnBox(box, end);
+      if (horizontal === (slid.side === "top" || slid.side === "bottom")) {
+        continue; // Joined to the middle of the side it was dragged past.
+      }
+
       const snapped = snapOnSide(box, slid, this.otherEnds(id, edge.id), this.snapTolerance);
       if (snapped !== slid) {
         // Measured from the real end: the slid point's position is rounded.
         const shift = slid.side === "top" || slid.side === "bottom" ? { x: snapped.point.x - end.x, y: 0 } : { x: 0, y: snapped.point.y - end.y };
-        return moveSegment(edge.points, index, { x: delta.x + shift.x, y: delta.y + shift.y }, ends);
+        return moveSegment(edge.points, index, { x: delta.x + shift.x, y: delta.y + shift.y }, ends, past);
       }
     }
 

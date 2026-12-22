@@ -10,6 +10,11 @@ export function isHorizontal(a: Point, b: Point): boolean {
   return same(a.y, b.y) && !same(a.x, b.x);
 }
 
+/** True if `p` lies on the orthogonal segment a → b. */
+export function onSegment(p: Point, a: Point, b: Point): boolean {
+  return p.x >= Math.min(a.x, b.x) - EPS && p.x <= Math.max(a.x, b.x) + EPS && p.y >= Math.min(a.y, b.y) - EPS && p.y <= Math.max(a.y, b.y) + EPS;
+}
+
 /** Drops repeated points and points in the middle of a straight run (also where a run turns back on itself). */
 export function simplify(points: readonly Point[]): Point[] {
   const out: Point[] = [];
@@ -37,18 +42,20 @@ export interface RouteEnds {
   to?: Rect;
 }
 
-/** Clamps a sideways shift so a point on `box`'s side stays on that side. */
-function clampShift(shift: number, value: number, low: number, high: number): number {
-  return Math.min(high - value, Math.max(low - value, shift));
+/** T-0156: how far past the edge of the box at each end a dragged end segment must be to get a segment that joins it to the box. */
+export interface PastGaps {
+  from: number;
+  to: number;
 }
 
 /**
  * Drag segment `i` (points[i] → points[i+1]) sideways by `delta`. A middle segment's moved copy is joined to the old
  * points by steps across; where a neighbouring segment runs across anyway, `simplify` merges the step into it, so
  * neighbours stretch. A first or last segment slides its end along the box side instead (a new anchor), clamped to the
- * side when the box is known; a step there would run along the box border.
+ * side when the box is known; a step there would run along the box border. With `past`, it can go on past the edge of
+ * the box: one new segment then joins it to the middle of the side it was dragged past (T-0156).
  */
-export function moveSegment(points: readonly Point[], i: number, delta: Point, ends: RouteEnds = {}): Point[] {
+export function moveSegment(points: readonly Point[], i: number, delta: Point, ends: RouteEnds = {}, past?: PastGaps): Point[] {
   const a = points[i];
   const b = points[i + 1];
   if (a === undefined || b === undefined) {
@@ -58,17 +65,49 @@ export function moveSegment(points: readonly Point[], i: number, delta: Point, e
   const horizontal = same(a.y, b.y);
   const first = i === 0;
   const last = i + 1 === points.length - 1;
-  let d = horizontal ? delta.y : delta.x;
-  for (const [end, box] of [[first ? a : undefined, ends.from], [last ? b : undefined, ends.to]] as const) {
-    if (end !== undefined && box !== undefined) {
-      d = horizontal ? clampShift(d, end.y, box.y, box.y + box.height) : clampShift(d, end.x, box.x, box.x + box.width);
+  const spans = [
+    ...(first && ends.from !== undefined ? [spanOf(ends.from, horizontal, past?.from)] : []),
+    ...(last && ends.to !== undefined ? [spanOf(ends.to, horizontal, past?.to)] : []),
+  ];
+  const line = nearestLine((horizontal ? a.y : a.x) + (horizontal ? delta.y : delta.x), spans);
+  const onLine = (q: Point): Point => (horizontal ? { x: q.x, y: line } : { x: line, y: q.y });
+  // The end of the dragged segment, or the new segment from the box to it, box first.
+  const joined = (end: Point, box: Rect | undefined): Point[] => {
+    if (box === undefined || past === undefined) {
+      return [onLine(end)];
     }
-  }
 
-  const shift = (q: Point): Point => (horizontal ? { x: q.x, y: q.y + d } : { x: q.x + d, y: q.y });
-  const head = first ? [] : points.slice(0, i + 1);
-  const tail = last ? [] : points.slice(i + 1);
-  return simplify([...head, shift(a), shift(b), ...tail]);
+    const { low, high } = spanOf(box, horizontal);
+    if (line >= low - EPS && line <= high + EPS) {
+      return [onLine(end)];
+    }
+
+    const side = line < low ? low : high;
+    const middle = horizontal ? wholeOnSide(box.x, box.width, 0.5) : wholeOnSide(box.y, box.height, 0.5);
+    return horizontal ? [{ x: middle, y: side }, { x: middle, y: line }] : [{ x: side, y: middle }, { x: line, y: middle }];
+  };
+
+  const head = first ? joined(a, ends.from) : [...points.slice(0, i + 1), onLine(a)];
+  const tail = last ? joined(b, ends.to).reverse() : [onLine(b), ...points.slice(i + 1)];
+  return simplify([...head, ...tail]);
+}
+
+/** The lines a segment attached to `box` may lie on: along the side (`low` to `high`), or at least `gap` past it. */
+interface Span {
+  low: number;
+  high: number;
+  gap: number;
+}
+
+function spanOf(box: Rect, horizontal: boolean, gap = Infinity): Span {
+  return horizontal ? { low: box.y, high: box.y + box.height, gap } : { low: box.x, high: box.x + box.width, gap };
+}
+
+/** The line nearest to `wanted` that every span allows; the spans' edges are the only places it can jump to. */
+function nearestLine(wanted: number, spans: readonly Span[]): number {
+  const allowed = (v: number) => spans.every((s) => (v >= s.low - EPS && v <= s.high + EPS) || v <= s.low - s.gap + EPS || v >= s.high + s.gap - EPS);
+  const candidates = [wanted, ...spans.flatMap((s) => [s.low, s.high, s.low - s.gap, s.high + s.gap])].filter((v) => Number.isFinite(v) && allowed(v));
+  return candidates.sort((v, w) => Math.abs(v - wanted) - Math.abs(w - wanted))[0] ?? wanted;
 }
 
 /** True if points[i] is a real corner (not an end and not a point on a straight run, diagram-contract 4.2). */

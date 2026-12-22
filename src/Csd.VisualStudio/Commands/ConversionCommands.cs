@@ -51,7 +51,7 @@ public interface IConversionUi
     IReadOnlyList<int>? PickMany(string title, IReadOnlyList<PickItem> items);
 
     /// <summary>
-    /// Writes a file and adds it to the project the command came from, where the project does not pick it up by itself;
+    /// Writes a file and adds it to the project whose folder holds it, where the project does not pick it up by itself;
     /// <c>false</c> if it was written but could not be added.
     /// </summary>
     bool CreateFile(string path, string text);

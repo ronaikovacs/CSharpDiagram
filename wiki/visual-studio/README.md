@@ -41,7 +41,7 @@ Inside the diagram everything is the same: the palette, the right-click menus, t
 
 ## What is different
 
-- **Projects.** A project in Solution Explorer stands for its folder. *Create .csd* on a project suggests the project's folder for the new file. An SDK-style project picks the file up by itself; an older project gets it added if it is inside the project's folder.
+- **Projects.** A project in Solution Explorer stands for its folder. *Create .csd* on a project suggests the project's folder for the new file. An SDK-style project picks the file up by itself; an older project gets it added if the file is inside that project's folder, wherever the `.csd` is. The same goes for the files of *Generate C# Skeleton…*.
 - **Where sources come from.** *Update from Code* and *Add Referenced Type…* read the C# files in the solution's folder, or in the diagram's own folder if it is outside the solution (VS Code: the workspace folder). Unsaved changes in open files count.
 - **Messages** are message boxes, not notifications. Progress shows in the status bar.
 - **Choosing.** Where VS Code shows a quick pick (which diagram, which types, Mermaid file or clipboard), Visual Studio shows a small list.

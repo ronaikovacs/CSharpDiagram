@@ -24,6 +24,11 @@ The host added files to the project of the `.csd`, not to the project of the tar
 - An older project gets the file with `ProjectItems.AddFromFile`. Tried in Visual Studio on a copy of `Legacy`: a file three folders deep was added in place (`Sub\Examples\Deep\A.cs`).
 - Not a bug, but from the same check: Extension Manager showed only one sentence about the extension, so the manifest's description now says more.
 
+Known limits:
+
+- A file in the folder of an unloaded project is not added to it.
+- With two project files in one folder, the first one the solution lists gets the file.
+
 ## Acceptance criteria
 
 - [x] Tests for the choice of project.

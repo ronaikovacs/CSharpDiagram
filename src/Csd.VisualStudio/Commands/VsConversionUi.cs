@@ -223,7 +223,8 @@ internal sealed class VsConversionUi : IConversionUi, IDiagramUi
 
             package.Log($"{path}: not added to {owner}: the project has no automation object");
         }
-        catch (Exception error) when (error is System.Runtime.InteropServices.COMException or ArgumentException or InvalidOperationException or NotImplementedException)
+        catch (Exception error) when (error is System.Runtime.InteropServices.COMException or ArgumentException or InvalidOperationException or NotImplementedException
+            or IOException or UnauthorizedAccessException)
         {
             package.Log($"{path}: not added to {owner}: {error.Message}");
         }

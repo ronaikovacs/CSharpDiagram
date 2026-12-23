@@ -12,7 +12,10 @@ export function canChoose(edge: Edge, multiplicity: Multiplicity, qualified = ed
   return edge.canSetMultiplicity === true && (!qualified || multiplicity !== "one");
 }
 
-/** A row of the qualifier list; an empty name shows the default (`key`, `Item1`). */
+/** The type of a qualifier whose type is left empty. */
+export const DEFAULT_QUALIFIER_TYPE = "string";
+
+/** A row of the qualifier list; an empty name shows the default (`key`, `Item1`), an empty type is `string`. */
 export interface QualifierRow {
   name: string;
   type: string;
@@ -54,10 +57,6 @@ export function memberFormProblem(form: MemberForm): string | undefined {
   const seen = new Set<string>();
   for (const row of form.qualifiers) {
     const name = row.name.trim();
-    if (row.type.trim() === "") {
-      return name === "" ? "Every qualifier needs a type." : `Enter a type for '${name}'.`;
-    }
-
     if (name !== "" && !IDENTIFIER.test(name)) {
       return `'${name}' is not a valid name.`;
     }
@@ -81,7 +80,7 @@ export function memberEdit(edge: Edge, form: MemberForm): CanvasEdit | undefined
 
   const current = memberFormOf(edge);
   const edits: CanvasEdit[] = [];
-  const qualifiers = form.qualifiers.map((q): QualifierPart => ({ type: q.type.trim(), ...(q.name.trim() === "" ? {} : { name: q.name.trim() }) }));
+  const qualifiers = form.qualifiers.map((q): QualifierPart => ({ type: q.type.trim() || DEFAULT_QUALIFIER_TYPE, ...(q.name.trim() === "" ? {} : { name: q.name.trim() }) }));
   const text = (parts: readonly QualifierPart[]) => JSON.stringify(parts.map((p) => [p.type, p.name ?? ""]));
   if (edge.canSetMultiplicity === true && text(qualifiers) !== text(edge.qualifier?.parts ?? [])) {
     edits.push({ kind: "setQualifier", member, qualifiers });

@@ -40,6 +40,8 @@ internal sealed class Pipeline(CsdModel model, TextMetrics metrics, Cancellation
             .ToDictionary(e => e.Member!, e => labelPlacer.Bounds(e.Labels.First(l => l.Role == LabelRole.RoleName)), StringComparer.Ordinal);
         var notes = notePlacer.Place(placed, roleNames);
 
+        contractEdges = new BindingPlacer(measurer, labelPlacer).Place(contractEdges, [.. edges.Select(e => e.Binding)], placed, notes);
+
         var diagram = new DiagramModel(
             Extent(placed, contractEdges, notes, labelPlacer),
             placed,

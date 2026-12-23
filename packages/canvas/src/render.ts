@@ -251,7 +251,19 @@ function pastQualifier(points: readonly Point[], box: Rect): [Point, Point] | un
     return undefined;
   }
 
-  const [from, to] = first;
+  const [from, near] = first;
+  // The line may go straight on after the end of a written path (4.2: `routed`).
+  const straight = points.slice(points.indexOf(near) + 1);
+  let to = near;
+  for (const p of straight) {
+    const on = (p.x === from.x && Math.sign(p.y - to.y) === Math.sign(to.y - from.y)) || (p.y === from.y && Math.sign(p.x - to.x) === Math.sign(to.x - from.x));
+    if (!on) {
+      break;
+    }
+
+    to = p;
+  }
+
   const [dx, dy] = [to.x - from.x, to.y - from.y];
   const from2 = { x: from.x + Math.sign(dx) * box.width, y: from.y + Math.sign(dy) * box.height };
   return Math.abs(dx) > box.width || Math.abs(dy) > box.height ? [from2, to] : undefined;

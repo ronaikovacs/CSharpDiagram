@@ -122,7 +122,7 @@ public class DiagramModelTests
         { typeof(TypeKind), ["class", "interface", "struct", "record", "recordStruct", "enum", "delegate"] },
         { typeof(CompartmentKind), ["attributes", "operations", "literals"] },
         { typeof(EdgeKind), ["generalization", "realization", "association", "aggregation", "composition", "dependency", "nesting"] },
-        { typeof(LabelRole), ["roleName", "multiplicity", "ownerMultiplicity"] },
+        { typeof(LabelRole), ["roleName", "multiplicity", "ownerMultiplicity", "binding"] },
         { typeof(TextAnchor), ["start", "middle", "end"] },
         { typeof(DiagnosticSeverity), ["error", "warning", "info"] },
     };

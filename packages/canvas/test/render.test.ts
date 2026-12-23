@@ -33,6 +33,7 @@ describe("renderModel", () => {
     const edge = { ...model.edges[0]!, kind: "composition" as const, points: [{ x: 10, y: 0 }, { x: 200, y: 0 }], qualifier: { lines: ["key : int"], bounds: { x: 10, y: -10, width: 90, height: 20 }, parts: [] } };
     const markers = (points: { x: number; y: number }[]) => findAll(renderModel({ ...model, edges: [{ ...edge, points }] }, { metrics: DEFAULT_METRICS }), (n) => n.attrs["marker-start"] !== undefined).map((n) => n.attrs.d);
     expect(markers(edge.points)).toEqual([pathData([{ x: 100, y: 0 }, { x: 200, y: 0 }])]);
+    expect(markers([{ x: 10, y: 0 }, { x: 60, y: 0 }, { x: 200, y: 0 }, { x: 200, y: 50 }])).toEqual([pathData([{ x: 100, y: 0 }, { x: 200, y: 0 }])]);
     expect(markers([{ x: 10, y: 0 }, { x: 60, y: 0 }])).toEqual([pathData([{ x: 10, y: 0 }, { x: 60, y: 0 }])]);
   });
 

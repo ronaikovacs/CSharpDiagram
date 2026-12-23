@@ -74,8 +74,15 @@ internal sealed class EdgeDeriver(CsdModel model, TypeResolver resolver, Visibil
 
             var kind = target.Kind == TypeKind.Interface && type.Kind != TypeKind.Interface ? EdgeKind.Realization : EdgeKind.Generalization;
             var id = $"{Name(kind)}:{type.Id}->{baseType.Text}";
-            yield return new DerivedEdge(id, kind, type.Id, target.Id, new EdgeOrigin(id, type.Id, baseType));
+            yield return new DerivedEdge(id, kind, type.Id, target.Id, new EdgeOrigin(id, type.Id, baseType)) { Binding = Binding(target, baseType) };
         }
+    }
+
+    /// <summary>The binding of a generic base type (csd-syntax 5.1); a parameter passed on under its own name is left out.</summary>
+    private static string? Binding(TypeDecl target, TypeRef written)
+    {
+        var bound = target.TypeParameters.Zip(written.Arguments).Where(p => p.First != p.Second.Text).Select(p => $"{p.First} → {p.Second.Text}").ToList();
+        return bound.Count == 0 ? null : $"«bind» {string.Join(", ", bound)}";
     }
 
     // --- Nesting (5.4) -----------------------------------------------------------------

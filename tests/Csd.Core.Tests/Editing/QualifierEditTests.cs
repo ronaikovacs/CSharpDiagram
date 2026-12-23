@@ -89,6 +89,14 @@ public class QualifierEditTests
     }
 
     [Fact]
+    public void RemovedAndSetToOneIsOneBatch()
+    {
+        var text = Apply(Shop("Dictionary<string, Product>", ", Qualifier(\"sku\")"), new BatchEdit([new SetQualifierEdit(Id, []), new SetMultiplicityEdit(Id, Multiplicity.One)]));
+
+        Assert.Equal(Shop("Product"), text);
+    }
+
+    [Fact]
     public void MultiplicityArgumentsOfFormat01AreRemoved()
     {
         var text = Apply("using Csd;\n[diagram: Version(\"0.1\")]\nnamespace S;\npublic class Shop { [Aggregation(\"1..*\")] public List<Product> Products; }\npublic class Product { }\n", new SetQualifierEdit(Id, [new QualifierPart("int")]));

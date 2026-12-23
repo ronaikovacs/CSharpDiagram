@@ -11,4 +11,7 @@ public enum LabelRole
 
     /// <summary>The multiplicity at the owner (source) end.</summary>
     OwnerMultiplicity,
+
+    /// <summary>The type arguments given to a generic base type, <c>«bind» T → Order</c>.</summary>
+    Binding,
 }

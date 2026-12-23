@@ -2,7 +2,7 @@
 id: T-0160
 type: task
 phase: 22-templates-and-qualifiers
-module: contracts, model, diagram, export
+module: contracts, model, diagram, conversion, export
 status: todo
 priority: high
 depends-on: [T-0159]
@@ -24,4 +24,4 @@ Decisions Q5 and Q6. The qualifier box gets a name from a new member attribute, 
 - [ ] The name shows in the diagram, the SVG and the Mermaid label.
 - [ ] An invalid or empty name, and `Qualifier` on a member that is not qualified, give a warning; the diagram is still drawn.
 - [ ] *Convert to Code* removes the attribute, *Update from Code* keeps it, and both code views colour it like the other diagram attributes.
-- [ ] Existing files are drawn as before.
+- [ ] Existing files are drawn as before, except that `ILookup` and `FrozenDictionary` members, listed in the box today, become lines when their value type is in the diagram.

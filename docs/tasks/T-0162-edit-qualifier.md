@@ -16,7 +16,8 @@ Decisions Q5 and Q7. The association popup gets two fields, the qualifier's name
 
 - Filling them in on a normal association turns `List<Product>` or `Product` into `Dictionary<string, Product>`; the type field suggests the types known in the file.
 - Changing them on a qualified association rewrites `[Qualifier(…)]` and the key type.
-- Clearing both turns it back: `Dictionary<string, Product>` and `Dictionary<string, List<Product>>` become `List<Product>`, and the attribute goes.
+- Clearing both turns it back: `Dictionary<string, Product>` and `Dictionary<string, List<Product>>` become `List<Product>`, and the attribute goes. A single `Product` that was converted therefore comes back as `List<Product>`; undo brings back the original.
+- A type without a name is allowed: no attribute is written and the box says `key`. A name without a type is refused.
 - Spec first: a new canvas edit (working name `setQualifier`) and the qualifier in `MemberSpec`.
 
 ## Acceptance criteria

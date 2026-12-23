@@ -24,5 +24,5 @@ Decisions Q1 and Q2. With a new file setting (working name `[diagram: ShowTempla
 - [ ] Files without the setting are drawn exactly as before.
 - [ ] The setting can be switched in the popup in both editors (one undo step) and is written into the file.
 - [ ] Lines, notes and *Arrange* keep clear of the dashed box; it moves with its class.
-- [ ] The SVG shows the box; Mermaid keeps `Repository~T~`.
+- [ ] The SVG shows the box; the Mermaid export is unchanged.
 - [ ] Readable in light, dark and high contrast themes.

@@ -21,7 +21,9 @@ internal sealed class LabelPlacer(TextMeasurer measurer)
     /// <param name="points">Its route.</param>
     /// <param name="fromSide">The source box side the route leaves from.</param>
     /// <param name="toSide">The target box side the route ends on.</param>
-    public (List<EdgeLabel> Labels, Qualifier? Qualifier) Place(DerivedEdge edge, IReadOnlyList<Point> points, Side fromSide, Side toSide)
+    /// <param name="fromTemplate">The template box of the source, if it has one.</param>
+    /// <param name="toTemplate">The template box of the target, if it has one.</param>
+    public (List<EdgeLabel> Labels, Qualifier? Qualifier) Place(DerivedEdge edge, IReadOnlyList<Point> points, Side fromSide, Side toSide, Rect? fromTemplate = null, Rect? toTemplate = null)
     {
         var labels = new List<EdgeLabel>();
         if (points.Count < 2)
@@ -47,13 +49,14 @@ internal sealed class LabelPlacer(TextMeasurer measurer)
         }
 
         var sourceEnd = new EndInfo(points[0], fromSide);
-        var qualifier = edge.Qualifiers.Count > 0 ? new Qualifier(edge.QualifierLines, QualifierBounds(edge.QualifierLines, sourceEnd), edge.Qualifiers) : null;
+        var qualifier = edge.Qualifiers.Count > 0 ? new Qualifier(edge.QualifierLines, QualifierBounds(edge.QualifierLines, sourceEnd, fromTemplate), edge.Qualifiers) : null;
         if (edge.OwnerMultiplicity is { } owner)
         {
             // With a qualifier box, the owner multiplicity goes beyond the box's far edge.
             labels.Add(Slot(LabelRole.OwnerMultiplicity, owner, qualifier is null ? sourceEnd : Beyond(sourceEnd, qualifier.Bounds), first: false, false));
         }
 
+        labels = [.. labels.Select(l => l.Moved ? l : l.Role == LabelRole.OwnerMultiplicity ? ClearOfTemplate(l, fromTemplate, sourceEnd, stacked: false) : ClearOfTemplate(l, toTemplate, targetEnd, stacked: edge.RoleName is not null && edge.Label is null))];
         return (qualifier is null ? labels : [.. labels.Select(l => l.Moved || l.Role == LabelRole.OwnerMultiplicity ? l : ClearOf(l, qualifier.Bounds, toSide))], qualifier);
     }
 
@@ -61,7 +64,7 @@ internal sealed class LabelPlacer(TextMeasurer measurer)
     private EdgeLabel ClearOf(EdgeLabel label, Rect box, Side side)
     {
         var b = Bounds(label);
-        if (b.X >= box.X + box.Width || box.X >= b.X + b.Width || b.Y >= box.Y + box.Height || box.Y >= b.Y + b.Height)
+        if (!Overlap(b, box))
         {
             return label;
         }
@@ -74,6 +77,22 @@ internal sealed class LabelPlacer(TextMeasurer measurer)
                 : label.Position with { X = first ? box.X - Offset : box.X + box.Width + Offset },
         };
     }
+
+    /// <summary>A label under a template box: beside a line to the right side it moves past the template box, above the top it goes left of the line, over the role name.</summary>
+    private EdgeLabel ClearOfTemplate(EdgeLabel label, Rect? template, EndInfo end, bool stacked)
+    {
+        if (template is null || !Overlap(Bounds(label), template))
+        {
+            return label;
+        }
+
+        return end.Side == Side.Top
+            ? label with { Position = new Point(end.Point.X - Offset, label.Position.Y - (stacked ? _m.LineHeight : 0)), Anchor = TextAnchor.End }
+            : label with { Position = label.Position with { X = template.X + template.Width + Offset }, Anchor = TextAnchor.Start };
+    }
+
+    private static bool Overlap(Rect a, Rect b) =>
+        a.X < b.X + b.Width && b.X < a.X + a.Width && a.Y < b.Y + b.Height && b.Y < a.Y + a.Height;
 
     /// <summary>An approximate rectangle around a label (for <c>bounds</c> and note connectors).</summary>
     public Rect Bounds(EdgeLabel label)
@@ -115,18 +134,28 @@ internal sealed class LabelPlacer(TextMeasurer measurer)
         return new EdgeLabel(role, text, position, anchor, underline, false);
     }
 
-    /// <summary>The qualifier box sits against the owner's border, centred on the edge's start.</summary>
-    private Rect QualifierBounds(IReadOnlyList<string> lines, EndInfo end)
+    /// <summary>
+    /// The qualifier box sits against the owner's border, centred on the edge's start; next to a template box it slides along
+    /// the border just clear of it, as long as it still holds the edge's start.
+    /// </summary>
+    private Rect QualifierBounds(IReadOnlyList<string> lines, EndInfo end, Rect? template)
     {
         var (w, h) = (lines.Max(measurer.Width) + (2 * _m.Padding), (lines.Count * _m.LineHeight) + (_m.Padding / 2));
         var p = end.Point;
-        return end.Side switch
+        var centred = end.Side switch
         {
             Side.Left => new Rect(p.X - w, p.Y - (h / 2), w, h),
             Side.Right => new Rect(p.X, p.Y - (h / 2), w, h),
             Side.Top => new Rect(p.X - (w / 2), p.Y - h, w, h),
             _ => new Rect(p.X - (w / 2), p.Y, w, h),
         };
+        if (template is null || !Overlap(centred, template))
+        {
+            return centred;
+        }
+
+        var moved = end.Side == Side.Top ? centred with { X = template.X - w } : centred with { Y = template.Y + template.Height };
+        return p.X >= moved.X && p.X <= moved.X + w && p.Y >= moved.Y && p.Y <= moved.Y + h ? moved : centred;
     }
 
     private static EndInfo Beyond(EndInfo end, Rect box) => end.Side switch

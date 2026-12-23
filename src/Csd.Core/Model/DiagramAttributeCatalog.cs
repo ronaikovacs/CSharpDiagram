@@ -25,6 +25,7 @@ public static class DiagramAttributeCatalog
         new("Canvas", File, AttributePlacement.None, false),
         new("MemberStyle", File, AttributePlacement.None, false),
         new("ShowTypeVisibility", File, AttributePlacement.None, false),
+        new("ShowTemplateBoxes", File, AttributePlacement.None, false),
         new("Position", AnyType, AttributePlacement.None, false),
         new("Size", AnyType, AttributePlacement.None, false),
         new("Collapsed", AnyType, AttributePlacement.None, false),

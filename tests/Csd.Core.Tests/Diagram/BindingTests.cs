@@ -65,6 +65,18 @@ public class BindingTests
         Assert.All(bindings, b => Assert.True(b.X >= model.Bounds.X - 0.001 && b.Y >= model.Bounds.Y - 0.001 && b.X + b.Width <= model.Bounds.X + model.Bounds.Width + 0.001 && b.Y + b.Height <= model.Bounds.Y + model.Bounds.Height + 0.001));
     }
 
+    [Theory]
+    [InlineData("class A : Repo<Order> {}", "class Repo<T> {}")]
+    [InlineData("class A : Repo<Order> { int a; int b; int c; int d; int e; }", "class Repo<T> { int a; int b; int c; int d; int e; }")]
+    public void BetweenBoxesSideBySideTheyStandAboveOrBelow(string derived, string generic)
+    {
+        var model = Build($"[Position(40, 200)] {derived} [Position(130, 200)] {generic}");
+        var label = Labels.Bounds(Assert.Single(Assert.Single(model.Edges).Labels));
+
+        Assert.True(model.Boxes[1].Bounds.X - model.Boxes[0].Bounds.X - model.Boxes[0].Bounds.Width < label.Width);
+        Assert.DoesNotContain(model.Boxes, b => Overlap(label, b.Bounds));
+    }
+
     [Fact]
     public void TheExportsShowThem()
     {

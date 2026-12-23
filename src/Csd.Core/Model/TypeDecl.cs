@@ -41,4 +41,8 @@ public sealed record TypeDecl(
     IReadOnlyList<DiagramAttribute> Attributes,
     string? Doc,
     Range Source,
-    IReadOnlyList<MemberDeclarationSyntax> Parts);
+    IReadOnlyList<MemberDeclarationSyntax> Parts)
+{
+    /// <summary>Per constrained type parameter, all its constraints as written, <c>class, IEntity, new()</c>, from the first part that has them.</summary>
+    public IReadOnlyDictionary<string, string> ConstraintTexts { get; init; } = new Dictionary<string, string>();
+}

@@ -101,7 +101,7 @@ public class DiagramModelTests
             {"title":"T","canvas":{"width":800,"height":600},"bounds":{"x":0,"y":0,"width":10,"height":10},
              "boxes":[],"edges":[],"notes":[{"id":"note:file#0","text":"a\nb","bounds":{"x":1,"y":2,"width":3,"height":4},"owner":"file"}],
              "hidden":[{"id":"A.B","name":"A.B"}],
-             "settings":{"memberStyle":"cSharp","dependencies":["parameter"],"scopedDependencies":true,"include":["A.*"],"exclude":[]}}
+             "settings":{"memberStyle":"cSharp","dependencies":["parameter"],"templateBoxes":true,"scopedDependencies":true,"include":["A.*"],"exclude":[]}}
             """;
 
         AssertJson(json, Write(Read<DiagramModel>(json)));

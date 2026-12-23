@@ -51,6 +51,10 @@ export interface Box {
   memberKinds?: MemberSpecKind[];
   /** Simple names of the types this type names (base list, member and parameter types) that the file does not declare; absent: none (T-0112). */
   references?: string[];
+  /** The type parameters in order; absent for a type that is not generic. */
+  typeParameters?: TypeParameter[];
+  /** With `ShowTemplateBoxes`: the dashed box of a generic type; its name in the header is then without the type parameters. */
+  template?: TemplateBox;
 }
 
 /** The header of a box (diagram-contract 4.1). */
@@ -86,6 +90,7 @@ export type CanvasEdit =
   | ShowEdit
   | SetTitleEdit
   | SetMemberStyleEdit
+  | SetTemplateBoxesEdit
   | SetDependenciesEdit
   | SetScopeEdit
   | RenameMemberEdit
@@ -275,6 +280,13 @@ export interface SetMemberStyleEdit {
   kind: "setMemberStyle";
   /** The member style. */
   style: MemberStyle;
+}
+
+/** Draws generic types with a dashed template box or not (`ShowTemplateBoxes`). */
+export interface SetTemplateBoxesEdit {
+  kind: "setTemplateBoxes";
+  /** False removes the setting. */
+  shown: boolean;
 }
 
 /** Set the dependency sources shown at file level; writes `ShowDependencies` (D-104). */
@@ -584,6 +596,8 @@ export interface DiagramSettings {
   dependencies: DependencySourceKind[];
   /** True if a type, method or parameter has its own dependency attribute. */
   scopedDependencies: boolean;
+  /** True with `ShowTemplateBoxes`. */
+  templateBoxes: boolean;
   /** Include patterns in file order. */
   include: string[];
   /** Exclude patterns in file order. */
@@ -1021,6 +1035,14 @@ export interface SourceFile {
   text: string;
 }
 
+/** The dashed box with the type parameters of a generic type (csd-syntax 3.7; diagram-contract 4.1). */
+export interface TemplateBox {
+  /** One line per type parameter, with its constraints: "T : IEntity". */
+  lines: string[];
+  /** Position and size (absolute): over the top right corner of the type's box. */
+  bounds: Rect;
+}
+
 /** Horizontal text alignment at a point, as SVG `text-anchor` (diagram-contract 4.2). */
 export type TextAnchor = "start" | "middle" | "end";
 
@@ -1054,6 +1076,14 @@ export type TypeKind = "class" | "interface" | "struct" | "record" | "recordStru
 
 /** How type-level edge attributes are written (diagram-contract 6.2, csd-syntax 4.6). */
 export type TypeLevelEdgeForm = "generic" | "string";
+
+/** A type parameter of a generic type (diagram-contract 4.1). */
+export interface TypeParameter {
+  /** Its name, e.g. "T". */
+  name: string;
+  /** Its constraints as written, e.g. "class, IEntity, new()"; absent when it has none. */
+  constraints?: string;
+}
 
 /** A type's kind as offered by the Kind menu (diagram-contract 4.1, D-103). */
 export type TypeShape = "class" | "abstractClass" | "staticClass" | "interface" | "struct" | "record" | "recordStruct";

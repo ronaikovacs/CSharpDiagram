@@ -27,7 +27,7 @@ internal sealed class GridRouter : IEdgeRouter
         var requests = edges.Select(e => Request.Of(e, byId[e.Source], byId[e.Target])).ToList();
 
         var paths = RouteAll(requests, all);
-        var spread = Spread(requests, paths);
+        var spread = Spread(requests, paths, boxes.Where(b => b.Template is not null).ToDictionary(b => b.Id, b => (b.Template!.Bounds.X - NoteMargin - b.Bounds.X) / b.Bounds.Width, StringComparer.Ordinal));
         if (spread is not null)
         {
             paths = RouteAll(spread, all);
@@ -58,7 +58,10 @@ internal sealed class GridRouter : IEdgeRouter
     /// Free ends meeting the same side of a box are spread along it at (k + 1) / (n + 1), ordered by where the route
     /// continues; tree-style hierarchy ends keep sharing the middle. Null when nothing changes.
     /// </summary>
-    private static List<Request>? Spread(List<Request> requests, List<Path> paths)
+    /// <param name="requests">The edges.</param>
+    /// <param name="paths">Their first routes.</param>
+    /// <param name="freeTop">For boxes with a template box: how far their top side is free of it (0 to 1).</param>
+    private static List<Request>? Spread(List<Request> requests, List<Path> paths, Dictionary<string, double> freeTop)
     {
         var ends = new List<(int Edge, bool IsTo, string Box, Side Side, double Along)>();
         for (var i = 0; i < requests.Count; i++)
@@ -81,9 +84,10 @@ internal sealed class GridRouter : IEdgeRouter
         foreach (var group in ends.GroupBy(e => (e.Box, e.Side)).Where(g => g.Count() > 1))
         {
             var list = group.OrderBy(e => e.Along).ThenBy(e => requests[e.Edge].Edge.Id, StringComparer.Ordinal).ToList();
+            var length = group.Key.Side == Side.Top ? Math.Min(1, freeTop.GetValueOrDefault(group.Key.Box, 1)) : 1;
             for (var k = 0; k < list.Count; k++)
             {
-                anchors[(list[k].Edge, list[k].IsTo)] = new End(group.Key.Side, Math.Round((k + 1.0) / (list.Count + 1), 3));
+                anchors[(list[k].Edge, list[k].IsTo)] = new End(group.Key.Side, Math.Round((k + 1.0) / (list.Count + 1) * length, 3));
             }
         }
 

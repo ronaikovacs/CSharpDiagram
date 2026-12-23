@@ -11,6 +11,7 @@ namespace Csd.Core.Model;
 /// <param name="Canvas">The fixed canvas size, or null.</param>
 /// <param name="MemberStyle">How members are written in boxes.</param>
 /// <param name="ShowTypeVisibility">True if visibility symbols are shown in box headers.</param>
+/// <param name="ShowTemplateBoxes">True if type parameters are drawn in a dashed box.</param>
 /// <param name="Attributes">All file-level diagram attributes in file order (notes and dependency settings included), for Diagram and Editing.</param>
 /// <param name="Lists">The file-level <c>[diagram: …]</c> attribute lists, for Editing.</param>
 public sealed record FileSettings(
@@ -21,6 +22,7 @@ public sealed record FileSettings(
     CanvasSize? Canvas,
     MemberStyleKind MemberStyle,
     bool ShowTypeVisibility,
+    bool ShowTemplateBoxes,
     IReadOnlyList<DiagramAttribute> Attributes,
     IReadOnlyList<AttributeListSyntax> Lists)
 {
@@ -28,5 +30,5 @@ public sealed record FileSettings(
     public string Format => Version is { } v && FormatVersion.Supported.Contains(v) ? v : FormatVersion.Current;
 
     /// <summary>Settings of a file without <c>[diagram: …]</c> lists.</summary>
-    public static FileSettings Empty { get; } = new(null, null, [], [], null, MemberStyleKind.Uml, false, [], []);
+    public static FileSettings Empty { get; } = new(null, null, [], [], null, MemberStyleKind.Uml, false, false, [], []);
 }

@@ -61,9 +61,14 @@ internal static class AuthoringState
             model.File.MemberStyle == MemberStyleKind.CSharp ? MemberStyle.CSharp : MemberStyle.Uml,
             [.. Sources.Where(s => shown.HasFlag(s.Flag)).Select(s => s.Kind)],
             scoped,
+            model.File.ShowTemplateBoxes,
             model.File.Include,
             model.File.Exclude);
     }
+
+    /// <summary>The type parameters with their constraints as written; null when not generic.</summary>
+    public static IReadOnlyList<TypeParameter>? TypeParameters(TypeDecl type) =>
+        type.TypeParameters.Count == 0 ? null : [.. type.TypeParameters.Select(p => new TypeParameter(p, type.ConstraintTexts.GetValueOrDefault(p)))];
 
     /// <summary>The member kinds <c>addMember</c> accepts for the type (diagram-contract 4.1, D-146); null for delegates.</summary>
     public static IReadOnlyList<MemberSpecKind>? MemberKinds(TypeDecl type) => type.Kind switch

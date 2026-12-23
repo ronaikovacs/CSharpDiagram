@@ -75,9 +75,10 @@ function derivesFrom(model: DiagramModel, from: string, to: string): boolean {
   return walk(from);
 }
 
-/** The type name shown for `box`: its header name without a visibility symbol. */
+/** The type name of `box`: its header name without a visibility symbol, with the type parameters also when a template box shows them. */
 export function typeNameOf(box: Box): string {
-  return box.header.name.replace(/^[+\-#~] /, "");
+  const parameters = box.template === undefined ? undefined : box.typeParameters?.map((p) => p.name).join(", ");
+  return box.header.name.replace(/^[+\-#~] /, "") + (parameters === undefined ? "" : `<${parameters}>`);
 }
 
 /** The id's container (namespace or containing type), e.g. `Shop.Data` for `Shop.Data.Line`. */
@@ -85,7 +86,7 @@ const containerOf = (id: string) => id.slice(0, Math.max(0, id.lastIndexOf("."))
 
 /**
  * The type to write in `source` for `target`: the bare name when both sit in the same namespace or type, else the name qualified
- * from the box id (arity markers removed, type parameters as the header shows them), so it resolves without a using.
+ * from the box id (arity markers removed, type parameters under their own names), so it resolves without a using.
  */
 export function typeReference(source: Box, target: Box): string {
   const shown = typeNameOf(target);

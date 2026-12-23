@@ -133,6 +133,8 @@ internal sealed class AttributeReader(IReadOnlyList<UsingDirective> usings, IRea
                 return End(args, 1, new A.MemberStyle(syntax, AttributeArguments.Enum<MemberStyleKind>(args.Required(0, "style"))));
             case "ShowTypeVisibility":
                 return End(args, 0, new A.ShowTypeVisibility(syntax));
+            case "ShowTemplateBoxes":
+                return End(args, 0, new A.ShowTemplateBoxes(syntax));
             case "Position":
                 return End(args, 2, new A.Position(syntax, AttributeArguments.Int(args.Required(0, "x")), AttributeArguments.Int(args.Required(1, "y"))));
             case "Size":

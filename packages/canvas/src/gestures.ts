@@ -215,7 +215,7 @@ export class GestureController {
     const box = this.model.boxes.find((b) => b.id === id);
     const edge = this.model.edges.find((e) => e.id === id);
     const note = this.model.notes.find((n) => n.id === id);
-    if ((part === "box" || part === "header") && box !== undefined) {
+    if ((part === "box" || part === "header" || part === "template") && box !== undefined) {
       const group = this.group(box.id);
       return group === undefined ? { kind: "moveBox", box } : { kind: "moveGroup", ...group };
     }

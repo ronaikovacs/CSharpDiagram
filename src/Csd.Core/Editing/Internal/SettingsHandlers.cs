@@ -4,7 +4,7 @@ using A = Csd.Core.Model.DiagramAttribute;
 
 namespace Csd.Core.Editing.Internal;
 
-/// <summary>File settings edits (diagram-contract 5.2): <c>setTitle</c>, <c>setMemberStyle</c>, <c>setDependencies</c>, <c>setScope</c>.</summary>
+/// <summary>File settings edits (diagram-contract 5.2): <c>setTitle</c>, <c>setMemberStyle</c>, <c>setTemplateBoxes</c>, <c>setDependencies</c>, <c>setScope</c>.</summary>
 internal static class SettingsHandlers
 {
     private static readonly (DependencySourceKind Kind, string Name)[] Sources =
@@ -26,6 +26,11 @@ internal static class SettingsHandlers
         edit.Style == MemberStyle.Uml
             ? AttributeWriter.RemoveAll(c.Text, Owner.FileLevel, a => a is A.MemberStyle)
             : AttributeWriter.SetFileSetting(c.Text, a => a is A.MemberStyle, "MemberStyle", $"{nameof(MemberStyleKind)}.{nameof(MemberStyleKind.CSharp)}");
+
+    public static string SetTemplateBoxes(SetTemplateBoxesEdit edit, EditContext c) =>
+        edit.Shown
+            ? AttributeWriter.SetFileSetting(c.Text, a => a is A.ShowTemplateBoxes, "ShowTemplateBoxes", null)
+            : AttributeWriter.RemoveAll(c.Text, Owner.FileLevel, a => a is A.ShowTemplateBoxes);
 
     /// <summary>One file-level <c>ShowDependencies</c>, no file-level <c>HideDependencies</c>; other levels are not touched (D-104).</summary>
     public static string SetDependencies(SetDependenciesEdit edit, EditContext c)

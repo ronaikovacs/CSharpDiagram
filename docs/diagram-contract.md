@@ -127,6 +127,7 @@ type DependencySourceKind = "parameter" | "returnType" | "constructorParameter" 
 interface DiagramSettings {
   memberStyle: MemberStyle;                     // from MemberStyle(…); "uml" when absent
   dependencies: DependencySourceKind[];           // sources shown at file level (ShowDependencies / HideDependencies in [diagram: …])
+  templateBoxes: boolean;                       // true with ShowTemplateBoxes
   scopedDependencies: boolean;                  // true if a type, method or parameter has its own dependency attribute
   include: string[];                            // Include(…) patterns in file order
   exclude: string[];                            // Exclude(…) patterns in file order
@@ -148,11 +149,13 @@ interface Box {
   access: Access;               // as written, or the C# default when no modifier is written
   header: {
     stereotype?: string;        // "interface", "record", … without « » (csd-syntax 3.7)
-    name: string;               // as displayed: "Repository<T>", "Order.OrderState", "+ Order"
+    name: string;               // as displayed: "Repository<T>" ("Repository" with a template box), "Order.OrderState", "+ Order"
     italic: boolean;            // abstract
     underline: boolean;         // static
   };
-  bounds: Rect;                 // always set, also for auto-placed boxes
+  bounds: Rect;                 // always set, also for auto-placed boxes; without the template box
+  typeParameters?: TypeParameter[];  // in order; absent for a type that is not generic
+  template?: TemplateBox;       // with ShowTemplateBoxes: the dashed box of a generic type (csd-syntax 3.7)
   positioned: boolean;          // true if the file has Position(…) for this type
   sized: boolean;               // true if the file has Size(…)
   collapsed: boolean;
@@ -162,6 +165,16 @@ interface Box {
   source: Range;                // the declaration, for "Go to Code"
   memberKinds?: MemberSpecKind[];  // the kinds addMember accepts for this type; absent: none (e.g. delegates)
   references?: string[];        // T-0112: simple names of the types it names (base list, member, parameter and type-argument types) that the file declares nowhere, C# keyword types left out; absent: none
+}
+
+interface TypeParameter {
+  name: string;                 // "T"
+  constraints?: string;         // as written: "class, IEntity, new()"; absent when it has none
+}
+
+interface TemplateBox {
+  lines: string[];              // one per type parameter: "T : IEntity"
+  bounds: Rect;                 // absolute; over the top right corner of the box, moves with it
 }
 
 interface Compartment {
@@ -312,6 +325,7 @@ type CanvasEdit =
   | { kind: "hide";          element: string }                                   // → Hide
   | { kind: "show";          element: string }                                   // removes Hide, or adds Show
   | { kind: "setTitle";      title?: string }                                    // → Title; absent or empty removes it
+  | { kind: "setTemplateBoxes"; shown: boolean }                                // → ShowTemplateBoxes; false removes it
   | { kind: "setMemberStyle"; style: MemberStyle }                               // → MemberStyle; "uml" removes it
   | { kind: "setDependencies"; sources: DependencySourceKind[] }                   // → file-level ShowDependencies
   | { kind: "setScope";      include: string[]; exclude: string[] }              // → Include / Exclude
@@ -349,7 +363,7 @@ Coordinates are rounded to whole units. The engine may snap them to a grid if th
 - An edit on a member of a field declaring several variables (an error, csd-syntax 3.2), on that member's edge or on a note it owns, first splits the declaration into one declaration per variable, each with a copy of the attributes (the doc comment stays on the first; a comment next to a variable goes to the end of its declaration); the edit then applies to the member's own declaration (D-173). Other such fields are left as they are.
 - `setEdgeKind` with `"association"` removes `Aggregation` / `Composition`; it does not add `Association`, except that in a format 0.1 file a kind attribute with multiplicity arguments becomes `Association(…)` with the same arguments (0.2 has no such arguments). `"none"` replaces the kind attribute with `NoEdge`. `edge` may also be the id of a member line with `noEdge` (D-90): `"association"` removes `NoEdge`, `"aggregation"` / `"composition"` replace it with that attribute, `"none"` changes nothing.
 - `hide` on a member edge's member hides the member, and with it the edge.
-- `setTitle`, `setMemberStyle`, `setDependencies` and `setScope` change the first `[diagram: …]` list (one is added after the `using` directives when there is none) and remove the same attribute from the other file-level lists. `setDependencies` writes one `ShowDependencies(DependencySource.A | DependencySource.B …)` (`ShowDependencies` alone for all six sources) and removes file-level `HideDependencies`; an empty list removes both. Dependency attributes on types, methods and parameters are not touched (D-104). `setScope` writes one `Include(…)` and one `Exclude(…)` with the patterns in order; an empty list removes the attribute. `Include` / `Exclude` only steer *Update from Code* (csd-syntax 6.1).
+- `setTitle`, `setMemberStyle`, `setTemplateBoxes`, `setDependencies` and `setScope` change the first `[diagram: …]` list (one is added after the `using` directives when there is none) and remove the same attribute from the other file-level lists. `setDependencies` writes one `ShowDependencies(DependencySource.A | DependencySource.B …)` (`ShowDependencies` alone for all six sources) and removes file-level `HideDependencies`; an empty list removes both. Dependency attributes on types, methods and parameters are not touched (D-104). `setScope` writes one `Include(…)` and one `Exclude(…)` with the patterns in order; an empty list removes the attribute. `Include` / `Exclude` only steer *Update from Code* (csd-syntax 6.1).
 - `renameMember` applies to fields, properties and events (also those drawn as edges); other members and record primary-constructor parameters return `invalidEdit`, as do a name that is not a C# identifier or one already used by another member or nested type of the type. A `Label` text is rewritten to the new name (format 0.1; dropped in 0.2, D-108). The result's `renamed` lists the ids that change (6.2).
 - `setMultiplicity` (`type Multiplicity = "one" | "zeroOrOne" | "many"`) rewrites the member's type: `one` → the element type without `?`, `zeroOrOne` → the element type with `?`, `many` → the existing array or collection type, otherwise `List<T>` (the `?` is dropped). An existing collection becomes its element type for `one` / `zeroOrOne`. The owner multiplicity goes with them (no type can express it; 0.2 drops it). Multiplicity arguments of `Association` / `Aggregation` / `Composition` are removed (an `Association` with no other purpose is removed). For a qualified association (csd-syntax 5.1) only the value type of the dictionary changes: `many` → the existing array or collection, otherwise `List<V>`; `zeroOrOne` → the innermost element type `V`, without `?`. `ILookup<K, V>` is always `*`: `zeroOrOne` makes it `Dictionary<K, V>`. The kind of dictionary, its `?` and the key stay. `one` returns `invalidEdit`, because a key may have no value, as does `zeroOrOne` when the values are dictionaries themselves (D-108).
 - `setQualifier` sets the qualifiers of a member's association (csd-syntax 5.1), in order. On a dictionary or `ILookup` only the key type changes: one qualifier writes its type, several write a tuple with their names, `(string idA, int idB)`. Any other field or property type becomes `Dictionary<K, T>`, with `T` the innermost element type (`Product`, `Product?`, `Product[]`, `List<Product>` and `HashSet<Product>` all give `Product`), so its multiplicity is then `0..1`. An empty list turns a dictionary back: into its value type when that is an array, a collection or a dictionary, otherwise into `List<V>`; so does an `ILookup<K, V>`. A `?` on a dictionary or collection is kept. The name of a single qualifier is written as `Qualifier`; otherwise the attribute is removed. Multiplicity arguments of the kind attribute are removed as by `setMultiplicity`; everything else on the member is kept. `invalidEdit`: a qualifier without a type, a type that does not parse, a tuple as the only qualifier, a name that is not an identifier, is used twice, or is not allowed in a C# tuple (`Item3` as the first name, `ToString`).

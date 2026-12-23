@@ -11,6 +11,9 @@ namespace Csd.Core.Diagram.Internal;
 /// </summary>
 internal sealed class BoxBuilder(CsdModel model, VisibilityResolver visibility, EdgeDeriver edges, IReadOnlySet<string> nestedWithEdge, TextMeasurer measurer)
 {
+    /// <summary>Between the middle of the box and the template box: room for a line to the top.</summary>
+    private const double TemplateGap = 12;
+
     private readonly TextMetrics _m = measurer.Metrics;
 
     public Box Build(TypeDecl type)
@@ -47,11 +50,13 @@ internal sealed class BoxBuilder(CsdModel model, VisibilityResolver visibility, 
         var height = size?.Height ?? Math.Ceiling(top - 1e-9);
         var color = type.Attributes.OfType<A.Color>().LastOrDefault();
         var position = type.Attributes.OfType<A.Position>().LastOrDefault();
+        var bounds = new Rect(position?.X ?? 0, position?.Y ?? 0, width, height);
+        var parameters = AuthoringState.TypeParameters(type);
         return new Box(
             type.Id,
             type.Kind,
             header,
-            new Rect(position?.X ?? 0, position?.Y ?? 0, width, height),
+            bounds,
             position is not null,
             size is not null,
             collapsed,
@@ -62,7 +67,22 @@ internal sealed class BoxBuilder(CsdModel model, VisibilityResolver visibility, 
             type.Doc,
             AuthoringState.Shape(type),
             AuthoringState.MemberKinds(type),
-            References.Of(type, model));
+            References.Of(type, model),
+            parameters,
+            parameters is null || !model.File.ShowTemplateBoxes ? null : Template(parameters, bounds));
+    }
+
+    /// <summary>
+    /// The dashed box over the top right corner (csd-syntax 3.7): it covers only the edge of the header and starts right of the
+    /// middle, so lines still reach the middle of the top and of the right side.
+    /// </summary>
+    private TemplateBox Template(IReadOnlyList<TypeParameter> parameters, Rect box)
+    {
+        var lines = parameters.Select(p => p.Constraints is null ? p.Name : $"{p.Name} : {p.Constraints}").ToList();
+        var width = Math.Ceiling(lines.Max(measurer.Width) + (2 * _m.Padding) - 1e-9);
+        var height = Math.Ceiling((lines.Count * _m.LineHeight) + (_m.Padding / 2) - 1e-9);
+        var x = Math.Max(box.X + box.Width + _m.Padding - width, box.X + Math.Ceiling(box.Width / 2) + TemplateGap);
+        return new TemplateBox(lines, new Rect(x, box.Y + Math.Floor(_m.Padding / 2) - height, width, height));
     }
 
     /// <summary>Non-empty compartments in drawing order. Members drawn as edges and hidden members are not listed (3.6).</summary>
@@ -81,7 +101,7 @@ internal sealed class BoxBuilder(CsdModel model, VisibilityResolver visibility, 
     private BoxHeader Header(TypeDecl type)
     {
         var name = type.ContainingTypeId is not null && !nestedWithEdge.Contains(type.Id) ? visibility.DisplayName(type) : type.Name;
-        if (type.TypeParameters.Count > 0)
+        if (type.TypeParameters.Count > 0 && !model.File.ShowTemplateBoxes)
         {
             name += $"<{string.Join(", ", type.TypeParameters)}>";
         }

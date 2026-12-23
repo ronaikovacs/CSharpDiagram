@@ -36,6 +36,7 @@ internal static class FileSettingsReader
             attributes.OfType<A.Canvas>().LastOrDefault() is { } canvas ? new Contracts.CanvasSize(canvas.Width, canvas.Height) : null,
             attributes.OfType<A.MemberStyle>().LastOrDefault()?.Style ?? MemberStyleKind.Uml,
             attributes.OfType<A.ShowTypeVisibility>().Any(),
+            attributes.OfType<A.ShowTemplateBoxes>().Any(),
             attributes,
             lists);
     }

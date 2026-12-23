@@ -53,6 +53,11 @@ describe("connect review fixes", () => {
     const other = { ...box("IButton"), id: "Other.Ui.Widget`1", header: { ...box("IButton").header, name: "Widget<T>" } };
     expect(typeReference(box("Application"), other)).toBe("Other.Ui.Widget<T>");
     expect(typeReference(box("Application"), box("IButton"))).toBe("IButton");
+
+    // With a template box the header has no type parameters.
+    const generic = { ...box("IButton"), id: `${NS}Map\`2`, header: { ...box("IButton").header, name: "+ Map" }, typeParameters: [{ name: "K", constraints: "notnull" }, { name: "V" }], template: { lines: [], bounds: { x: 0, y: 0, width: 1, height: 1 } } };
+    expect(typeReference(box("Application"), generic)).toBe("Map<K, V>");
+    expect(defaultMemberName(model, box("Application"), generic)).toBe("Map");
   });
 
   it("offers no association to a static class", () => {

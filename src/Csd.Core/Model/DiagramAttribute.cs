@@ -46,6 +46,10 @@ public abstract record DiagramAttribute(AttributeSyntax Syntax)
     /// <param name="Syntax">The attribute in the text.</param>
     public sealed record ShowTypeVisibility(AttributeSyntax Syntax) : DiagramAttribute(Syntax);
 
+    /// <summary><c>ShowTemplateBoxes</c>: type parameters in a dashed box.</summary>
+    /// <param name="Syntax">The attribute as written.</param>
+    public sealed record ShowTemplateBoxes(AttributeSyntax Syntax) : DiagramAttribute(Syntax);
+
     /// <summary><c>Position(int, int)</c>: top-left corner of a type's box.</summary>
     /// <param name="Syntax">The attribute in the text.</param>
     /// <param name="X">X in diagram units.</param>

@@ -35,6 +35,7 @@ public class CanvasEditTests
         { new HideEdit("A::b"), """{"kind":"hide","element":"A::b"}""" },
         { new ShowEdit("A::b"), """{"kind":"show","element":"A::b"}""" },
         { new SetTitleEdit("Shop"), """{"kind":"setTitle","title":"Shop"}""" },
+        { new SetTemplateBoxesEdit(true), """{"kind":"setTemplateBoxes","shown":true}""" },
         { new SetMemberStyleEdit(MemberStyle.CSharp), """{"kind":"setMemberStyle","style":"cSharp"}""" },
         { new SetDependenciesEdit([DependencySourceKind.ConstructorParameter, DependencySourceKind.ReturnType]), """{"kind":"setDependencies","sources":["constructorParameter","returnType"]}""" },
         { new SetScopeEdit(["Shop.*"], []), """{"kind":"setScope","include":["Shop.*"],"exclude":[]}""" },
@@ -83,7 +84,7 @@ public class CanvasEditTests
         var covered = Cases().Select(row => row[0].GetType());
 
         Assert.Equal(kinds.OrderBy(t => t.Name), covered.Distinct().OrderBy(t => t.Name));
-        Assert.Equal(36, kinds.Count());
+        Assert.Equal(37, kinds.Count());
     }
 
     [Fact]

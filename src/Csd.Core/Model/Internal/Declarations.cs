@@ -50,6 +50,10 @@ internal static class Declarations
             .Where(c => c.Types.Count > 0),
     ];
 
+    /// <summary>The constraints of a clause as written, on one line with single spaces.</summary>
+    public static string ConstraintText(TypeParameterConstraintClauseSyntax clause) =>
+        string.Join(", ", clause.Constraints.Select(c => string.Join(' ', c.ToString().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))));
+
     /// <summary>Accessibility written in the modifiers, or <see langword="null"/> when none is written.</summary>
     public static Visibility? VisibilityOf(SyntaxTokenList modifiers)
     {

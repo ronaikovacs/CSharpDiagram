@@ -26,6 +26,7 @@ internal static class Handlers
         [typeof(ShowEdit)] = (e, c) => VisibilityHandlers.Show((ShowEdit)e, c),
         [typeof(SetTitleEdit)] = (e, c) => SettingsHandlers.SetTitle((SetTitleEdit)e, c),
         [typeof(SetMemberStyleEdit)] = (e, c) => SettingsHandlers.SetMemberStyle((SetMemberStyleEdit)e, c),
+        [typeof(SetTemplateBoxesEdit)] = (e, c) => SettingsHandlers.SetTemplateBoxes((SetTemplateBoxesEdit)e, c),
         [typeof(SetDependenciesEdit)] = (e, c) => SettingsHandlers.SetDependencies((SetDependenciesEdit)e, c),
         [typeof(SetScopeEdit)] = (e, c) => SettingsHandlers.SetScope((SetScopeEdit)e, c),
         [typeof(RenameMemberEdit)] = (e, c) => MemberHandlers.Rename((RenameMemberEdit)e, c),

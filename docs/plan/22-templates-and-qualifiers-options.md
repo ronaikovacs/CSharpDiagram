@@ -1,6 +1,6 @@
 # Templates and qualifiers: options (T-0157)
 
-> Prepared on 2026-12-22 in night mode. **Only Q9 is decided** (a phase of its own, 22). Q1–Q8 are asked when [phase 22](22-templates-and-qualifiers.md) starts (T-0159).
+> Prepared on 2026-12-22 in night mode. **Decided on 2026-12-23**, all as recommended except Q3 (always); the decisions are in [phase 22](22-templates-and-qualifiers.md).
 
 ## Templates (generic types)
 
@@ -26,7 +26,7 @@
 
 ## What it touches
 
-- **File format:** one new attribute (`Qualifier`) and one new diagram setting. Existing files look the same. Older versions of CSD do not know the two and draw the file as today.
+- **File format:** one new attribute (`Qualifier`) and one new diagram setting. Existing files look the same, except for the binding label (Q3: always) and lookup and frozen dictionary members, which become lines (Q6). Older versions of CSD do not know the two and draw the file as today.
 - **Contract:** the box gets its template parameters, the edge its binding label, and the association popup its qualifier fields.
 - **SVG export** shows what the diagram shows. **Mermaid** has no template box, so generic types stay as they are. It has no qualifier either: the export already writes the qualifier into the line's label, so a name shows there.
 - **Convert to Code** has to remove `Qualifier` and **Update from Code** has to keep `Qualifier`, like the other diagram attributes.

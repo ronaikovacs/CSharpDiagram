@@ -3,7 +3,7 @@ id: T-0159
 type: spike
 phase: 22-templates-and-qualifiers
 module: none
-status: todo
+status: done
 priority: high
 depends-on: [T-0158]
 ---
@@ -22,6 +22,6 @@ The questions are Q1–Q8 in [22-templates-and-qualifiers-options.md](../plan/22
 
 ## Acceptance criteria
 
-- [ ] The user has answered Q1–Q8.
-- [ ] The decisions are recorded (ADR where needed), with the changes planned for csd-syntax and diagram-contract.
-- [ ] The implementation tasks exist and the user has approved the list.
+- [x] The user has answered Q1–Q8.
+- [x] The decisions are recorded (ADR where needed), with the changes planned for csd-syntax and diagram-contract.
+- [x] The implementation tasks exist and the user has approved the list.

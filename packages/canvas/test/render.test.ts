@@ -37,6 +37,19 @@ describe("renderModel", () => {
     expect(markers([{ x: 10, y: 0 }, { x: 60, y: 0 }])).toEqual([pathData([{ x: 10, y: 0 }, { x: 60, y: 0 }])]);
   });
 
+  it("draws the template box and keeps it at the corner while the box is moved or resized", () => {
+    const box = { ...model.boxes[0]!, bounds: { x: 0, y: 0, width: 100, height: 40 }, template: { lines: ["T : IEntity", "U"], bounds: { x: 62, y: -30, width: 60, height: 34 } } };
+    const at = (bounds?: { x: number; y: number; width: number; height: number }) => {
+      const root = renderModel({ ...model, boxes: [box], edges: [] }, { metrics: DEFAULT_METRICS, ...(bounds === undefined ? {} : { provisional: { boxes: new Map([[box.id, bounds]]) } }) });
+      expect(findAll(root, (n) => n.attrs.class === "csd-template-text").map((n) => n.text)).toEqual(["T : IEntity", "U"]);
+      const rect = findAll(root, (n) => n.attrs.class === "csd-template")[0]!;
+      return [rect.attrs.x, rect.attrs.y].map(Number);
+    };
+    expect(at()).toEqual([62, -30]);
+    expect(at({ x: 10, y: 20, width: 100, height: 40 })).toEqual([72, -10]);
+    expect(at({ x: 0, y: 0, width: 150, height: 80 })).toEqual([112, -30]);
+  });
+
   it("draws headers with stereotypes and every member line at its baseline", () => {
     const factory = model.boxes.find((b) => b.id === `${NS}IGuiFactory`)!;
     const headers = byPart(root, "header").filter((n) => n.attrs["data-id"] === factory.id);

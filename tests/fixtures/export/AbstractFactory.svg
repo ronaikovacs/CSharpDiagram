@@ -36,6 +36,7 @@
 .csd-marker-hollow { fill: #ffffff; stroke: #444444; stroke-width: 1; }
 .csd-marker-filled { fill: #444444; stroke: #444444; stroke-width: 1; }
 .csd-marker-open { fill: none; stroke: #444444; stroke-width: 1; }
+.csd-template { fill: #ffffff; stroke: #444444; stroke-dasharray: 4 3; }
 .csd-qualifier { fill: #ffffff; stroke: #444444; }
 .csd-label { font-size: 0.95em; }
 .csd-note-shape { fill: #fff8c4; stroke: #a89a3c; }

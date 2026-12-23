@@ -26,8 +26,10 @@ internal sealed class GridLayout : IAutoLayout
             return boxes;
         }
 
-        var cellWidth = free.Max(b => b.Bounds.Width) + Gap;
-        var cellHeight = free.Max(b => b.Bounds.Height) + Gap;
+        // A template box reaches over the top right corner of its box: the cells have room for it above and on the right.
+        var above = free.Max(b => b.Template is { } t ? b.Bounds.Y - t.Bounds.Y : 0);
+        var cellWidth = free.Max(b => b.Bounds.Width + (b.Template is { } t ? t.Bounds.X + t.Bounds.Width - b.Bounds.X - b.Bounds.Width : 0)) + Gap;
+        var cellHeight = free.Max(b => b.Bounds.Height) + above + Gap;
         var columns = (int)Math.Ceiling(Math.Sqrt(free.Count));
         var placed = new Dictionary<string, Box>(StringComparer.Ordinal);
         var cell = 0;
@@ -36,13 +38,13 @@ internal sealed class GridLayout : IAutoLayout
             while (true)
             {
                 var x = Origin + (cell % columns * cellWidth);
-                var y = Origin + (cell / columns * cellHeight);
+                var y = Origin + above + (cell / columns * cellHeight);
                 cell++;
                 var footprint = Footprint(box, x, y, attached);
                 if (!footprint.Any(f => occupied.Any(o => Overlaps(f, o))))
                 {
                     occupied.AddRange(footprint);
-                    placed[box.Id] = box with { Bounds = box.Bounds with { X = x, Y = y } };
+                    placed[box.Id] = MoveTo(box, x, y);
                     break;
                 }
             }
@@ -54,6 +56,11 @@ internal sealed class GridLayout : IAutoLayout
     private static List<Rect> Footprint(Box box, double x, double y, IReadOnlyDictionary<string, IReadOnlyList<Rect>> attached)
     {
         var result = new List<Rect> { box.Bounds with { X = x, Y = y } };
+        if (MoveTo(box, x, y).Template is { } template)
+        {
+            result.Add(template.Bounds);
+        }
+
         if (attached.TryGetValue(box.Id, out var notes))
         {
             result.AddRange(notes.Select(n => n with { X = x + n.X, Y = y + n.Y }));
@@ -61,6 +68,12 @@ internal sealed class GridLayout : IAutoLayout
 
         return result;
     }
+
+    private static Box MoveTo(Box box, double x, double y) => box with
+    {
+        Bounds = box.Bounds with { X = x, Y = y },
+        Template = box.Template is { } t ? t with { Bounds = t.Bounds with { X = t.Bounds.X + x - box.Bounds.X, Y = t.Bounds.Y + y - box.Bounds.Y } } : null,
+    };
 
     private static bool Overlaps(Rect a, Rect b) =>
         a.X < b.X + b.Width + Clearance && b.X < a.X + a.Width + Clearance &&

@@ -14,6 +14,7 @@ export const DEPENDENCY_SOURCES: readonly { kind: DependencySourceKind; label: s
 export interface SettingsForm {
   title: string;
   memberStyle: MemberStyle;
+  templateBoxes: boolean;
   dependencies: DependencySourceKind[];
   /** One pattern per line. */
   include: string;
@@ -25,6 +26,7 @@ export function formOf(model: DiagramModel): SettingsForm {
   return {
     title: model.title ?? "",
     memberStyle: model.settings.memberStyle,
+    templateBoxes: model.settings.templateBoxes,
     dependencies: [...model.settings.dependencies],
     include: model.settings.include.join("\n"),
     exclude: model.settings.exclude.join("\n"),
@@ -52,6 +54,10 @@ export function settingsEdit(model: DiagramModel, form: SettingsForm): CanvasEdi
 
   if (form.memberStyle !== model.settings.memberStyle) {
     edits.push({ kind: "setMemberStyle", style: form.memberStyle });
+  }
+
+  if (form.templateBoxes !== model.settings.templateBoxes) {
+    edits.push({ kind: "setTemplateBoxes", shown: form.templateBoxes });
   }
 
   if (!sameSet(form.dependencies, model.settings.dependencies)) {

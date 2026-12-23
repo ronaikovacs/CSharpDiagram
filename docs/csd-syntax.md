@@ -179,7 +179,8 @@ The header shows the type kind as a standard UML stereotype above the type name:
 | `record struct` | `«record struct»` |
 | `delegate` | `«delegate»` |
 
-- Generic types show their type parameters after the name, e.g. `Repository<T>`.
+- Generic types show their type parameters after the name, e.g. `Repository<T>`, without constraints.
+- **Template boxes.** With `[diagram: ShowTemplateBoxes]` (4.2) they are drawn as UML does instead: the name alone in the header, and a dashed box over the top right corner with one line per type parameter and its constraints as written (`T : class, IEntity`). `Position` and `Size` still describe the type's box without it. Lines end on the type's box, never on the dashed one; it covers only the edge of the header and the right part of the top side, so lines the tool places reach the top left of it. Lines, unpositioned boxes and *Arrange* keep clear of it.
 - Visibility symbols are added only with `[diagram: ShowTypeVisibility]` (4.2).
 - Nested types follow the naming rules in 5.4.
 
@@ -244,6 +245,7 @@ These can only be used inside `[diagram: …]`.
 | `Canvas` | `Canvas(int width, int height)` | Sets the canvas size. |
 | `MemberStyle` | `MemberStyle(MemberStyleKind style)` | Sets how members are written in boxes: `MemberStyleKind.Uml` (default) or `MemberStyleKind.CSharp` (3.6). |
 | `ShowTypeVisibility` | `ShowTypeVisibility` | Shows the UML visibility symbol (3.3) in the box header of every type, nested types included, e.g. `+ Order`, `- Snapshot`. Default: not shown. |
+| `ShowTemplateBoxes` | `ShowTemplateBoxes` | Draws the type parameters of every generic type in a dashed box at its top right corner, with their constraints (3.7). Default: in the name, `Repository<T>`. |
 
 #### Boxes and notes
 
@@ -382,7 +384,7 @@ The hierarchy, from outermost to innermost:
 | Dependencies | `ShowDependencies` / `HideDependencies` | File, type, nested type, method, parameter | Hidden |
 
 - Attributes that describe a single box or edge (`Position`, `Size`, `Color`, `Collapsed`, `Draw`, `From`, `To`, `Label`, the edge kinds, …) are **not** hierarchical. They apply only to the element they are placed on.
-- Any switch added later is hierarchical by default and follows the same rules, unless it is defined as file-only. `ShowTypeVisibility` and `MemberStyle` are file-only: they apply to the whole diagram and cannot be overridden per type.
+- Any switch added later is hierarchical by default and follows the same rules, unless it is defined as file-only. `ShowTypeVisibility`, `ShowTemplateBoxes` and `MemberStyle` are file-only: they apply to the whole diagram and cannot be overridden per type.
 
 #### Visibility
 

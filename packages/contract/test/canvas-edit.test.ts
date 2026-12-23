@@ -41,6 +41,8 @@ function describeEdit(edit: CanvasEdit): string {
       return `show ${edit.element}`;
     case "setTitle":
       return `title ${edit.title ?? "(none)"}`;
+    case "setTemplateBoxes":
+      return `template boxes ${edit.shown ? "on" : "off"}`;
     case "setMemberStyle":
       return `member style ${edit.style}`;
     case "setDependencies":

@@ -118,9 +118,13 @@ public static class MermaidExporter
         return owners;
     }
 
+    /// <summary>Mermaid has no template boxes: the type parameters stay in the name.</summary>
+    private static string Name(Box box) =>
+        box.Template is null ? box.Header.Name : $"{box.Header.Name}<{string.Join(", ", (box.TypeParameters ?? []).Select(p => p.Name))}>";
+
     private static void WriteClass(StringBuilder text, Box box, string id)
     {
-        text.Append("  class ").Append(id).Append("[\"").Append(Label(box.Header.Name)).Append("\"]");
+        text.Append("  class ").Append(id).Append("[\"").Append(Label(Name(box))).Append("\"]");
         var stereotype = Stereotype(box);
         var lines = box.Compartments.SelectMany(c => c.Lines).ToList();
         if (stereotype is null && lines.Count == 0)

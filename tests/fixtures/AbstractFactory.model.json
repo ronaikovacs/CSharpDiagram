@@ -1566,6 +1566,7 @@
       "memberStyle": "uml",
       "dependencies": [],
       "scopedDependencies": true,
+      "templateBoxes": false,
       "include": [
         "Examples.AbstractFactory.*"
       ],

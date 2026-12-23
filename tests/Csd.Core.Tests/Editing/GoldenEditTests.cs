@@ -53,6 +53,7 @@ public class GoldenEditTests
         ("hide", new HideEdit(Application + "::CreateUI()"), m => Assert.Contains(m.Hidden, h => h.Id == Application + "::CreateUI()")),
         ("show", new BatchEdit([new HideEdit(Ns + "AppConfig"), new ShowEdit(Ns + "AppConfig")]), m => Assert.Contains(m.Boxes, b => b.Id == Ns + "AppConfig")),
         ("setTitle", new SetTitleEdit("Widgets"), m => Assert.Equal("Widgets", m.Title)),
+        ("setTemplateBoxes", new SetTemplateBoxesEdit(true), m => Assert.True(m.Settings.TemplateBoxes)),
         ("setMemberStyle", new SetMemberStyleEdit(MemberStyle.CSharp), m => Assert.Equal(MemberStyle.CSharp, m.Settings.MemberStyle)),
         ("setDependencies", new SetDependenciesEdit([DependencySourceKind.Parameter, DependencySourceKind.ReturnType]), m =>
             Assert.Equal([DependencySourceKind.Parameter, DependencySourceKind.ReturnType], m.Settings.Dependencies)),

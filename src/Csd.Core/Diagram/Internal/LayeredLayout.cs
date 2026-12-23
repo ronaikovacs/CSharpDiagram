@@ -26,10 +26,10 @@ internal static class LayeredLayout
             return result;
         }
 
-        // A box and its notes move together, so the node is their union (the box's offset in it is kept).
+        // A box, its template box and its notes move together, so the node is their union (the box's offset in it is kept).
         var owners = boxes.SelectMany(b => b.Compartments.SelectMany(c => c.Lines).Select(l => (l.Id, Box: b.Id)).Append((b.Id, Box: b.Id)))
             .ToDictionary(p => p.Id, p => p.Box, StringComparer.Ordinal);
-        var extents = boxes.ToDictionary(b => b.Id, b => notes.Where(n => owners.GetValueOrDefault(n.Owner) == b.Id).Aggregate(b.Bounds, (r, n) => Union(r, n.Bounds)), StringComparer.Ordinal);
+        var extents = boxes.ToDictionary(b => b.Id, b => notes.Where(n => owners.GetValueOrDefault(n.Owner) == b.Id).Aggregate(b.Template is { } t ? Union(b.Bounds, t.Bounds) : b.Bounds, (r, n) => Union(r, n.Bounds)), StringComparer.Ordinal);
 
         var graph = new GeometryGraph();
         var nodes = new Dictionary<string, MNode>(StringComparer.Ordinal);

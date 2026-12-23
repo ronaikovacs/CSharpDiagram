@@ -26,6 +26,7 @@ namespace Csd.Core.Contracts;
 [JsonDerivedType(typeof(ShowEdit), "show")]
 [JsonDerivedType(typeof(SetTitleEdit), "setTitle")]
 [JsonDerivedType(typeof(SetMemberStyleEdit), "setMemberStyle")]
+[JsonDerivedType(typeof(SetTemplateBoxesEdit), "setTemplateBoxes")]
 [JsonDerivedType(typeof(SetDependenciesEdit), "setDependencies")]
 [JsonDerivedType(typeof(SetScopeEdit), "setScope")]
 [JsonDerivedType(typeof(RenameMemberEdit), "renameMember")]
@@ -144,6 +145,10 @@ public sealed record SetTitleEdit(string? Title = null) : CanvasEdit;
 /// <summary>Set how members are written; writes <c>MemberStyle</c>, <c>uml</c> removes it.</summary>
 /// <param name="Style">The member style.</param>
 public sealed record SetMemberStyleEdit(MemberStyle Style) : CanvasEdit;
+
+/// <summary>Draws generic types with a dashed template box or not (<c>ShowTemplateBoxes</c>).</summary>
+/// <param name="Shown">False removes the setting.</param>
+public sealed record SetTemplateBoxesEdit(bool Shown) : CanvasEdit;
 
 /// <summary>Set the dependency sources shown at file level; writes <c>ShowDependencies</c> (D-104).</summary>
 /// <param name="Sources">The sources; empty removes the file-level dependency attributes.</param>

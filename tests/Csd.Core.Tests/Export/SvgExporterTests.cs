@@ -16,7 +16,7 @@ public class SvgExporterTests
     private static DiagramModel FixtureModel() =>
         JsonSerializer.Deserialize<RenderResult>(File.ReadAllText(Fixtures.PathOf("AbstractFactory.model.json")), ContractJson.Options)!.Model!;
 
-    private static readonly DiagramSettings NoSettings = new(MemberStyle.Uml, [], false, [], []);
+    private static readonly DiagramSettings NoSettings = new(MemberStyle.Uml, [], false, false, [], []);
 
     private static DiagramModel Model(IReadOnlyList<Box>? boxes = null, IReadOnlyList<Edge>? edges = null, IReadOnlyList<Note>? notes = null, string? title = null) =>
         new(new Rect(0, 0, 200, 100), boxes ?? [], edges ?? [], notes ?? [], [], NoSettings, title);
@@ -145,6 +145,18 @@ public class SvgExporterTests
         var texts = All(Export(Model(edges: [edge])), "text").ToList();
 
         Assert.Equal([("idA : string", "-6"), ("idB : int", "14")], texts.Select(t => (t.Value, (string?)t.Attribute("y"))));
+    }
+
+    [Fact]
+    public void ADiamondStandsPastTheQualifierBoxAlsoAfterAShortWrittenPath()
+    {
+        var anchor = new Anchor(Side.Right, 0.5, false);
+        var edge = new Edge("E1", EdgeKind.Composition, "A", "B", [new Point(10, 0), new Point(60, 0), new Point(200, 0), new Point(200, 50)], 2, anchor, anchor, [],
+            Qualifier: new Qualifier(["key : int"], new Rect(10, -10, 90, 20), []));
+
+        var marker = Assert.Single(All(Export(Model(edges: [edge])), "path"), p => p.Attribute("marker-start") is not null);
+
+        Assert.Equal("M100,0 L200,0", (string?)marker.Attribute("d"));
     }
 
     [Fact]

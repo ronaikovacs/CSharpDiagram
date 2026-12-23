@@ -16,6 +16,8 @@ namespace Csd.Core.Contracts;
 /// <param name="Shape">The kind as offered by the Kind menu; absent for enums and delegates.</param>
 /// <param name="MemberKinds">The member kinds <c>addMember</c> accepts for this type; absent: none.</param>
 /// <param name="References">Simple names of the types this type names (base list, member and parameter types) that the file does not declare; absent: none (T-0112).</param>
+/// <param name="TypeParameters">The type parameters in order; absent for a type that is not generic.</param>
+/// <param name="Template">With <c>ShowTemplateBoxes</c>: the dashed box of a generic type; its name in the header is then without the type parameters.</param>
 public sealed record Box(
     string Id,
     TypeKind Kind,
@@ -31,4 +33,6 @@ public sealed record Box(
     string? Doc = null,
     TypeShape? Shape = null,
     IReadOnlyList<MemberSpecKind>? MemberKinds = null,
-    IReadOnlyList<string>? References = null);
+    IReadOnlyList<string>? References = null,
+    IReadOnlyList<TypeParameter>? TypeParameters = null,
+    TemplateBox? Template = null);

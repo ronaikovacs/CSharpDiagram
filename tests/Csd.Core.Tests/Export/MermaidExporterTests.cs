@@ -9,7 +9,7 @@ namespace Csd.Core.Tests.Export;
 public class MermaidExporterTests
 {
     private static readonly Range NoRange = new(new Position(0, 0), new Position(0, 0));
-    private static readonly DiagramSettings NoSettings = new(MemberStyle.Uml, [], false, [], []);
+    private static readonly DiagramSettings NoSettings = new(MemberStyle.Uml, [], false, false, [], []);
 
     private static string Mermaid(string text) =>
         CsdService.Export(new ExportParams("file:///a.csd", text, TextMetrics.Default, ExportFormat.Mermaid)).Content;

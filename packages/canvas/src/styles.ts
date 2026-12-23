@@ -42,6 +42,7 @@ export const CANVAS_CSS = `
 .csd-marker-hollow { fill: var(--csd-bg); stroke: var(--csd-line); stroke-width: 1; }
 .csd-marker-filled { fill: var(--csd-line); stroke: var(--csd-line); stroke-width: 1; }
 .csd-marker-open { fill: none; stroke: var(--csd-line); stroke-width: 1; }
+.csd-template { fill: var(--csd-box); stroke: var(--csd-line); stroke-dasharray: 4 3; }
 .csd-qualifier { fill: var(--csd-box); stroke: var(--csd-line); }
 .csd-label { font-size: 0.95em; }
 .csd-note-shape { fill: var(--csd-note); stroke: var(--csd-note-line); }
@@ -53,7 +54,7 @@ export const CANVAS_CSS = `
 .csd-end-hit { fill: transparent; stroke: transparent; stroke-linecap: butt; cursor: move; }
 .csd-handle { fill: var(--csd-bg); stroke: var(--csd-accent); stroke-width: 1.5; cursor: move; }
 .csd-resize { cursor: nwse-resize; }
-.csd-box [data-part="box"], .csd-box [data-part="header"], .csd-note [data-part="note"] { cursor: move; }
+.csd-box [data-part="box"], .csd-box [data-part="header"], .csd-box [data-part="template"], .csd-note [data-part="note"] { cursor: move; }
 .csd-label[data-part="label"] { cursor: move; }
 .csd-status { position: absolute; left: 8px; bottom: 8px; padding: 4px 8px; font: 12px sans-serif;
   background: var(--vscode-inputValidation-errorBackground, #f8d7da); color: var(--vscode-inputValidation-errorForeground, #222222);

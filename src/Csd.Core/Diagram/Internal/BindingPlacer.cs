@@ -15,6 +15,10 @@ internal sealed class BindingPlacer(TextMeasurer measurer, LabelPlacer labels)
     private const double CoversBox = 1000;
     private const double CoversText = 300;
     private const double CrossesLine = 20;
+    private const double FurtherAway = 8;
+
+    /// <summary>How many lines of text away from a horizontal segment a label may stand.</summary>
+    private const int Steps = 12;
 
     private static readonly double[] Along = [0.5, 0.25, 0.75, 0.1, 0.9];
 
@@ -29,7 +33,7 @@ internal sealed class BindingPlacer(TextMeasurer measurer, LabelPlacer labels)
             return result;
         }
 
-        var solid = boxes.Select(b => b.Bounds).Concat(notes.Select(n => n.Bounds)).ToList();
+        var solid = boxes.Select(b => b.Bounds).Concat(boxes.Select(b => b.Template?.Bounds).OfType<Rect>()).Concat(notes.Select(n => n.Bounds)).ToList();
         var written = edges.SelectMany(e => e.Labels.Select(labels.Bounds)).Concat(edges.Select(e => e.Qualifier?.Bounds).OfType<Rect>()).ToList();
         var lines = edges.SelectMany(e => e.Points.Zip(e.Points.Skip(1), Between)).ToList();
         for (var i = 0; i < result.Count; i++)
@@ -66,11 +70,15 @@ internal sealed class BindingPlacer(TextMeasurer measurer, LabelPlacer labels)
                 var p = new Point(a.X + (dx * Along[k]), a.Y + (dy * Along[k]));
                 foreach (var second in (bool[])[false, true])
                 {
-                    var (position, anchor) = vertical
-                        ? (new Point(p.X + (second ? -Gap : Gap), p.Y + (_m.FontSize / 2)), second ? TextAnchor.End : TextAnchor.Start)
-                        : (new Point(p.X, second ? p.Y + _m.LineHeight : p.Y - Gap), TextAnchor.Middle);
-                    var label = new EdgeLabel(LabelRole.Binding, text, position, anchor, false, false);
-                    yield return (label, labels.Bounds(label), (i * 4) + k + (second ? 0.5 : 0) + (room ? 0 : 10));
+                    // Between two boxes side by side there may be no room at the line itself: then further above or below it.
+                    for (var away = 0; away < (vertical ? 1 : Steps); away++)
+                    {
+                        var (position, anchor) = vertical
+                            ? (new Point(p.X + (second ? -Gap : Gap), p.Y + (_m.FontSize / 2)), second ? TextAnchor.End : TextAnchor.Start)
+                            : (new Point(p.X, (second ? p.Y + _m.LineHeight : p.Y - Gap) + ((second ? away : -away) * _m.LineHeight)), TextAnchor.Middle);
+                        var label = new EdgeLabel(LabelRole.Binding, text, position, anchor, false, false);
+                        yield return (label, labels.Bounds(label), (i * 4) + k + (second ? 0.5 : 0) + (room ? 0 : 10) + (away * FurtherAway));
+                    }
                 }
             }
         }

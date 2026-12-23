@@ -450,7 +450,7 @@ public class DiagramAttributeTests
     [Fact]
     public void CatalogListsEveryAttributeOf4Point2()
     {
-        Assert.Equal(25, DiagramAttributeCatalog.All.Count);
+        Assert.Equal(26, DiagramAttributeCatalog.All.Count);
         Assert.Equal("Draw", DiagramAttributeCatalog.Find("DrawAttribute")!.Name);
         Assert.Null(DiagramAttributeCatalog.Find("Unknown"));
         Assert.Null(DiagramAttributeCatalog.Find("Attribute"));

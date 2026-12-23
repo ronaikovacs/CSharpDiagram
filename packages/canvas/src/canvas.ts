@@ -377,6 +377,13 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
       style.add(new Option(label, value, false, form.memberStyle === value));
     }
 
+    const templates = document.createElement("input");
+    templates.type = "checkbox";
+    templates.checked = form.templateBoxes;
+    const templatesRow = document.createElement("label");
+    templatesRow.className = "csd-settings-check";
+    templatesRow.append(templates, " Type parameters in a dashed box (UML)");
+
     const sources = document.createElement("fieldset");
     const legend = document.createElement("legend");
     legend.textContent = "Show dependencies from";
@@ -413,6 +420,7 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
       const edit = settingsEdit(model, {
         title: title.value,
         memberStyle: style.value === "cSharp" ? "cSharp" : "uml",
+        templateBoxes: templates.checked,
         dependencies: boxes.filter((b) => b.box.checked).map((b) => b.kind),
         include: include.value,
         exclude: exclude.value,
@@ -438,6 +446,7 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
       heading,
       field("Title", title),
       field("Members", style),
+      templatesRow,
       sources,
       field("Include types", include, scopeHint),
       field("Exclude types", exclude),

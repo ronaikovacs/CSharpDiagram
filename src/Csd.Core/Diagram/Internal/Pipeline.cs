@@ -28,13 +28,14 @@ internal sealed class Pipeline(CsdModel model, TextMetrics metrics, Cancellation
         var boxes = model.Types.Where(t => !visibility.IsHidden(t)).Select(boxBuilder.Build).ToList();
         var notePlacer = new NotePlacer(model, visibility, measurer);
         var placed = Layout.Place(boxes, notePlacer.Relative(), notePlacer.Free());
-        var obstacles = notePlacer.Relative().SelectMany(kv => kv.Value.Select(r => Offset(r, placed.First(b => b.Id == kv.Key).Bounds))).Concat(notePlacer.Free()).ToList();
+        var obstacles = notePlacer.Relative().SelectMany(kv => kv.Value.Select(r => Offset(r, placed.First(b => b.Id == kv.Key).Bounds))).Concat(notePlacer.Free()).Concat(placed.Select(b => b.Template?.Bounds).OfType<Rect>()).ToList();
         var routes = Router.Route(placed, obstacles, edges);
         cancellationToken.ThrowIfCancellationRequested();
 
         var labelPlacer = new LabelPlacer(measurer);
         var members = model.Types.SelectMany(t => t.Members.Select(m => (Member: m, Owner: t))).GroupBy(p => p.Member.Id, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
-        var contractEdges = edges.Select((e, i) => ToEdge(e, routes[i], labelPlacer, e.Member is not null && members.TryGetValue(e.Member, out var m) ? m : default)).ToList();
+        var templates = placed.Where(b => b.Template is not null).ToDictionary(b => b.Id, b => b.Template!.Bounds, StringComparer.Ordinal);
+        var contractEdges = edges.Select((e, i) => ToEdge(e, routes[i], labelPlacer, templates, e.Member is not null && members.TryGetValue(e.Member, out var m) ? m : default)).ToList();
         var roleNames = contractEdges
             .Where(e => e.Member is not null && e.Labels.Any(l => l.Role == LabelRole.RoleName))
             .ToDictionary(e => e.Member!, e => labelPlacer.Bounds(e.Labels.First(l => l.Role == LabelRole.RoleName)), StringComparer.Ordinal);
@@ -56,10 +57,10 @@ internal sealed class Pipeline(CsdModel model, TextMetrics metrics, Cancellation
         return new DiagramResult(diagram, ordered, [.. edges.Select(e => e.Origin)]);
     }
 
-    private static Edge ToEdge(DerivedEdge edge, Route route, LabelPlacer labels, (MemberDecl Member, TypeDecl Owner) owned)
+    private static Edge ToEdge(DerivedEdge edge, Route route, LabelPlacer labels, Dictionary<string, Rect> templates, (MemberDecl Member, TypeDecl Owner) owned)
     {
         var member = owned.Member;
-        var (placed, qualifier) = labels.Place(edge, route.Points, route.From.Side, route.To.Side);
+        var (placed, qualifier) = labels.Place(edge, route.Points, route.From.Side, route.To.Side, templates.GetValueOrDefault(edge.Source), templates.GetValueOrDefault(edge.Target));
         return new Edge(
             edge.Id,
             edge.Kind,
@@ -84,6 +85,7 @@ internal sealed class Pipeline(CsdModel model, TextMetrics metrics, Cancellation
     private static Rect Extent(IReadOnlyList<Box> boxes, List<Edge> edges, List<Note> notes, LabelPlacer labels)
     {
         var rects = boxes.Select(b => b.Bounds)
+            .Concat(boxes.Select(b => b.Template?.Bounds).OfType<Rect>())
             .Concat(notes.Select(n => n.Bounds))
             .Concat(edges.SelectMany(e => e.Points.Select(p => new Rect(p.X, p.Y, 0, 0))))
             .Concat(edges.SelectMany(e => e.Labels.Select(labels.Bounds)))

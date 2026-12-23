@@ -41,6 +41,7 @@ public static class SvgExporter
         .csd-marker-hollow { fill: #ffffff; stroke: #444444; stroke-width: 1; }
         .csd-marker-filled { fill: #444444; stroke: #444444; stroke-width: 1; }
         .csd-marker-open { fill: none; stroke: #444444; stroke-width: 1; }
+        .csd-template { fill: #ffffff; stroke: #444444; stroke-dasharray: 4 3; }
         .csd-qualifier { fill: #ffffff; stroke: #444444; }
         .csd-label { font-size: 0.95em; }
         .csd-note-shape { fill: #fff8c4; stroke: #a89a3c; }
@@ -149,6 +150,17 @@ public static class SvgExporter
                         Attr("class", Classes("csd-member", line.Italic ? "csd-italic" : null, line.Underline ? "csd-underline" : null)),
                         line.Text, line.Doc is null ? null : El("title", line.Doc)));
                 }
+            }
+        }
+
+        if (box.Template is { } template)
+        {
+            var t = template.Bounds;
+            group.Add(El("rect", Attr("x", Num(t.X)), Attr("y", Num(t.Y)), Attr("width", Num(t.Width)), Attr("height", Num(t.Height)), Attr("class", "csd-template")));
+            for (var i = 0; i < template.Lines.Count; i++)
+            {
+                group.Add(El("text", Attr("x", Num(t.X + metrics.Padding)), Attr("y", Num(Baseline(t.Y + (metrics.Padding / 4) + (i * metrics.LineHeight), metrics))),
+                    Attr("class", "csd-template-text"), template.Lines[i]));
             }
         }
 

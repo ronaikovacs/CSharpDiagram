@@ -9,12 +9,12 @@ const model = {
   notes: [],
   hidden: [],
   title: "Shop",
-  settings: { memberStyle: "uml", dependencies: ["returnType"], scopedDependencies: false, include: ["Shop.*"], exclude: [] },
+  settings: { memberStyle: "uml", templateBoxes: false, dependencies: ["returnType"], scopedDependencies: false, include: ["Shop.*"], exclude: [] },
 } satisfies DiagramModel;
 
 describe("Diagram Settings form (T-0071)", () => {
   it("is filled from the model", () => {
-    expect(formOf(model)).toEqual({ title: "Shop", memberStyle: "uml", dependencies: ["returnType"], include: "Shop.*", exclude: "" });
+    expect(formOf(model)).toEqual({ title: "Shop", memberStyle: "uml", templateBoxes: false, dependencies: ["returnType"], include: "Shop.*", exclude: "" });
   });
 
   it("sends nothing when nothing changed", () => {
@@ -31,6 +31,10 @@ describe("Diagram Settings form (T-0071)", () => {
         { kind: "setDependencies", sources: ["parameter", "returnType", "eventType"] },
       ],
     });
+  });
+
+  it("switches template boxes", () => {
+    expect(settingsEdit(model, { ...formOf(model), templateBoxes: true })).toEqual({ kind: "batch", edits: [{ kind: "setTemplateBoxes", shown: true }] });
   });
 
   it("an empty title removes it; scope sends both lists", () => {

@@ -32,6 +32,7 @@ public class SkeletonTests
     [Theory]
     [InlineData("AbstractFactory")]
     [InlineData("UmlDiagrams")]
+    [InlineData("ProductCatalog")]
     public void TheExamplesCompile(string name)
     {
         var files = Files(File.ReadAllText(Path.Combine(Fixtures.RepositoryRoot, "examples", name, name + ".csd")));

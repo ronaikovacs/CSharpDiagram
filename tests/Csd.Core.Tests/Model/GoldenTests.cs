@@ -30,6 +30,17 @@ public partial class GoldenTests
         Assert.Equal(["Examples.AbstractFactory.*"], model.File.Include);
     }
 
+    [Theory]
+    [InlineData("AbstractFactory")]
+    [InlineData("UmlDiagrams")]
+    [InlineData("ProductCatalog")]
+    public void ExamplesOpenWithoutWarnings(string name)
+    {
+        var model = ParseFile(Path.Combine(Fixtures.RepositoryRoot, "examples", name, name + ".csd"));
+
+        Assert.Empty(Csd.Core.Diagram.DiagramBuilder.Build(model, TextMetrics.Default).Diagnostics);
+    }
+
     [Fact]
     public void FixtureBoxesMatchTypes()
     {

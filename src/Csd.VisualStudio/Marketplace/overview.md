@@ -10,6 +10,7 @@ A `.csd` file is a C# file with type declarations and a few layout attributes. V
 
 - **Edit as a diagram.** Drag boxes, add classes, interfaces, records and enums from the palette, add and edit members in a form, draw relationships with the connector handle.
 - **The text is the source of truth.** Lines come from the code: a property of type `Customer` *is* the association. Open the same file as code at any time (**Open as Code**); the code view is coloured as C#; while the diagram is open, errors are underlined and listed in the Error List; undo works across both views.
+- **Templates and qualifiers.** Edit type parameters and constraints, show them in UML's dashed box, and draw dictionaries and lookups as qualified associations with named qualifiers.
 - **From code to diagram.** **Create .csd** from C# files, folders or projects, **Add to Diagram**, **Update from Code**, **Add Referenced Type**.
 - **From diagram to code.** **Generate C# Skeleton…** writes one compilable `.cs` file per type.
 - **Layout.** **Arrange All** and **Arrange Selection** lay boxes out in layers; line routes can be drawn by hand.

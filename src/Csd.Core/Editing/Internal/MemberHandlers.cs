@@ -54,12 +54,16 @@ internal static class MemberHandlers
         return renamed.Syntax.SyntaxTree.GetText().WithChanges(new TextChange(identifier.Span, name)).ToString();
     }
 
-    public static string SetMultiplicity(SetMultiplicityEdit edit, EditContext c)
+    public static string SetMultiplicity(SetMultiplicityEdit edit, EditContext c) =>
+        Retype(edit.Member, c, "Only the multiplicity of fields and properties can be changed here.", type => NewType(type, edit.Multiplicity));
+
+    /// <summary>Rewrites the type of a field or property and removes the multiplicity arguments of its kind attribute.</summary>
+    internal static string Retype(string id, EditContext c, string notHere, Func<TypeSyntax, string> newType)
     {
-        var (owner, _, member) = Elements.Find(c, edit.Member);
+        var (owner, _, member) = Elements.Find(c, id);
         if (member is null || member.IsSynthesized || member.Kind is not (MemberKind.Field or MemberKind.Property))
         {
-            throw EditFailure.Invalid("Only the multiplicity of fields and properties can be changed here.");
+            throw EditFailure.Invalid(notHere);
         }
 
         var typeSyntax = member.Syntax switch
@@ -69,7 +73,7 @@ internal static class MemberHandlers
             _ => throw EditFailure.Invalid($"'{member.Name}' has no type to change."),
         };
         var source = c.Model.Tree.GetText();
-        var text = source.WithChanges(new TextChange(typeSyntax.Span, NewType(typeSyntax, edit.Multiplicity))).ToString();
+        var text = source.WithChanges(new TextChange(typeSyntax.Span, newType(typeSyntax))).ToString();
 
         // D-108: the type says the multiplicity; the kind attribute's multiplicity arguments go.
         var kind = CsdParser.Parse(text).FindType(((Owner.Member)owner).TypeId)!.Members.First(m => m.Id == member.Id).Attributes.OfType<A.EdgeKind>().LastOrDefault();
@@ -122,7 +126,7 @@ internal static class MemberHandlers
     }
 
     /// <summary>True for a dictionary or <c>ILookup</c> with its two type arguments (csd-syntax 5.1).</summary>
-    private static bool IsQualified(GenericNameSyntax generic) =>
+    internal static bool IsQualified(GenericNameSyntax generic) =>
         generic.TypeArgumentList.Arguments.Count == 2
         && (CollectionNames.IsDictionary(generic.Identifier.ValueText) || CollectionNames.IsLookup(generic.Identifier.ValueText));
 
@@ -144,12 +148,12 @@ internal static class MemberHandlers
             return isMany || isLookup ? text : WithValue($"List<{WithoutNullable(value)}>");
         }
 
-        if (Generic(single) is { } inner && IsQualified(inner))
+        if (Generic(single is NullableTypeSyntax optional ? optional.ElementType : single) is { } inner && IsQualified(inner))
         {
             throw EditFailure.Invalid("The values are dictionaries themselves, so there can be many for one key.");
         }
 
-        var changed = isMany ? WithValue(WithoutNullable(single)) : text;
+        var changed = WithValue(WithoutNullable(single));
         if (!isLookup)
         {
             return changed;
@@ -162,7 +166,7 @@ internal static class MemberHandlers
     }
 
     /// <summary>The innermost element type of nested arrays and collections, and whether there was one.</summary>
-    private static (TypeSyntax Single, bool IsMany) Values(TypeSyntax type)
+    internal static (TypeSyntax Single, bool IsMany) Values(TypeSyntax type)
     {
         var plain = type is NullableTypeSyntax nullable ? nullable.ElementType : type;
         return plain switch
@@ -173,9 +177,9 @@ internal static class MemberHandlers
         };
     }
 
-    private static string WithoutNullable(TypeSyntax type) => (type is NullableTypeSyntax nullable ? nullable.ElementType : type).ToString();
+    internal static string WithoutNullable(TypeSyntax type) => (type is NullableTypeSyntax nullable ? nullable.ElementType : type).ToString();
 
-    private static GenericNameSyntax? Generic(TypeSyntax type) => type switch
+    internal static GenericNameSyntax? Generic(TypeSyntax type) => type switch
     {
         GenericNameSyntax g => g,
         QualifiedNameSyntax { Right: GenericNameSyntax g } => g,

@@ -39,6 +39,7 @@ public class CanvasEditTests
         { new SetDependenciesEdit([DependencySourceKind.ConstructorParameter, DependencySourceKind.ReturnType]), """{"kind":"setDependencies","sources":["constructorParameter","returnType"]}""" },
         { new SetScopeEdit(["Shop.*"], []), """{"kind":"setScope","include":["Shop.*"],"exclude":[]}""" },
         { new RenameMemberEdit("A::b", "c"), """{"kind":"renameMember","member":"A::b","name":"c"}""" },
+        { new SetQualifierEdit("A::b", [new QualifierPart("string", "idA"), new QualifierPart("int")]), """{"kind":"setQualifier","member":"A::b","qualifiers":[{"type":"string","name":"idA"},{"type":"int"}]}""" },
         { new SetMultiplicityEdit("A::b", Multiplicity.ZeroOrOne), """{"kind":"setMultiplicity","member":"A::b","multiplicity":"zeroOrOne"}""" },
         { new SetAccessEdit("A::b", Access.Internal), """{"kind":"setAccess","element":"A::b","access":"internal"}""" },
         { new SetTypeKindEdit("A", TypeShape.RecordStruct), """{"kind":"setTypeKind","box":"A","shape":"recordStruct"}""" },
@@ -82,7 +83,7 @@ public class CanvasEditTests
         var covered = Cases().Select(row => row[0].GetType());
 
         Assert.Equal(kinds.OrderBy(t => t.Name), covered.Distinct().OrderBy(t => t.Name));
-        Assert.Equal(35, kinds.Count());
+        Assert.Equal(36, kinds.Count());
     }
 
     [Fact]

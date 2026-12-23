@@ -371,13 +371,13 @@ internal sealed class EdgeDeriver(CsdModel model, TypeResolver resolver, Visibil
         }
     }
 
-    /// <summary>The qualifier lines of a key (csd-syntax 5.1): names from the tuple, then from <c>Qualifier</c>, then <c>key</c> or <c>Item1</c>.</summary>
-    private static List<string> Qualifiers(TypeRef key, MemberDecl member)
+    /// <summary>The qualifiers of a key (csd-syntax 5.1), with names from the tuple, then from <c>Qualifier</c>.</summary>
+    private static List<QualifierPart> Qualifiers(TypeRef key, MemberDecl member)
     {
         var parts = TypeShapes.KeyParts(key);
         var names = member.Attributes.OfType<A.Qualifier>().LastOrDefault()?.Names;
-        string Default(int i) => parts.Count == 1 ? "key" : $"Item{i + 1}";
-        return [.. parts.Select((part, i) => $"{part.Name ?? (names?.Count == parts.Count && !parts.Any(p => p.Name == names[i]) ? names[i] : Default(i))} : {part.Type.Text}")];
+        return [.. parts.Select((part, i) =>
+            new QualifierPart(part.Type.Text, part.Name ?? (names?.Count == parts.Count && !parts.Any(p => p.Name == names[i]) ? names[i] : null)))];
     }
 
     /// <summary><c>Qualifier</c> on a member without a key (CSD0106), or with names that do not fit it (CSD0107).</summary>

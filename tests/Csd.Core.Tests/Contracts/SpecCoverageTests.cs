@@ -14,14 +14,14 @@ public partial class SpecCoverageTests
         "Point", "Rect", "Side", "Position", "Range", "TextEdit",
         // 4
         "DiagramModel", "CanvasSize", "Box", "BoxHeader", "TypeKind", "Compartment", "CompartmentKind", "MemberLine",
-        "Edge", "EdgeKind", "Anchor", "EdgeLabel", "LabelRole", "TextAnchor", "Qualifier", "Note", "HiddenElement",
+        "Edge", "EdgeKind", "Anchor", "EdgeLabel", "LabelRole", "TextAnchor", "Qualifier", "QualifierPart", "Note", "HiddenElement",
         "DiagramSettings", "MemberStyle", "DependencySourceKind", "TypeShape", "Access",
         "MemberSpec", "ParameterSpec", "MemberSpecKind", "MemberModifier", "PropertyAccessors",
         // 5.1
         "CanvasEdit", "MoveBoxEdit", "ResizeBoxEdit", "ResetSizeEdit", "SetCollapsedEdit", "SetColorEdit", "RerouteEdgeEdit",
         "ResetRouteEdit", "SetAnchorEdit", "ResetAnchorEdit", "MoveLabelEdit", "SetEdgeKindEdit", "AddNoteEdit", "MoveNoteEdit",
         "SetNoteTextEdit", "DeleteNoteEdit", "HideEdit", "ShowEdit", "BatchEdit", "AnchorEnd", "MemberEdgeKind",
-        "SetTitleEdit", "SetMemberStyleEdit", "SetDependenciesEdit", "SetScopeEdit", "RenameMemberEdit", "SetMultiplicityEdit",
+        "SetTitleEdit", "SetMemberStyleEdit", "SetDependenciesEdit", "SetScopeEdit", "RenameMemberEdit", "SetMultiplicityEdit", "SetQualifierEdit",
         "SetAccessEdit", "SetTypeKindEdit", "Multiplicity",
         "AddMemberEdit", "EditMemberEdit", "DeleteMemberEdit", "AddBaseTypeEdit",
         "AddTypeEdit", "DeleteTypeEdit", "RemoveBaseTypeEdit", "NewTypeShape", "RenameTypeEdit",

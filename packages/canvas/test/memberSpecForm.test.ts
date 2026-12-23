@@ -127,6 +127,9 @@ describe("member form review fixes", () => {
     expect(typeText("ILookup<int, Line>", "many")).toBe("ILookup<int, Line>");
     expect(typeText("ILookup<int, Line>", "zeroOrOne")).toBe("Dictionary<int, Line>");
     expect(typeText("System.Linq.ILookup<int, Line>", "zeroOrOne")).toBe("global::System.Collections.Generic.Dictionary<int, Line>");
+    expect(typeText("Dictionary<int, List<IEnumerable<Line?>>>", "zeroOrOne")).toBe("Dictionary<int, Line>");
+    expect(typeText("Dictionary<int, Line?>", "zeroOrOne")).toBe("Dictionary<int, Line>");
+    expect(typeText("global::System.Collections.Generic.Dictionary<string, Line>", "many")).toBe("global::System.Collections.Generic.Dictionary<string, List<Line>>");
     expect(typeText("Dictionary<string, Line>", "one")).toBe("Dictionary<string, Line>");
   });
 

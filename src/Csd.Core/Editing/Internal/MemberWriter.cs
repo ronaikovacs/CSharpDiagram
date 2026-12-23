@@ -217,7 +217,8 @@ internal static class MemberWriter
         }
     }
 
-    private static void CheckType(string type, bool allowVoid)
+    /// <summary>Fails if the text is no C# type.</summary>
+    internal static void CheckType(string type, bool allowVoid)
     {
         var trimmed = type.Trim();
         if (trimmed == "void")

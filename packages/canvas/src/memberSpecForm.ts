@@ -222,9 +222,9 @@ export function problemOf(draft: MemberDraft, box: Box): string | undefined {
   return undefined;
 }
 
-const COLLECTION = /^(?:[\w.]+\.)?(?:List|IList|ICollection|IEnumerable|IReadOnlyList|IReadOnlyCollection|Collection|ObservableCollection|HashSet|ISet|SortedSet|Queue|Stack|LinkedList|ImmutableList|ImmutableArray)<(.+)>$/;
+const COLLECTION = /^(?:[\w.:]+[.:])?(?:List|IList|ICollection|IEnumerable|IReadOnlyList|IReadOnlyCollection|Collection|ObservableCollection|HashSet|ISet|SortedSet|Queue|Stack|LinkedList|ImmutableList|ImmutableArray)<(.+)>$/;
 
-const DICTIONARY = /^(?:[\w.]+\.)?(?:I|IReadOnly|Sorted|Concurrent|Frozen|IImmutable|Immutable|ImmutableSorted)?(?:Dictionary|(?<=\bSorted)List|(?<=\bI)Lookup)<.+>\??$/;
+const DICTIONARY = /^(?:[\w.:]+[.:])?(?:I|IReadOnly|Sorted|Concurrent|Frozen|IImmutable|Immutable|ImmutableSorted)?(?:Dictionary|(?<=\bSorted)List|(?<=\bI)Lookup)<.+>\??$/;
 
 /** For a dictionary, only the value type changes: `*` → a collection of values, `0..1` → one value (`ILookup` becomes a `Dictionary`). */
 function qualifiedTypeText(type: string, multiplicity: Multiplicity | undefined): string {
@@ -241,7 +241,7 @@ function qualifiedTypeText(type: string, multiplicity: Multiplicity | undefined)
     return type;
   }
 
-  const lookup = /^((?:[\w.]+\.)?)ILookup</.exec(type);
+  const lookup = /^((?:[\w.:]+[.:])?)ILookup</.exec(type);
   const value = type.slice(comma + 1, end).trim();
   const isMany = value.endsWith("]") || COLLECTION.test(value.replace(/\?$/, "")) || DICTIONARY.test(value);
   if (multiplicity === "many") {
@@ -249,7 +249,12 @@ function qualifiedTypeText(type: string, multiplicity: Multiplicity | undefined)
   }
 
   const head = lookup === null ? type.slice(0, comma) : `${lookup[1] === "" ? "" : "global::System.Collections.Generic."}Dictionary${type.slice(lookup[0].length - 1, comma)}`;
-  return `${head}, ${isMany && !DICTIONARY.test(value) ? typeText(value, "one") : value}${type.slice(end)}`;
+  let single = value;
+  for (let next = typeText(single, "one"); next !== single; next = typeText(single, "one")) {
+    single = next;
+  }
+
+  return `${head}, ${single}${type.slice(end)}`;
 }
 
 /** The type with the multiplicity, as the engine writes it (`setMultiplicity`): a written collection or array is kept for *, unwrapped for 1 and 0..1. */

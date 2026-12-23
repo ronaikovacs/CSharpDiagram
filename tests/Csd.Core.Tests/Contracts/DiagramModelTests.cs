@@ -82,7 +82,7 @@ public class DiagramModelTests
              "points":[{"x":0,"y":0},{"x":0,"y":40},{"x":30,"y":40}],"routed":2,
              "from":{"side":"bottom","position":0.5,"fixed":true},"to":{"side":"left","position":0.25,"fixed":false},
              "labels":[{"role":"ownerMultiplicity","text":"1","position":{"x":3,"y":12},"anchor":"start","underline":false,"moved":false}],
-             "member":"A::B","route":[40],"qualifier":{"lines":["key : string"],"bounds":{"x":-10,"y":-16,"width":80,"height":16}},
+             "member":"A::B","route":[40],"qualifier":{"lines":["key : string"],"bounds":{"x":-10,"y":-16,"width":80,"height":16},"parts":[{"type":"string"}]},
              "access":"privateProtected","canSetMultiplicity":false}
             """;
 

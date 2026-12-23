@@ -47,7 +47,7 @@ internal sealed class LabelPlacer(TextMeasurer measurer)
         }
 
         var sourceEnd = new EndInfo(points[0], fromSide);
-        var qualifier = edge.Qualifiers.Count > 0 ? new Qualifier(edge.Qualifiers, QualifierBounds(edge.Qualifiers, sourceEnd)) : null;
+        var qualifier = edge.Qualifiers.Count > 0 ? new Qualifier(edge.QualifierLines, QualifierBounds(edge.QualifierLines, sourceEnd), edge.Qualifiers) : null;
         if (edge.OwnerMultiplicity is { } owner)
         {
             // With a qualifier box, the owner multiplicity goes beyond the box's far edge.

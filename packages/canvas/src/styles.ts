@@ -73,6 +73,10 @@ export const CANVAS_CSS = `
 .csd-swatch-none { background: linear-gradient(to top right, transparent 46%, var(--csd-line) 46%, var(--csd-line) 54%, transparent 54%); }
 .csd-settings { padding: 8px 12px; width: 320px; box-sizing: border-box; }
 .csd-member-popup { width: 220px; }
+.csd-member-popup.csd-with-qualifiers { width: 300px; }
+.csd-qualifier-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 4px; align-items: center; }
+.csd-settings .csd-qualifier-row button, .csd-settings .csd-qualifier-add { background: none; color: inherit; padding: 2px 6px; }
+.csd-settings .csd-qualifier-add { align-self: flex-start; }
 .csd-add-member { cursor: pointer; opacity: 0; transition: opacity 0.1s; }
 .csd-box:hover .csd-add-member, .csd-box.csd-selected .csd-add-member { opacity: 1; }
 .csd-dragging .csd-add-member, .csd-greyed .csd-add-member, .csd-placing .csd-add-member { display: none; }

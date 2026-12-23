@@ -51,6 +51,8 @@ function describeEdit(edit: CanvasEdit): string {
       return `rename ${edit.member} to ${edit.name}`;
     case "setMultiplicity":
       return `multiplicity of ${edit.member}: ${edit.multiplicity}`;
+    case "setQualifier":
+      return `qualifiers of ${edit.member}: ${edit.qualifiers.map((q) => `${q.name ?? "?"} ${q.type}`).join(", ")}`;
     case "setAccess":
       return `access of ${edit.element}: ${edit.access}`;
     case "setTypeKind":

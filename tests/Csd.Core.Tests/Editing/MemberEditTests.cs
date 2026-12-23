@@ -120,6 +120,7 @@ public class MemberEditTests
     [InlineData("Dictionary<int, List<IEnumerable<Line?>>>", Multiplicity.ZeroOrOne, "Dictionary<int, Line>")]
     [InlineData("Dictionary<(string idA, int idB), Line>", Multiplicity.Many, "Dictionary<(string idA, int idB), List<Line>>")]
     [InlineData("System.Collections.Generic.Dictionary<string, Line>", Multiplicity.Many, "System.Collections.Generic.Dictionary<string, List<Line>>")]
+    [InlineData("Dictionary<string, Line?>", Multiplicity.ZeroOrOne, "Dictionary<string, Line>")]
     [InlineData("ILookup<string, Line>", Multiplicity.Many, "ILookup<string, Line>")]
     [InlineData("ILookup<string, Line>", Multiplicity.ZeroOrOne, "Dictionary<string, Line>")]
     [InlineData("ILookup<string, List<Line>>?", Multiplicity.ZeroOrOne, "Dictionary<string, Line>?")]
@@ -134,6 +135,8 @@ public class MemberEditTests
     [Theory]
     [InlineData("Dictionary<string, Line>", Multiplicity.One, "A key may have no value")]
     [InlineData("Dictionary<string, Dictionary<int, Line>>", Multiplicity.ZeroOrOne, "dictionaries themselves")]
+    [InlineData("Dictionary<string, Dictionary<int, Line>?>", Multiplicity.ZeroOrOne, "dictionaries themselves")]
+    [InlineData("Dictionary<string, List<Dictionary<int, Line>?>>", Multiplicity.ZeroOrOne, "dictionaries themselves")]
     public void MultiplicitiesADictionaryCannotHaveAreRejected(string type, Multiplicity multiplicity, string message)
     {
         var error = Fail($"using Csd;\nnamespace S;\npublic class Order {{ public {type} ByCode; }}\npublic class Line {{ }}\n", new SetMultiplicityEdit("S.Order::ByCode", multiplicity));

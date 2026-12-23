@@ -73,6 +73,8 @@ public class GoldenEditTests
             Assert.Contains(Box(m, Application).Compartments.SelectMany(c => c.Lines), l => l.Id == Application + "::Application(IGuiFactory,string)" && l.Access == Access.Protected)),
         ("deleteMember", new DeleteMemberEdit(Application + "::Paint()"), m =>
             Assert.DoesNotContain(Box(m, Application).Compartments.SelectMany(c => c.Lines), l => l.Id == Application + "::Paint()")),
+        ("setQualifier", new SetQualifierEdit(Application + "::_button", [new QualifierPart("string", "id"), new QualifierPart("int", "page")]), m =>
+            Assert.Equal(["id : string", "page : int"], Edge(m, Aggregation).Qualifier!.Lines)),
         ("addBaseType", new AddBaseTypeEdit(Ns + "AppConfig", Ns + "IButton"), m =>
             Assert.Contains(m.Edges, e => e.Kind == EdgeKind.Realization && e.Source == Ns + "AppConfig" && e.Target == Ns + "IButton")),
         ("addType", new AddTypeEdit(NewTypeShape.AbstractClass, "Widget", 40, 600), m =>

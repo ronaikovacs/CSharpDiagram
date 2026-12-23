@@ -36,12 +36,14 @@ Answered by the user on 2026-12-23; the options are in [the options paper](22-te
 |---|---|---|
 | Q1 | Drawing of a generic type | A file setting: `Repository<T>` by default, UML's dashed box when switched on |
 | Q2 | Constraints | In the dashed box only |
-| Q3 | Binding on the line to a generic base type | **Always** `«bind» T → Order`, with either drawing (the paper recommended: only with the dashed box) |
+| Q3 | Binding on the line to a generic base type | **Always** `«bind» T → Order`, with either drawing (the paper recommended: only with the dashed box), but never `T → T` |
 | Q4 | Type parameters editable in the diagram | Yes, as a later step |
 | Q5 | Name of the qualifier | A new attribute `[Qualifier("sku")]`, also editable in the association popup |
 | Q6 | Qualified types | Dictionaries, lookups and frozen dictionaries |
 | Q7 | Convert an association to a qualified one and back | Yes, in the association popup |
 | Q8 | Multiplicity of a qualified association | `0..1` and `*` |
+
+Added by the user on 2026-12-23: **several type parameters** and **several qualifiers**. A tuple key, `Dictionary<(string idA, int idB), OtherType>`, is an association with the two qualifiers `idA : string` and `idB : int`; the names come from the type.
 
 No ADR is needed: no module, dependency or pattern changes.
 

@@ -12,7 +12,7 @@ depends-on: [T-0164]
 
 ## Description
 
-Decision Q4, the last building step. A popup on a type adds, renames and removes type parameters and changes their constraints, with either drawing.
+Decision Q4, the last building step. A popup on a type lists its type parameters, any number of them; it adds, renames and removes them and changes their constraints, with either drawing.
 
 - Renaming `T` reaches every use of it in the type: members, base list, constraints, nested types and doc comments.
 - To settle in the spec first: what happens to references such as `Repository<Order>` when a parameter is added or removed, and that a parameter still in use cannot be removed.
@@ -21,6 +21,7 @@ Decision Q4, the last building step. A popup on a type adds, renames and removes
 
 ## Acceptance criteria
 
+- [ ] It works for types with several parameters, and for making a type generic or not generic.
 - [ ] Adding, renaming, removing and changing constraints work in both editors, each with one undo step.
 - [ ] A rename changes no other symbol of the same name.
 - [ ] The selection, routes and notes survive a changed id.

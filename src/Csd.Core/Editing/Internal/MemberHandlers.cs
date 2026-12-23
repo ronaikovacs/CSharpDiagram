@@ -83,7 +83,7 @@ internal static class MemberHandlers
             : AttributeWriter.Set(text, owner, kind.Kind.ToString(), null, a => a is A.EdgeKind);
     }
 
-    /// <summary><c>one</c> → <c>T</c>, <c>zeroOrOne</c> → <c>T?</c>, <c>many</c> → the existing collection or array, else <c>List&lt;T&gt;</c>.</summary>
+    /// <summary><c>one</c> → <c>T</c>, <c>zeroOrOne</c> → <c>T?</c>, <c>many</c> → the existing collection or array, else <c>List&lt;T&gt;</c>. Of a dictionary, only the value type changes.</summary>
     internal static string NewType(TypeSyntax type, Multiplicity multiplicity)
     {
         var outer = type switch
@@ -100,9 +100,9 @@ internal static class MemberHandlers
         else if (Generic(outer) is { } generic)
         {
             var simple = generic.Identifier.ValueText;
-            if (CollectionNames.IsDictionary(simple) || CollectionNames.IsLookup(simple))
+            if (IsQualified(generic))
             {
-                throw EditFailure.Invalid("A dictionary's multiplicity comes from its key; it cannot be changed here.");
+                return NewQualifiedType(type, generic, multiplicity);
             }
 
             if (CollectionNames.IsCollection(simple) && generic.TypeArgumentList.Arguments.Count == 1)
@@ -120,6 +120,60 @@ internal static class MemberHandlers
             _ => element is not null ? outer.ToString() : $"List<{plain}>",
         };
     }
+
+    /// <summary>True for a dictionary or <c>ILookup</c> with its two type arguments (csd-syntax 5.1).</summary>
+    private static bool IsQualified(GenericNameSyntax generic) =>
+        generic.TypeArgumentList.Arguments.Count == 2
+        && (CollectionNames.IsDictionary(generic.Identifier.ValueText) || CollectionNames.IsLookup(generic.Identifier.ValueText));
+
+    /// <summary><c>zeroOrOne</c> → one value per key, <c>many</c> → a collection of values; the dictionary and its key stay (T-0161).</summary>
+    private static string NewQualifiedType(TypeSyntax type, GenericNameSyntax generic, Multiplicity multiplicity)
+    {
+        if (multiplicity == Multiplicity.One)
+        {
+            throw EditFailure.Invalid("A key may have no value, so a qualified association is 0..1 or *.");
+        }
+
+        var value = generic.TypeArgumentList.Arguments[1];
+        var (single, isMany) = Values(value);
+        var isLookup = CollectionNames.IsLookup(generic.Identifier.ValueText);
+        var text = type.ToString();
+        string WithValue(string written) => text[..(value.SpanStart - type.SpanStart)] + written + text[(value.Span.End - type.SpanStart)..];
+        if (multiplicity == Multiplicity.Many)
+        {
+            return isMany || isLookup ? text : WithValue($"List<{WithoutNullable(value)}>");
+        }
+
+        if (Generic(single) is { } inner && IsQualified(inner))
+        {
+            throw EditFailure.Invalid("The values are dictionaries themselves, so there can be many for one key.");
+        }
+
+        var changed = isMany ? WithValue(WithoutNullable(single)) : text;
+        if (!isLookup)
+        {
+            return changed;
+        }
+
+        // A qualified name (System.Linq.ILookup) stays qualified, so that it needs no using.
+        var name = generic.Parent is NameSyntax qualified ? qualified : generic;
+        var dictionary = generic.Parent is NameSyntax ? "global::System.Collections.Generic.Dictionary" : "Dictionary";
+        return changed[..(name.SpanStart - type.SpanStart)] + dictionary + changed[(generic.Identifier.Span.End - type.SpanStart)..];
+    }
+
+    /// <summary>The innermost element type of nested arrays and collections, and whether there was one.</summary>
+    private static (TypeSyntax Single, bool IsMany) Values(TypeSyntax type)
+    {
+        var plain = type is NullableTypeSyntax nullable ? nullable.ElementType : type;
+        return plain switch
+        {
+            ArrayTypeSyntax array => (Values(array.ElementType).Single, true),
+            _ when Generic(plain) is { TypeArgumentList.Arguments: [var element] } generic && CollectionNames.IsCollection(generic.Identifier.ValueText) => (Values(element).Single, true),
+            _ => (type, Generic(plain) is { } inner && IsQualified(inner)),
+        };
+    }
+
+    private static string WithoutNullable(TypeSyntax type) => (type is NullableTypeSyntax nullable ? nullable.ElementType : type).ToString();
 
     private static GenericNameSyntax? Generic(TypeSyntax type) => type switch
     {

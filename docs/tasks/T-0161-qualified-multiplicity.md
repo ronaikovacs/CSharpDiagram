@@ -3,7 +3,7 @@ id: T-0161
 type: task
 phase: 22-templates-and-qualifiers
 module: contracts, editing, canvas
-status: todo
+status: review
 priority: medium
 depends-on: [T-0160]
 ---
@@ -21,6 +21,12 @@ Decision Q8. The association popup offers `0..1` and `*` for a qualified associa
 
 ## Acceptance criteria
 
-- [ ] Both directions work, with one undo step.
-- [ ] `1` is disabled in the popup, and the engine refuses it.
-- [ ] The attributes of the member (kind, `Qualifier`, route) stay.
+- [x] Both directions work, with one undo step.
+- [x] `1` is disabled in the popup, and the engine refuses it.
+- [x] The attributes of the member (kind, `Qualifier`, route) stay.
+
+## Notes
+
+- D-227: in the member form of a dictionary nothing changes: its spec has no multiplicity, so typing another type there never adds a `?`. The association popup reads the multiplicity from the label.
+- D-228: values that are dictionaries themselves cannot be set to `0..1`; the inner key would be lost.
+- `System.Linq.ILookup`, written with its namespace, becomes `global::System.Collections.Generic.Dictionary`, so no `using` is needed.

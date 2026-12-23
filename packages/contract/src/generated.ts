@@ -608,7 +608,7 @@ export interface Edge {
   qualifier?: Qualifier;
   /** Member edges: the member's access. */
   access?: Access;
-  /** Member edges: true if `setMultiplicity` applies. */
+  /** Member edges: true if `setMultiplicity` applies; with a qualifier only to 0..1 and *. */
   canSetMultiplicity?: boolean;
   /** Member edges: the member as the member form shows it. */
   spec?: MemberSpec;

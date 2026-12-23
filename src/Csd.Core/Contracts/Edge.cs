@@ -14,7 +14,7 @@ namespace Csd.Core.Contracts;
 /// <param name="Route">The Draw(…) path as written, if present; it starts at <c>from</c>.</param>
 /// <param name="Qualifier">The qualifier box of a qualified association.</param>
 /// <param name="Access">Member edges: the member's access.</param>
-/// <param name="CanSetMultiplicity">Member edges: true if <c>setMultiplicity</c> applies.</param>
+/// <param name="CanSetMultiplicity">Member edges: true if <c>setMultiplicity</c> applies; with a qualifier only to 0..1 and *.</param>
 /// <param name="Spec">Member edges: the member as the member form shows it.</param>
 public sealed record Edge(
     string Id,

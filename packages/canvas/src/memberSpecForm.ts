@@ -224,9 +224,41 @@ export function problemOf(draft: MemberDraft, box: Box): string | undefined {
 
 const COLLECTION = /^(?:[\w.]+\.)?(?:List|IList|ICollection|IEnumerable|IReadOnlyList|IReadOnlyCollection|Collection|ObservableCollection|HashSet|ISet|SortedSet|Queue|Stack|LinkedList|ImmutableList|ImmutableArray)<(.+)>$/;
 
+const DICTIONARY = /^(?:[\w.]+\.)?(?:I|IReadOnly|Sorted|Concurrent|Frozen|IImmutable|Immutable|ImmutableSorted)?(?:Dictionary|(?<=\bSorted)List|(?<=\bI)Lookup)<.+>\??$/;
+
+/** For a dictionary, only the value type changes: `*` → a collection of values, `0..1` → one value (`ILookup` becomes a `Dictionary`). */
+function qualifiedTypeText(type: string, multiplicity: Multiplicity | undefined): string {
+  let depth = 0;
+  let comma = -1;
+  for (let i = 0; i < type.length && comma < 0; i++) {
+    const c = type[i]!;
+    depth += "<([".includes(c) ? 1 : ">)]".includes(c) ? -1 : 0;
+    comma = c === "," && depth === 1 ? i : -1;
+  }
+
+  const end = type.lastIndexOf(">");
+  if (comma < 0 || multiplicity === undefined || multiplicity === "one") {
+    return type;
+  }
+
+  const lookup = /^((?:[\w.]+\.)?)ILookup</.exec(type);
+  const value = type.slice(comma + 1, end).trim();
+  const isMany = value.endsWith("]") || COLLECTION.test(value.replace(/\?$/, "")) || DICTIONARY.test(value);
+  if (multiplicity === "many") {
+    return isMany || lookup !== null ? type : `${type.slice(0, comma)}, ${typeText(value, "many")}${type.slice(end)}`;
+  }
+
+  const head = lookup === null ? type.slice(0, comma) : `${lookup[1] === "" ? "" : "global::System.Collections.Generic."}Dictionary${type.slice(lookup[0].length - 1, comma)}`;
+  return `${head}, ${isMany && !DICTIONARY.test(value) ? typeText(value, "one") : value}${type.slice(end)}`;
+}
+
 /** The type with the multiplicity, as the engine writes it (`setMultiplicity`): a written collection or array is kept for *, unwrapped for 1 and 0..1. */
 export function typeText(type: string, multiplicity: Multiplicity | undefined): string {
   let outer = type.trim();
+  if (DICTIONARY.test(outer)) {
+    return qualifiedTypeText(outer, multiplicity);
+  }
+
   outer = outer.startsWith("Nullable<") && outer.endsWith(">") ? outer.slice(9, -1) : outer.endsWith("?") ? outer.slice(0, -1) : outer;
   const generic = COLLECTION.exec(outer);
   const element = generic?.[1] ?? (outer.endsWith("[]") && !outer.slice(0, -2).includes("[") ? outer.slice(0, -2) : undefined);

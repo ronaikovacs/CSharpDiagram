@@ -1,6 +1,6 @@
 import type { Edge } from "@csd/contract";
 import { describe, expect, it } from "vitest";
-import { memberEdit, memberFormOf } from "../src/memberForm";
+import { canChoose, memberEdit, memberFormOf } from "../src/memberForm";
 
 const label = (role: "roleName" | "multiplicity", text: string) => ({ role, text, position: { x: 0, y: 0 }, anchor: "start" as const, underline: false, moved: false });
 const edge = {
@@ -55,7 +55,18 @@ describe("member popup (T-0077)", () => {
     });
   });
 
-  it("never sends a multiplicity where it cannot be set (qualified associations)", () => {
+  it("offers 0..1 and * for a qualified association, never 1 (T-0161)", () => {
+    // The spec of a dictionary has no multiplicity: the label has it.
+    const spec = { kind: "field" as const, name: "_peer", access: "private" as const, type: "Dictionary<string, B>" };
+    const qualified = { ...edge, spec, qualifier: { lines: ["key : string"], bounds: { x: 0, y: 0, width: 1, height: 1 } } };
+    expect(memberFormOf(qualified).multiplicity).toBe("zeroOrOne");
+    expect((["one", "zeroOrOne", "many"] as const).map((m) => canChoose(qualified, m))).toEqual([false, true, true]);
+    expect((["one", "zeroOrOne", "many"] as const).map((m) => canChoose(edge, m))).toEqual([true, true, true]);
+    expect(memberEdit(qualified, { name: "_peer", multiplicity: "one" })).toBeUndefined();
+    expect(memberEdit(qualified, { name: "_peer", multiplicity: "many" })).toEqual({ kind: "setMultiplicity", member: "S.A::_peer", multiplicity: "many" });
+  });
+
+  it("never sends a multiplicity where it cannot be set", () => {
     expect(memberEdit({ ...edge, canSetMultiplicity: false }, { name: "_peer", multiplicity: "many" })).toBeUndefined();
   });
 });

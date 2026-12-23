@@ -10,7 +10,7 @@ import { OTHER_KINDS, PALETTE, addTypeEdit, defaultTypeName, kindOf, typeNamePro
 import { renderModel, type Provisional } from "./render.js";
 import { keepExisting, select } from "./selection.js";
 import { DEPENDENCY_SOURCES, formOf, settingsEdit } from "./settingsForm.js";
-import { MULTIPLICITIES, memberEdit, memberFormOf } from "./memberForm.js";
+import { canChoose, MULTIPLICITIES, memberEdit, memberFormOf } from "./memberForm.js";
 import { ACCESSES, ACCESSORS, KIND_LABELS, PRIMITIVES, constructorName, draftOf, formEdit, formKinds, newDraft, optionsFor, preview as previewLine, problemOf, typeChoices, type MemberDraft } from "./memberSpecForm.js";
 import { CANVAS_CSS } from "./styles.js";
 import { toDom } from "./svg.js";
@@ -475,16 +475,16 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
       radio.type = "radio";
       radio.name = group;
       radio.checked = form.multiplicity === m.value;
-      radio.disabled = edge.canSetMultiplicity !== true;
+      radio.disabled = !canChoose(edge, m.value);
       const row = document.createElement("label");
       row.className = "csd-settings-check";
       row.append(radio, ` ${m.label}`);
       multiplicity.append(row);
       return { value: m.value, radio };
     });
-    if (edge.canSetMultiplicity !== true) {
+    if (edge.qualifier !== undefined) {
       const note = document.createElement("small");
-      note.textContent = "Set by the key of the dictionary.";
+      note.textContent = "A key may have no value, so 1 is not possible.";
       multiplicity.append(note);
     }
 

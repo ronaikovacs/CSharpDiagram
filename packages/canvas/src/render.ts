@@ -82,7 +82,7 @@ export function renderModel(model: DiagramModel, view: RenderView): SvgNode {
   // The view box spans from the top-left margin (or 0) to the bottom-right margin, so both sides keep their margin.
   const width = Math.max(model.canvas?.width ?? 0, b.x + b.width) + MARGIN - minX;
   const height = Math.max(model.canvas?.height ?? 0, b.y + b.height) + MARGIN - minY;
-  const boxes = model.boxes.map((box) => withBounds(box, view.provisional?.boxes?.get(box.id)));
+  const boxes = model.boxes.map((box) => withBounds(box, view.provisional?.boxes?.get(box.id), metrics));
   // T-0105: the shared part of lines on the same path is drawn once; selected lines are drawn whole, on top (the unselected
   // line under one then draws the shared part too, hidden by the highlight).
   const edges = edgesInOrder(model.edges, selection);
@@ -166,14 +166,14 @@ function baseline(top: number, metrics: TextMetrics): number {
   return top + (metrics.lineHeight + metrics.fontSize) / 2 - metrics.fontSize * 0.15;
 }
 
-/** The box while it is dragged or resized; its template box stays at the top right corner. */
-function withBounds(box: Box, bounds: Rect | undefined): Box {
+/** The box while it is dragged or resized; its template box stays at the top right corner, right of the middle (as `BoxBuilder.Template`). */
+function withBounds(box: Box, bounds: Rect | undefined, metrics: TextMetrics): Box {
   if (bounds === undefined || box.template === undefined) {
     return bounds === undefined ? box : { ...box, bounds };
   }
 
   const t = box.template.bounds;
-  const x = t.x + bounds.x + bounds.width - box.bounds.x - box.bounds.width;
+  const x = Math.max(bounds.x + bounds.width + metrics.padding - t.width, bounds.x + Math.ceil(bounds.width / 2) + 12);
   return { ...box, bounds, template: { ...box.template, bounds: { ...t, x, y: t.y + bounds.y - box.bounds.y } } };
 }
 

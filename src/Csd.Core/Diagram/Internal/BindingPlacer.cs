@@ -15,7 +15,7 @@ internal sealed class BindingPlacer(TextMeasurer measurer, LabelPlacer labels)
     private const double CoversBox = 1000;
     private const double CoversText = 300;
     private const double CrossesLine = 20;
-    private const double FurtherAway = 8;
+    private const double FurtherAway = 12;
 
     /// <summary>How many lines of text away from a horizontal segment a label may stand.</summary>
     private const int Steps = 12;

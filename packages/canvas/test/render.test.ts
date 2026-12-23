@@ -38,7 +38,7 @@ describe("renderModel", () => {
   });
 
   it("draws the template box and keeps it at the corner while the box is moved or resized", () => {
-    const box = { ...model.boxes[0]!, bounds: { x: 0, y: 0, width: 100, height: 40 }, template: { lines: ["T : IEntity", "U"], bounds: { x: 62, y: -30, width: 60, height: 34 } } };
+    const box = { ...model.boxes[0]!, bounds: { x: 0, y: 0, width: 100, height: 40 }, template: { lines: ["T : IEntity", "U"], bounds: { x: 62, y: -30, width: DEFAULT_METRICS.padding + 38, height: 34 } } };
     const at = (bounds?: { x: number; y: number; width: number; height: number }) => {
       const root = renderModel({ ...model, boxes: [box], edges: [] }, { metrics: DEFAULT_METRICS, ...(bounds === undefined ? {} : { provisional: { boxes: new Map([[box.id, bounds]]) } }) });
       expect(findAll(root, (n) => n.attrs.class === "csd-template-text").map((n) => n.text)).toEqual(["T : IEntity", "U"]);
@@ -48,6 +48,7 @@ describe("renderModel", () => {
     expect(at()).toEqual([62, -30]);
     expect(at({ x: 10, y: 20, width: 100, height: 40 })).toEqual([72, -10]);
     expect(at({ x: 0, y: 0, width: 150, height: 80 })).toEqual([112, -30]);
+    expect(at({ x: 0, y: 0, width: 40, height: 40 })).toEqual([32, -30]); // never over the middle
   });
 
   it("draws headers with stereotypes and every member line at its baseline", () => {

@@ -1,6 +1,6 @@
 # Templates and qualifiers: options (T-0157)
 
-> Prepared on 2026-12-22 in night mode. **Only Q9 is decided** (a phase of its own, 22). Q1–Q8 are asked when [phase 22](22-templates-and-qualifiers.md) starts (T-0159).
+> Prepared on 2026-12-22 in night mode. **Decided on 2026-12-23**, all as recommended except Q3 (always); the decisions are in [phase 22](22-templates-and-qualifiers.md).
 
 ## Templates (generic types)
 

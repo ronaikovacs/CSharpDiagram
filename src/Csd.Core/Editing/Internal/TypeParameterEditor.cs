@@ -264,13 +264,13 @@ internal sealed class TypeParameterEditor
         for (var i = 0; i < _wanted.Count; i++)
         {
             var wanted = _wanted[i];
-            var constraints = wanted.Constraints is { } text ? InNewNames(wanted.Name, text) : null;
             var current = _from[i] < 0 ? null : _type.ConstraintTexts.GetValueOrDefault(wanted.From!);
             if (wanted.Constraints == current)
             {
                 continue;
             }
 
+            var constraints = wanted.Constraints is { } text ? InNewNames(wanted.Name, text) : null;
             var clauses = _type.Parts.SelectMany(p => Clauses(p)).Where(c => c.Name.Identifier.ValueText == wanted.From).ToList();
             if (constraints is null)
             {

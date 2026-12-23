@@ -304,7 +304,7 @@ internal sealed class TypeParameterEditor
             var outer = node.Parent is QualifiedNameSyntax q && q.Right == node ? $"{q.Left}.{_type.Name}" : _type.Name;
             var arity = (node as GenericNameSyntax)?.TypeArgumentList.Arguments.Count ?? 0;
             var id = WithArity(_type.Id, arity);
-            if (arity != _wanted.Count && $".{WithArity(_type.Id, 0)}".EndsWith($".{outer}", StringComparison.Ordinal) && (id == _type.Id || _model.FindType(id) is null))
+            if (arity != _wanted.Count && $".{WithArity(_type.Id, 0)}".EndsWith($".{outer}", StringComparison.Ordinal) && id == _type.Id)
             {
                 throw EditFailure.Invalid($"'{node}' in the constraints of '{name}' does not fit the new type parameters of '{_type.Name}'.");
             }
@@ -430,7 +430,7 @@ internal sealed class TypeParameterEditor
                 && (list is null || list.Arguments.Select(a => a.ToString()).SequenceEqual(_type.TypeParameters))
                 && !Added.Any(a => TypeRenamer.References.DeclaresInside(node, a, _type));
             var (open, close) = cref ? ("{", "}") : ("<", ">");
-            Arguments(node.Identifier.Span.End, list?.Span, [.. list?.Arguments.Select(a => a.Span) ?? []], [.. Added.Select(a => itself || (cref && !node.Ancestors().Any(p => p is CrefParameterSyntax)) ? a : Filler)], open, close);
+            Arguments(node.Identifier.Span.End, list?.Span, [.. list?.Arguments.Select(a => a.Span) ?? []], [.. Added.Select(a => itself || (cref && NamesOnly(node, list)) ? a : Filler)], open, close);
         }
 
         foreach (var (span, id) in _finder.StringNames(_type.Name).Where(n => n.Id == _type.Id).ToList())
@@ -441,6 +441,15 @@ internal sealed class TypeParameterEditor
 
         return names;
     }
+
+    /// <summary>
+    /// True for a reference in a cref whose arguments are names: outside a parameter list, or in one with the names the cref itself gives
+    /// (<c>Box{X}.Merge(Box{X})</c>).
+    /// </summary>
+    private static bool NamesOnly(SyntaxNode node, TypeArgumentListSyntax? list) =>
+        !node.Ancestors().Any(p => p is CrefParameterSyntax)
+        || (list is not null && node.Ancestors().OfType<CrefSyntax>().Last().DescendantNodes(n => n is not BaseCrefParameterListSyntax)
+            .OfType<TypeArgumentListSyntax>().Any(l => l.ToString() == list.ToString()));
 
     /// <summary>The changes that drop the removed entries of a type parameter or argument list and add <paramref name="added"/> at its end.</summary>
     private void Arguments(int nameEnd, TextSpan? list, IReadOnlyList<TextSpan> entries, IReadOnlyList<string> added, string open, string close)

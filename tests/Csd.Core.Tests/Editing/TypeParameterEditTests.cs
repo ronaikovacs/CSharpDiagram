@@ -124,6 +124,7 @@ public class TypeParameterEditTests
     [InlineData("class A<T> { }", "T=K;+V: IList<T>", "class A<K, V> where V : IList<K> { }")]
     [InlineData("class A<T> where T : A<T> { }", "T: A<T>;+U", "class A<T, U> where T : A<T, U> { }")]
     [InlineData("class A<T> where T : A<T> { }", "T: A<T, U>, new();+U", "class A<T, U> where T : A<T, U>, new() { }")]
+    [InlineData("class A<T> { }", "T: A, new()", "class A<T> where T : A, new() { }")]
     [InlineData("delegate T A<T>(T x);", "T=R: new()", "delegate R A<R>(R x) where R : new();")]
     [InlineData("class A<T> // keep\n    where T : class // this\n{\n}", "T", "class A<T> // keep\n     // this\n{\n}")]
     [InlineData("class A<T>\n    where T : class\n{\n}", "T: class;+U: struct", "class A<T, U>\n    where T : class\n    where U : struct\n{\n}")]
@@ -178,6 +179,14 @@ public class TypeParameterEditTests
             Set(body, "Box`1", "T=U"));
         Assert.Contains("/// <see cref=\"Use(Box{int, object})\"/>", Set(body, "Box`1", "T;+U"), StringComparison.Ordinal);
         Assert.Contains("cref=\"Box{T, U}.Add(T)\"", Set(body, "Box`1", "T;+U"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ACrefThatNamesTheTypeTwiceStaysRight()
+    {
+        Assert.Equal(
+            "class Box<T, U> { void Merge(Box<T, U> b); }\n/// <see cref=\"Box{X, U}.Merge(Box{X, U})\"/>\nclass C { }\n",
+            Set("class Box<T> { void Merge(Box<T> b); }\n/// <see cref=\"Box{X}.Merge(Box{X})\"/>\nclass C { }\n", "Box`1", "T;+U"));
     }
 
     [Fact]

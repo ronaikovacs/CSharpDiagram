@@ -42,6 +42,7 @@ internal static class FieldSplitter
         {
             RenameMemberEdit e => e.Member,
             SetMultiplicityEdit e => e.Member,
+            SetQualifierEdit e => e.Member,
             EditMemberEdit e => e.Member,
             DeleteMemberEdit e => e.Member,
             SetAccessEdit e => e.Element,

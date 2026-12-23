@@ -244,10 +244,26 @@ function edgesInOrder(edges: readonly Edge[], selection: ReadonlySet<string>): E
   return [...edges.filter((e) => !selection.has(e.id)), ...edges.filter((e) => selection.has(e.id))];
 }
 
+/** The first segment from the far edge of the qualifier box on; undefined when the box covers all of it. */
+function pastQualifier(points: readonly Point[], box: Rect): [Point, Point] | undefined {
+  const first = endSegment(points, false);
+  if (first === undefined) {
+    return undefined;
+  }
+
+  const [from, to] = first;
+  const [dx, dy] = [to.x - from.x, to.y - from.y];
+  const from2 = { x: from.x + Math.sign(dx) * box.width, y: from.y + Math.sign(dy) * box.height };
+  return Math.abs(dx) > box.width || Math.abs(dy) > box.height ? [from2, to] : undefined;
+}
+
 function renderEdge(edge: Edge, selection: ReadonlySet<string>, provisional: Provisional | undefined, parts: Point[][] | undefined): SvgNode {
   const points = provisional?.edges?.get(edge.id) ?? edge.points;
   const selected = selection.has(edge.id);
-  const [start, end] = MARKERS[edge.kind];
+  const [marker, end] = MARKERS[edge.kind];
+  // A diamond stands beyond the qualifier box, not under it (diagram-contract 4.2).
+  const beyond = marker === undefined || edge.qualifier === undefined ? undefined : pastQualifier(points, edge.qualifier.bounds);
+  const start = beyond === undefined ? marker : undefined;
   const lineClass = `csd-line${DASHED.has(edge.kind) ? " csd-dashed" : ""}`;
   const children: SvgNode[] = [];
   if (selected || parts === undefined || isWhole(points, parts)) {
@@ -283,12 +299,17 @@ function renderEdge(edge: Edge, selection: ReadonlySet<string>, provisional: Pro
 
   if (edge.qualifier !== undefined) {
     const { bounds: q, lines } = edge.qualifier;
+    const hit = edge.member === undefined ? {} : { "data-id": edge.id, "data-part": "qualifier" };
     children.push(
-      h("rect", { x: num(q.x), y: num(q.y), width: num(q.width), height: num(q.height), class: "csd-qualifier" }),
+      h("rect", { x: num(q.x), y: num(q.y), width: num(q.width), height: num(q.height), class: "csd-qualifier", ...hit }),
       ...lines.map((line, i) =>
-        h("text", { x: num(q.x + q.width / 2), y: num(q.y + (q.height * (i + 0.5)) / lines.length + 4), "text-anchor": "middle", class: "csd-label" }, [], line),
+        h("text", { x: num(q.x + q.width / 2), y: num(q.y + (q.height * (i + 0.5)) / lines.length + 4), "text-anchor": "middle", class: "csd-label", ...hit }, [], line),
       ),
     );
+  }
+
+  if (beyond !== undefined) {
+    children.push(h("path", { d: pathData(beyond), class: "csd-line csd-marker-carrier", "marker-start": `url(#${marker})` }));
   }
 
   for (const label of edge.labels) {

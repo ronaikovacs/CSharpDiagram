@@ -20,8 +20,12 @@ internal sealed record DerivedEdge(
     /// <summary>Association owner multiplicity, if given.</summary>
     public string? OwnerMultiplicity { get; init; }
 
-    /// <summary>Qualified associations: one line per qualifier, <c>key : K</c>; otherwise empty.</summary>
-    public IReadOnlyList<string> Qualifiers { get; init; } = [];
+    /// <summary>Qualified associations: the qualifiers; otherwise empty.</summary>
+    public IReadOnlyList<QualifierPart> Qualifiers { get; init; } = [];
+
+    /// <summary>One line per qualifier, <c>name : type</c>; without a name <c>key</c> or, of several, <c>Item1</c> … (csd-syntax 5.1).</summary>
+    public IReadOnlyList<string> QualifierLines =>
+        [.. Qualifiers.Select((q, i) => $"{q.Name ?? (Qualifiers.Count == 1 ? "key" : $"Item{i + 1}")} : {q.Type}")];
 
     /// <summary>Member edges: the role name (visibility symbol and member name).</summary>
     public string? RoleName { get; init; }

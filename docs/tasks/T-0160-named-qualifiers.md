@@ -3,7 +3,7 @@ id: T-0160
 type: task
 phase: 22-templates-and-qualifiers
 module: contracts, model, diagram, conversion, export, canvas
-status: review
+status: done
 priority: high
 depends-on: [T-0159]
 ---

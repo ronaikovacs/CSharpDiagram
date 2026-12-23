@@ -10,7 +10,7 @@ import { OTHER_KINDS, PALETTE, addTypeEdit, defaultTypeName, kindOf, typeNamePro
 import { renderModel, type Provisional } from "./render.js";
 import { keepExisting, select } from "./selection.js";
 import { DEPENDENCY_SOURCES, formOf, settingsEdit } from "./settingsForm.js";
-import { MULTIPLICITIES, memberEdit, memberFormOf } from "./memberForm.js";
+import { canChoose, memberFormProblem, multiplicityAfter, type QualifierRow, MULTIPLICITIES, memberEdit, memberFormOf } from "./memberForm.js";
 import { ACCESSES, ACCESSORS, KIND_LABELS, PRIMITIVES, constructorName, draftOf, formEdit, formKinds, newDraft, optionsFor, preview as previewLine, problemOf, typeChoices, type MemberDraft } from "./memberSpecForm.js";
 import { CANVAS_CSS } from "./styles.js";
 import { toDom } from "./svg.js";
@@ -449,14 +449,15 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
     title.focus();
   }
 
-  /** T-0077: name and multiplicity of a member edge; OK sends the changes (one undo step), Cancel and Escape nothing. */
+  /** T-0077, T-0162: name, qualifiers and multiplicity of a member edge; OK sends the changes (one undo step) and keeps the popup open until the engine answers. */
   function showMemberPopup(edge: Edge, at: Point): void {
     closeMenu();
     const form = memberFormOf(edge);
     menu = document.createElement("div");
-    menu.className = "csd-menu csd-settings csd-member-popup";
-    menu.setAttribute("role", "dialog");
-    menu.setAttribute("aria-label", "Member");
+    const popup = menu;
+    popup.className = "csd-menu csd-settings csd-member-popup csd-with-qualifiers";
+    popup.setAttribute("role", "dialog");
+    popup.setAttribute("aria-label", "Member");
     const name = document.createElement("input");
     name.value = form.name;
     name.spellcheck = false;
@@ -475,32 +476,123 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
       radio.type = "radio";
       radio.name = group;
       radio.checked = form.multiplicity === m.value;
-      radio.disabled = edge.canSetMultiplicity !== true;
       const row = document.createElement("label");
       row.className = "csd-settings-check";
       row.append(radio, ` ${m.label}`);
       multiplicity.append(row);
       return { value: m.value, radio };
     });
-    if (edge.canSetMultiplicity !== true) {
-      const note = document.createElement("small");
-      note.textContent = "Set by the key of the dictionary.";
-      multiplicity.append(note);
+    const note = document.createElement("small");
+    note.textContent = "A key may have no value, so 1 is not possible.";
+    multiplicity.append(note);
+
+    const rows: QualifierRow[] = form.qualifiers.map((q) => ({ ...q }));
+    const qualifiers = document.createElement("fieldset");
+    const qualifiersLegend = document.createElement("legend");
+    qualifiersLegend.textContent = "Qualifiers";
+    const list = document.createElement("div");
+    const types = document.createElement("datalist");
+    types.id = `${group}-types`;
+    types.append(...typeChoices(bridge.model?.typeNames).map((t) => new Option(t, t)));
+    const add = document.createElement("button");
+    add.type = "button";
+    add.className = "csd-qualifier-add";
+    add.textContent = "+ Add qualifier";
+    qualifiers.append(qualifiersLegend, list, add, types);
+    qualifiers.disabled = edge.canSetMultiplicity !== true;
+    let qualified = rows.length > 0;
+
+    /** Shows the rows; adding the first or removing the last one also changes which multiplicities are possible. */
+    function showRows(focus?: number): void {
+      list.replaceChildren(...rows.map((q, i) => {
+        const row = document.createElement("div");
+        row.className = "csd-qualifier-row";
+        const input = (key: "name" | "type", label: string, placeholder: string) => {
+          const element = document.createElement("input");
+          element.value = q[key];
+          element.placeholder = placeholder;
+          element.spellcheck = false;
+          element.setAttribute("aria-label", `${label} of qualifier ${i + 1}`);
+          element.addEventListener("input", () => (q[key] = element.value));
+          return element;
+        };
+        const type = input("type", "Type", "type");
+        type.setAttribute("list", types.id);
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "×";
+        remove.title = "Remove qualifier";
+        remove.setAttribute("aria-label", `Remove qualifier ${i + 1}`);
+        remove.addEventListener("click", () => {
+          rows.splice(i, 1);
+          showRows(Math.min(i, rows.length - 1));
+        });
+        row.append(input("name", "Name", rows.length === 1 ? "key" : `Item${i + 1}`), type, remove);
+        return row;
+      }));
+      const now = rows.length > 0;
+      if (now !== qualified) {
+        const next = multiplicityAfter(edge, now);
+        for (const r of radios) {
+          r.radio.checked = r.value === next;
+        }
+      }
+
+      qualified = now;
+      note.hidden = !now;
+      for (const r of radios) {
+        r.radio.disabled = !canChoose(edge, r.value, now);
+      }
+
+      if (focus !== undefined) {
+        (list.querySelectorAll<HTMLInputElement>(".csd-qualifier-row input:first-child")[focus] ?? add).focus();
+      }
     }
+
+    add.addEventListener("click", () => {
+      rows.push({ name: "", type: "string" });
+      showRows(rows.length - 1);
+    });
+    showRows();
+    const error = document.createElement("div");
+    error.className = "csd-form-error";
+    error.setAttribute("role", "alert");
 
     const ok = document.createElement("button");
     ok.textContent = "OK";
     const cancel = document.createElement("button");
     cancel.textContent = "Cancel";
     ok.addEventListener("click", () => {
-      const edit = memberEdit(edge, { name: name.value, multiplicity: radios.find((r) => r.radio.checked)?.value });
-      closeMenu();
-      if (edit !== undefined) {
-        bridge.sendEdit(edit);
+      if (pendingForm !== undefined) {
+        return;
       }
+
+      const values = { name: name.value, multiplicity: radios.find((r) => r.radio.checked)?.value, qualifiers: rows };
+      const problem = memberFormProblem(values);
+      if (problem !== undefined) {
+        error.textContent = problem;
+        return;
+      }
+
+      const edit = memberEdit(edge, values);
+      if (edit === undefined) {
+        closeMenu();
+        return;
+      }
+
+      ok.disabled = true;
+      error.textContent = "";
+      pendingForm = {
+        fail(message: string) {
+          pendingForm = undefined;
+          ok.disabled = false;
+          error.textContent = message;
+        },
+      };
+      bridge.sendEdit(edit);
     });
     cancel.addEventListener("click", closeMenu);
-    menu.addEventListener("keydown", (e) => {
+    popup.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeMenu();
       } else if (e.key === "Enter" && !(e.target instanceof HTMLButtonElement)) {
@@ -510,10 +602,12 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
     const buttons = document.createElement("div");
     buttons.className = "csd-settings-buttons";
     buttons.append(ok, cancel);
-    menu.append(nameRow, multiplicity, buttons);
-    root.appendChild(menu);
-    menu.style.left = `${Math.max(0, Math.min(at.x, root.clientWidth - menu.offsetWidth))}px`;
-    menu.style.top = `${Math.max(0, Math.min(at.y, root.clientHeight - menu.offsetHeight))}px`;
+    popup.append(nameRow, qualifiers, multiplicity, error, buttons);
+    root.appendChild(popup);
+    popup.style.left = `${Math.max(0, Math.min(at.x, root.clientWidth - popup.offsetWidth))}px`;
+    popup.style.top = `${Math.max(0, Math.min(at.y, root.clientHeight - popup.offsetHeight))}px`;
+    popup.style.maxHeight = `${root.clientHeight - 16}px`;
+    popup.style.overflowY = "auto";
     name.focus();
     name.select();
   }

@@ -114,13 +114,15 @@ public class SvgExporterTests
         var anchor = new Anchor(Side.Right, 0.5, false);
         var labels = new List<EdgeLabel> { new(LabelRole.RoleName, "items", new Point(50, 10), TextAnchor.End, true, false) };
         var composition = new Edge("E1", EdgeKind.Composition, "A", "B", [new Point(0, 0), new Point(100, 0)], 0, anchor, anchor, labels,
-            Qualifier: new Qualifier(["key"], new Rect(0, -10, 30, 20)));
+            Qualifier: new Qualifier(["key"], new Rect(0, -10, 30, 20), [new QualifierPart("string")]));
         var dependency = new Edge("E2", EdgeKind.Dependency, "A", "B", [new Point(0, 0), new Point(0, 0.12345), new Point(-0.0001, 50)], 0, anchor, anchor, []);
 
         var root = Export(Model(edges: [composition, dependency]));
         var paths = All(root, "g").Where(g => g.Attribute("class")?.Value.StartsWith("csd-edge ", StringComparison.Ordinal) == true).Select(g => g.Element(Svg + "path")!).ToList();
 
-        Assert.Equal("url(#csd-diamond-filled)", (string?)paths[0].Attribute("marker-start"));
+        Assert.Null(paths[0].Attribute("marker-start"));
+        var diamond = Assert.Single(All(root, "path"), p => (string?)p.Attribute("marker-start") == "url(#csd-diamond-filled)" && ((string?)p.Attribute("class"))!.Contains("csd-marker-carrier", StringComparison.Ordinal));
+        Assert.Equal("M30,0 L100,0", (string?)diamond.Attribute("d")); // beyond the qualifier box
         Assert.Null(paths[0].Attribute("marker-end"));
         Assert.Equal("csd-line", (string?)paths[0].Attribute("class"));
         Assert.Equal("url(#csd-arrow)", (string?)paths[1].Attribute("marker-end"));
@@ -138,7 +140,7 @@ public class SvgExporterTests
     {
         var anchor = new Anchor(Side.Right, 0.5, false);
         var edge = new Edge("E1", EdgeKind.Association, "A", "B", [new Point(0, 0), new Point(100, 0)], 0, anchor, anchor, [],
-            Qualifier: new Qualifier(["idA : string", "idB : int"], new Rect(0, -20, 90, 40)));
+            Qualifier: new Qualifier(["idA : string", "idB : int"], new Rect(0, -20, 90, 40), []));
 
         var texts = All(Export(Model(edges: [edge])), "text").ToList();
 

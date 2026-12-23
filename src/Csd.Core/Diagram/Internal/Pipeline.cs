@@ -72,7 +72,7 @@ internal sealed class Pipeline(CsdModel model, TextMetrics metrics, Cancellation
             edge.Draw?.Path,
             qualifier,
             member is null ? null : AuthoringState.ToAccess(member.Visibility),
-            member is null || edge.Kind is not (EdgeKind.Association or EdgeKind.Aggregation or EdgeKind.Composition) ? null : qualifier is null,
+            member is null || edge.Kind is not (EdgeKind.Association or EdgeKind.Aggregation or EdgeKind.Composition) ? null : true,
             member is null ? null : AuthoringState.Spec(member, owned.Owner));
     }
 

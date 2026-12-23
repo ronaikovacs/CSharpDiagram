@@ -29,6 +29,7 @@ internal static class Handlers
         [typeof(SetDependenciesEdit)] = (e, c) => SettingsHandlers.SetDependencies((SetDependenciesEdit)e, c),
         [typeof(SetScopeEdit)] = (e, c) => SettingsHandlers.SetScope((SetScopeEdit)e, c),
         [typeof(RenameMemberEdit)] = (e, c) => MemberHandlers.Rename((RenameMemberEdit)e, c),
+        [typeof(SetQualifierEdit)] = (e, c) => QualifierHandlers.Set((SetQualifierEdit)e, c),
         [typeof(SetMultiplicityEdit)] = (e, c) => MemberHandlers.SetMultiplicity((SetMultiplicityEdit)e, c),
         [typeof(SetAccessEdit)] = (e, c) => AccessHandlers.SetAccess((SetAccessEdit)e, c),
         [typeof(SetTypeKindEdit)] = (e, c) => KindHandlers.SetTypeKind((SetTypeKindEdit)e, c),

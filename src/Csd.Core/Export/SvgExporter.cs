@@ -162,12 +162,29 @@ public static class SvgExporter
 
     private static bool Dashed(Edge edge) => edge.Kind is EdgeKind.Realization or EdgeKind.Dependency;
 
+    /// <summary>The first segment from the far edge of the qualifier box on; null when the box covers all of it.</summary>
+    private static List<Point>? PastQualifier(IReadOnlyList<Point> points, Rect box)
+    {
+        if (SharedLines.EndSegment(points, atEnd: false) is not [var from, var to])
+        {
+            return null;
+        }
+
+        var (dx, dy) = (to.X - from.X, to.Y - from.Y);
+        return Math.Abs(dx) > box.Width || Math.Abs(dy) > box.Height
+            ? [new Point(from.X + (Math.Sign(dx) * box.Width), from.Y + (Math.Sign(dy) * box.Height)), to]
+            : null;
+    }
+
     private static XElement RenderEdge(Edge edge, List<List<Point>> parts)
     {
-        var (start, end) = Markers[edge.Kind];
+        var (marker, end) = Markers[edge.Kind];
         var lineClass = Dashed(edge) ? "csd-line csd-dashed" : "csd-line";
         var group = El("g", Attr("class", $"csd-edge csd-edge-{Name(edge.Kind)}"));
         var points = edge.Points;
+        // A diamond stands beyond the qualifier box, not under it (diagram-contract 4.2).
+        var beyond = marker is null || edge.Qualifier is null ? null : PastQualifier(points, edge.Qualifier.Bounds);
+        var start = beyond is null ? marker : null;
         if (SharedLines.IsWhole(points, parts))
         {
             group.Add(El("path", Attr("d", PathData(points)), Attr("class", lineClass),
@@ -202,6 +219,11 @@ public static class SvgExporter
             {
                 var y = q.Y + (q.Height * (i + 0.5) / qualifier.Lines.Count) + 4;
                 group.Add(El("text", Attr("x", Num(q.X + (q.Width / 2))), Attr("y", Num(y)), Attr("text-anchor", "middle"), Attr("class", "csd-label"), qualifier.Lines[i]));
+            }
+
+            if (beyond is not null)
+            {
+                group.Add(El("path", Attr("d", PathData(beyond)), Attr("class", "csd-line csd-marker-carrier"), Attr("marker-start", $"url(#{marker})")));
             }
         }
 

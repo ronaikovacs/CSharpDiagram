@@ -22,11 +22,18 @@ describe("renderModel", () => {
   });
 
   it("draws one centred line per qualifier (T-0160)", () => {
-    const edge = { ...model.edges[0]!, qualifier: { lines: ["idA : string", "idB : int"], bounds: { x: 10, y: -20, width: 90, height: 40 } } };
+    const edge = { ...model.edges[0]!, qualifier: { lines: ["idA : string", "idB : int"], bounds: { x: 10, y: -20, width: 90, height: 40 }, parts: [] } };
     const root = renderModel({ ...model, edges: [edge] }, { metrics: DEFAULT_METRICS });
     expect(byClass(root, "csd-qualifier")).toHaveLength(1);
     const lines = findAll(root, (n) => n.tag === "text" && edge.qualifier.lines.includes(n.text ?? ""));
     expect(lines.map((n) => [n.text, Number(n.attrs.x), Number(n.attrs.y)])).toEqual([["idA : string", 55, -6], ["idB : int", 55, 14]]);
+  });
+
+  it("puts a diamond beyond the qualifier box", () => {
+    const edge = { ...model.edges[0]!, kind: "composition" as const, points: [{ x: 10, y: 0 }, { x: 200, y: 0 }], qualifier: { lines: ["key : int"], bounds: { x: 10, y: -10, width: 90, height: 20 }, parts: [] } };
+    const markers = (points: { x: number; y: number }[]) => findAll(renderModel({ ...model, edges: [{ ...edge, points }] }, { metrics: DEFAULT_METRICS }), (n) => n.attrs["marker-start"] !== undefined).map((n) => n.attrs.d);
+    expect(markers(edge.points)).toEqual([pathData([{ x: 100, y: 0 }, { x: 200, y: 0 }])]);
+    expect(markers([{ x: 10, y: 0 }, { x: 60, y: 0 }])).toEqual([pathData([{ x: 10, y: 0 }, { x: 60, y: 0 }])]);
   });
 
   it("draws headers with stereotypes and every member line at its baseline", () => {

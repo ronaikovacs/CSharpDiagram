@@ -90,6 +90,7 @@ export type CanvasEdit =
   | SetScopeEdit
   | RenameMemberEdit
   | SetMultiplicityEdit
+  | SetQualifierEdit
   | SetAccessEdit
   | SetTypeKindEdit
   | AddMemberEdit
@@ -308,6 +309,15 @@ export interface SetMultiplicityEdit {
   member: string;
   /** The new multiplicity. */
   multiplicity: Multiplicity;
+}
+
+/** Change, add or remove the qualifiers of a member's association by rewriting its C# type (T-0162). */
+export interface SetQualifierEdit {
+  kind: "setQualifier";
+  /** Member id. */
+  member: string;
+  /** The qualifiers in order; empty removes them. */
+  qualifiers: QualifierPart[];
 }
 
 /** Change the C# access modifiers of a type or member (D-107). */
@@ -608,7 +618,7 @@ export interface Edge {
   qualifier?: Qualifier;
   /** Member edges: the member's access. */
   access?: Access;
-  /** Member edges: true if `setMultiplicity` applies. */
+  /** Member edges: true if `setMultiplicity` applies; with a qualifier only to 0..1 and *. */
   canSetMultiplicity?: boolean;
   /** Member edges: the member as the member form shows it. */
   spec?: MemberSpec;
@@ -919,6 +929,16 @@ export interface Qualifier {
   lines: string[];
   /** Absolute bounds of the qualifier box. */
   bounds: Rect;
+  /** The qualifier of each line. */
+  parts: QualifierPart[];
+}
+
+/** One qualifier, as the association popup shows and edits it (`setQualifier`). */
+export interface QualifierPart {
+  /** The C# type as written. */
+  type: string;
+  /** The name from the tuple or the `Qualifier` attribute; absent when a default name is shown. */
+  name?: string;
 }
 
 /** A text range as in LSP; the end is exclusive (diagram-contract 3.1). */

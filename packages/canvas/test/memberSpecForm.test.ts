@@ -118,6 +118,21 @@ describe("member form review fixes", () => {
     expect(typeText("Line", "many")).toBe("List<Line>");
   });
 
+  it("changes only the value type of a dictionary (T-0161)", () => {
+    expect(typeText("Dictionary<string, Line>", "many")).toBe("Dictionary<string, List<Line>>");
+    expect(typeText("Dictionary<(string idA, int idB), Line>", "many")).toBe("Dictionary<(string idA, int idB), List<Line>>");
+    expect(typeText("IReadOnlyDictionary<string, Line[]>?", "zeroOrOne")).toBe("IReadOnlyDictionary<string, Line>?");
+    expect(typeText("SortedList<int, HashSet<Line>>", "zeroOrOne")).toBe("SortedList<int, Line>");
+    expect(typeText("SortedList<int, HashSet<Line>>", "many")).toBe("SortedList<int, HashSet<Line>>");
+    expect(typeText("ILookup<int, Line>", "many")).toBe("ILookup<int, Line>");
+    expect(typeText("ILookup<int, Line>", "zeroOrOne")).toBe("Dictionary<int, Line>");
+    expect(typeText("System.Linq.ILookup<int, Line>", "zeroOrOne")).toBe("global::System.Collections.Generic.Dictionary<int, Line>");
+    expect(typeText("Dictionary<int, List<IEnumerable<Line?>>>", "zeroOrOne")).toBe("Dictionary<int, Line>");
+    expect(typeText("Dictionary<int, Line?>", "zeroOrOne")).toBe("Dictionary<int, Line>");
+    expect(typeText("global::System.Collections.Generic.Dictionary<string, Line>", "many")).toBe("global::System.Collections.Generic.Dictionary<string, List<Line>>");
+    expect(typeText("Dictionary<string, Line>", "one")).toBe("Dictionary<string, Line>");
+  });
+
   it("previews the original access", () => {
     const b = box("class", "class");
     const spec: MemberSpec = { kind: "field", name: "_a", access: "protectedInternal", type: "int" };

@@ -30,6 +30,7 @@ namespace Csd.Core.Contracts;
 [JsonDerivedType(typeof(SetScopeEdit), "setScope")]
 [JsonDerivedType(typeof(RenameMemberEdit), "renameMember")]
 [JsonDerivedType(typeof(SetMultiplicityEdit), "setMultiplicity")]
+[JsonDerivedType(typeof(SetQualifierEdit), "setQualifier")]
 [JsonDerivedType(typeof(SetAccessEdit), "setAccess")]
 [JsonDerivedType(typeof(SetTypeKindEdit), "setTypeKind")]
 [JsonDerivedType(typeof(AddMemberEdit), "addMember")]
@@ -162,6 +163,11 @@ public sealed record RenameMemberEdit(string Member, string Name) : CanvasEdit;
 /// <param name="Member">Member id.</param>
 /// <param name="Multiplicity">The new multiplicity.</param>
 public sealed record SetMultiplicityEdit(string Member, Multiplicity Multiplicity) : CanvasEdit;
+
+/// <summary>Change, add or remove the qualifiers of a member's association by rewriting its C# type (T-0162).</summary>
+/// <param name="Member">Member id.</param>
+/// <param name="Qualifiers">The qualifiers in order; empty removes them.</param>
+public sealed record SetQualifierEdit(string Member, IReadOnlyList<QualifierPart> Qualifiers) : CanvasEdit;
 
 /// <summary>Change the C# access modifiers of a type or member (D-107).</summary>
 /// <param name="Element">Type or member id.</param>

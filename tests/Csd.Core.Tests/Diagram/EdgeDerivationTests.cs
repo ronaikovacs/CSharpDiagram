@@ -84,7 +84,7 @@ public class EdgeDerivationTests
         Assert.Equal(new EdgeOrigin(edge.Id, "S.Order::Lines", null), origin);
         var model = CsdParser.Parse($"namespace S; class Order {{ public {type} Lines {{ get; }} }} class Line {{}}");
         var derived = Assert.Single(new Csd.Core.Diagram.Internal.EdgeDeriver(model, new Csd.Core.Model.TypeResolver(model), new Csd.Core.Diagram.Internal.VisibilityResolver(model, []), []).Derive());
-        Assert.Equal((multiplicity, qualifier, "- Lines".Replace("-", "+", StringComparison.Ordinal)), (derived.Multiplicity, derived.Qualifiers.Count == 0 ? null : string.Join("|", derived.Qualifiers), derived.RoleName));
+        Assert.Equal((multiplicity, qualifier, "- Lines".Replace("-", "+", StringComparison.Ordinal)), (derived.Multiplicity, derived.Qualifiers.Count == 0 ? null : string.Join("|", derived.QualifierLines), derived.RoleName));
     }
 
     [Fact]
@@ -434,6 +434,16 @@ public class EdgeDerivationTests
         var qualifier = Assert.Single(result.Model.Edges).Qualifier;
         Assert.Equal(lines, qualifier is null ? null : string.Join("|", qualifier.Lines));
         Assert.Equal(code ?? "", string.Join(",", model.Diagnostics.Concat(result.Diagnostics).Select(d => d.Code)));
+    }
+
+    [Fact]
+    public void QualifierPartsSayWhichNamesAreWritten()
+    {
+        var result = Build("class Order { [Qualifier(\"sku\")] Dictionary<string, Line> a; Dictionary<(string idA, int), Line> b; Dictionary<int, Line> c; } class Line {}");
+
+        Assert.Equal(
+            [new QualifierPart("string", "sku"), new QualifierPart("string", "idA"), new QualifierPart("int"), new QualifierPart("int")],
+            result.Model.Edges.SelectMany(e => e.Qualifier!.Parts));
     }
 
     [Fact]

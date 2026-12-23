@@ -1,6 +1,6 @@
 # Phase 22 — Templates and qualifiers
 
-> Code: `src/Csd.Core`, `packages/canvas`, both extensions, docs · Status: **task list waits for the user's approval** (questions answered 2026-12-23)
+> Code: `src/Csd.Core`, `packages/canvas`, both extensions, docs · Status: **in progress** (approved by the user on 2026-12-23)
 
 ## Goal
 
@@ -44,6 +44,8 @@ Answered by the user on 2026-12-23; the options are in [the options paper](22-te
 | Q8 | Multiplicity of a qualified association | `0..1` and `*` |
 
 Added by the user on 2026-12-23: **several type parameters** and **several qualifiers**. A tuple key, `Dictionary<(string idA, int idB), OtherType>`, is an association with the two qualifiers `idA : string` and `idB : int`; the names come from the type.
+
+Adding a type parameter fills in `object` where the type is used (the user, 2026-12-23).
 
 No ADR is needed: no module, dependency or pattern changes.
 

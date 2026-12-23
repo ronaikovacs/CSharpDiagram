@@ -99,8 +99,7 @@ describe("member popup (T-0077)", () => {
       const problem = (...qualifiers: { name: string; type: string }[]) => memberFormProblem({ name: "_peer", multiplicity: "zeroOrOne", qualifiers });
       expect(problem()).toBeUndefined();
       expect(problem({ name: "", type: "int" }, { name: "", type: "int" }, { name: "név", type: "int" })).toBeUndefined();
-      expect(problem({ name: "", type: " " })).toBe("Every qualifier needs a type.");
-      expect(problem({ name: "sku", type: "" })).toBe("Enter a type for 'sku'.");
+      expect(problem({ name: "sku", type: "" })).toBeUndefined(); // string
       expect(problem({ name: "1a", type: "int" })).toBe("'1a' is not a valid name.");
       expect(problem({ name: "a", type: "int" }, { name: "a ", type: "int" })).toBe("Two qualifiers are called 'a'.");
     });

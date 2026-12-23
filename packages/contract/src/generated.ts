@@ -808,7 +808,7 @@ export interface InitializeResult {
 }
 
 /** What an edge label shows (diagram-contract 4.2). */
-export type LabelRole = "roleName" | "multiplicity" | "ownerMultiplicity";
+export type LabelRole = "roleName" | "multiplicity" | "ownerMultiplicity" | "binding";
 
 /** The kinds a member edge can be switched to with `SetEdgeKindEdit` (diagram-contract 5.1, 5.2). */
 export type MemberEdgeKind = "association" | "aggregation" | "composition" | "none";

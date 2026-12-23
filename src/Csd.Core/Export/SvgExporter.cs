@@ -170,6 +170,18 @@ public static class SvgExporter
             return null;
         }
 
+        // The line may go straight on after the end of a written path (diagram-contract 4.2: routed).
+        foreach (var p in points.SkipWhile(p => p != to).Skip(1))
+        {
+            var on = (p.X == from.X && Math.Sign(p.Y - to.Y) == Math.Sign(to.Y - from.Y)) || (p.Y == from.Y && Math.Sign(p.X - to.X) == Math.Sign(to.X - from.X));
+            if (!on)
+            {
+                break;
+            }
+
+            to = p;
+        }
+
         var (dx, dy) = (to.X - from.X, to.Y - from.Y);
         return Math.Abs(dx) > box.Width || Math.Abs(dy) > box.Height
             ? [new Point(from.X + (Math.Sign(dx) * box.Width), from.Y + (Math.Sign(dy) * box.Height)), to]

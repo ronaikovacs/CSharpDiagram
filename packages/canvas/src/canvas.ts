@@ -10,7 +10,7 @@ import { OTHER_KINDS, PALETTE, addTypeEdit, defaultTypeName, kindOf, typeNamePro
 import { renderModel, type Provisional } from "./render.js";
 import { keepExisting, select } from "./selection.js";
 import { DEPENDENCY_SOURCES, formOf, settingsEdit } from "./settingsForm.js";
-import { canChoose, memberFormProblem, multiplicityAfter, type QualifierRow, MULTIPLICITIES, memberEdit, memberFormOf } from "./memberForm.js";
+import { canChoose, DEFAULT_QUALIFIER_TYPE, memberFormProblem, multiplicityAfter, type QualifierRow, MULTIPLICITIES, memberEdit, memberFormOf } from "./memberForm.js";
 import { ACCESSES, ACCESSORS, KIND_LABELS, PRIMITIVES, constructorName, draftOf, formEdit, formKinds, newDraft, optionsFor, preview as previewLine, problemOf, typeChoices, type MemberDraft } from "./memberSpecForm.js";
 import { CANVAS_CSS } from "./styles.js";
 import { toDom } from "./svg.js";
@@ -516,7 +516,7 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
           element.addEventListener("input", () => (q[key] = element.value));
           return element;
         };
-        const type = input("type", "Type", "type");
+        const type = input("type", "Type", DEFAULT_QUALIFIER_TYPE);
         type.setAttribute("list", types.id);
         const remove = document.createElement("button");
         remove.type = "button";
@@ -544,13 +544,22 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
         r.radio.disabled = !canChoose(edge, r.value, now);
       }
 
+      place();
       if (focus !== undefined) {
         (list.querySelectorAll<HTMLInputElement>(".csd-qualifier-row input:first-child")[focus] ?? add).focus();
       }
     }
 
+    /** Keeps the whole popup in view, also when rows are added. */
+    function place(): void {
+      popup.style.maxHeight = `${root.clientHeight - 16}px`;
+      popup.style.left = `${Math.max(0, Math.min(at.x, root.clientWidth - popup.offsetWidth))}px`;
+      popup.style.top = `${Math.max(0, Math.min(at.y, root.clientHeight - popup.offsetHeight))}px`;
+    }
+
     add.addEventListener("click", () => {
-      rows.push({ name: "", type: "string" });
+      // Empty, not "string": the browser suggests only types that contain the text already there.
+      rows.push({ name: "", type: "" });
       showRows(rows.length - 1);
     });
     showRows();
@@ -604,10 +613,8 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
     buttons.append(ok, cancel);
     popup.append(nameRow, qualifiers, multiplicity, error, buttons);
     root.appendChild(popup);
-    popup.style.left = `${Math.max(0, Math.min(at.x, root.clientWidth - popup.offsetWidth))}px`;
-    popup.style.top = `${Math.max(0, Math.min(at.y, root.clientHeight - popup.offsetHeight))}px`;
-    popup.style.maxHeight = `${root.clientHeight - 16}px`;
     popup.style.overflowY = "auto";
+    place();
     name.focus();
     name.select();
   }

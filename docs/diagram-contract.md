@@ -254,7 +254,7 @@ interface Anchor {
 }
 
 interface EdgeLabel {
-  role: "roleName" | "multiplicity" | "ownerMultiplicity";
+  role: "roleName" | "multiplicity" | "ownerMultiplicity" | "binding";  // binding: generalization and realization (csd-syntax 5.1); placed by the engine, not movable
   text: string;
   position: Point;              // absolute, text baseline start
   anchor: "start" | "middle" | "end";

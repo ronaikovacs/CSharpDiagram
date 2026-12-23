@@ -520,6 +520,8 @@ Types that are referenced but not declared in the `.csd` (e.g. `Guid`, or `Custo
 
 For associations, the multiplicity is the one at the member type's end; a derived `1` is not drawn (D-186). A plain association is drawn with an open arrow head at the member type's end, showing that the owner refers to it (D-185); aggregation and composition show only their diamond at the owner's end. Ends, role name and kind are described in 4.3.
 
+**Bindings.** The line to a generic base type has a label with the type arguments it is given: `class OrderRepository : Repository<Order>` is drawn with `«bind» T → Order` on its line to `Repository<T>`. Several parameters are separated by commas in the order of the declaration, `«bind» TKey → string, TValue → Order`. A parameter passed on under its own name is left out, so `class Repository<T> : IRepository<T>` has no label and `class OrderMap<TKey> : Map<TKey, Order>` only `«bind» TValue → Order`. The label stands beside the line, where it covers no box, note or other label if there is such a place; its position is not stored.
+
 **Qualified associations.** The qualifier is drawn as a small box on the owner's side of the edge, containing one line per qualifier, `name : type` (types as written). `V` is unwrapped as in the other rows, e.g. `Dictionary<string, List<OrderLine>>` → `OrderLine`, multiplicity `*`. `K` does not create an edge of its own. `Aggregation`, `Composition` and the multiplicity overrides (4.3) work as for other associations.
 
 - **One qualifier.** The key type is the qualifier's type. Its name comes from `Qualifier` (4.2), otherwise it is `key`: `key : string`.

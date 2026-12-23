@@ -3,7 +3,7 @@ id: T-0161
 type: task
 phase: 22-templates-and-qualifiers
 module: contracts, editing, canvas
-status: review
+status: done
 priority: medium
 depends-on: [T-0160]
 ---

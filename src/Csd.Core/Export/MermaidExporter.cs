@@ -198,7 +198,7 @@ public static class MermaidExporter
         string? Label(LabelRole role) => edge.Labels.FirstOrDefault(l => l.Role == role)?.Text;
         var ownerMultiplicity = Label(LabelRole.OwnerMultiplicity);
         var multiplicity = Label(LabelRole.Multiplicity);
-        var role = Label(LabelRole.RoleName);
+        var role = Label(LabelRole.RoleName) ?? Label(LabelRole.Binding);
         if (edge.Qualifier is { } qualifier)
         {
             role = (role is null ? "" : role + " ") + string.Join(", ", qualifier.Lines);

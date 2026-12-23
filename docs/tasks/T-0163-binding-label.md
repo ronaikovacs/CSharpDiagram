@@ -3,7 +3,7 @@ id: T-0163
 type: task
 phase: 22-templates-and-qualifiers
 module: contracts, diagram, canvas, export
-status: todo
+status: review
 priority: medium
 depends-on: [T-0159]
 ---
@@ -22,7 +22,12 @@ Decision Q3: **always**, with either drawing of the generic type. `class OrderRe
 
 ## Acceptance criteria
 
-- [ ] The label shows in the diagram, the SVG and the Mermaid export.
-- [ ] Several parameters are listed in order; `T → T` never shows.
-- [ ] Labels do not cover boxes; dense diagrams were looked at.
-- [ ] Lines to base types that are not generic look as before.
+- [x] The label shows in the diagram, the SVG and the Mermaid export.
+- [x] Several parameters are listed in order; `T → T` never shows.
+- [x] Labels do not cover boxes; dense diagrams were looked at.
+- [x] Lines to base types that are not generic look as before.
+
+## Notes
+
+- D-232: the label stands beside its own line, as near to the derived type as it can, where it covers no box, note or other text. Where there is no such place without crossing another line, a line may cross it. Looked at with ten and twenty subclasses in rows.
+- Also from the review of T-0162: the popup stays in view when rows are added, the type field offers all types when it gets the focus, and the diamond beyond the qualifier box also shows when a written path ends in the middle of a straight line.

@@ -97,7 +97,7 @@ index b06da13..487218b 100644
  
 +### Qualifiers
 +
-+A dictionary or lookup is drawn with its key in a small box (see [Qualified associations](https://github.com/ronaikovacs/CSharpDiagram/wiki/How-Relationships-Are-Drawn#qualified-associations)). Double-click that box, the role name or the multiplicity to add, rename or remove qualifiers. Adding the first one to a plain association turns it into a dictionary; removing the last one turns it back.
++A dictionary or lookup is drawn with its key in a small box (see [Qualified associations](https://github.com/ronaikovacs/CSharpDiagram/wiki/How-Relationships-Are-Drawn#qualified-associations)). Double-click that box, the role name or the multiplicity to add, rename or remove qualifiers. Adding the first one to a plain association turns it into a dictionary; removing the last one gives a list, `List<Customer>` (`*`).
 +
  ## Lines
  

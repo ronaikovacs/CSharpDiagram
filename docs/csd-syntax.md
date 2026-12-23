@@ -525,7 +525,7 @@ For associations, the multiplicity is the one at the member type's end; a derive
 - **One qualifier.** The key type is the qualifier's type. Its name comes from `Qualifier` (4.2), otherwise it is `key`: `key : string`.
 - **Several qualifiers.** A tuple key gives one qualifier per part, with the names written in the tuple: `Dictionary<(string idA, int idB), Order>` is drawn with the lines `idA : string` and `idB : int`. A part without a name takes its name from `Qualifier`, by position, otherwise it is `Item1`, `Item2`, … as in C#. A name in the tuple wins over the attribute.
 - Any other key type, a record for example, is one qualifier; it is not split.
-- **Warnings.** `Qualifier` on a member whose type has no key (CSD0106), and a number of names that differs from the number of parts, or a name that differs from the one in the tuple (CSD0107). The attribute, or the name, is ignored. A name that is no identifier, or given twice, is an invalid argument (4.1).
+- **Warnings.** `Qualifier` on a member whose type has no key (CSD0106), and a number of names that differs from the number of parts, a name that differs from the one in the tuple, or one that another part of the tuple has (CSD0107). The attribute, or the name, is ignored. A name that is no identifier, or given twice, is an invalid argument (4.1).
 
 ### 5.2 Overrides
 

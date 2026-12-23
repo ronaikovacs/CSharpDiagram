@@ -376,7 +376,8 @@ internal sealed class EdgeDeriver(CsdModel model, TypeResolver resolver, Visibil
     {
         var parts = TypeShapes.KeyParts(key);
         var names = member.Attributes.OfType<A.Qualifier>().LastOrDefault()?.Names;
-        return [.. parts.Select((part, i) => $"{part.Name ?? (names?.Count == parts.Count ? names[i] : parts.Count == 1 ? "key" : $"Item{i + 1}")} : {part.Type.Text}")];
+        string Default(int i) => parts.Count == 1 ? "key" : $"Item{i + 1}";
+        return [.. parts.Select((part, i) => $"{part.Name ?? (names?.Count == parts.Count && !parts.Any(p => p.Name == names[i]) ? names[i] : Default(i))} : {part.Type.Text}")];
     }
 
     /// <summary><c>Qualifier</c> on a member without a key (CSD0106), or with names that do not fit it (CSD0107).</summary>
@@ -403,6 +404,11 @@ internal sealed class EdgeDeriver(CsdModel model, TypeResolver resolver, Visibil
         foreach (var (part, name) in parts.Zip(qualifier.Names).Where(p => p.First.Name is { } written && written != p.Second))
         {
             Warn(qualifier.Source, QualifierNames, $"The key of '{member.Name}' already names this part '{part.Name}'; '{name}' is ignored.");
+        }
+
+        foreach (var (_, name) in parts.Zip(qualifier.Names).Where(p => p.First.Name is null && parts.Any(other => other.Name == p.Second)))
+        {
+            Warn(qualifier.Source, QualifierNames, $"The key of '{member.Name}' already has a part named '{name}'; the name is ignored.");
         }
     }
 

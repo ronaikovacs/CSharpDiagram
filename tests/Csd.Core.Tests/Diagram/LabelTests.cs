@@ -128,6 +128,10 @@ public class LabelTests
     [InlineData("Side.Bottom", "Side.Top", 100, 400)]
     [InlineData("Side.Top", "Side.Bottom", 100, -300)]
     [InlineData("Side.Left", "Side.Right", -300, 100)]
+    [InlineData("Side.Bottom", "Side.Top", 100, 200)]
+    [InlineData("Side.Top", "Side.Bottom", 100, 0)]
+    [InlineData("Side.Right", "Side.Left", 260, 100)]
+    [InlineData("Side.Left", "Side.Right", -60, 100)]
     public void SeveralQualifiersShareOneBoxClearOfTheLabels(string from, string to, int x, int y)
     {
         var edge = EdgeOf($"[Position(100, 100)] class T {{ [Composition(\"1\", \"1\"), From({from}), To({to})] public Dictionary<(string idA, int idB), L> ById {{ get; }} }} [Position({x}, {y})] class L {{}}");

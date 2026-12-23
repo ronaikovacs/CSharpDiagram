@@ -418,6 +418,7 @@ public class EdgeDerivationTests
     [InlineData("[Qualifier(\"idA\", \"idB\")] Dictionary<(string, int), Line> a;", "idA : string|idB : int", null)]
     [InlineData("[Qualifier(\"idA\", \"idB\")] Dictionary<(string idA, int), Line> a;", "idA : string|idB : int", null)]
     [InlineData("[Qualifier(\"x\", \"idB\")] Dictionary<(string idA, int), Line> a;", "idA : string|idB : int", "CSD0107")]
+    [InlineData("[Qualifier(\"idB\", \"idB2\", \"c\")] Dictionary<(string, int idB2, int idB), Line> a;", "Item1 : string|idB2 : int|idB : int", "CSD0107,CSD0107")]
     [InlineData("[Qualifier(\"idA\")] Dictionary<(string, int), Line> a;", "Item1 : string|Item2 : int", "CSD0107")]
     [InlineData("[Qualifier(\"a\", \"b\")] Dictionary<string, Line> a;", "key : string", "CSD0107")]
     [InlineData("[Qualifier(\"sku\")] List<Line> a;", null, "CSD0106")]
@@ -432,7 +433,7 @@ public class EdgeDerivationTests
 
         var qualifier = Assert.Single(result.Model.Edges).Qualifier;
         Assert.Equal(lines, qualifier is null ? null : string.Join("|", qualifier.Lines));
-        Assert.Equal(code, model.Diagnostics.Concat(result.Diagnostics).SingleOrDefault()?.Code);
+        Assert.Equal(code ?? "", string.Join(",", model.Diagnostics.Concat(result.Diagnostics).Select(d => d.Code)));
     }
 
     [Fact]

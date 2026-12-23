@@ -17,6 +17,7 @@ public class MermaidExporterTests
     [Theory]
     [InlineData("AbstractFactory")]
     [InlineData("UmlDiagrams")]
+    [InlineData("ProductCatalog")]
     public void ExamplesMatchTheirGoldenFiles(string name)
     {
         var mermaid = Mermaid(File.ReadAllText(Path.Combine(Fixtures.RepositoryRoot, "examples", name, name + ".csd")));

@@ -1,0 +1,112 @@
+diff --git a/Attribute-Cheat-Sheet.md b/Attribute-Cheat-Sheet.md
+index e060d88..c01befa 100644
+--- a/Attribute-Cheat-Sheet.md
++++ b/Attribute-Cheat-Sheet.md
+@@ -12,6 +12,7 @@ New to the format? Start with [CSD Files Explained](https://github.com/ronaikova
+ | `Exclude` | `Exclude("Shop.Orders.Internal.*")` | types left out of `Include` |
+ | `MemberStyle` | `MemberStyle(MemberStyleKind.CSharp)` | `Uml` (default) or `CSharp` member lines |
+ | `ShowTypeVisibility` | `ShowTypeVisibility` | shows `+` / `-` before type names |
++| `ShowTemplateBoxes` | `ShowTemplateBoxes` | type parameters in a dashed box, with their constraints |
+ | `Canvas` | `Canvas(2000, 1200)` | canvas size |
+ | `Note` | `Note("Draft", 600, 40)` | free note at (x, y) |
+ | `ShowDependencies` | `ShowDependencies(DependencySource.Parameter)` | show "uses" lines (see below) |
+@@ -35,6 +36,7 @@ New to the format? Start with [CSD Files Explained](https://github.com/ronaikova
+ | `Aggregation` | `Aggregation` | hollow diamond |
+ | `Composition` | `Composition` | filled diamond |
+ | `NoEdge` | `NoEdge` | no line; list the member in the box |
++| `Qualifier` | `Qualifier("sku")` | names the qualifier of a dictionary or lookup; one name per part of a tuple key |
+ | `Label` | `Label(10, -20)` | move the role name, relative to the line's middle |
+ | `From` | `From(Side.Right, 0.3)` | where the line leaves the box (side, 0–1 along it) |
+ | `To` | `To(Side.Left)` | where it meets the target box |
+diff --git a/How-Relationships-Are-Drawn.md b/How-Relationships-Are-Drawn.md
+index 1ba07fd..882af04 100644
+--- a/How-Relationships-Are-Drawn.md
++++ b/How-Relationships-Are-Drawn.md
+@@ -25,10 +25,27 @@ A line is drawn only when **both types are declared in the same `.csd`** and nei
+ | `B` | nothing (it means exactly one) |
+ | `B?` | `0..1` |
+ | `B[]`, `List<B>`, `IEnumerable<B>`, `IReadOnlyList<B>`, `HashSet<B>`, … | `*` |
+-| `Dictionary<K, B>` | `0..1`, with a small `key : K` box at `A` (a qualified association) |
++| `Dictionary<K, B>`, `FrozenDictionary<K, B>`, … | `0..1`, with a small `key : K` box at `A` (a [qualified association](#qualified-associations)) |
++| `ILookup<K, B>`, `Dictionary<K, List<B>>` | `*`, with the same box |
+ 
+ So to say "an order has many lines", you write `List<OrderLine> Lines`, and the `*` follows. To change it on the canvas, double-click the multiplicity: CSD rewrites the type.
+ 
++## Qualified associations
++
++A dictionary says "give me a key, get a `B`". UML draws the key in a small box at the owner's end: the **qualifier**.
++
++| C# | Qualifier box |
++|---|---|
++| `Dictionary<string, Product> BySku` | `key : string` |
++| `[Qualifier("sku")] Dictionary<string, Product> BySku` | `sku : string` |
++| `Dictionary<(string shelf, int slot), Product> ByPlace` | two lines: `shelf : string`, `slot : int` |
++
++To change them on the canvas, double-click the qualifier box: see [Working with Diagrams](https://github.com/ronaikovacs/CSharpDiagram/wiki/Working-with-Diagrams#qualifiers).
++
++## Generic base types
++
++`class OrderRepository : Repository<Order>` gets a label on its line to `Repository<T>`: `«bind» T → Order`. A type parameter passed on under the same name has no label.
++
+ ## Members drawn as lines aren't listed in the box
+ 
+ `public Customer Buyer { get; }` appears **only** as the line to `Customer`, with `+ Buyer` as the role name at the `Customer` end. It is not repeated inside `Order`'s box.
+diff --git a/Mouse-and-Keyboard.md b/Mouse-and-Keyboard.md
+index 1d09f30..15eed62 100644
+--- a/Mouse-and-Keyboard.md
++++ b/Mouse-and-Keyboard.md
+@@ -26,6 +26,7 @@ Everything you can do with the mouse and keyboard on the canvas, on one page. Us
+ | Arrange | right-click the background → **Arrange All**; with several boxes selected, right-click one → **Arrange Selection** |
+ | Resize | drag the square at the bottom-right of a selected box |
+ | Rename | double-click the name |
++| Edit type parameters | right-click → **Type Parameters…**, or double-click the dashed box |
+ | Add a member | click the **+** on the box edge |
+ | Connect to another box | drag the circle on the right of the header onto the other box |
+ 
+@@ -34,7 +35,7 @@ Everything you can do with the mouse and keyboard on the canvas, on one page. Us
+ | Action | Gesture |
+ |---|---|
+ | Edit | double-click the member line |
+-| Edit a member drawn as a line | double-click its role name or multiplicity |
++| Edit a member drawn as a line | double-click its role name, multiplicity or qualifier box |
+ 
+ ## Lines
+ 
+diff --git a/Working-with-Diagrams.md b/Working-with-Diagrams.md
+index b06da13..487218b 100644
+--- a/Working-with-Diagrams.md
++++ b/Working-with-Diagrams.md
+@@ -49,6 +49,14 @@ Right-click → **Kind** → class, abstract class, static class, interface, str
+ - Right-click → **Colour** to pick a fill colour.
+ - Right-click → **Collapse** shows only the header. **Expand** brings the members back.
+ 
++### Type parameters (generics)
++
++Right-click → **Type Parameters…** to add, rename or remove type parameters and set their constraints (`class, IEntity, new()`).
++
++- The rest of the file follows. A new type parameter is filled in as `object` where the type is used: `Repository<Order>` becomes `Repository<Order, object>`.
++- A type parameter that is still used inside the type can't be removed; the popup says where it is used.
++- To see them as UML draws them, in a dashed box with the constraints, turn on **Type parameters in a dashed box (UML)** in **Diagram Settings…**. Double-click that box to edit them.
++
+ ### Delete a type
+ 
+ Select it and press `Delete`, or right-click → **Delete Type**. Its members and the lines to it go too.
+@@ -81,6 +89,10 @@ The form shows a preview of the C# line it will write. `Enter` saves, `Esc` canc
+ 
+ A property like `Customer Buyer` is drawn as a line, not as a text row (see [How Relationships Are Drawn](https://github.com/ronaikovacs/CSharpDiagram/wiki/How-Relationships-Are-Drawn)). Double-click its **role name** (`+ Buyer`) or its **multiplicity** next to the line. The popup changes the name and the multiplicity: `1`, `0..1` or `*`. CSD rewrites the C# type for you (`Customer`, `Customer?`, `List<Customer>`).
+ 
++### Qualifiers
++
++A dictionary or lookup is drawn with its key in a small box (see [Qualified associations](https://github.com/ronaikovacs/CSharpDiagram/wiki/How-Relationships-Are-Drawn#qualified-associations)). Double-click that box, the role name or the multiplicity to add, rename or remove qualifiers. Adding the first one to a plain association turns it into a dictionary; removing the last one gives a list, `List<Customer>` (`*`).
++
+ ## Lines
+ 
+ ### Draw a new line
+@@ -139,6 +151,7 @@ Right-click the background → **Diagram Settings…**:
+ |---|---|
+ | Title | the diagram's title |
+ | Member style | `+ Name : string` (UML) or `+ string Name` (C#) |
++| Type parameters in a dashed box (UML) | `Repository<T>` in the name, or a dashed box with the constraints |
+ | Dependencies | which dashed "uses" lines to show (method parameters, return types, …) |
+ | Include / Exclude | which namespaces and types **Update from Code** brings in |
+ 

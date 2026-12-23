@@ -1,0 +1,27 @@
+---
+title: "Product catalog"
+---
+classDiagram
+  class IEntity["IEntity"] {
+    <<interface>>
+    +Id : int
+  }
+  class Repository_2["Repository#lt;TKey, TItem#gt;"] {
+    <<abstract>>
+    +Find(key : TKey) TItem*
+    +Add(item : TItem)*
+  }
+  class ProductRepository["ProductRepository"] {
+    <<abstract>>
+  }
+  class Catalog["Catalog"]
+  class Product["Product"] {
+    +Id : int
+    +Name : string
+    +Price : decimal
+  }
+  Repository_2 <|-- ProductRepository : «bind» TKey → string, TItem → Product
+  Catalog --> "0..1" Product : + BySku sku : string
+  Catalog --> "0..1" Product : + ByPlace shelf : string, slot : int
+  Catalog --> "*" Product : + ByCategory category : string
+  IEntity <|.. Product

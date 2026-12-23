@@ -213,8 +213,12 @@ internal static partial class TypeRenamer
                 return tag is "typeparam" or "typeparamref";
             }
 
-            // In a cref, the arguments of a type (`Repository{T}`) are names of their own.
-            return !(node.Parent is TypeArgumentListSyntax && node.Ancestors().Any(a => a is CrefSyntax)) && IsTypeName(node);
+            // In a cref, the arguments of the type it names (`Repository{T}.Add(T)`) are names of their own, for the whole cref.
+            // Those in a parameter list (`Add(List{T})`) are real type arguments.
+            return !(node.Ancestors().OfType<CrefSyntax>().LastOrDefault() is { } cref
+                    && cref.DescendantNodes(n => n is not BaseCrefParameterListSyntax).OfType<TypeArgumentListSyntax>()
+                        .Any(l => l.Arguments.Any(a => a is IdentifierNameSyntax i && i.Identifier.ValueText == name)))
+                && IsTypeName(node);
         }
 
         /// <summary>True if the unqualified name could stand for a type here, and is not a type parameter declared further inside than <paramref name="type"/>.</summary>

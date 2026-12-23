@@ -264,6 +264,7 @@ internal sealed class TypeParameterEditor
         for (var i = 0; i < _wanted.Count; i++)
         {
             var wanted = _wanted[i];
+            var constraints = wanted.Constraints is { } text ? InNewNames(wanted.Name, text) : null;
             var current = _from[i] < 0 ? null : _type.ConstraintTexts.GetValueOrDefault(wanted.From!);
             if (wanted.Constraints == current)
             {
@@ -271,17 +272,17 @@ internal sealed class TypeParameterEditor
             }
 
             var clauses = _type.Parts.SelectMany(p => Clauses(p)).Where(c => c.Name.Identifier.ValueText == wanted.From).ToList();
-            if (wanted.Constraints is null)
+            if (constraints is null)
             {
                 clauses.ForEach(RemoveClause);
             }
             else if (clauses.Count > 0 && _from[i] >= 0)
             {
-                clauses.ForEach(c => _changes.Add(new TextChange(TextSpan.FromBounds(c.Constraints[0].SpanStart, c.Constraints[^1].Span.End), wanted.Constraints)));
+                clauses.ForEach(c => _changes.Add(new TextChange(TextSpan.FromBounds(c.Constraints[0].SpanStart, c.Constraints[^1].Span.End), constraints)));
             }
             else
             {
-                AddClause(_type.Parts[0], $"where {wanted.Name} : {wanted.Constraints}", newline);
+                AddClause(_type.Parts[0], $"where {wanted.Name} : {constraints}", newline);
             }
         }
 
@@ -290,6 +291,36 @@ internal sealed class TypeParameterEditor
             RemoveClause(clause);
         }
     }
+
+    /// <summary>
+    /// Changed constraints replace the old ones whole. The current name of a renamed type parameter still stands for it there
+    /// (the popup shows the constraints with it), unless it is now the name of another one.
+    /// </summary>
+    private string InNewNames(string name, string constraints)
+    {
+        var clause = Clause(name, constraints);
+        foreach (var node in clause.DescendantNodes().OfType<SimpleNameSyntax>().Where(n => n.Identifier.ValueText == _type.Name))
+        {
+            var outer = node.Parent is QualifiedNameSyntax q && q.Right == node ? $"{q.Left}.{_type.Name}" : _type.Name;
+            var arity = (node as GenericNameSyntax)?.TypeArgumentList.Arguments.Count ?? 0;
+            var id = WithArity(_type.Id, arity);
+            if (arity != _wanted.Count && $".{WithArity(_type.Id, 0)}".EndsWith($".{outer}", StringComparison.Ordinal) && (id == _type.Id || _model.FindType(id) is null))
+            {
+                throw EditFailure.Invalid($"'{node}' in the constraints of '{name}' does not fit the new type parameters of '{_type.Name}'.");
+            }
+        }
+
+        var start = clause.Constraints[0].SpanStart;
+        var changes = clause.DescendantNodes().OfType<IdentifierNameSyntax>()
+            .Where(n => n != clause.Name && n.Parent is not (QualifiedNameSyntax or AliasQualifiedNameSyntax) && _wanted.All(w => w.Name != n.Identifier.ValueText))
+            .Select(n => (n.Span, _wanted.FirstOrDefault(w => w.From == n.Identifier.ValueText)?.Name))
+            .Where(c => c.Name is not null)
+            .Select(c => new TextChange(new TextSpan(c.Span.Start - start, c.Span.Length), c.Name!));
+        return SourceText.From(constraints).WithChanges(changes).ToString();
+    }
+
+    private static TypeParameterConstraintClauseSyntax Clause(string name, string constraints) =>
+        ((ClassDeclarationSyntax)((CompilationUnitSyntax)CSharpSyntaxTree.ParseText($"class X<{name}> where {name} : {constraints} {{ }}").GetRoot()).Members[0]).ConstraintClauses[0];
 
     private void AddClause(MemberDeclarationSyntax part, string clause, string newline)
     {
@@ -319,7 +350,7 @@ internal sealed class TypeParameterEditor
         _changes.Add(new TextChange(TextSpan.FromBounds(plain ? start : clause.SpanStart, clause.Span.End), ""));
     }
 
-    /// <summary>Deletes the <c>typeparam</c> doc comments of removed type parameters.</summary>
+    /// <summary>Deletes the <c>typeparam</c> doc comments of removed type parameters; a <c>typeparamref</c> becomes plain code text.</summary>
     private void RemoveDocs(MemberDeclarationSyntax part)
     {
         foreach (var name in part.DescendantNodes(descendIntoTrivia: true).OfType<IdentifierNameSyntax>().Where(n => n.Parent is XmlNameAttributeSyntax && Removed.Any(r => _finder.IsTypeParameterOf(n, r, _type))))
@@ -331,6 +362,12 @@ internal sealed class TypeParameterEditor
                 XmlEmptyElementSyntax empty => (empty, empty.Name.ToString()),
                 _ => (null, ""),
             };
+            if (element is not null && written == "typeparamref")
+            {
+                _changes.Add(new TextChange(element.Span, $"<c>{name.Identifier.ValueText}</c>"));
+                continue;
+            }
+
             if (element is null || written != "typeparam")
             {
                 continue;
@@ -393,7 +430,7 @@ internal sealed class TypeParameterEditor
                 && (list is null || list.Arguments.Select(a => a.ToString()).SequenceEqual(_type.TypeParameters))
                 && !Added.Any(a => TypeRenamer.References.DeclaresInside(node, a, _type));
             var (open, close) = cref ? ("{", "}") : ("<", ">");
-            Arguments(node.Identifier.Span.End, list?.Span, [.. list?.Arguments.Select(a => a.Span) ?? []], [.. Added.Select(a => cref || itself ? a : Filler)], open, close);
+            Arguments(node.Identifier.Span.End, list?.Span, [.. list?.Arguments.Select(a => a.Span) ?? []], [.. Added.Select(a => itself || (cref && !node.Ancestors().Any(p => p is CrefParameterSyntax)) ? a : Filler)], open, close);
         }
 
         foreach (var (span, id) in _finder.StringNames(_type.Name).Where(n => n.Id == _type.Id).ToList())
@@ -450,6 +487,11 @@ internal sealed class TypeParameterEditor
     /// <summary>The type argument list written at <paramref name="start"/> in a string literal: <c>&lt;A, B&lt;C&gt;&gt;</c>.</summary>
     private (TextSpan? List, IReadOnlyList<TextSpan> Arguments) InString(int start)
     {
+        while (_source[start] == ' ')
+        {
+            start++;
+        }
+
         if (_source[start] != '<')
         {
             return (null, []);

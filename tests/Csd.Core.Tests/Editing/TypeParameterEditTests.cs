@@ -117,6 +117,13 @@ public class TypeParameterEditTests
     [InlineData("class A<T, U> where U : class { }", "T", "class A<T> { }")]
     [InlineData("class A<T> where T : class { }", "+X: new()", "class A<X> where X : new() { }")]
     [InlineData("class A { }", "+X: new();+Y: X", "class A<X, Y> where X : new() where Y : X { }")]
+    [InlineData("class A<T> where T : IComparable<T> { }", "T=U: IComparable<T>, new()", "class A<U> where U : IComparable<U>, new() { }")]
+    [InlineData("class A<T> where T : IComparable<T> { }", "T=U: IComparable<U>, new()", "class A<U> where U : IComparable<U>, new() { }")]
+    [InlineData("class A<T, U> where U : IList<T> { }", "T=K;U: class, IList<T>, N.T", "class A<K, U> where U : class, IList<K>, N.T { }")]
+    [InlineData("class A<T, U> where U : IList<T> { }", "T=U;U=T: class, IList<U>", "class A<U, T> where T : class, IList<U> { }")]
+    [InlineData("class A<T> { }", "T=K;+V: IList<T>", "class A<K, V> where V : IList<K> { }")]
+    [InlineData("class A<T> where T : A<T> { }", "T: A<T>;+U", "class A<T, U> where T : A<T, U> { }")]
+    [InlineData("class A<T> where T : A<T> { }", "T: A<T, U>, new();+U", "class A<T, U> where T : A<T, U>, new() { }")]
     [InlineData("delegate T A<T>(T x);", "T=R: new()", "delegate R A<R>(R x) where R : new();")]
     [InlineData("class A<T> // keep\n    where T : class // this\n{\n}", "T", "class A<T> // keep\n     // this\n{\n}")]
     [InlineData("class A<T>\n    where T : class\n{\n}", "T: class;+U: struct", "class A<T, U>\n    where T : class\n    where U : struct\n{\n}")]
@@ -163,6 +170,31 @@ public class TypeParameterEditTests
     }
 
     [Fact]
+    public void NamesInCrefsKeepTheirMeaning()
+    {
+        const string body = "/// <see cref=\"Box{T}.Add(T)\"/> <see cref=\"Add(T)\"/> <see cref=\"All(List{T})\"/>\nclass Box<T> { void Add(T x); void All(List<T> x); }\n/// <see cref=\"Use(Box{int})\"/>\nclass C { void Use(Box<int> b); }\n";
+        Assert.Equal(
+            "/// <see cref=\"Box{T}.Add(T)\"/> <see cref=\"Add(U)\"/> <see cref=\"All(List{U})\"/>\nclass Box<U> { void Add(U x); void All(List<U> x); }\n/// <see cref=\"Use(Box{int})\"/>\nclass C { void Use(Box<int> b); }\n",
+            Set(body, "Box`1", "T=U"));
+        Assert.Contains("/// <see cref=\"Use(Box{int, object})\"/>", Set(body, "Box`1", "T;+U"), StringComparison.Ordinal);
+        Assert.Contains("cref=\"Box{T, U}.Add(T)\"", Set(body, "Box`1", "T;+U"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AStringNameMayHaveASpaceBeforeItsArguments()
+    {
+        Assert.Equal(
+            "[From(\"Repo <Order, object>\", Side.Top)]\nclass C : Repo<Order, object> { }\nclass Repo<T, U> { }\nclass Order { }\n",
+            Set("[From(\"Repo <Order>\", Side.Top)]\nclass C : Repo<Order> { }\nclass Repo<T> { }\nclass Order { }\n", "Repo`1", "T;+U"));
+    }
+
+    [Fact]
+    public void AMentionOfARemovedParameterBecomesText()
+    {
+        Assert.Equal("/// <summary>Of <c>T</c>.</summary>\nclass A { }\n", Set("/// <summary>Of <typeparamref name=\"T\"/>.</summary>\nclass A<T> { }\n", "A`1", ""));
+    }
+
+    [Fact]
     public void TheDocCommentOfARemovedParameterGoesWithIt()
     {
         Assert.Equal(
@@ -197,6 +229,8 @@ public class TypeParameterEditTests
     [InlineData("class A<T> { }", "A`1", "T: IFoo {", "'IFoo {' are not valid constraints for 'T'.")]
     [InlineData("class A<T> { }", "A`1", "T: IFoo where T : IBar", "'IFoo where T : IBar' are not valid constraints for 'T'.")]
     [InlineData("class A<T> { }", "A`1", "T: IFoo // x", "'IFoo // x' are not valid constraints for 'T'.")]
+    [InlineData("class A<T> where T : A<T> { }", "A`1", "T: A<T>, new();+U", "'A<T>' in the constraints of 'T' does not fit the new type parameters of 'A'.")]
+    [InlineData("class A<T> where T : A<T> { }", "A`1", "T: S.A<T>, new();+U", "'A<T>' in the constraints of 'T' does not fit the new type parameters of 'A'.")]
     [InlineData("class A<T> { }", "Nope", "+T", "Unknown box 'S.Nope'.")]
     public void Refusals(string body, string box, string wanted, string message)
     {

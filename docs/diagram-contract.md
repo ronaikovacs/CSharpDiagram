@@ -349,7 +349,7 @@ type CanvasEdit =
 interface TypeParameterChange {
   name: string;                 // new or unchanged
   from?: string;                // the current name of an existing type parameter; absent: a new one
-  constraints?: string;         // all its constraints: "class, IEntity, new()"; absent or empty: none
+  constraints?: string;         // all its constraints: "class, IEntity, new()"; absent or empty: none; the current name of a renamed type parameter stands for it
 }
 ```
 

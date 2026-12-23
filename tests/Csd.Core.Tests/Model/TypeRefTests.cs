@@ -14,6 +14,16 @@ public class TypeRefTests
     }
 
     [Fact]
+    public void TuplesKeepTheirElementNames()
+    {
+        var tuple = BaseOf("IBase<(string idA, int)>").Arguments[0];
+
+        Assert.Equal(["string", "int"], tuple.Arguments.Select(a => a.Text));
+        Assert.Equal(["idA", null], tuple.ElementNames);
+        Assert.Empty(tuple.Arguments[0].ElementNames);
+    }
+
+    [Fact]
     public void QualifiedGenericKeepsQualifier()
     {
         var type = BaseOf("Shop.Data.IRepository< Order , int >");

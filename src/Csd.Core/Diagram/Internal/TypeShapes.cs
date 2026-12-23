@@ -17,7 +17,7 @@ internal static class TypeShapes
         if (Dictionary(type) is var (key, value))
         {
             var inner = Unwrap(value);
-            return new Unwrapped(inner.Target, IsMany(value) ? "*" : "0..1", key);
+            return new Unwrapped(inner.Target, IsMany(value) || CollectionNames.IsLookup(SimpleName(type.Name)) ? "*" : "0..1", key);
         }
 
         if (Element(type) is { } element)
@@ -55,6 +55,10 @@ internal static class TypeShapes
         return [plain, .. type.Arguments.SelectMany(Referenced)];
     }
 
+    /// <summary>The parts of a key: the elements of a tuple with their names, otherwise the key itself without a name.</summary>
+    public static IReadOnlyList<(string? Name, TypeRef Type)> KeyParts(TypeRef key) =>
+        key.Name == "(,)" ? [.. key.Arguments.Select((type, i) => (key.ElementNames.ElementAtOrDefault(i), type))] : [(null, key)];
+
     private static bool IsMany(TypeRef type) => Element(type) is not null || Dictionary(type) is not null;
 
     private static TypeRef? Element(TypeRef type) => type switch
@@ -64,8 +68,9 @@ internal static class TypeShapes
         _ => null,
     };
 
+    /// <summary>The key and value type of a dictionary or an <c>ILookup</c>, or null.</summary>
     private static (TypeRef Key, TypeRef Value)? Dictionary(TypeRef type) =>
-        type is { Arguments: [var key, var value] } && CollectionNames.IsDictionary(SimpleName(type.Name)) ? (key, value) : null;
+        type is { Arguments: [var key, var value] } && SimpleName(type.Name) is var name && (CollectionNames.IsDictionary(name) || CollectionNames.IsLookup(name)) ? (key, value) : null;
 
     private static string SimpleName(string name)
     {

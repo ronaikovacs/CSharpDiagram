@@ -272,6 +272,7 @@ These can only be used inside `[diagram: …]`.
 | `Aggregation` | Member | `Aggregation` (0.1: with the arguments of `Association`) | Makes the member's edge an aggregation (hollow diamond at the owning type). |
 | `Composition` | Member | `Composition` (0.1: with the arguments of `Association`) | Makes the member's edge a composition (filled diamond at the owning type). |
 | `NoEdge` | Member | `NoEdge` | Draws no edge for the member; it is listed in the box instead (3.6). On a nested type it has no effect: a shown nested type always has its nesting edge (5.4, warning CSD0105). |
+| `Qualifier` | Member | `Qualifier(params string[] names)` | Names the qualifiers of a qualified association (5.1): `[Qualifier("sku")] Dictionary<string, Product>` is drawn with `sku : string`. One name per part of the key; the names are different C# identifiers. The parts of a tuple key are better named in the type itself. |
 | `Label` | Member | `Label(int x, int y)` (0.1: `Label(string text, int x, int y)`) | Moves the member edge's role name (default: at the member type's end). (x, y) is relative to the edge's midpoint (4.1). The text is always the member name; in 0.1 the `text` argument overrides it. |
 | `Draw` | Member, nested type | `Draw(params int[] path)` | Sets the route of the member's edge as a relative path, starting at its `From` anchor, which is required. On a nested type: the route of its nesting edge (4.7, 5.4). |
 | `From` | Member, nested type | `From(Side side, double position = 0.5)` | Fixes where the edge meets the box at its source end (4.6). |
@@ -512,13 +513,19 @@ Types that are referenced but not declared in the `.csd` (e.g. `Guid`, or `Custo
 | Field or property of type `T` | Association | `1` |
 | Type `T?` | Association | `0..1` |
 | `T[]`, `IEnumerable<T>`, `ICollection<T>`, `IList<T>`, `List<T>`, `IReadOnly*<T>`, `HashSet<T>` … | Association | `*` |
-| `Dictionary<K, V>`, `IDictionary<K, V>`, `IReadOnlyDictionary<K, V>`, `SortedDictionary<K, V>`, `ConcurrentDictionary<K, V>` | Qualified association to `V`, with the qualifier `key : K` at the owner's end | `0..1` (`*` if `V` is a collection) |
+| `Dictionary<K, V>`, `IDictionary<K, V>`, `IReadOnlyDictionary<K, V>`, `SortedDictionary<K, V>`, `SortedList<K, V>`, `ConcurrentDictionary<K, V>`, `FrozenDictionary<K, V>`, `IImmutableDictionary<K, V>`, `ImmutableDictionary<K, V>`, `ImmutableSortedDictionary<K, V>` | Qualified association to `V`, with the qualifier `key : K` at the owner's end | `0..1` (`*` if `V` is a collection) |
+| `ILookup<K, V>` | Qualified association to `V`, as for a dictionary | `*` |
 | Event of type `T` | No association; dependency source `EventType` (5.3) | — |
 | Method parameter, return type, … | Dependency, hidden by default (5.3) | — |
 
 For associations, the multiplicity is the one at the member type's end; a derived `1` is not drawn (D-186). A plain association is drawn with an open arrow head at the member type's end, showing that the owner refers to it (D-185); aggregation and composition show only their diamond at the owner's end. Ends, role name and kind are described in 4.3.
 
-**Qualified associations.** The qualifier is drawn as a small box on the owner's side of the edge, containing `key : K` (`K` as written). `V` is unwrapped as in the other rows, e.g. `Dictionary<string, List<OrderLine>>` → `OrderLine`, multiplicity `*`. `K` does not create an edge of its own. `Aggregation`, `Composition` and the multiplicity overrides (4.3) work as for other associations.
+**Qualified associations.** The qualifier is drawn as a small box on the owner's side of the edge, containing one line per qualifier, `name : type` (types as written). `V` is unwrapped as in the other rows, e.g. `Dictionary<string, List<OrderLine>>` → `OrderLine`, multiplicity `*`. `K` does not create an edge of its own. `Aggregation`, `Composition` and the multiplicity overrides (4.3) work as for other associations.
+
+- **One qualifier.** The key type is the qualifier's type. Its name comes from `Qualifier` (4.2), otherwise it is `key`: `key : string`.
+- **Several qualifiers.** A tuple key gives one qualifier per part, with the names written in the tuple: `Dictionary<(string idA, int idB), Order>` is drawn with the lines `idA : string` and `idB : int`. A part without a name takes its name from `Qualifier`, by position, otherwise it is `Item1`, `Item2`, … as in C#. A name in the tuple wins over the attribute.
+- Any other key type, a record for example, is one qualifier; it is not split.
+- **Warnings.** `Qualifier` on a member whose type has no key (CSD0106), and a number of names that differs from the number of parts, a name that differs from the one in the tuple, or one that another part of the tuple has (CSD0107). The attribute, or the name, is ignored. A name that is no identifier, or given twice, is an invalid argument (4.1).
 
 ### 5.2 Overrides
 

@@ -100,7 +100,7 @@ internal static class MemberHandlers
         else if (Generic(outer) is { } generic)
         {
             var simple = generic.Identifier.ValueText;
-            if (CollectionNames.IsDictionary(simple))
+            if (CollectionNames.IsDictionary(simple) || CollectionNames.IsLookup(simple))
             {
                 throw EditFailure.Invalid("A dictionary's multiplicity comes from its key; it cannot be changed here.");
             }

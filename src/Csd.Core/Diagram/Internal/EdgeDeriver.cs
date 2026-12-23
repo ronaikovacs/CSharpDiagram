@@ -15,6 +15,8 @@ internal sealed class EdgeDeriver(CsdModel model, TypeResolver resolver, Visibil
     public const string UnknownTarget = "CSD0102";
     public const string DuplicateTarget = "CSD0103";
     public const string NoEdgeOnNestedType = "CSD0105";
+    public const string QualifierWithoutKey = "CSD0106";
+    public const string QualifierNames = "CSD0107";
 
     /// <summary>All edges, in file order of their owners: per type its base edges, its nesting edge, its member edges, its dependencies.</summary>
     public List<DerivedEdge> Derive()
@@ -116,7 +118,7 @@ internal sealed class EdgeDeriver(CsdModel model, TypeResolver resolver, Visibil
                 // D-186: a derived 1 is not drawn; an explicit one is drawn as written.
                 Multiplicity = kindAttribute?.Multiplicity ?? (unwrapped.Multiplicity == "1" ? null : unwrapped.Multiplicity),
                 OwnerMultiplicity = kindAttribute?.OwnerMultiplicity,
-                Qualifier = unwrapped.Key is { } key ? $"key : {key.Text}" : null,
+                Qualifiers = unwrapped.Key is { } key ? Qualifiers(key, member) : [],
                 RoleName = $"{Symbols.Of(member.Visibility)} {MemberFormatter.Shown(member)}",
                 RoleUnderline = member.IsStatic,
                 Label = member.Attributes.OfType<A.Label>().LastOrDefault(),
@@ -358,9 +360,55 @@ internal sealed class EdgeDeriver(CsdModel model, TypeResolver resolver, Visibil
             WarnRoutes(member.Attributes, $"'{member.Name}' has no edge");
         }
 
+        foreach (var member in type.Members.Where(m => !visibility.IsHidden(m)))
+        {
+            CheckQualifier(member);
+        }
+
         if (type.ContainingTypeId is not null && !typeEdges.Any(e => e.Kind == EdgeKind.Nesting))
         {
             WarnRoutes(type.Attributes, $"'{visibility.DisplayName(type)}' has no nesting edge");
+        }
+    }
+
+    /// <summary>The qualifier lines of a key (csd-syntax 5.1): names from the tuple, then from <c>Qualifier</c>, then <c>key</c> or <c>Item1</c>.</summary>
+    private static List<string> Qualifiers(TypeRef key, MemberDecl member)
+    {
+        var parts = TypeShapes.KeyParts(key);
+        var names = member.Attributes.OfType<A.Qualifier>().LastOrDefault()?.Names;
+        string Default(int i) => parts.Count == 1 ? "key" : $"Item{i + 1}";
+        return [.. parts.Select((part, i) => $"{part.Name ?? (names?.Count == parts.Count && !parts.Any(p => p.Name == names[i]) ? names[i] : Default(i))} : {part.Type.Text}")];
+    }
+
+    /// <summary><c>Qualifier</c> on a member without a key (CSD0106), or with names that do not fit it (CSD0107).</summary>
+    private void CheckQualifier(MemberDecl member)
+    {
+        if (member.Attributes.OfType<A.Qualifier>().LastOrDefault() is not { } qualifier)
+        {
+            return;
+        }
+
+        if (member.Type is null || TypeShapes.Unwrap(member.Type).Key is not { } key)
+        {
+            Warn(qualifier.Source, QualifierWithoutKey, $"'{member.Name}' has no key (a dictionary or ILookup); 'Qualifier' is ignored.");
+            return;
+        }
+
+        var parts = TypeShapes.KeyParts(key);
+        if (parts.Count != qualifier.Names.Count)
+        {
+            Warn(qualifier.Source, QualifierNames, $"The key of '{member.Name}' has {parts.Count} part{(parts.Count == 1 ? "" : "s")}, but 'Qualifier' gives {qualifier.Names.Count} name{(qualifier.Names.Count == 1 ? "" : "s")}; ignored.");
+            return;
+        }
+
+        foreach (var (part, name) in parts.Zip(qualifier.Names).Where(p => p.First.Name is { } written && written != p.Second))
+        {
+            Warn(qualifier.Source, QualifierNames, $"The key of '{member.Name}' already names this part '{part.Name}'; '{name}' is ignored.");
+        }
+
+        foreach (var (_, name) in parts.Zip(qualifier.Names).Where(p => p.First.Name is null && parts.Any(other => other.Name == p.Second)))
+        {
+            Warn(qualifier.Source, QualifierNames, $"The key of '{member.Name}' already has a part named '{name}'; the name is ignored.");
         }
     }
 

@@ -118,9 +118,31 @@ public class LabelTests
         var start = edge.Points[0];
 
         var q = Assert.IsType<Qualifier>(edge.Qualifier);
-        Assert.Equal("key : string", q.Text);
+        Assert.Equal(["key : string"], q.Lines);
         var (w, h) = ((12 * M.CharWidth) + (2 * M.Padding), M.LineHeight + (M.Padding / 2));
         Assert.Equal(new Rect(start.X, start.Y - (h / 2), w, h), q.Bounds);
+    }
+
+    [Theory]
+    [InlineData("Side.Right", "Side.Left", 500, 100)]
+    [InlineData("Side.Bottom", "Side.Top", 100, 400)]
+    [InlineData("Side.Top", "Side.Bottom", 100, -300)]
+    [InlineData("Side.Left", "Side.Right", -300, 100)]
+    [InlineData("Side.Bottom", "Side.Top", 100, 200)]
+    [InlineData("Side.Top", "Side.Bottom", 100, 0)]
+    [InlineData("Side.Right", "Side.Left", 260, 100)]
+    [InlineData("Side.Left", "Side.Right", -60, 100)]
+    public void SeveralQualifiersShareOneBoxClearOfTheLabels(string from, string to, int x, int y)
+    {
+        var edge = EdgeOf($"[Position(100, 100)] class T {{ [Composition(\"1\", \"1\"), From({from}), To({to})] public Dictionary<(string idA, int idB), L> ById {{ get; }} }} [Position({x}, {y})] class L {{}}");
+
+        var q = edge.Qualifier!;
+        Assert.Equal(["idA : string", "idB : int"], q.Lines);
+        Assert.Equal(((12 * M.CharWidth) + (2 * M.Padding), (2 * M.LineHeight) + (M.Padding / 2)), (q.Bounds.Width, q.Bounds.Height));
+        Assert.Equal(3, edge.Labels.Count);
+        var placer = new Csd.Core.Diagram.Internal.LabelPlacer(new Csd.Core.Diagram.Internal.TextMeasurer(M));
+        Assert.All(edge.Labels.Select(placer.Bounds), l => Assert.False(
+            l.X < q.Bounds.X + q.Bounds.Width && q.Bounds.X < l.X + l.Width && l.Y < q.Bounds.Y + q.Bounds.Height && q.Bounds.Y < l.Y + l.Height));
     }
 
     [Fact]

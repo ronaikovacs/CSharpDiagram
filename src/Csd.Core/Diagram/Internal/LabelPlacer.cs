@@ -47,14 +47,32 @@ internal sealed class LabelPlacer(TextMeasurer measurer)
         }
 
         var sourceEnd = new EndInfo(points[0], fromSide);
-        var qualifier = edge.Qualifier is { } text ? new Qualifier(text, QualifierBounds(text, sourceEnd)) : null;
+        var qualifier = edge.Qualifiers.Count > 0 ? new Qualifier(edge.Qualifiers, QualifierBounds(edge.Qualifiers, sourceEnd)) : null;
         if (edge.OwnerMultiplicity is { } owner)
         {
             // With a qualifier box, the owner multiplicity goes beyond the box's far edge.
             labels.Add(Slot(LabelRole.OwnerMultiplicity, owner, qualifier is null ? sourceEnd : Beyond(sourceEnd, qualifier.Bounds), first: false, false));
         }
 
-        return (labels, qualifier);
+        return (qualifier is null ? labels : [.. labels.Select(l => l.Moved || l.Role == LabelRole.OwnerMultiplicity ? l : ClearOf(l, qualifier.Bounds, toSide))], qualifier);
+    }
+
+    /// <summary>On a short edge the qualifier box reaches the labels at the target end: they move sideways, past the box.</summary>
+    private EdgeLabel ClearOf(EdgeLabel label, Rect box, Side side)
+    {
+        var b = Bounds(label);
+        if (b.X >= box.X + box.Width || box.X >= b.X + b.Width || b.Y >= box.Y + box.Height || box.Y >= b.Y + b.Height)
+        {
+            return label;
+        }
+
+        var first = label.Role == LabelRole.RoleName;
+        return label with
+        {
+            Position = side is Side.Left or Side.Right
+                ? label.Position with { Y = first ? box.Y + box.Height + _m.LineHeight : box.Y - Offset }
+                : label.Position with { X = first ? box.X - Offset : box.X + box.Width + Offset },
+        };
     }
 
     /// <summary>An approximate rectangle around a label (for <c>bounds</c> and note connectors).</summary>
@@ -98,9 +116,9 @@ internal sealed class LabelPlacer(TextMeasurer measurer)
     }
 
     /// <summary>The qualifier box sits against the owner's border, centred on the edge's start.</summary>
-    private Rect QualifierBounds(string text, EndInfo end)
+    private Rect QualifierBounds(IReadOnlyList<string> lines, EndInfo end)
     {
-        var (w, h) = (measurer.Width(text) + (2 * _m.Padding), _m.LineHeight + (_m.Padding / 2));
+        var (w, h) = (lines.Max(measurer.Width) + (2 * _m.Padding), (lines.Count * _m.LineHeight) + (_m.Padding / 2));
         var p = end.Point;
         return end.Side switch
         {

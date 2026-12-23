@@ -38,6 +38,7 @@ public static class DiagramAttributeCatalog
         new("Aggregation", EdgeMember, AttributePlacement.None, false),
         new("Composition", EdgeMember, AttributePlacement.None, false),
         new("NoEdge", Routed, AttributePlacement.None, false),
+        new("Qualifier", EdgeMember, AttributePlacement.None, false),
         new("Label", EdgeMember, AttributePlacement.None, false),
         new("Draw", Routed, AnyType, true),
         new("From", Routed, AnyType, true),

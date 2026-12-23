@@ -915,8 +915,8 @@ export const ProtocolVersion = {
 
 /** The qualifier box of a qualified association (diagram-contract 4.2, csd-syntax 5.1). */
 export interface Qualifier {
-  /** The qualifier text. */
-  text: string;
+  /** One line per qualifier, `name : type`; they share the height of the box evenly. */
+  lines: string[];
   /** Absolute bounds of the qualifier box. */
   bounds: Rect;
 }

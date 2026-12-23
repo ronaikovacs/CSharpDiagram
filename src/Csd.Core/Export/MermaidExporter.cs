@@ -201,7 +201,7 @@ public static class MermaidExporter
         var role = Label(LabelRole.RoleName);
         if (edge.Qualifier is { } qualifier)
         {
-            role = (role is null ? "" : role + " ") + qualifier.Text;
+            role = (role is null ? "" : role + " ") + string.Join(", ", qualifier.Lines);
         }
 
         switch (edge.Kind)

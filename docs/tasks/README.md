@@ -271,7 +271,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | Id | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|
 | [T-0159](T-0159-ask-template-and-qualifier-questions.md) | spike | Ask the template and qualifier questions | done | high | T-0158 |
-| [T-0160](T-0160-named-qualifiers.md) | task | Named qualifiers, lookups and frozen dictionaries | todo | high | T-0159 |
+| [T-0160](T-0160-named-qualifiers.md) | task | Named qualifiers, lookups and frozen dictionaries | review | high | T-0159 |
 | [T-0161](T-0161-qualified-multiplicity.md) | task | Change the multiplicity of a qualified association | todo | medium | T-0160 |
 | [T-0162](T-0162-edit-qualifier.md) | task | Add, change and remove a qualifier in the association popup | todo | medium | T-0161 |
 | [T-0163](T-0163-binding-label.md) | task | Binding label on the line to a generic base type | todo | medium | T-0159 |

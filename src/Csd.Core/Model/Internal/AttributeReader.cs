@@ -170,6 +170,8 @@ internal sealed class AttributeReader(IReadOnlyList<UsingDirective> usings, IRea
                 return End(args, 2, new A.EdgeKind(syntax, kind, multiplicity, ownerMultiplicity));
             case "NoEdge":
                 return End(args, 0, new A.NoEdge(syntax));
+            case "Qualifier":
+                return End(args, int.MaxValue, new A.Qualifier(syntax, QualifierNames(args)));
             case "Label" when Format == "0.1":
                 return End(args, 3, new A.Label(syntax, AttributeArguments.String(args.Required(0, "text")), AttributeArguments.Int(args.Required(1, "x")), AttributeArguments.Int(args.Required(2, "y"))));
             case "Label":
@@ -267,6 +269,24 @@ internal sealed class AttributeReader(IReadOnlyList<UsingDirective> usings, IRea
     {
         var patterns = args.Rest(0, "patterns").Select(AttributeArguments.String).ToList();
         return patterns.Count > 0 ? patterns : throw new InvalidArgumentsException("needs at least one pattern");
+    }
+
+    private static List<string> QualifierNames(AttributeArguments args)
+    {
+        var names = args.Rest(0, "names").Select(AttributeArguments.String).ToList();
+        if (names.Count == 0)
+        {
+            throw new InvalidArgumentsException("needs at least one name");
+        }
+
+        if (names.FirstOrDefault(n => !SyntaxFacts.IsValidIdentifier(n)) is { } invalid)
+        {
+            throw new InvalidArgumentsException($"'{invalid}' is not a valid name");
+        }
+
+        return names.GroupBy(n => n, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1) is { } twice
+            ? throw new InvalidArgumentsException($"the name '{twice.Key}' is given twice")
+            : names;
     }
 
     private static int Positive(ExpressionSyntax expression)

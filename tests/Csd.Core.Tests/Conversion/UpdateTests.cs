@@ -24,6 +24,17 @@ public class UpdateTests
     private static ConversionOutcome Update(string csd, params string[] code) =>
         CsdUpdater.Update(csd, [.. code.Select((c, i) => new SourceFile($"F{i}.cs", c))]);
 
+    [Fact]
+    public void TheQualifierAttributeIsKept()
+    {
+        const string Csd = "using Csd;\nnamespace S;\n\n[Position(1, 2)]\npublic class Shop\n{\n    [Qualifier(\"sku\")]\n    public Dictionary<string, Product> BySku { get; }\n}\n\n[Position(3, 4)]\npublic class Product { }\n";
+
+        var text = Updated(Csd, "namespace S; public class Shop { public Dictionary<int, Product> BySku { get; } public int Count { get; } } public class Product { }");
+
+        Assert.Contains("[Qualifier(\"sku\")]\n    public Dictionary<int, Product> BySku", text, StringComparison.Ordinal);
+        Assert.Contains("Count", text, StringComparison.Ordinal);
+    }
+
     private static ConversionOutcome Add(string csd, params string[] code) =>
         CsdUpdater.AddTypes(csd, [.. code.Select((c, i) => new SourceFile($"F{i}.cs", c))]);
 

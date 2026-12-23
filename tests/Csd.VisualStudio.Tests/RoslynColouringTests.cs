@@ -24,6 +24,14 @@ public sealed class RoslynColouringTests
     }
 
     [Fact]
+    public void The_qualifier_attribute_is_a_class()
+    {
+        const string text = "using Csd;\nclass Shop { [Qualifier(\"sku\")] Dictionary<string, Shop> bySku; }";
+        var colours = RoslynColouring.Classify(text);
+        Assert.Contains(colours, c => c.Colour == CsdColour.Class && text.Substring(c.Start, c.Length) == "Qualifier");
+    }
+
+    [Fact]
     public void Declarations_and_uses_inside_the_file()
     {
         const string text = """

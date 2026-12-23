@@ -56,6 +56,21 @@ public class SkeletonTests
     }
 
     [Fact]
+    public void TheQualifierAttributeIsRemovedAndTupleNamesStay()
+    {
+        var files = Files("""
+            using Csd;
+            using System.Collections.Generic;
+            public class Shop { [Qualifier("sku")] public Dictionary<string, Product> BySku { get; } public Dictionary<(string idA, int idB), Product> ById { get; } }
+            public class Product { }
+            """);
+
+        Assert.DoesNotContain("Qualifier", FileAt(files, "Shop.cs"), StringComparison.Ordinal);
+        Assert.Contains("Dictionary<(string idA, int idB), Product> ById", FileAt(files, "Shop.cs"), StringComparison.Ordinal);
+        Assert.Empty(Errors(files));
+    }
+
+    [Fact]
     public void PathsNamespacesGenericsAndClashes()
     {
         const string text = """

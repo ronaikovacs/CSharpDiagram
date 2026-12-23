@@ -54,6 +54,15 @@ public class MermaidExporterTests
     }
 
     [Fact]
+    public void QualifiersFollowTheRole()
+    {
+        var mermaid = Mermaid("using Csd; class S { [Qualifier(\"sku\")] public Dictionary<string, P> BySku { get; } public Dictionary<(string idA, int idB), P> ById { get; } } class P {}");
+
+        Assert.Contains("BySku sku : string\n", mermaid, StringComparison.Ordinal);
+        Assert.Contains("ById idA : string, idB : int\n", mermaid, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void EveryEdgeKindWithMultiplicitiesAndRoles()
     {
         Edge Edge(EdgeKind kind, params EdgeLabel[] labels) =>

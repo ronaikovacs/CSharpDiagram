@@ -67,6 +67,14 @@ public class EdgeDerivationTests
     [InlineData("HashSet<Line>", "*", null)]
     [InlineData("Dictionary<string, Line>", "0..1", "key : string")]
     [InlineData("IReadOnlyDictionary<Guid, List<Line>>", "*", "key : Guid")]
+    [InlineData("SortedList<int, Line>", "0..1", "key : int")]
+    [InlineData("ImmutableDictionary<int, Line>", "0..1", "key : int")]
+    [InlineData("FrozenDictionary<string, Line>", "0..1", "key : string")]
+    [InlineData("ILookup<string, Line>", "*", "key : string")]
+    [InlineData("System.Linq.ILookup<string, Line>", "*", "key : string")]
+    [InlineData("Dictionary<(string idA, int idB), Line>", "0..1", "idA : string|idB : int")]
+    [InlineData("Dictionary<(string, int), List<Line>>", "*", "Item1 : string|Item2 : int")]
+    [InlineData("ILookup<(string idA, int, List<int> ids), Line>", "*", "idA : string|Item2 : int|ids : List<int>")]
     public void Associations(string type, string? multiplicity, string? qualifier)
     {
         var result = Build($"class Order {{ public {type} Lines {{ get; }} }} class Line {{}}");
@@ -76,7 +84,7 @@ public class EdgeDerivationTests
         Assert.Equal(new EdgeOrigin(edge.Id, "S.Order::Lines", null), origin);
         var model = CsdParser.Parse($"namespace S; class Order {{ public {type} Lines {{ get; }} }} class Line {{}}");
         var derived = Assert.Single(new Csd.Core.Diagram.Internal.EdgeDeriver(model, new Csd.Core.Model.TypeResolver(model), new Csd.Core.Diagram.Internal.VisibilityResolver(model, []), []).Derive());
-        Assert.Equal((multiplicity, qualifier, "- Lines".Replace("-", "+", StringComparison.Ordinal)), (derived.Multiplicity, derived.Qualifier, derived.RoleName));
+        Assert.Equal((multiplicity, qualifier, "- Lines".Replace("-", "+", StringComparison.Ordinal)), (derived.Multiplicity, derived.Qualifiers.Count == 0 ? null : string.Join("|", derived.Qualifiers), derived.RoleName));
     }
 
     [Fact]
@@ -400,6 +408,41 @@ public class EdgeDerivationTests
         Assert.Equal(result.Model.Edges.Select(e => e.Id), result.Origins.Select(o => o.EdgeId));
         Assert.Equal(["S.A", "S.A.N", "S.A::l"], result.Origins.Select(o => o.OwnerId).Order(StringComparer.Ordinal));
         Assert.Equal("IFoo", result.Origins.Single(o => o.OwnerId == "S.A").Target!.Text);
+    }
+
+    // --- Qualifiers (T-0160) ----------------------------------------------------------------
+
+    [Theory]
+    [InlineData("[Qualifier(\"sku\")] Dictionary<string, Line> a;", "sku : string", null)]
+    [InlineData("[Csd.Qualifier(\"sku\")] ILookup<string, Line> a;", "sku : string", null)]
+    [InlineData("[Qualifier(\"idA\", \"idB\")] Dictionary<(string, int), Line> a;", "idA : string|idB : int", null)]
+    [InlineData("[Qualifier(\"idA\", \"idB\")] Dictionary<(string idA, int), Line> a;", "idA : string|idB : int", null)]
+    [InlineData("[Qualifier(\"x\", \"idB\")] Dictionary<(string idA, int), Line> a;", "idA : string|idB : int", "CSD0107")]
+    [InlineData("[Qualifier(\"idB\", \"idB2\", \"c\")] Dictionary<(string, int idB2, int idB), Line> a;", "Item1 : string|idB2 : int|idB : int", "CSD0107,CSD0107")]
+    [InlineData("[Qualifier(\"idA\")] Dictionary<(string, int), Line> a;", "Item1 : string|Item2 : int", "CSD0107")]
+    [InlineData("[Qualifier(\"a\", \"b\")] Dictionary<string, Line> a;", "key : string", "CSD0107")]
+    [InlineData("[Qualifier(\"sku\")] List<Line> a;", null, "CSD0106")]
+    [InlineData("[Qualifier(\"\")] Dictionary<string, Line> a;", "key : string", "CSD0006")]
+    [InlineData("[Qualifier(\"a b\")] Dictionary<string, Line> a;", "key : string", "CSD0006")]
+    [InlineData("[Qualifier(\"a\", \"a\")] Dictionary<(int, int), Line> a;", "Item1 : int|Item2 : int", "CSD0006")]
+    [InlineData("[Qualifier] Dictionary<string, Line> a;", "key : string", "CSD0006")]
+    public void QualifierNames(string member, string? lines, string? code)
+    {
+        var model = CsdParser.Parse($"using Csd;\nnamespace S;\nclass Order {{ {member} }} class Line {{}}");
+        var result = DiagramBuilder.Build(model, TextMetrics.Default);
+
+        var qualifier = Assert.Single(result.Model.Edges).Qualifier;
+        Assert.Equal(lines, qualifier is null ? null : string.Join("|", qualifier.Lines));
+        Assert.Equal(code ?? "", string.Join(",", model.Diagnostics.Concat(result.Diagnostics).Select(d => d.Code)));
+    }
+
+    [Fact]
+    public void AQualifierWithoutAnEdgeIsNoProblem()
+    {
+        var result = Build("class Order { [Qualifier(\"sku\")] Dictionary<string, Guid> a; }");
+
+        Assert.Empty(result.Model.Edges);
+        Assert.Empty(result.Diagnostics);
     }
 
     // --- Fixture --------------------------------------------------------------------------

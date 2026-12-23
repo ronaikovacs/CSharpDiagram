@@ -76,7 +76,11 @@ internal static class ModelBuilder
             TypeAttributes(syntax, first, attributes),
             syntax.Select(DocComments.Summary).FirstOrDefault(d => d is not null),
             Text.ToRange(source, first.Syntax.Span),
-            syntax);
+            syntax)
+        {
+            ConstraintTexts = syntax.SelectMany(s => Declarations.ConstraintsOf(s)).DistinctBy(c => c.Name.Identifier.ValueText)
+                .ToDictionary(c => c.Name.Identifier.ValueText, Declarations.ConstraintText, StringComparer.Ordinal),
+        };
     }
 
     private static List<DiagramAttribute> TypeAttributes(IEnumerable<MemberDeclarationSyntax> parts, TypePart first, AttributeReader reader)

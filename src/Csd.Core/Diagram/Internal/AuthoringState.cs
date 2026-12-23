@@ -1,6 +1,5 @@
 using Csd.Core.Contracts;
 using Csd.Core.Model;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using A = Csd.Core.Model.DiagramAttribute;
 
 namespace Csd.Core.Diagram.Internal;
@@ -67,17 +66,9 @@ internal static class AuthoringState
             model.File.Exclude);
     }
 
-    /// <summary>The type parameters with their constraints as written; the first part that has constraints for one counts. Null when not generic.</summary>
-    public static IReadOnlyList<TypeParameter>? TypeParameters(TypeDecl type)
-    {
-        var clauses = type.Parts.SelectMany(p => p switch
-        {
-            TypeDeclarationSyntax t => t.ConstraintClauses,
-            DelegateDeclarationSyntax d => d.ConstraintClauses,
-            _ => default,
-        }).ToLookup(c => c.Name.Identifier.ValueText, c => string.Join(", ", c.Constraints.Select(x => string.Join(' ', x.ToString().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)))));
-        return type.TypeParameters.Count == 0 ? null : [.. type.TypeParameters.Select(p => new TypeParameter(p, clauses[p].FirstOrDefault()))];
-    }
+    /// <summary>The type parameters with their constraints as written; null when not generic.</summary>
+    public static IReadOnlyList<TypeParameter>? TypeParameters(TypeDecl type) =>
+        type.TypeParameters.Count == 0 ? null : [.. type.TypeParameters.Select(p => new TypeParameter(p, type.ConstraintTexts.GetValueOrDefault(p)))];
 
     /// <summary>The member kinds <c>addMember</c> accepts for the type (diagram-contract 4.1, D-146); null for delegates.</summary>
     public static IReadOnlyList<MemberSpecKind>? MemberKinds(TypeDecl type) => type.Kind switch

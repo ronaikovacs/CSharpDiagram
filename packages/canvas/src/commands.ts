@@ -2,6 +2,7 @@
 import type { Access, CanvasEdit, TypeShape, CanvasMessage, DiagramModel, MemberEdgeKind, MemberSpecKind, Point } from "@csd/contract";
 import type { HitTarget } from "./gestures.js";
 import { kindsOf } from "./memberSpecForm.js";
+import { canBeGeneric } from "./typeParameterForm.js";
 
 export type MenuAction =
   | { kind: "edit"; edit: CanvasEdit }
@@ -12,7 +13,9 @@ export type MenuAction =
   /** T-0087: the Add / Edit Member form for `box`; `member` edits an existing one, `preset` picks the kind of a new one. */
   | { kind: "memberForm"; box: string; member?: string; preset?: MemberSpecKind }
   /** D-183: the name popup for `renameType`. */
-  | { kind: "rename"; box: string };
+  | { kind: "rename"; box: string }
+  /** T-0165: the type parameters popup. */
+  | { kind: "typeParameters"; box: string };
 
 /** One colour of a swatch grid (D-99). */
 export interface Swatch {
@@ -125,6 +128,7 @@ export function menuFor(model: DiagramModel, target: HitTarget | undefined, at: 
       { label: "Go to Code", action: { kind: "message", message: { type: "openAsCode", range: box.source } } },
       addNote(box.id),
       { label: "Rename…", action: { kind: "rename", box: box.id } },
+      ...(canBeGeneric(box) ? [{ label: "Type Parameters…", action: { kind: "typeParameters", box: box.id } } satisfies MenuEntry] : []),
       ...(kindsOf(box).length > 0 ? [{ label: "Add Member…", action: { kind: "memberForm", box: box.id } } satisfies MenuEntry] : []),
       // T-0112: the types this one names but the file doesn't declare; the host looks for them in the workspace.
       ...(box.references !== undefined && box.references.length > 0 ? [{ label: "Add Referenced Type…", action: { kind: "message", message: { type: "pullIn", box: box.id } } } satisfies MenuEntry] : []),

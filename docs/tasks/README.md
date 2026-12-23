@@ -275,8 +275,8 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0161](T-0161-qualified-multiplicity.md) | task | Change the multiplicity of a qualified association | done | medium | T-0160 |
 | [T-0162](T-0162-edit-qualifier.md) | task | Add, change and remove a qualifier in the association popup | done | medium | T-0161 |
 | [T-0163](T-0163-binding-label.md) | task | Binding label on the line to a generic base type | done | medium | T-0159 |
-| [T-0164](T-0164-template-box.md) | task | UML template box as a file setting | review | high | T-0163 |
-| [T-0165](T-0165-edit-type-parameters.md) | task | Edit type parameters and constraints in the diagram | todo | medium | T-0164 |
+| [T-0164](T-0164-template-box.md) | task | UML template box as a file setting | done | high | T-0163 |
+| [T-0165](T-0165-edit-type-parameters.md) | task | Edit type parameters and constraints in the diagram | review | medium | T-0164 |
 | [T-0166](T-0166-templates-qualifiers-docs.md) | task | Guide, Marketplace text and example for templates and qualifiers | todo | medium | T-0162, T-0165 |
 | [T-0167](T-0167-phase-22-check-and-release.md) | task | Check and release phase 22 | todo | high | T-0166 |
 

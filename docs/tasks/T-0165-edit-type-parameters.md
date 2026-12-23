@@ -3,7 +3,7 @@ id: T-0165
 type: task
 phase: 22-templates-and-qualifiers
 module: contracts, editing, canvas
-status: todo
+status: review
 priority: medium
 depends-on: [T-0164]
 ---
@@ -22,9 +22,17 @@ Decision Q4, the last building step. A popup on a type lists its type parameters
 
 ## Acceptance criteria
 
-- [ ] It works for types with several parameters, and for making a type generic or not generic.
-- [ ] Adding, renaming, removing and changing constraints work in both editors, each with one undo step.
-- [ ] References follow when a parameter is added or removed, and no line disappears.
-- [ ] A rename changes no other symbol of the same name.
-- [ ] The selection, routes and notes survive a changed id.
-- [ ] Refused changes show the reason in the popup.
+- [x] It works for types with several parameters, and for making a type generic or not generic.
+- [x] Adding, renaming, removing and changing constraints work in both editors, each with one undo step.
+- [x] References follow when a parameter is added or removed, and no line disappears.
+- [x] A rename changes no other symbol of the same name.
+- [x] The selection, routes and notes survive a changed id.
+- [x] Refused changes show the reason in the popup.
+
+## Notes
+
+- D-235: inside the type itself, where it is named with its own type parameters, a new one is passed on instead of `object`: `Node<T> Next` becomes `Node<T, U> Next`, and making `Node` generic gives `Node<T> Next`. Outside the type it is always `object`, as decided. `cref`s get the new name, because C# allows only names there.
+- D-236: existing type parameters keep their order and new ones go last; the popup has no way to move them.
+- The popup opens from *Type Parameters…* in the box's menu and by a double-click on the dashed box.
+- A removed type parameter's `typeparam` doc comment goes with it.
+- Tried with the real engine in the browser: rename and add in one step, a refused removal (the message says where it is used), light and dark theme.

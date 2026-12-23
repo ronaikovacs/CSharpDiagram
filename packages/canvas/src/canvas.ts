@@ -11,6 +11,7 @@ import { renderModel, type Provisional } from "./render.js";
 import { keepExisting, select } from "./selection.js";
 import { DEPENDENCY_SOURCES, formOf, settingsEdit } from "./settingsForm.js";
 import { canChoose, DEFAULT_QUALIFIER_TYPE, memberFormProblem, multiplicityAfter, type QualifierRow, MULTIPLICITIES, memberEdit, memberFormOf } from "./memberForm.js";
+import { canBeGeneric, CONSTRAINTS, nextTypeParameterName, typeParameterProblem, typeParameterRows, typeParametersEdit } from "./typeParameterForm.js";
 import { ACCESSES, ACCESSORS, KIND_LABELS, PRIMITIVES, constructorName, draftOf, formEdit, formKinds, newDraft, optionsFor, preview as previewLine, problemOf, typeChoices, type MemberDraft } from "./memberSpecForm.js";
 import { CANVAS_CSS } from "./styles.js";
 import { toDom } from "./svg.js";
@@ -246,6 +247,9 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
         break;
       case "memberForm":
         showMemberForm(action.box, action.member, action.preset);
+        break;
+      case "typeParameters":
+        showTypeParametersPopup(action.box, menuAt);
         break;
       case "rename":
         showRenamePopup(action.box, menuAt);
@@ -1233,6 +1237,134 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
     showNamePopup(`Rename ${current}`, current, at, (name) => (name.trim() === current ? undefined : { kind: "renameType", box: box.id, name: name.trim() }));
   }
 
+  /** T-0165: the type parameters with their constraints; OK sends them all as one edit and keeps the popup open until the engine answers. */
+  function showTypeParametersPopup(boxId: string, at: Point): void {
+    const box = bridge.model?.boxes.find((b) => b.id === boxId);
+    if (box === undefined || !canBeGeneric(box)) {
+      return;
+    }
+
+    closeMenu();
+    menu = document.createElement("div");
+    const popup = menu;
+    popup.className = "csd-menu csd-settings csd-member-popup csd-with-constraints";
+    popup.setAttribute("role", "dialog");
+    const heading = document.createElement("div");
+    heading.className = "csd-settings-heading";
+    heading.textContent = `Type parameters of ${constructorName(box)}`;
+    popup.setAttribute("aria-label", heading.textContent);
+    const rows = typeParameterRows(box);
+    const list = document.createElement("div");
+    const suggestions = document.createElement("datalist");
+    suggestions.id = `csd-constraints-${Math.random().toString(36).slice(2)}`;
+    suggestions.append(...CONSTRAINTS.map((c) => new Option(c, c)));
+    const add = document.createElement("button");
+    add.type = "button";
+    add.className = "csd-qualifier-add";
+    add.textContent = "+ Add type parameter";
+    const note = document.createElement("small");
+    note.textContent = "A new one is filled in as object where the type is used.";
+    const error = document.createElement("div");
+    error.className = "csd-form-error";
+    error.setAttribute("role", "alert");
+
+    function showRows(focus?: number): void {
+      list.replaceChildren(...rows.map((r, i) => {
+        const row = document.createElement("div");
+        row.className = "csd-qualifier-row";
+        const input = (key: "name" | "constraints", label: string, placeholder: string) => {
+          const element = document.createElement("input");
+          element.value = r[key];
+          element.placeholder = placeholder;
+          element.spellcheck = false;
+          element.setAttribute("aria-label", `${label} of type parameter ${i + 1}`);
+          element.addEventListener("input", () => (r[key] = element.value));
+          return element;
+        };
+        const constraints = input("constraints", "Constraints", "constraints");
+        constraints.setAttribute("list", suggestions.id);
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "×";
+        remove.title = "Remove type parameter";
+        remove.setAttribute("aria-label", `Remove type parameter ${i + 1}`);
+        remove.addEventListener("click", () => {
+          rows.splice(i, 1);
+          showRows(Math.min(i, rows.length - 1));
+        });
+        row.append(input("name", "Name", "T"), constraints, remove);
+        return row;
+      }));
+      note.hidden = rows.every((r) => r.from !== undefined);
+      popup.style.maxHeight = `${root.clientHeight - 16}px`;
+      popup.style.left = `${Math.max(0, Math.min(at.x, root.clientWidth - popup.offsetWidth))}px`;
+      popup.style.top = `${Math.max(0, Math.min(at.y, root.clientHeight - popup.offsetHeight))}px`;
+      if (focus !== undefined) {
+        const field = list.querySelectorAll<HTMLInputElement>(".csd-qualifier-row input:first-child")[focus];
+        (field ?? add).focus();
+        field?.select();
+      }
+    }
+
+    add.addEventListener("click", () => {
+      rows.push({ from: undefined, name: nextTypeParameterName(rows), constraints: "" });
+      showRows(rows.length - 1);
+    });
+    const ok = document.createElement("button");
+    ok.textContent = "OK";
+    const cancel = document.createElement("button");
+    cancel.textContent = "Cancel";
+    const close = () => {
+      closeMenu();
+      root.focus();
+    };
+    const submit = () => {
+      if (pendingForm !== undefined) {
+        return;
+      }
+
+      const problem = typeParameterProblem(rows);
+      if (problem !== undefined) {
+        error.textContent = problem;
+        return;
+      }
+
+      const change = typeParametersEdit(box, rows);
+      if (change === undefined) {
+        close();
+        return;
+      }
+
+      ok.disabled = true;
+      error.textContent = "";
+      pendingForm = {
+        fail(message: string) {
+          pendingForm = undefined;
+          ok.disabled = false;
+          error.textContent = message;
+        },
+      };
+      bridge.sendEdit(change);
+    };
+    ok.addEventListener("click", submit);
+    cancel.addEventListener("click", close);
+    popup.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        close();
+      } else if (e.key === "Enter" && !(e.target instanceof HTMLButtonElement)) {
+        e.preventDefault();
+        submit();
+      }
+    });
+    const buttons = document.createElement("div");
+    buttons.className = "csd-settings-buttons";
+    buttons.append(ok, cancel);
+    popup.append(heading, list, add, note, suggestions, error, buttons);
+    root.appendChild(popup);
+    popup.style.overflowY = "auto";
+    showRows(0);
+  }
+
   /** A name popup: OK sends the edit (none: just closes) and stays open until the engine answers; a rejection shows in it. */
   function showNamePopup(title: string, initial: string, at: Point, edit: (name: string) => CanvasEdit | undefined): void {
     closeMenu();
@@ -1378,6 +1510,14 @@ export function createCanvas(element: HTMLElement, postMessage: (message: Canvas
       e.preventDefault();
       lastClick = { time: 0, id: "" };
       showRenamePopup(target.id, screenPoint(e));
+      return;
+    }
+
+    // T-0165: double-clicking the template box edits the type parameters.
+    if (double && target.part === "template" && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      lastClick = { time: 0, id: "" };
+      showTypeParametersPopup(target.id, screenPoint(e));
       return;
     }
 

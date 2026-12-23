@@ -106,6 +106,7 @@ export type CanvasEdit =
   | DeleteTypeEdit
   | RemoveBaseTypeEdit
   | RenameTypeEdit
+  | SetTypeParametersEdit
   | ArrangeEdit
   | BatchEdit;
 
@@ -420,6 +421,15 @@ export interface RenameTypeEdit {
   box: string;
   /** The new C# identifier. */
   name: string;
+}
+
+/** Adds, renames and removes the type parameters of a type and changes their constraints; references to it follow. */
+export interface SetTypeParametersEdit {
+  kind: "setTypeParameters";
+  /** Type id. */
+  box: string;
+  /** All type parameters it has afterwards: the kept ones in their order, then new ones; empty: not generic. */
+  parameters: TypeParameterChange[];
 }
 
 /** Lay out boxes in layers, base types above derived types (T-0110, ADR 0010): writes `Position` for each and resets `Draw`, `From` and `To` of the lines touching them (D-193). The arranged boxes keep the top-left corner of their bounds (D-194). */
@@ -1082,6 +1092,16 @@ export interface TypeParameter {
   /** Its name, e.g. "T". */
   name: string;
   /** Its constraints as written, e.g. "class, IEntity, new()"; absent when it has none. */
+  constraints?: string;
+}
+
+/** A type parameter as `setTypeParameters` wants it (diagram-contract 5.1). */
+export interface TypeParameterChange {
+  /** Its name, new or unchanged. */
+  name: string;
+  /** The current name of an existing type parameter; absent: a new one. */
+  from?: string;
+  /** All its constraints, "class, IEntity, new()"; absent or empty: none. */
   constraints?: string;
 }
 

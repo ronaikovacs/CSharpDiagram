@@ -75,6 +75,9 @@ export const CANVAS_CSS = `
 .csd-settings { padding: 8px 12px; width: 320px; box-sizing: border-box; }
 .csd-member-popup { width: 220px; }
 .csd-member-popup.csd-with-qualifiers { width: 300px; }
+.csd-member-popup.csd-with-constraints { width: 340px; }
+.csd-with-constraints .csd-qualifier-row { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto; margin-bottom: 4px; }
+.csd-with-constraints > small { display: block; margin-top: 4px; }
 .csd-qualifier-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 4px; align-items: center; }
 .csd-settings .csd-qualifier-row button, .csd-settings .csd-qualifier-add { background: none; color: inherit; padding: 2px 6px; }
 .csd-settings .csd-qualifier-add { align-self: flex-start; }

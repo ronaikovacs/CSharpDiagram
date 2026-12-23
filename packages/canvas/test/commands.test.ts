@@ -18,6 +18,7 @@ describe("menuFor", () => {
     expect(labels(menu)).toContain("Collapse");
     expect(labels(menu)).toContain("Reset Size");
     expect(actions(menu)).toContainEqual({ kind: "rename", box: app.id }); // D-183
+    expect(actions(menu)).toContainEqual({ kind: "typeParameters", box: app.id }); // T-0165
     expect(menu[0]).toEqual({ label: "Go to Code", action: { kind: "message", message: { type: "openAsCode", range: app.source } } });
     const kinds = edits(menu).map((e) => e.kind);
     expect(kinds).toEqual(expect.arrayContaining(["addNote", "setCollapsed", "resetSize", "setColor", "hide"]));

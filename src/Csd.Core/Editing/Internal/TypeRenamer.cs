@@ -151,7 +151,7 @@ internal static partial class TypeRenamer
         return prefix.Length == 0 ? name + arity : $"{prefix}.{name}{arity}";
     }
 
-    private static SyntaxToken Identifier(MemberDeclarationSyntax part) => part switch
+    internal static SyntaxToken Identifier(MemberDeclarationSyntax part) => part switch
     {
         BaseTypeDeclarationSyntax t => t.Identifier,
         DelegateDeclarationSyntax d => d.Identifier,
@@ -159,7 +159,7 @@ internal static partial class TypeRenamer
     };
 
     /// <summary>Resolves names in the tree to declared types, as C# would in the scope where they are written.</summary>
-    private sealed class References(CsdModel model)
+    internal sealed class References(CsdModel model)
     {
         private readonly TypeResolver _resolver = new(model);
 
@@ -199,20 +199,56 @@ internal static partial class TypeRenamer
                 ?? (InAttributeName(node) ? Find(qualifier + node.Identifier.ValueText + Suffix, arity, context, node) : null);
         }
 
+        /// <summary>True if the name stands for the type parameter <paramref name="name"/> of <paramref name="type"/>, in code or in its doc comments.</summary>
+        public bool IsTypeParameterOf(SimpleNameSyntax node, string name, TypeDecl type)
+        {
+            if (node is not IdentifierNameSyntax || node.Identifier.ValueText != name || Declaring(node, name) is not { } declaring || !type.Parts.Contains(declaring))
+            {
+                return false;
+            }
+
+            if (node.Parent is XmlNameAttributeSyntax xml)
+            {
+                var tag = xml.Parent switch { XmlElementStartTagSyntax s => s.Name.ToString(), XmlEmptyElementSyntax e => e.Name.ToString(), _ => "" };
+                return tag is "typeparam" or "typeparamref";
+            }
+
+            // In a cref, the arguments of a type (`Repository{T}`) are names of their own.
+            return !(node.Parent is TypeArgumentListSyntax && node.Ancestors().Any(a => a is CrefSyntax)) && IsTypeName(node);
+        }
+
+        /// <summary>True if the unqualified name could stand for a type here, and is not a type parameter declared further inside than <paramref name="type"/>.</summary>
+        public bool IsTypeName(SimpleNameSyntax node, string name, TypeDecl type) =>
+            node is IdentifierNameSyntax && node.Parent is not XmlNameAttributeSyntax && !DeclaresInside(node, name, type) && IsTypeName(node);
+
+        /// <summary>True if a method or type around the node, inside <paramref name="type"/>, declares a type parameter of that name.</summary>
+        public static bool DeclaresInside(SyntaxNode node, string name, TypeDecl type) =>
+            node.Ancestors().TakeWhile(a => !type.Parts.Contains(a)).Any(a => Declared(a).Any(p => p.Identifier.ValueText == name));
+
+        private bool IsTypeName(SimpleNameSyntax node) =>
+            Qualifier(node) == "" && !InAttributeName(node) && node.Parent is not (NameColonSyntax or NameEqualsSyntax)
+            && (SyntaxFacts.IsInNamespaceOrTypeContext(node) || node.Ancestors().Any(a => a is CrefSyntax)
+                || !(Locals(node).Contains(node.Identifier.ValueText) || (Context(node) is { } context && Members(context).Contains(node.Identifier.ValueText))));
+
+        /// <summary>The innermost type, method or delegate around the node that declares a type parameter of that name.</summary>
+        private static SyntaxNode? Declaring(SyntaxNode node, string name) => node.Ancestors().FirstOrDefault(a => Declared(a).Any(p => p.Identifier.ValueText == name));
+
+        private static SeparatedSyntaxList<TypeParameterSyntax> Declared(SyntaxNode node) => node switch
+        {
+            TypeDeclarationSyntax t => t.TypeParameterList?.Parameters ?? default,
+            MethodDeclarationSyntax m => m.TypeParameterList?.Parameters ?? default,
+            DelegateDeclarationSyntax d => d.TypeParameterList?.Parameters ?? default,
+            LocalFunctionStatementSyntax f => f.TypeParameterList?.Parameters ?? default,
+            _ => default,
+        };
+
         /// <summary>The last name of an attribute's name (<c>Foo</c> in <c>[Ns.Foo(…)]</c>), which may stand for <c>FooAttribute</c>.</summary>
         public static bool InAttributeName(SimpleNameSyntax node) =>
             node.Parent is AttributeSyntax a ? a.Name == node : node.Parent is QualifiedNameSyntax q && q.Right == node && q.Parent is AttributeSyntax qa && qa.Name == q;
 
         /// <summary>Type parameters of the types, methods and delegates around the node.</summary>
         private static HashSet<string> TypeParameters(SyntaxNode node) =>
-            node.Ancestors().SelectMany(a => a switch
-            {
-                TypeDeclarationSyntax t => t.TypeParameterList?.Parameters ?? default,
-                MethodDeclarationSyntax m => m.TypeParameterList?.Parameters ?? default,
-                DelegateDeclarationSyntax d => d.TypeParameterList?.Parameters ?? default,
-                LocalFunctionStatementSyntax f => f.TypeParameterList?.Parameters ?? default,
-                _ => default(SeparatedSyntaxList<TypeParameterSyntax>),
-            }).Select(p => p.Identifier.ValueText).ToHashSet(StringComparer.Ordinal);
+            node.Ancestors().SelectMany(a => Declared(a)).Select(p => p.Identifier.ValueText).ToHashSet(StringComparer.Ordinal);
 
         /// <summary>
         /// Every <paramref name="name"/> in the string forms of type-level diagram attributes (<c>From("T")</c>, <c>Draw("Ns.T&lt;U&gt;", …)</c>),

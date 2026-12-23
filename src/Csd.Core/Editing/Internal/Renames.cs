@@ -6,7 +6,7 @@ namespace Csd.Core.Editing.Internal;
 
 /// <summary>
 /// The ids a <c>renameMember</c> or <c>editMember</c> changes (diagram-contract 6.2 <c>renamed</c>, D-110): the member, its edges, its notes;
-/// and those a <c>renameType</c> changes: every id that names the type (D-183).
+/// and those a <c>renameType</c> or <c>setTypeParameters</c> changes: every id that names the type (D-183).
 /// </summary>
 internal static class Renames
 {
@@ -17,7 +17,7 @@ internal static class Renames
         var renames = Flatten(edit).OfType<RenameMemberEdit>().ToList();
         var renamed = Renamed(text, renames, metrics, cancellationToken) ?? [];
         var edited = edits.Count > 0 ? Edited(text, final, edits, [.. renamed.Select(r => r.To)], metrics, cancellationToken) ?? [] : [];
-        var types = Flatten(edit).OfType<RenameTypeEdit>().ToList();
+        var types = Flatten(edit).Where(e => e is RenameTypeEdit or SetTypeParametersEdit).ToList();
         var typeRenames = types.Count > 0 ? TypeRenames(text, final, types, metrics, cancellationToken) : [];
         var all = renamed.Concat(edited).Concat(typeRenames).ToList();
         return all.Count == 0 ? null : all;
@@ -27,7 +27,7 @@ internal static class Renames
     /// Pairs by structure, not by text: types by the renames applied in order (a type and its nested types move with it); members of
     /// each type in file order (a rename adds or removes none); edges by kind, ends and member; notes and hidden elements by owner.
     /// </summary>
-    private static IReadOnlyList<RenamedId> TypeRenames(string text, string final, IReadOnlyList<RenameTypeEdit> renames, TextMetrics metrics, CancellationToken cancellationToken)
+    private static IReadOnlyList<RenamedId> TypeRenames(string text, string final, IReadOnlyList<CanvasEdit> renames, TextMetrics metrics, CancellationToken cancellationToken)
     {
         var beforeModel = CsdParser.Parse(text, cancellationToken);
         var afterModel = CsdParser.Parse(final, cancellationToken);
@@ -36,16 +36,11 @@ internal static class Renames
         var types = beforeModel.Types.ToDictionary(t => t.Id, t => t.Id, StringComparer.Ordinal);
         foreach (var rename in renames)
         {
-            if (types.FirstOrDefault(p => p.Value == rename.Box).Key is not { } original)
-            {
-                continue;
-            }
-
-            var type = beforeModel.FindType(original)!;
-            var arity = type.TypeParameters.Count == 0 ? "" : $"`{type.TypeParameters.Count}";
-            var current = rename.Box;
-            var container = current[..Math.Max(0, current.Length - type.Name.Length - arity.Length - 1)];
-            var moved = (container.Length == 0 ? "" : container + ".") + rename.Name + arity;
+            var current = rename is RenameTypeEdit r ? r.Box : ((SetTypeParametersEdit)rename).Box;
+            var tick = current.IndexOf('`', current.LastIndexOf('.') + 1);
+            var moved = rename is RenameTypeEdit { Name: var name }
+                ? current[..(current.LastIndexOf('.') + 1)] + name + (tick < 0 ? "" : current[tick..])
+                : TypeParameterEditor.WithArity(current, ((SetTypeParametersEdit)rename).Parameters.Count);
             foreach (var key in types.Keys.ToList())
             {
                 var id = types[key];

@@ -3,7 +3,7 @@ id: T-0164
 type: task
 phase: 22-templates-and-qualifiers
 module: contracts, model, diagram, editing, canvas, export
-status: review
+status: done
 priority: high
 depends-on: [T-0163]
 ---

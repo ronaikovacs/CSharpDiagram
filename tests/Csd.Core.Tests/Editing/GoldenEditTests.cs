@@ -84,6 +84,7 @@ public class GoldenEditTests
             Assert.DoesNotContain(m.Edges, e => e.Id == Realization)),
         ("deleteType", new DeleteTypeEdit(Ns + "ICheckbox"), m =>
             Assert.True(m.Boxes.All(b => b.Id != Ns + "ICheckbox") && m.Edges.All(e => e.Target != Ns + "ICheckbox"))),
+        ("setTypeParameters", new SetTypeParametersEdit(Ns + "IButton", [new TypeParameterChange("T", null, "class")]), m => Assert.Contains(m.Boxes, b => b.Id == Ns + "IButton`1")),
         ("renameType", new RenameTypeEdit(Ns + "IButton", "IControl"), m =>
             Assert.True(m.Boxes.Any(b => b.Id == Ns + "IControl") && m.Edges.Any(e => e.Target == Ns + "IControl" && e.Kind == EdgeKind.Realization))),
         ("arrange", new ArrangeEdit([Ns + "IGuiFactory", Ns + "WinFactory", Ns + "MacFactory"]), m =>

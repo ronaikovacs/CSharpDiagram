@@ -1,3 +1,5 @@
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Csd.Core.Model.Internal;
@@ -13,7 +15,10 @@ internal static class TypeRefParser
         {
             NullableTypeSyntax nullable => Parse(nullable.ElementType) with { IsNullable = true, Text = text },
             ArrayTypeSyntax array => ParseArray(array, text),
-            TupleTypeSyntax tuple => new TypeRef("(,)", [.. tuple.Elements.Select(e => Parse(e.Type))], false, 0, text),
+            TupleTypeSyntax tuple => new TypeRef("(,)", [.. tuple.Elements.Select(e => Parse(e.Type))], false, 0, text)
+            {
+                ElementNames = [.. tuple.Elements.Select(e => e.Identifier.IsKind(SyntaxKind.None) ? null : e.Identifier.ValueText)],
+            },
             PointerTypeSyntax pointer => new TypeRef("*", [Parse(pointer.ElementType)], false, 0, text),
             GenericNameSyntax generic => new TypeRef(generic.Identifier.ValueText, Arguments(generic), false, 0, text),
             QualifiedNameSyntax { Right: GenericNameSyntax right } qualified =>

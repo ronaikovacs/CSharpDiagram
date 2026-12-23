@@ -14,7 +14,7 @@ public static class CollectionNames
     private static readonly HashSet<string> Dictionaries = new(StringComparer.Ordinal)
     {
         "Dictionary", "IDictionary", "IReadOnlyDictionary", "SortedDictionary", "SortedList", "ConcurrentDictionary",
-        "IImmutableDictionary", "ImmutableDictionary", "ImmutableSortedDictionary",
+        "IImmutableDictionary", "ImmutableDictionary", "ImmutableSortedDictionary", "FrozenDictionary",
     };
 
     /// <summary>True for a one-argument collection, by simple name (<c>List</c>, <c>IReadOnlyList</c> …).</summary>
@@ -22,4 +22,7 @@ public static class CollectionNames
 
     /// <summary>True for a two-argument dictionary, by simple name.</summary>
     public static bool IsDictionary(string simpleName) => Dictionaries.Contains(simpleName);
+
+    /// <summary>True for <c>ILookup</c>: a key with many values, by simple name.</summary>
+    public static bool IsLookup(string simpleName) => simpleName == "ILookup";
 }

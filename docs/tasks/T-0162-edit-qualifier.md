@@ -18,6 +18,7 @@ Decisions Q5 and Q7. The association popup gets a list of qualifiers, each with 
 - Adding one on a normal association turns `List<Product>` or `Product` into `Dictionary<string, Product>`; the type field suggests the types known in the file.
 - Changing them on a qualified association rewrites `[Qualifier(…)]` and the key type.
 - Removing the last one turns it back: `Dictionary<string, Product>` and `Dictionary<string, List<Product>>` become `List<Product>`, and the attribute goes. A single `Product` that was converted therefore comes back as `List<Product>`; undo brings back the original.
+- To settle in the spec first: what the other dictionary types and `ILookup` become when the last qualifier is removed, and what an array or a `HashSet<T>` becomes when one is added.
 - A type without a name is allowed: a single one says `key`, a part of a tuple `Item1`, `Item2`. A name without a type is refused.
 - Spec first: a new canvas edit (working name `setQualifier`) and the qualifier in `MemberSpec`.
 

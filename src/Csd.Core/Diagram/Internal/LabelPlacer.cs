@@ -47,7 +47,7 @@ internal sealed class LabelPlacer(TextMeasurer measurer)
         }
 
         var sourceEnd = new EndInfo(points[0], fromSide);
-        var qualifier = edge.Qualifier is { } text ? new Qualifier(text, QualifierBounds(text, sourceEnd)) : null;
+        var qualifier = edge.Qualifiers.Count > 0 ? new Qualifier(edge.Qualifiers, QualifierBounds(edge.Qualifiers, sourceEnd)) : null;
         if (edge.OwnerMultiplicity is { } owner)
         {
             // With a qualifier box, the owner multiplicity goes beyond the box's far edge.
@@ -98,9 +98,9 @@ internal sealed class LabelPlacer(TextMeasurer measurer)
     }
 
     /// <summary>The qualifier box sits against the owner's border, centred on the edge's start.</summary>
-    private Rect QualifierBounds(string text, EndInfo end)
+    private Rect QualifierBounds(IReadOnlyList<string> lines, EndInfo end)
     {
-        var (w, h) = (measurer.Width(text) + (2 * _m.Padding), _m.LineHeight + (_m.Padding / 2));
+        var (w, h) = (lines.Max(measurer.Width) + (2 * _m.Padding), (lines.Count * _m.LineHeight) + (_m.Padding / 2));
         var p = end.Point;
         return end.Side switch
         {

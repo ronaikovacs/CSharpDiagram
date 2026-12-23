@@ -282,10 +282,12 @@ function renderEdge(edge: Edge, selection: ReadonlySet<string>, provisional: Pro
   }
 
   if (edge.qualifier !== undefined) {
-    const q = edge.qualifier.bounds;
+    const { bounds: q, lines } = edge.qualifier;
     children.push(
       h("rect", { x: num(q.x), y: num(q.y), width: num(q.width), height: num(q.height), class: "csd-qualifier" }),
-      h("text", { x: num(q.x + q.width / 2), y: num(q.y + q.height / 2 + 4), "text-anchor": "middle", class: "csd-label" }, [], edge.qualifier.text),
+      ...lines.map((line, i) =>
+        h("text", { x: num(q.x + q.width / 2), y: num(q.y + (q.height * (i + 0.5)) / lines.length + 4), "text-anchor": "middle", class: "csd-label" }, [], line),
+      ),
     );
   }
 

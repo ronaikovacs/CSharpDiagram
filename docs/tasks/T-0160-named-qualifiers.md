@@ -2,8 +2,8 @@
 id: T-0160
 type: task
 phase: 22-templates-and-qualifiers
-module: contracts, model, diagram, conversion, export
-status: todo
+module: contracts, model, diagram, conversion, export, canvas
+status: review
 priority: high
 depends-on: [T-0159]
 ---
@@ -23,9 +23,15 @@ Decisions Q5 and Q6. The qualifier box gets a name from a new member attribute, 
 
 ## Acceptance criteria
 
-- [ ] csd-syntax describes the attribute and all qualified types.
-- [ ] The name shows in the diagram, the SVG and the Mermaid label.
-- [ ] A tuple key shows one line per part in the diagram and the SVG, and all parts in the Mermaid label; the box and the line's labels do not overlap.
-- [ ] An invalid or empty name, `Qualifier` on a member that is not qualified, and a number of names that does not fit the key, give a warning; the diagram is still drawn.
-- [ ] *Convert to Code* removes the attribute, *Update from Code* keeps it, and both code views colour it like the other diagram attributes.
-- [ ] Existing files are drawn as before, except that `ILookup` and `FrozenDictionary` members, listed in the box today, become lines when their value type is in the diagram.
+- [x] csd-syntax describes the attribute and all qualified types.
+- [x] The name shows in the diagram, the SVG and the Mermaid label.
+- [x] A tuple key shows one line per part in the diagram and the SVG, and all parts in the Mermaid label; the box and the line's labels do not overlap.
+- [x] An invalid or empty name, `Qualifier` on a member that is not qualified, and a number of names that does not fit the key, give a warning; the diagram is still drawn.
+- [x] *Convert to Code* removes the attribute, *Update from Code* keeps it, and both code views colour it like the other diagram attributes.
+- [x] Existing files are drawn as before, except that a tuple key gives one line per part instead of one line for the whole tuple, and that `ILookup` and `FrozenDictionary` members, listed in the box today, become lines when their value type is in the diagram.
+
+## Notes
+
+- D-224: a tuple key and `Qualifier` are matched by position. The number of names has to equal the number of parts, otherwise the attribute is ignored (CSD0107).
+- D-225: `Qualifier` on a member without a key warns (CSD0106); on a dictionary that has no line in this diagram it does not.
+- D-226: the contract's `qualifier.text` is now `qualifier.lines`, one entry per qualifier. Engine and canvas always ship together.

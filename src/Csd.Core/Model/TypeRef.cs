@@ -11,6 +11,9 @@ namespace Csd.Core.Model;
 /// <param name="Text">The whole type as written, whitespace normalized, e.g. <c>Dictionary&lt;string,List&lt;OrderLine&gt;&gt;</c>.</param>
 public sealed record TypeRef(string Name, IReadOnlyList<TypeRef> Arguments, bool IsNullable, int ArrayRank, string Text)
 {
+    /// <summary>For tuples, the element names as written, in the order of <see cref="Arguments"/>; null for an element without a name. Otherwise empty.</summary>
+    public IReadOnlyList<string?> ElementNames { get; init; } = [];
+
     /// <summary>True for an array type.</summary>
     public bool IsArray => ArrayRank > 0;
 }

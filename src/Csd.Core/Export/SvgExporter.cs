@@ -197,8 +197,12 @@ public static class SvgExporter
         {
             var q = qualifier.Bounds;
             group.Add(
-                El("rect", Attr("x", Num(q.X)), Attr("y", Num(q.Y)), Attr("width", Num(q.Width)), Attr("height", Num(q.Height)), Attr("class", "csd-qualifier")),
-                El("text", Attr("x", Num(q.X + (q.Width / 2))), Attr("y", Num(q.Y + (q.Height / 2) + 4)), Attr("text-anchor", "middle"), Attr("class", "csd-label"), qualifier.Text));
+                El("rect", Attr("x", Num(q.X)), Attr("y", Num(q.Y)), Attr("width", Num(q.Width)), Attr("height", Num(q.Height)), Attr("class", "csd-qualifier")));
+            for (var i = 0; i < qualifier.Lines.Count; i++)
+            {
+                var y = q.Y + (q.Height * (i + 0.5) / qualifier.Lines.Count) + 4;
+                group.Add(El("text", Attr("x", Num(q.X + (q.Width / 2))), Attr("y", Num(y)), Attr("text-anchor", "middle"), Attr("class", "csd-label"), qualifier.Lines[i]));
+            }
         }
 
         foreach (var label in edge.Labels)

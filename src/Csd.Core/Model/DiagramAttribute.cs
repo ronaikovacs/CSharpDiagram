@@ -105,6 +105,11 @@ public abstract record DiagramAttribute(AttributeSyntax Syntax)
     /// <param name="Syntax">The attribute in the text.</param>
     public sealed record NoEdge(AttributeSyntax Syntax) : DiagramAttribute(Syntax);
 
+    /// <summary><c>Qualifier(params string[])</c>: the names of the qualifiers of a qualified association.</summary>
+    /// <param name="Syntax">The attribute in the text.</param>
+    /// <param name="Names">One name per part of the key.</param>
+    public sealed record Qualifier(AttributeSyntax Syntax, IReadOnlyList<string> Names) : DiagramAttribute(Syntax);
+
     /// <summary><c>Label(string, int, int)</c> (format 0.1) or <c>Label(int, int)</c> (0.2): role name offset and, in 0.1, its text.</summary>
     /// <param name="Syntax">The attribute in the text.</param>
     /// <param name="Text">The role name text (format 0.1); null: the member name.</param>

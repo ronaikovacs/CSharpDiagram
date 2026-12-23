@@ -114,7 +114,7 @@ public class SvgExporterTests
         var anchor = new Anchor(Side.Right, 0.5, false);
         var labels = new List<EdgeLabel> { new(LabelRole.RoleName, "items", new Point(50, 10), TextAnchor.End, true, false) };
         var composition = new Edge("E1", EdgeKind.Composition, "A", "B", [new Point(0, 0), new Point(100, 0)], 0, anchor, anchor, labels,
-            Qualifier: new Qualifier("key", new Rect(0, -10, 30, 20)));
+            Qualifier: new Qualifier(["key"], new Rect(0, -10, 30, 20)));
         var dependency = new Edge("E2", EdgeKind.Dependency, "A", "B", [new Point(0, 0), new Point(0, 0.12345), new Point(-0.0001, 50)], 0, anchor, anchor, []);
 
         var root = Export(Model(edges: [composition, dependency]));
@@ -131,6 +131,18 @@ public class SvgExporterTests
         Assert.Equal("csd-label csd-underline", (string?)label.Attribute("class"));
         Assert.Contains(All(root, "rect"), r => (string?)r.Attribute("class") == "csd-qualifier");
         Assert.Equal("4", (string?)All(root, "text").Single(t => t.Value == "key").Attribute("y"));
+    }
+
+    [Fact]
+    public void SeveralQualifiersAreSeveralLines()
+    {
+        var anchor = new Anchor(Side.Right, 0.5, false);
+        var edge = new Edge("E1", EdgeKind.Association, "A", "B", [new Point(0, 0), new Point(100, 0)], 0, anchor, anchor, [],
+            Qualifier: new Qualifier(["idA : string", "idB : int"], new Rect(0, -20, 90, 40)));
+
+        var texts = All(Export(Model(edges: [edge])), "text").ToList();
+
+        Assert.Equal([("idA : string", "-6"), ("idB : int", "14")], texts.Select(t => (t.Value, (string?)t.Attribute("y"))));
     }
 
     [Fact]

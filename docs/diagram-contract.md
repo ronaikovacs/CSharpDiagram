@@ -226,7 +226,8 @@ interface Edge {
   from: Anchor;
   to: Anchor;
   labels: EdgeLabel[];
-  qualifier?: { text: string; bounds: Rect };     // qualified associations (csd-syntax 5.1)
+  qualifier?: { lines: string[]; bounds: Rect };  // qualified associations (csd-syntax 5.1): one line per qualifier, "name : type";
+                                // the lines share the height of the box evenly and are centred
   access?: Access;              // member edges: the member's access
   canSetMultiplicity?: boolean; // member edges: true if setMultiplicity applies (not for qualified associations)
                                 // the current multiplicity is spec.multiplicity, not a label: a derived `1` has no label (D-186)

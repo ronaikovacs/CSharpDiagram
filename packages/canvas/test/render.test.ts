@@ -21,6 +21,14 @@ describe("renderModel", () => {
     expect(byClass(root, "csd-note")).toHaveLength(model.notes.length);
   });
 
+  it("draws one centred line per qualifier (T-0160)", () => {
+    const edge = { ...model.edges[0]!, qualifier: { lines: ["idA : string", "idB : int"], bounds: { x: 10, y: -20, width: 90, height: 40 } } };
+    const root = renderModel({ ...model, edges: [edge] }, { metrics: DEFAULT_METRICS });
+    expect(byClass(root, "csd-qualifier")).toHaveLength(1);
+    const lines = findAll(root, (n) => n.tag === "text" && edge.qualifier.lines.includes(n.text ?? ""));
+    expect(lines.map((n) => [n.text, Number(n.attrs.x), Number(n.attrs.y)])).toEqual([["idA : string", 55, -6], ["idB : int", 55, 14]]);
+  });
+
   it("draws headers with stereotypes and every member line at its baseline", () => {
     const factory = model.boxes.find((b) => b.id === `${NS}IGuiFactory`)!;
     const headers = byPart(root, "header").filter((n) => n.attrs["data-id"] === factory.id);

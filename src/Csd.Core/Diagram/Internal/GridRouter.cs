@@ -11,7 +11,7 @@ namespace Csd.Core.Diagram.Internal;
 internal sealed class GridRouter : IEdgeRouter
 {
     private const double Margin = 12;
-    private const double NoteMargin = 4;
+    internal const double NoteMargin = 4;
     private const double BendPenalty = 30;
     private const double HierarchyPenalty = 5 * BendPenalty;
     private const double OverlapPenalty = 1;
@@ -56,39 +56,77 @@ internal sealed class GridRouter : IEdgeRouter
 
     /// <summary>
     /// Free ends meeting the same side of a box are spread along it at (k + 1) / (n + 1), ordered by where the route
-    /// continues; tree-style hierarchy ends keep sharing the middle. Null when nothing changes.
+    /// continues; tree-style hierarchy ends keep sharing the middle. On a side with qualifier boxes they keep clear of these and
+    /// of the written ends (T-0168). Null when nothing changes.
     /// </summary>
     /// <param name="requests">The edges.</param>
     /// <param name="paths">Their first routes.</param>
     /// <param name="freeTop">For boxes with a template box: how far their top side is free of it (0 to 1).</param>
     private static List<Request>? Spread(List<Request> requests, List<Path> paths, Dictionary<string, double> freeTop)
     {
-        var ends = new List<(int Edge, bool IsTo, string Box, Side Side, double Along)>();
+        var ends = new List<(int Edge, bool IsTo, string Box, Side Side, double Along, SideEnd End)>();
         for (var i = 0; i < requests.Count; i++)
         {
             var (r, pts) = (requests[i], paths[i].Points);
-            if (r.From is null && pts.Count > 1)
+            if (pts.Count > 1)
             {
                 var side = SideAt(r.Source, pts[0]);
-                ends.Add((i, false, r.Edge.Source, side, Along(side, pts.Count > 2 ? pts[2] : pts[^1])));
+                ends.Add((i, false, r.Edge.Source, side, Along(side, pts.Count > 2 ? pts[2] : pts[^1]), new SideEnd(r.Edge.QualifierExtent(side), r.From?.At)));
             }
 
-            if (r.To is null && !r.Tree && pts.Count > 1)
+            if (pts.Count > 1)
             {
                 var side = SideAt(r.Target, pts[^1]);
-                ends.Add((i, true, r.Edge.Target, side, Along(side, pts.Count > 2 ? pts[^3] : pts[0])));
+                ends.Add((i, true, r.Edge.Target, side, Along(side, pts.Count > 2 ? pts[^3] : pts[0]), new SideEnd(0, r.To?.At ?? (r.Tree ? 0.5 : null))));
             }
         }
 
         var anchors = new Dictionary<(int, bool), End?>();
-        foreach (var group in ends.GroupBy(e => (e.Box, e.Side)).Where(g => g.Count() > 1))
+        var alone = new Dictionary<(int, bool), End?>();
+        var qualified = requests.Where(r => r.Edge.QualifierSize is not null).Select(r => r.Edge.Source).ToHashSet(StringComparer.Ordinal);
+        foreach (var group in ends.GroupBy(e => (e.Box, e.Side)))
         {
-            var list = group.OrderBy(e => e.Along).ThenBy(e => requests[e.Edge].Edge.Id, StringComparer.Ordinal).ToList();
+            var all = group.OrderBy(e => e.Along).ThenBy(e => requests[e.Edge].Edge.Id, StringComparer.Ordinal).ToList();
+            var list = all.Where(e => e.End.At is null).ToList();
+            if (all.Count == 1 && list.Count == 1 && qualified.Contains(group.Key.Box))
+            {
+                // Alone on its side: it stays there, or the next routing could put it onto a qualifier box on another side.
+                alone[(list[0].Edge, list[0].IsTo)] = new End(group.Key.Side, 0.5);
+            }
+
+            if (list.Count == 0 || all.Count == 1)
+            {
+                continue;
+            }
+
             var length = group.Key.Side == Side.Top ? Math.Min(1, freeTop.GetValueOrDefault(group.Key.Box, 1)) : 1;
-            for (var k = 0; k < list.Count; k++)
+            if (all.Any(e => e.End.Extent > 0))
+            {
+                var box = list[0].IsTo ? requests[list[0].Edge].Target : requests[list[0].Edge].Source;
+                var side = group.Key.Side is Side.Top or Side.Bottom ? box.Width : box.Height;
+                if (SideFit.Arrange([.. all.Select(e => e.End)], side, side * length) is { } places)
+                {
+                    for (var k = 0; k < all.Count; k++)
+                    {
+                        if (all[k].End.At is null)
+                        {
+                            anchors[(all[k].Edge, all[k].IsTo)] = new End(group.Key.Side, Math.Round(places[k] / side, 3));
+                        }
+                    }
+
+                    continue;
+                }
+            }
+
+            for (var k = 0; list.Count > 1 && k < list.Count; k++)
             {
                 anchors[(list[k].Edge, list[k].IsTo)] = new End(group.Key.Side, Math.Round((k + 1.0) / (list.Count + 1) * length, 3));
             }
+        }
+
+        foreach (var (end, at) in anchors.Count == 0 ? [] : alone)
+        {
+            anchors[end] = at;
         }
 
         return anchors.Count == 0
@@ -279,7 +317,7 @@ internal sealed class GridRouter : IEdgeRouter
         }
         else
         {
-            foreach (var end in r.From is { } f ? [f] : AllSides)
+            foreach (var end in r.From is { } f ? [f] : r.Edge.KeepFrom is { } side ? [new End(side, 0.5)] : AllSides)
             {
                 var p = AnchorPoint(r.Source, end);
                 var penalty = r.Tree && end.Side != Side.Top ? HierarchyPenalty : 0;
@@ -288,7 +326,7 @@ internal sealed class GridRouter : IEdgeRouter
         }
 
         var goals = new List<Terminal>();
-        foreach (var end in r.To is { } t ? [t] : AllSides)
+        foreach (var end in r.To is { } t ? [t] : r.Edge.KeepTo is { } side ? [new End(side, 0.5)] : AllSides)
         {
             var p = AnchorPoint(r.Target, end);
             var penalty = r.Tree && end.Side != Side.Bottom ? HierarchyPenalty : 0;
@@ -648,8 +686,7 @@ internal sealed class GridRouter : IEdgeRouter
                 to ??= new End(from.Side == Side.Top ? Side.Right : Side.Top, 0.75);
             }
 
-            // UML tree style when the base is above: leave at the top, enter at the bottom (D-34).
-            var tree = e.IsHierarchy && target.Y + target.Height <= source.Y;
+            var tree = e.IsTree(source, target);
             var draw = e.Draw is { Path.Count: > 0 } d && d.Path[0] > 0 && from is not null ? d.Path : null;
             return new Request(e, source, target, from, to, draw, tree);
         }

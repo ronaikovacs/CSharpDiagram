@@ -71,7 +71,7 @@ internal sealed class GridRouter : IEdgeRouter
             if (pts.Count > 1)
             {
                 var side = SideAt(r.Source, pts[0]);
-                ends.Add((i, false, r.Edge.Source, side, Along(side, pts.Count > 2 ? pts[2] : pts[^1]), new SideEnd(r.Edge.QualifierExtent(side), r.From?.At)));
+                ends.Add((i, false, r.Edge.Source, side, Along(side, pts.Count > 2 ? pts[2] : pts[^1]), new SideEnd(r.Edge.QualifierExtent(side), r.FromPlaced ? r.From?.At : null)));
             }
 
             if (pts.Count > 1)
@@ -141,7 +141,7 @@ internal sealed class GridRouter : IEdgeRouter
     private static Route Result(Request original, Path path)
     {
         var pts = path.Points;
-        var from = original.From is { } f
+        var from = original.From is { } f && original.FromPlaced
             ? new Anchor(f.Side, f.At, original.FromFixed)
             : Free(original.Source, pts[0]);
         var to = original.To is { } t
@@ -671,6 +671,9 @@ internal sealed class GridRouter : IEdgeRouter
     {
         /// <summary>True if <c>From</c> was written (not a default chosen here).</summary>
         public bool FromFixed => Edge.From is not null;
+
+        /// <summary>False if the start may be moved along its side: a free one, and the default start of a qualified self edge, as several would share it.</summary>
+        public bool FromPlaced => FromFixed || (From is not null && Edge.QualifierSize is null);
 
         /// <summary>True if <c>To</c> was written.</summary>
         public bool ToFixed => Edge.To is not null;

@@ -73,9 +73,10 @@ internal static class SideFit
         }
 
         var room = Math.Ceiling(ends.Sum(e => e.Extent) + ((ends.Count + 1) * Gap));
-        var shortest = Math.Max(length, Math.Ceiling(ends.Max(e => e.Extent)));
+        var shortest = Math.Max(length, Math.Ceiling(ends.Max(e => e.Extent) + (2 * Gap)));
         var limit = Math.Max(usable(shortest), 2 * room);
-        for (var l = shortest; usable(l) <= limit; l++)
+        var step = Math.Max(1, Math.Floor(room / 100)); // many ends: not every unit is worth trying
+        for (var l = shortest; usable(l) <= limit; l += step)
         {
             if (FixedClear(ends, l) && Fits(ends, l, usable(l)))
             {
@@ -86,7 +87,7 @@ internal static class SideFit
         var longer = Math.Max(shortest, room);
         while (usable(longer) < limit && !Fits(ends, longer, usable(longer)))
         {
-            longer++;
+            longer += step;
         }
 
         return longer;

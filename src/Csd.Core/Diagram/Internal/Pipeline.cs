@@ -93,7 +93,7 @@ internal sealed class Pipeline(CsdModel model, TextMetrics metrics, Cancellation
             var tree = edge.IsTree(bounds[edge.Source], bounds[edge.Target]);
             return new[]
             {
-                (Box: edge.Source, route.From.Side, At: route.From.Position, End: new SideEnd(edge.QualifierExtent(route.From.Side), edge.From is not null || self ? route.From.Position : null)),
+                (Box: edge.Source, route.From.Side, At: route.From.Position, End: new SideEnd(edge.QualifierExtent(route.From.Side), edge.From is not null || (self && edge.QualifierSize is null) ? route.From.Position : null)),
                 (Box: edge.Target, route.To.Side, At: route.To.Position, End: new SideEnd(0, edge.To is not null || self || tree ? route.To.Position : null)),
             };
         }).GroupBy(e => (e.Box, e.Side)).Where(g => g.Any(e => e.End.Extent > 0)).ToList();

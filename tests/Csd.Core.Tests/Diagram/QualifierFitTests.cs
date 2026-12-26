@@ -135,6 +135,71 @@ public class QualifierFitTests
         }
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("Dictionary<string, Other> C; Dictionary<long, Other> D;")]
+    [InlineData("[From(Side.Right, 0.5)] Dictionary<long, Other> C;")]
+    public void LinesToTheTypeItselfToo(string others)
+    {
+        var model = Build($"[Position(40, 200)] class Node {{ Dictionary<string, Node> ByName; Dictionary<int, Node> ById; Dictionary<(int a, int b), Node> ByPlace; {others} }} [Position(500, 200)] class Other {{}}");
+
+        AssertClear(model);
+        Assert.All(model.Edges.Where(e => e.Source == e.Target), e => Assert.Equal(Side.Right, e.From.Side));
+    }
+
+    [Fact]
+    public void ASingleLineToTheTypeItselfStaysInTheMiddle()
+    {
+        var edge = Assert.Single(Build("[Position(40, 200)] class Node { Dictionary<string, Node> ByName; }").Edges);
+
+        Assert.Equal(new Anchor(Side.Right, 0.5, false), edge.From);
+    }
+
+    [Fact]
+    public void ACollapsedBoxAndADrawnRouteToo()
+    {
+        var model = Build("""
+            [Position(40, 200), Collapsed] class Catalog { int X; int Y; [From(Side.Right, 0.3), Draw(60, 200, 30)] Dictionary<string, Product> A; [From(Side.Right, 0.6)] Dictionary<int, Product> B; }
+            [Position(500, 200)] class Product {}
+            """);
+        var drawn = model.Edges.Single(e => e.Routed > 0);
+
+        AssertClear(model);
+        Assert.Equal(200 + Math.Round(0.3 * Box(model, "Catalog").Bounds.Height, MidpointRounding.AwayFromZero), drawn.Points[0].Y);
+        Assert.Equal((60, 200), (drawn.Points[1].X - drawn.Points[0].X, drawn.Points[2].Y - drawn.Points[1].Y));
+    }
+
+    /// <summary>Moving a segment writes the end where it is drawn: the box should not jump then.</summary>
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void WritingAnEndWhereItIsDrawnKeepsTheBox(int count)
+    {
+        string Body(int written, double at) => $"[Position(40, 200)] class Catalog {{ {string.Join(' ', Enumerable.Range(0, count).Select(i => $"{(i == written ? FormattableString.Invariant($"[From(Side.Right, {at})] ") : "")}Dictionary<{(i % 2 == 0 ? "string" : "(string a, int b)")}, P{i}> M{i};"))} }}\n"
+            + string.Join('\n', Enumerable.Range(0, count).Select(i => $"[Position(500, {40 + (i * 120)})] class P{i} {{}}"));
+        var before = Build(Body(-1, 0));
+        var compared = 0;
+
+        for (var i = 0; i < count; i++)
+        {
+            var from = before.Edges.Single(e => e.Target == $"S.P{i}").From;
+            if (from.Side == Side.Right)
+            {
+                var after = Build(Body(i, from.Position));
+
+                AssertClear(after);
+                if (before.Edges.Select(e => e.From.Side).SequenceEqual(after.Edges.Select(e => e.From.Side)))
+                {
+                    Assert.InRange(Box(after, "Catalog").Bounds.Height - Box(before, "Catalog").Bounds.Height, -6, 6);
+                    compared++;
+                }
+            }
+        }
+
+        Assert.True(compared > 0);
+    }
+
     [Fact]
     public void AlsoNextToATemplateBox()
     {

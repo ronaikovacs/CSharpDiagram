@@ -280,7 +280,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0166](T-0166-templates-qualifiers-docs.md) | task | Guide, Marketplace text and example for templates and qualifiers | done | medium | T-0162, T-0165 |
 | [T-0167](T-0167-phase-22-check-and-release.md) | task | Check and release phase 22 | done | high | T-0166 |
 
-## Phase 23 — Room for qualifiers, new wiki
+## Phase 23 — Room for qualifiers, new wiki ([plan](../plan/23-qualifier-room-and-wiki.md))
 
 | Id | Type | Title | Status | Priority | Depends on |
 |---|---|---|---|---|---|

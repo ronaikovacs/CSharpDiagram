@@ -134,13 +134,14 @@ internal sealed class LabelPlacer(TextMeasurer measurer)
         return new EdgeLabel(role, text, position, anchor, underline, false);
     }
 
+    /// <summary>The size of the qualifier box with these lines.</summary>
+    public (double Width, double Height) QualifierSize(IReadOnlyList<string> lines) =>
+        (lines.Max(measurer.Width) + (2 * _m.Padding), (lines.Count * _m.LineHeight) + (_m.Padding / 2));
+
     /// <summary>
     /// The qualifier box sits against the owner's border, centred on the edge's start; next to a template box it slides along
     /// the border just clear of it, as long as it still holds the edge's start.
     /// </summary>
-    public (double Width, double Height) QualifierSize(IReadOnlyList<string> lines) =>
-        (lines.Max(measurer.Width) + (2 * _m.Padding), (lines.Count * _m.LineHeight) + (_m.Padding / 2));
-
     private Rect QualifierBounds(IReadOnlyList<string> lines, EndInfo end, Rect? template)
     {
         var (w, h) = QualifierSize(lines);

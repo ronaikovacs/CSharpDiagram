@@ -9,6 +9,7 @@ What changed in each release of CSD (C# Diagram). Versions follow [Semantic Vers
 - The line to a generic base type says how its type parameters are bound: `«bind» T → Order`. Several are on a line each.
 - **Type parameters in a dashed box**, as UML draws them, with their constraints: a new option in **Diagram Settings…**, off by default.
 - **Type Parameters…** in a type's right-click menu adds, renames, removes and constrains type parameters. The rest of the file follows; a new one is filled in as `object` where the type is used.
+- The diamond of a qualified aggregation or composition is no longer hidden under the qualifier box.
 
 ## 1.2.0 — 2026-12-22
 

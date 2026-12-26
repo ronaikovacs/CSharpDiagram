@@ -3,7 +3,7 @@ id: T-0167
 type: task
 phase: 22-templates-and-qualifiers
 module: none
-status: doing
+status: done
 priority: high
 depends-on: [T-0166]
 ---
@@ -20,4 +20,8 @@ The user checks a build of both extensions; with the user's go-ahead both are re
 
 - [x] The user has checked templates and qualifiers in both editors.
 - [x] Several bindings on one line to a generic base type are on a line each, under `«bind»` (the user, 2026-12-26).
-- [ ] Both Marketplace pages show the new version; the wiki describes it.
+- [x] Both Marketplace pages show the new version; the wiki describes it.
+
+## Notes
+
+Released on 2026-12-26 with tag `v1.3.0` ([run 51971201334](https://github.com/ronaikovacs/CSharpDiagram/actions/runs/51971201334)). The GitHub wiki describes templates and qualifiers. Open VSX skipped, no token (decision of 2026-12-20).

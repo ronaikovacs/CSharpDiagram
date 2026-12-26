@@ -14,8 +14,10 @@ depends-on: [T-0166]
 
 The user checks a build of both extensions; with the user's go-ahead both are released under one version, and the wiki is updated.
 
+2026-12-26: the user checked both editors, all works; asked for one change before the release, several bindings on a line each (#186).
+
 ## Acceptance criteria
 
 - [x] The user has checked templates and qualifiers in both editors.
-- [ ] Several bindings on one line to a generic base type are on a line each, under `«bind»` (the user, 2026-12-26).
+- [x] Several bindings on one line to a generic base type are on a line each, under `«bind»` (the user, 2026-12-26).
 - [ ] Both Marketplace pages show the new version; the wiki describes it.

@@ -2,13 +2,14 @@
 
 What changed in each release of CSD (C# Diagram). Versions follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 1.3.0 — 2026-12-26
 
 - **Qualified associations** show the qualifier's own name: `[Qualifier("sku")] Dictionary<string, Product>` is drawn with `sku : string`. A tuple key gives several qualifiers, `Dictionary<(string shelf, int slot), Product>`. Lookups and frozen dictionaries are qualified associations too.
 - Add, rename and remove qualifiers in the association popup (double-click the qualifier, role name or multiplicity). A qualified association can be `0..1` or `*`.
 - The line to a generic base type says how its type parameters are bound: `«bind» T → Order`. Several are on a line each.
 - **Type parameters in a dashed box**, as UML draws them, with their constraints: a new option in **Diagram Settings…**, off by default.
 - **Type Parameters…** in a type's right-click menu adds, renames, removes and constrains type parameters. The rest of the file follows; a new one is filled in as `object` where the type is used.
+- The diamond of a qualified aggregation or composition is no longer hidden under the qualifier box.
 
 ## 1.2.0 — 2026-12-22
 

@@ -12,7 +12,7 @@ depends-on: [T-0168, T-0169]
 
 ## Description
 
-The user checks a build of both extensions and the wiki draft; with the user's go-ahead both are released under one version and the wiki goes live.
+The user checks a build of both extensions; with the user's go-ahead both are released under one version. The new wiki is live already (T-0169).
 
 ## Acceptance criteria
 

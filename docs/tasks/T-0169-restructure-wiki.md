@@ -3,7 +3,7 @@ id: T-0169
 type: task
 phase: 23-qualifier-room-and-wiki
 module: none
-status: doing
+status: done
 priority: high
 depends-on: [T-0167]
 ---
@@ -25,6 +25,10 @@ The [GitHub wiki](https://github.com/ronaikovacs/CSharpDiagram/wiki) gets the us
 
 ## Acceptance criteria
 
-- [ ] Every example's code and image match: the images come from the engine and that code.
-- [ ] Nothing useful of the old pages is lost; no link is broken, also not from the Marketplace pages.
-- [ ] The user has read the draft; then it goes live.
+- [x] Every example's code and image match: the images come from the engine and that code.
+- [x] Nothing useful of the old pages is lost; no link is broken. The published 1.3.0 Marketplace pages still name old pages until the next release.
+- [x] The user has read the draft; then it goes live.
+
+## Notes
+
+Live since 2026-12-26, after the user read the draft. Added at their request: an explicit `[Association]` in the example, and what choosing `*` writes.

@@ -46,7 +46,7 @@ index 1ba07fd..882af04 100644
 +
 +## Generic base types
 +
-+`class OrderRepository : Repository<Order>` gets a label on its line to `Repository<T>`: `«bind» T → Order`. A type parameter passed on under the same name has no label.
++`class OrderRepository : Repository<Order>` gets a label on its line to `Repository<T>`: `«bind» T → Order`. Several type parameters are on a line each. A type parameter passed on under the same name has no label.
 +
  ## Members drawn as lines aren't listed in the box
  

@@ -197,12 +197,19 @@ public static class MermaidExporter
         _ => "#",
     };
 
+    /// <summary>The binding label on one line, <c>«bind» TKey → string, TItem → Product</c>.</summary>
+    private static string? Binding(Edge edge)
+    {
+        var lines = edge.Labels.Where(l => l.Role == LabelRole.Binding).Select(l => l.Text).ToList();
+        return lines.Count < 2 ? lines.FirstOrDefault() : $"{lines[0]} {string.Join(", ", lines.Skip(1))}";
+    }
+
     private static void WriteEdge(StringBuilder text, Edge edge, string source, string target)
     {
         string? Label(LabelRole role) => edge.Labels.FirstOrDefault(l => l.Role == role)?.Text;
         var ownerMultiplicity = Label(LabelRole.OwnerMultiplicity);
         var multiplicity = Label(LabelRole.Multiplicity);
-        var role = Label(LabelRole.RoleName) ?? Label(LabelRole.Binding);
+        var role = Label(LabelRole.RoleName) ?? Binding(edge);
         if (edge.Qualifier is { } qualifier)
         {
             role = (role is null ? "" : role + " ") + string.Join(", ", qualifier.Lines);

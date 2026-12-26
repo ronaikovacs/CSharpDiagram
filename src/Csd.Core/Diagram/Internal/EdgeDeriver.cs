@@ -79,10 +79,10 @@ internal sealed class EdgeDeriver(CsdModel model, TypeResolver resolver, Visibil
     }
 
     /// <summary>The binding of a generic base type (csd-syntax 5.1); a parameter passed on under its own name is left out.</summary>
-    private static string? Binding(TypeDecl target, TypeRef written)
+    private static IReadOnlyList<string> Binding(TypeDecl target, TypeRef written)
     {
         var bound = target.TypeParameters.Zip(written.Arguments).Where(p => p.First != p.Second.Text).Select(p => $"{p.First} → {p.Second.Text}").ToList();
-        return bound.Count == 0 ? null : $"«bind» {string.Join(", ", bound)}";
+        return bound.Count switch { 0 => [], 1 => [$"«bind» {bound[0]}"], _ => ["«bind»", .. bound] };
     }
 
     // --- Nesting (5.4) -----------------------------------------------------------------

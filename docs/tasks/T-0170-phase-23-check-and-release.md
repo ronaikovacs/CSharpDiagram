@@ -3,7 +3,7 @@ id: T-0170
 type: task
 phase: 23-qualifier-room-and-wiki
 module: none
-status: todo
+status: doing
 priority: high
 depends-on: [T-0168, T-0169]
 ---
@@ -16,5 +16,5 @@ The user checks a build of both extensions; with the user's go-ahead both are re
 
 ## Acceptance criteria
 
-- [ ] The user has checked the qualifier boxes in an editor.
+- [x] The user has checked the qualifier boxes in an editor (both, 2026-12-26).
 - [ ] Both Marketplace pages show the new version, with working links into the new wiki.

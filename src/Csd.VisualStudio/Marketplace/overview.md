@@ -45,7 +45,7 @@ public class OrderLine { public int Quantity { get; } }
 2. Right-click C# files, a folder or a project in Solution Explorer and choose **Create .csd**, or add a file ending in `.csd`. It opens as a diagram.
 3. Click **+ Class** in the palette, drag the box, right-click it for more.
 
-The [wiki](https://github.com/ronaikovacs/CSharpDiagram/wiki) has a [10-minute tutorial](https://github.com/ronaikovacs/CSharpDiagram/wiki/Getting-Started), [how-tos](https://github.com/ronaikovacs/CSharpDiagram/wiki/Working-with-Diagrams), the [mouse and keyboard reference](https://github.com/ronaikovacs/CSharpDiagram/wiki/Mouse-and-Keyboard), [Visual Studio specifics](https://github.com/ronaikovacs/CSharpDiagram/wiki/CSD-in-Visual-Studio) and [troubleshooting](https://github.com/ronaikovacs/CSharpDiagram/wiki/Troubleshooting-and-FAQ).
+The [wiki](https://github.com/ronaikovacs/CSharpDiagram/wiki) has a [10-minute tutorial](https://github.com/ronaikovacs/CSharpDiagram/wiki/Basic-Concept#your-first-diagram), the [syntax](https://github.com/ronaikovacs/CSharpDiagram/wiki/Syntax) with a picture for each concept, [how-tos](https://github.com/ronaikovacs/CSharpDiagram/wiki/Diagram-Editing), the [mouse and keyboard reference](https://github.com/ronaikovacs/CSharpDiagram/wiki/Shortcuts), [Visual Studio specifics](https://github.com/ronaikovacs/CSharpDiagram/wiki/File-Management#in-visual-studio) and [troubleshooting](https://github.com/ronaikovacs/CSharpDiagram/wiki/Problems-and-FAQ).
 
 ## Commands
 

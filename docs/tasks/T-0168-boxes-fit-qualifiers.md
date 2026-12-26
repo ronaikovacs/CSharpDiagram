@@ -3,7 +3,7 @@ id: T-0168
 type: task
 phase: 23-qualifier-room-and-wiki
 module: diagram
-status: review
+status: done
 priority: high
 depends-on: [T-0167]
 ---

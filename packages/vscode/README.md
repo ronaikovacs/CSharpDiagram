@@ -44,7 +44,7 @@ public class OrderLine { public int Quantity { get; } }
 
 The first time, CSD may download the **.NET 10 runtime** through the .NET Install Tool (about 10 seconds). If .NET 10 or later is installed, it is used.
 
-The [wiki](https://github.com/ronaikovacs/CSharpDiagram/wiki) has a [10-minute tutorial](https://github.com/ronaikovacs/CSharpDiagram/wiki/Getting-Started), [how-tos](https://github.com/ronaikovacs/CSharpDiagram/wiki/Working-with-Diagrams), the [mouse and keyboard reference](https://github.com/ronaikovacs/CSharpDiagram/wiki/Mouse-and-Keyboard) and [troubleshooting](https://github.com/ronaikovacs/CSharpDiagram/wiki/Troubleshooting-and-FAQ).
+The [wiki](https://github.com/ronaikovacs/CSharpDiagram/wiki) has a [10-minute tutorial](https://github.com/ronaikovacs/CSharpDiagram/wiki/Basic-Concept#your-first-diagram), the [syntax](https://github.com/ronaikovacs/CSharpDiagram/wiki/Syntax) with a picture for each concept, [how-tos](https://github.com/ronaikovacs/CSharpDiagram/wiki/Diagram-Editing), the [mouse and keyboard reference](https://github.com/ronaikovacs/CSharpDiagram/wiki/Shortcuts) and [troubleshooting](https://github.com/ronaikovacs/CSharpDiagram/wiki/Problems-and-FAQ).
 
 ## Commands
 

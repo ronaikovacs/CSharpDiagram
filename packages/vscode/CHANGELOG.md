@@ -2,7 +2,7 @@
 
 What changed in each release of CSD (C# Diagram). Versions follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 1.3.0 — 2026-12-26
 
 - **Qualified associations** show the qualifier's own name: `[Qualifier("sku")] Dictionary<string, Product>` is drawn with `sku : string`. A tuple key gives several qualifiers, `Dictionary<(string shelf, int slot), Product>`. Lookups and frozen dictionaries are qualified associations too.
 - Add, rename and remove qualifiers in the association popup (double-click the qualifier, role name or multiplicity). A qualified association can be `0..1` or `*`.

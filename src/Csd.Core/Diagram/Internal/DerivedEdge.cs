@@ -27,8 +27,8 @@ internal sealed record DerivedEdge(
     public IReadOnlyList<string> QualifierLines =>
         [.. Qualifiers.Select((q, i) => $"{q.Name ?? (Qualifiers.Count == 1 ? "key" : $"Item{i + 1}")} : {q.Type}")];
 
-    /// <summary>Lines to a generic base type: <c>«bind» T → Order</c>; null when no type parameter is given a type of another name.</summary>
-    public string? Binding { get; init; }
+    /// <summary>Lines to a generic base type: the lines of the binding label, <c>«bind» T → Order</c>, or <c>«bind»</c> and one line per binding; empty when no type parameter is given a type of another name.</summary>
+    public IReadOnlyList<string> Binding { get; init; } = [];
 
     /// <summary>Member edges: the role name (visibility symbol and member name).</summary>
     public string? RoleName { get; init; }

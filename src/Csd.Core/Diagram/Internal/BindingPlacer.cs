@@ -3,7 +3,7 @@ using Csd.Core.Contracts;
 namespace Csd.Core.Diagram.Internal;
 
 /// <summary>
-/// Places the binding labels (<c>«bind» T → Order</c>, csd-syntax 5.1) once everything else is placed: beside or above a
+/// Places the binding labels (<c>«bind» T → Order</c>, several bindings on a line each, csd-syntax 5.1) once everything else is placed: beside or above a
 /// segment of their own line, where they cover no box, note, label or other line, as near to the source as possible (T-0163).
 /// </summary>
 internal sealed class BindingPlacer(TextMeasurer measurer, LabelPlacer labels)
@@ -24,11 +24,11 @@ internal sealed class BindingPlacer(TextMeasurer measurer, LabelPlacer labels)
 
     private readonly TextMetrics _m = measurer.Metrics;
 
-    /// <summary>The edges with a label for each text in <paramref name="texts"/> (one per edge, null for none).</summary>
-    public List<Edge> Place(IReadOnlyList<Edge> edges, IReadOnlyList<string?> texts, IReadOnlyList<Box> boxes, IReadOnlyList<Note> notes)
+    /// <summary>The edges with their binding: one label per line of <paramref name="texts"/> (one list per edge, empty for none).</summary>
+    public List<Edge> Place(IReadOnlyList<Edge> edges, IReadOnlyList<IReadOnlyList<string>> texts, IReadOnlyList<Box> boxes, IReadOnlyList<Note> notes)
     {
         var result = edges.ToList();
-        if (texts.All(t => t is null))
+        if (texts.All(t => t.Count == 0))
         {
             return result;
         }
@@ -38,18 +38,18 @@ internal sealed class BindingPlacer(TextMeasurer measurer, LabelPlacer labels)
         var lines = edges.SelectMany(e => e.Points.Zip(e.Points.Skip(1), Between)).ToList();
         for (var i = 0; i < result.Count; i++)
         {
-            if (texts[i] is not { } text || result[i].Points.Count < 2)
+            if (texts[i].Count == 0 || result[i].Points.Count < 2)
             {
                 continue;
             }
 
-            var best = Candidates(text, result[i].Points)
-                .Select(c => (c.Label, c.Bounds, Cost: c.Cost
+            var best = Candidates(texts[i], result[i].Points)
+                .Select(c => (c.Lines, c.Bounds, Cost: c.Cost
                     + (CoversBox * solid.Count(r => Overlap(r, c.Bounds)))
                     + (CoversText * written.Count(r => Overlap(r, c.Bounds)))
                     + (CrossesLine * lines.Count(r => Overlap(r, c.Bounds)))))
                 .MinBy(c => c.Cost);
-            result[i] = result[i] with { Labels = [.. result[i].Labels, best.Label] };
+            result[i] = result[i] with { Labels = [.. result[i].Labels, .. best.Lines] };
             written.Add(best.Bounds);
         }
 
@@ -57,14 +57,16 @@ internal sealed class BindingPlacer(TextMeasurer measurer, LabelPlacer labels)
     }
 
     /// <summary>Both sides of every segment at several points; later segments, points off the middle and short segments cost a little more.</summary>
-    private IEnumerable<(EdgeLabel Label, Rect Bounds, double Cost)> Candidates(string text, IReadOnlyList<Point> points)
+    private IEnumerable<(IReadOnlyList<EdgeLabel> Lines, Rect Bounds, double Cost)> Candidates(IReadOnlyList<string> text, IReadOnlyList<Point> points)
     {
+        var width = text.Max(measurer.Width);
+        var below = (text.Count - 1) * _m.LineHeight; // from the first line to the last
         for (var i = 0; i + 1 < points.Count; i++)
         {
             var (a, b) = (points[i], points[i + 1]);
             var (dx, dy) = (b.X - a.X, b.Y - a.Y);
             var vertical = Math.Abs(dy) >= Math.Abs(dx);
-            var room = vertical ? Math.Abs(dy) >= _m.LineHeight : Math.Abs(dx) >= measurer.Width(text);
+            var room = vertical ? Math.Abs(dy) >= below + _m.LineHeight : Math.Abs(dx) >= width;
             for (var k = 0; k < Along.Length; k++)
             {
                 var p = new Point(a.X + (dx * Along[k]), a.Y + (dy * Along[k]));
@@ -74,15 +76,21 @@ internal sealed class BindingPlacer(TextMeasurer measurer, LabelPlacer labels)
                     for (var away = 0; away < (vertical ? 1 : Steps); away++)
                     {
                         var (position, anchor) = vertical
-                            ? (new Point(p.X + (second ? -Gap : Gap), p.Y + (_m.FontSize / 2)), second ? TextAnchor.End : TextAnchor.Start)
-                            : (new Point(p.X, (second ? p.Y + _m.LineHeight : p.Y - Gap) + ((second ? away : -away) * _m.LineHeight)), TextAnchor.Middle);
-                        var label = new EdgeLabel(LabelRole.Binding, text, position, anchor, false, false);
-                        yield return (label, labels.Bounds(label), (i * 4) + k + (second ? 0.5 : 0) + (room ? 0 : 10) + (away * FurtherAway));
+                            ? (new Point(p.X + (second ? -Gap : Gap), p.Y + (_m.FontSize / 2) - (below / 2)), second ? TextAnchor.End : TextAnchor.Start)
+                            : (new Point(p.X, (second ? p.Y + _m.LineHeight : p.Y - Gap - below) + ((second ? away : -away) * _m.LineHeight)), TextAnchor.Middle);
+                        var lines = text.Select((t, n) => new EdgeLabel(LabelRole.Binding, t, position with { Y = position.Y + (n * _m.LineHeight) }, anchor, false, false)).ToList();
+                        yield return (lines, Around(lines.Select(labels.Bounds)), (i * 4) + k + (second ? 0.5 : 0) + (room ? 0 : 10) + (away * FurtherAway));
                     }
                 }
             }
         }
     }
+
+    private static Rect Around(IEnumerable<Rect> lines) => lines.Aggregate((a, b) =>
+    {
+        var (x, y) = (Math.Min(a.X, b.X), Math.Min(a.Y, b.Y));
+        return new Rect(x, y, Math.Max(a.X + a.Width, b.X + b.Width) - x, Math.Max(a.Y + a.Height, b.Y + b.Height) - y);
+    });
 
     private static Rect Between(Point a, Point b) =>
         new(Math.Min(a.X, b.X), Math.Min(a.Y, b.Y), Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y));

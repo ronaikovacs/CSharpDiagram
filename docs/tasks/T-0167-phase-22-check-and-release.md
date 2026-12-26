@@ -3,7 +3,7 @@ id: T-0167
 type: task
 phase: 22-templates-and-qualifiers
 module: none
-status: todo
+status: doing
 priority: high
 depends-on: [T-0166]
 ---
@@ -16,5 +16,6 @@ The user checks a build of both extensions; with the user's go-ahead both are re
 
 ## Acceptance criteria
 
-- [ ] The user has checked templates and qualifiers in both editors.
+- [x] The user has checked templates and qualifiers in both editors.
+- [ ] Several bindings on one line to a generic base type are on a line each, under `«bind»` (the user, 2026-12-26).
 - [ ] Both Marketplace pages show the new version; the wiki describes it.

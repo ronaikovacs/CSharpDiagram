@@ -2,6 +2,10 @@
 
 What changed in each release of CSD (C# Diagram). Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- Several qualified associations from one small box no longer hide each other's qualifiers: the box grows to fit them, also beyond a size you set. Lines you shaped by hand at such a box can start a little lower or further right than before.
+
 ## 1.3.0 — 2026-12-26
 
 - **Qualified associations** show the qualifier's own name: `[Qualifier("sku")] Dictionary<string, Product>` is drawn with `sku : string`. A tuple key gives several qualifiers, `Dictionary<(string shelf, int slot), Product>`. Lookups and frozen dictionaries are qualified associations too.

@@ -72,6 +72,13 @@ internal sealed class BoxBuilder(CsdModel model, VisibilityResolver visibility, 
             parameters is null || !model.File.ShowTemplateBoxes ? null : Template(parameters, bounds));
     }
 
+    /// <summary>The box with another size; its template box moves along.</summary>
+    public Box Resize(Box box, double width, double height)
+    {
+        var bounds = box.Bounds with { Width = width, Height = height };
+        return box with { Bounds = bounds, Template = box.Template is null ? null : Template(box.TypeParameters!, bounds) };
+    }
+
     /// <summary>
     /// The dashed box over the top right corner (csd-syntax 3.7): it covers only the edge of the header and starts right of the
     /// middle, so lines still reach the middle of the top and of the right side.

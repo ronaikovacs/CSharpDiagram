@@ -252,7 +252,7 @@ These can only be used inside `[diagram: …]`.
 | Attribute | Applies to | Signature | What it does |
 |---|---|---|---|
 | `Position` | Type | `Position(int x, int y)` | Sets the top-left corner of the type's box. |
-| `Size` | Type | `Size(int width, int height)` | Sets the box size (default: fit to content). |
+| `Size` | Type | `Size(int width, int height)` | Sets the box size (default: fit to content). A box whose qualifiers do not fit is drawn larger (5.1). |
 | `Collapsed` | Type | `Collapsed` | Shows only the box header, without members. |
 | `Color` | Type | `Color(string color)` | Sets the box fill color: hex `"#rrggbb"` or `"#rrggbbaa"` (with alpha), or a CSS color name such as `"moccasin"`. An invalid color produces a warning. Edges have no style attributes; they always use the default style. |
 | `Note` | File, Type, Member (any) | `Note(string text, int x, int y)` | Places a note. At file level, the note stands free at the absolute position (x, y). On a type or member, (x, y) is relative to the type's box (4.1), and the note is connected to that type or member by a dashed line. For a member drawn as an edge (3.6), the line goes to the edge's role name. Repeatable. |
@@ -529,6 +529,7 @@ For associations, the multiplicity is the one at the member type's end; a derive
 - **One qualifier.** The key type is the qualifier's type. Its name comes from `Qualifier` (4.2), otherwise it is `key`: `key : string`.
 - **Several qualifiers.** A tuple key gives one qualifier per part, with the names written in the tuple: `Dictionary<(string idA, int idB), Order>` is drawn with the lines `idA : string` and `idB : int`. A part without a name takes its name from `Qualifier`, by position, otherwise it is `Item1`, `Item2`, … as in C#. A name in the tuple wins over the attribute.
 - Any other key type, a record for example, is one qualifier; it is not split.
+- **Room for the qualifiers.** Qualifiers of one box do not overlap: if they do not fit beside each other on a side, the box is drawn longer (left, right) or wider (top, bottom), to the right and down from its position. This also applies to a box with a `Size`; the attribute in the file does not change. Only ends that are written very close together with `From` can still overlap: the box then gets room to move them apart.
 - **Warnings.** `Qualifier` on a member whose type has no key (CSD0106), and a number of names that differs from the number of parts, a name that differs from the one in the tuple, or one that another part of the tuple has (CSD0107). The attribute, or the name, is ignored. A name that is no identifier, or given twice, is an invalid argument (4.1).
 
 ### 5.2 Overrides

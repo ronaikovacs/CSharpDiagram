@@ -28,6 +28,7 @@
 | 20 | Visual Studio: commands and public release | [20-visual-studio-commands-and-release.md](20-visual-studio-commands-and-release.md) | 19 | M14 Both extensions published under one version |
 | 21 | Polish after the first Visual Studio release | [21-polish.md](21-polish.md) | 20 | M15 Line ends past their box, file icon (v1.2.0) |
 | 22 | Templates and qualifiers | [22-templates-and-qualifiers.md](22-templates-and-qualifiers.md) | 21 | M16 Type parameters and qualifiers edited in the diagram (v1.3.0) |
+| 23 | Room for qualifiers, new wiki | [23-qualifier-room-and-wiki.md](23-qualifier-room-and-wiki.md) | 22 | |
 | 99 | Maintenance | [99-maintenance.md](99-maintenance.md) | M5 | |
 
 Order follows dependencies and risk: the contract first (everything depends on it), then the engine pipeline in data-flow order, with the canvas built in parallel against fixtures. Conversion and Export come last because the editor is usable without them. Each of them adds its own Service method, JSON-RPC method and VS Code command on top of phases 06 and 08.

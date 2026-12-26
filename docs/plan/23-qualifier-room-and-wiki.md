@@ -1,6 +1,6 @@
 # Phase 23 — Room for qualifiers, new wiki
 
-> Code: `src/Csd.Core`, docs, GitHub wiki · Status: **in progress** (requested by the user on 2026-12-26)
+> Code: `src/Csd.Core`, docs, GitHub wiki · Status: **done 2026-12-26 (M17)**; 1.3.1 published for both editors
 
 ## Goal
 

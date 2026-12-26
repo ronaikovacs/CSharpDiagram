@@ -286,7 +286,7 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 |---|---|---|---|---|---|
 | [T-0168](T-0168-boxes-fit-qualifiers.md) | task | Boxes grow to fit their qualifiers | done | high | T-0167 |
 | [T-0169](T-0169-restructure-wiki.md) | task | Restructure the wiki, with images | done | high | T-0167 |
-| [T-0170](T-0170-phase-23-check-and-release.md) | task | Check and release phase 23 | doing | high | T-0168, T-0169 |
+| [T-0170](T-0170-phase-23-check-and-release.md) | task | Check and release phase 23 | done | high | T-0168, T-0169 |
 
 ## Phase 99 — Maintenance
 

@@ -277,8 +277,8 @@ Picking up a task: take the first `todo` task of the current phase whose depende
 | [T-0163](T-0163-binding-label.md) | task | Binding label on the line to a generic base type | done | medium | T-0159 |
 | [T-0164](T-0164-template-box.md) | task | UML template box as a file setting | done | high | T-0163 |
 | [T-0165](T-0165-edit-type-parameters.md) | task | Edit type parameters and constraints in the diagram | done | medium | T-0164 |
-| [T-0166](T-0166-templates-qualifiers-docs.md) | task | Guide, Marketplace text and example for templates and qualifiers | review | medium | T-0162, T-0165 |
-| [T-0167](T-0167-phase-22-check-and-release.md) | task | Check and release phase 22 | doing | high | T-0166 |
+| [T-0166](T-0166-templates-qualifiers-docs.md) | task | Guide, Marketplace text and example for templates and qualifiers | done | medium | T-0162, T-0165 |
+| [T-0167](T-0167-phase-22-check-and-release.md) | task | Check and release phase 22 | done | high | T-0166 |
 
 ## Phase 99 — Maintenance
 

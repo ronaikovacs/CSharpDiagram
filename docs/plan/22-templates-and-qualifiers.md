@@ -1,6 +1,6 @@
 # Phase 22 — Templates and qualifiers
 
-> Code: `src/Csd.Core`, `packages/canvas`, both extensions, docs · Status: **in progress** (approved by the user on 2026-12-23)
+> Code: `src/Csd.Core`, `packages/canvas`, both extensions, docs · Status: **done 2026-12-26 (M16)**; 1.3.0 published for both editors
 
 ## Goal
 

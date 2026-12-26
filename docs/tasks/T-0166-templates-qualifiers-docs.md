@@ -3,7 +3,7 @@ id: T-0166
 type: task
 phase: 22-templates-and-qualifiers
 module: none
-status: review
+status: done
 priority: medium
 depends-on: [T-0162, T-0165]
 ---
@@ -22,6 +22,6 @@ The GitHub wiki, the changelog and both Marketplace pages describe the new featu
 ## Notes
 
 - The example is [ProductCatalog.csd](../../examples/ProductCatalog/ProductCatalog.csd); tests check that every example opens without warnings and that its C# skeleton compiles.
-- The wiki change is [T-0166-wiki.patch](T-0166-wiki.patch): apply it to a clone of the wiki with `git apply` at the release (T-0167), then delete it here.
+- The wiki change was drafted here as a patch and pushed to the wiki with the release (T-0167).
 - The changelog entry is under *Unreleased*; the release gives it its version and date.
 - Found while drawing the example: several qualified associations from one small box get overlapping qualifier boxes. The example gives the box a size and its lines fixed ends. Not fixed here.
